@@ -174478,6 +174478,9 @@ function paintIslandGrid(scene, grid, board, { fresh = false, target = null, wor
     }
     tile.toggleAttribute("data-current", !!cell.portal);
     tile.toggleAttribute("data-lit", !!cell.beacon?.lit);
+    tile.toggleAttribute("data-shocker", !!(cell.fort && !cell.fort.defeated && (cell.fort.miniBoss === "shocker" || cell.fort.archetype === "shocker_spire")));
+    tile.toggleAttribute("data-firecrate", !!(cell.find && !cell.find.claimed && cell.find.kind === "weapon_crate"));
+    tile.toggleAttribute("data-fresh-spring", Boolean(cell.terrain === "SPRING" && Number(board.rulesVersion || 0) >= 10 && !scene.harbourBridge?.survival?.isSpringClaimed?.(cell.id)));
     const label = (here ? "Town" : cell.portal ? "Whirlpool \xB7 " + cell.portal.label : labels[terrain2]) + " (" + r + ", " + c + ")";
     if (board.v08) placeMarks(scene, grid, tile, cell, here, world);
     const find = cell.find && !cell.find.claimed ? " \xB7 " + cell.find.label : "";
@@ -176342,6 +176345,15 @@ var overviewStyle = guideCSS + crestStyle + `
   #survey.small #chart button.here{box-shadow:inset 0 0 0 2px #ffda70,0 0 0 2px #133c47}
   #survey.small #chart button.move{box-shadow:inset 0 0 0 2px white}
   #survey.small #chart button.swap{box-shadow:inset 0 0 0 2px #ffbf36}
+  #survey.small #chart button[data-shocker]{box-shadow:0 0 0 2px #74f7ff,0 0 11px #52e8ff;z-index:2}
+  #survey.small #chart button[data-firecrate]{box-shadow:0 0 0 2px #ffd85e,0 0 9px #ffbe3b;z-index:2}
+  #survey.small #chart button.CITADEL{box-shadow:0 0 0 2px #ff6f52,0 0 10px #ff4f33;z-index:2}
+  #survey.small #chart button[data-fresh-spring]{box-shadow:inset 0 0 0 1.5px #9efaffaa}
+  #survey .world-key{position:absolute;top:6px;right:10px;z-index:3;display:flex;gap:8px;align-items:center;padding:4px 9px;border-radius:99px;background:#0e3045e0;border:1px solid #96cfc788;color:#fff3cf;font:760 11px/1.1 "Source Sans 3",sans-serif;pointer-events:none;white-space:nowrap}
+  #survey .world-key i{font-style:normal;display:inline-flex;align-items:center;gap:3px}
+  #survey .world-key b{display:inline-block;width:7px;height:7px;border-radius:50%}
+  #survey:not(.small) .world-key,#survey.turning .world-key,#survey.sailing .world-key{display:none}
+  @media(max-width:580px){#survey .world-key{top:auto;bottom:56px;left:50%;right:auto;transform:translateX(-50%);font-size:10.5px;gap:7px;padding:4px 9px}}
   #survey nav{display:flex;gap:8px;align-items:center;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
     z-index:6;max-width:98%;padding:5px 6px 5px 14px;border:1px solid #a6d2c9;box-shadow:0 3px 0 #09283e77;
     background:#0e3045f5;border-radius:10px;cursor:default;white-space:nowrap;font-size:13px}
@@ -176378,6 +176390,12 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   survey.id = "survey";
   survey.innerHTML = `
       <div class="tip" hidden></div>
+      <div class="world-key" aria-hidden="true">
+        <i><b style="background:#74f7ff"></b>Shocker</i>
+        <i><b style="background:#ffd85e"></b>Fire Crate</i>
+        <i><b style="background:#9efaff"></b>Spring</i>
+        <i><b style="background:#ff6f52"></b>Citadel</i>
+      </div>
       <nav aria-label="Island camera">
         <strong id="daylight"></strong>
         <span id="travel"></span>
@@ -176939,56 +176957,69 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
 // UI/Harbour/WorkOrders.js
 var icons = { stoke: "water", farm: "farm", build: "build", shore: "wood" };
 var buckets = { stoke: "Cook", farm: "Farm", build: "Build", shore: "Shore" };
+var presetHints = { gather: "Wood & ore", balanced: "Even split", build: "Build & fix" };
 var workStyle = `
 .job .picks{display:flex;gap:6px;align-items:center;margin-top:4px}
-.job .picks button,#details .job .picks button{font-weight:790;font-size:.88em;line-height:1.1;background:#ffe7a8;color:#163947;min-height:34px;width:auto;border:1.5px solid #976b36;border-radius:8px;padding:4px 10px;margin:0}
+.job .picks button,#details .job .picks button{font-weight:790;font-size:.86em;line-height:1.1;background:#ffe7a8;color:#163947;min-height:34px;width:auto;border:1.5px solid #976b36;border-radius:8px;padding:4px 10px;margin:0}
 .job .picks button.marked,#details .job .picks button.marked{background:#18645d;color:#fff1c5;border-color:#14464b}
 .job .picks strong{font-size:.8em;color:#894016;padding:2px 6px;background:#ffd9a1;border-radius:5px}
-.jobs{margin-top:6px;display:grid;gap:2px}
-.job{padding:6px 0 5px;border-top:1px dashed #b18d56}
+.jobs{margin-top:4px;display:grid;gap:2px}
+.job{padding:5px 0;border-top:1px dashed #b18d56}
 .job:first-child{border-top:0}
 .job .lineup{display:flex;align-items:center;gap:6px;min-height:38px}
-.job .lineup>b{flex:1;line-height:1.05;font-size:1em;text-align:left}
-.job svg{width:1.65em;height:1.65em}
+.job .lineup>b{flex:1;line-height:1.05;font-size:.98em;text-align:left}
+.job svg{width:1.55em;height:1.55em}
 .job .lineup button,.job button.loan{width:auto;min-width:38px;min-height:38px;margin:0;padding:4px 10px;font-weight:820;line-height:1;background:#173e4a;color:#fff4d7;border-radius:8px;border:2px solid #153746}
 .job .lineup button:not(:disabled):hover,.job button.loan:hover{background:#176c70;color:white}
 .job .lineup button.plus{background:#ffcf61;color:#163340}
 .job .lineup button.plus:not(:disabled):hover{background:#fff2b1;color:#1b3c49}
-.job .lineup i{min-width:16px;text-align:center;font-size:1.14em;font-weight:860;font-style:normal}
-.job .what{display:block;line-height:1.18;font-weight:620;font-size:.84em;margin:3px 0 0;color:#4a5d62}
+.job .lineup button.star{min-width:34px;padding:4px 7px;background:#f7dfb0;color:#6c4c22;border:1.5px solid #a67c41;font-size:.92em}
+.job .lineup button.star.marked{background:#18645d;color:#ffe694;border-color:#0e3a3c}
+.job .lineup i{min-width:16px;text-align:center;font-size:1.12em;font-weight:860;font-style:normal}
+.job .what{display:block;line-height:1.18;font-weight:620;font-size:.82em;margin:3px 0 0;color:#4a5d62}
 .job .what.warn{color:#91381e}
-.job button.loan{font-size:.88em;margin-top:5px}
+.job button.loan{font-size:.86em;margin-top:5px}
 #details .job{margin:6px auto 10px;font-size:16px}
-.crew-count{margin:2px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:760;font-size:.88em}
-.crew-count .pill{display:inline-flex;gap:4px;align-items:center;padding:3px 9px;border-radius:99px;background:#e8cf95;color:#143b49;border:1px solid #b58d52}
+.crew-top{margin:2px 0 8px;display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.crew-count{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:760;font-size:.86em}
+.crew-count .pill{display:inline-flex;gap:4px;align-items:center;padding:4px 10px;border-radius:99px;background:#e8cf95;color:#143b49;border:1px solid #b58d52}
 .crew-count .pill.free{background:#c5e4c8;border-color:#2c725a;color:#104637}
 .crew-count .pill.alert{background:#f9cbb7;border-color:#a73822;color:#7e2214}
-.civ-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+.crew-hire{min-height:36px;padding:5px 11px;border-radius:99px;border:2px solid #163b49;background:#ffd567;color:#143644;font:800 .86em/1 "Source Sans 3",sans-serif;box-shadow:0 2px #a4682b}
+.crew-hire:hover:not(:disabled){background:#ffe592}
+.crew-hire.full{background:#e7d19f;box-shadow:none}
+.civ-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}
 .civ-presets button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:5px 4px;border-radius:9px;border:2px solid #163b49;background:#ffebae;color:#143644;font:800 .9em/1.1 "Source Sans 3",sans-serif;margin:0}
-.civ-presets button small{font:700 .76em/1 "Source Sans 3",sans-serif;color:#52696c;letter-spacing:0;text-transform:none}
+.civ-presets button small{font:700 .75em/1 "Source Sans 3",sans-serif;color:#52696c;letter-spacing:0;text-transform:none}
 .civ-presets button:hover:not(:disabled){background:#ffd668}
 .civ-presets button:disabled{opacity:.55}
+details.roster-fold{margin-top:8px;border-top:1px dashed #b18d56;padding-top:4px}
+details.roster-fold summary{cursor:pointer;font:800 .94em/1.4 Bitter,Georgia,serif;color:#143b49;padding:4px 0;list-style:none;display:flex;align-items:center;justify-content:space-between}
+details.roster-fold summary::after{content:"\u25BE";font-size:1.1em;color:#6c4d24}
+details.roster-fold[open] summary::after{content:"\u25B4"}
 `;
 var roleName = (worker) => worker?.militia ? "Home militia" : buckets[worker?.bucket] || "Free hand";
 function civilianPresetChips(crew) {
   if (!crew || Number(crew.rulesVersion || 0) < 10 || !Array.isArray(crew.presets) || !crew.presets.length) return "";
   return '<div class="civ-presets" role="group" aria-label="Civilian stance presets">' + crew.presets.map((p) => {
     const id = p.presetId || p.id;
-    const sub = p.summary || (p.counts ? `${p.counts.farm}F\xB7${p.counts.build}B\xB7${p.counts.shore}G` : "");
+    const sub = presetHints[id] || p.summary || "";
     return `<button data-do="civpreset:${esc(id)}" ${crew.militiaActive ? "disabled" : ""} title="${esc(p.label + " \xB7 " + sub)}"><b>${esc(p.label)}</b><small>${esc(sub)}</small></button>`;
   }).join("") + "</div>";
 }
 function crewCounts(a) {
   if (!a) return "";
   const free = Number(a.freeCount || 0);
-  const pill = a.militiaActive ? '<span class="pill alert">Militia on duty \xB7 jobs paused</span>' : free > 0 ? `<span class="pill free">${free} free hand${free === 1 ? "" : "s"}</span>` : '<span class="pill">All hands assigned</span>';
+  const pill = a.militiaActive ? '<span class="pill alert">Militia active</span>' : free > 0 ? `<span class="pill free">${free} free hand${free === 1 ? "" : "s"}</span>` : '<span class="pill">All busy</span>';
   return `<div class="crew-count">${pill}</div>`;
 }
 function jobControls(api, crew, id, shore = false) {
   const site = crew?.sites?.find((s) => s.id === id);
   if (!site) return "";
+  const isV10 = Number(crew?.rulesVersion || 0) >= 10;
   const n = site.assignedCount, label = site.bucket === "stoke" ? "Cook" : site.label;
   const canMark = site.bucket === "shore" && site.terrain !== "SPRING" && typeof api.markSite === "function";
+  const activeShoreCount = (crew?.sites || []).filter((s) => s.bucket === "shore" && s.terrain !== "SPRING" && s.active).length;
   const focused = site.focused || crew.focusedSiteId === id;
   const marked = !!(focused || site.marked || crew.markedSites?.includes(id));
   const incoming = crew.workers?.filter((w) => w.pendingSiteId === id).map((w) => w.name) || [];
@@ -177005,7 +177036,7 @@ function jobControls(api, crew, id, shore = false) {
   } else if (!site.active && site.bucket === "farm") {
     note = "Paint a farm bed first";
   } else if (incoming.length) {
-    note = incoming.join(", ") + " switching after drop-off";
+    note = incoming.join(", ") + " on the way";
   } else if (n < site.maxWorkers && !possible && !loan && preview?.reason) {
     note = preview.reason;
     warn = true;
@@ -177013,11 +177044,25 @@ function jobControls(api, crew, id, shore = false) {
     note = "Borrow " + preview.workerName + " for 1 load";
   }
   const ctl = (verb, caption, title, disabled, cls = "") => `<button class="${cls}" data-job="${verb}" data-site="${esc(id)}" aria-label="${esc(title)}" title="${esc(title)}" ${disabled ? "disabled" : ""} ${shore && (canMark ? verb === "mark" && !marked : verb === "add" && !n) ? 'id="harvest"' : ""}>${caption}</button>`;
+  if (isV10 && canMark && !shore) {
+    const star = activeShoreCount >= 2 ? ctl(focused ? "unfocus" : "focus", focused ? "\u2605" : "\u2606", (focused ? "Stop focusing " : "Focus on ") + label, crew.militiaActive || !site.active, "star" + (focused ? " marked" : "")) : "";
+    return `<div class="job">
+     <div class="lineup">${tally(site.terrain === "ROCK" ? "stone" : icons[site.bucket])}<b>${esc(label)}</b>
+     ${star}${n ? ctl("remove", "\u2212", "Release one from " + label, crew.militiaActive) : ""}
+     <i>${n}</i>${ctl("add", "+", "Assign to " + label, !possible, "plus")}</div>
+     ${note ? `<span class="what${warn ? " warn" : ""}">${esc(note)}</span>` : ""}
+     ${loan && !deferred && preview?.ok ? ctl("borrow", "Borrow 1 load", "Borrow for one load at " + label, false, "loan") : ""}
+   </div>`;
+  }
+  if (isV10 && canMark && shore && !n && !marked) {
+    const canGo = !crew.militiaActive && site.active;
+    return `<div class="job"><button class="choose" id="harvest" data-job="mark" data-site="${esc(id)}" ${canGo ? "" : "disabled"}>Harvest ${esc(label)}</button>${note ? `<span class="what${warn ? " warn" : ""}">${esc(note)}</span>` : ""}</div>`;
+  }
   return `<div class="job">
    <div class="lineup">${tally(site.terrain === "ROCK" ? "stone" : icons[site.bucket])}<b>${esc(label)}</b>
    ${n ? ctl("remove", "\u2212", "Release one from " + label, crew.militiaActive) : ""}
    <i>${n}</i>${ctl("add", n ? "+" : deferred ? "Queue" : canMark ? "+" : shore ? "Harvest" : "+", "Assign to " + label, !possible, "plus")}</div>
-   ${canMark ? `<div class="picks">${ctl(marked ? "unmark" : "mark", marked ? "\u2713 Marked" : "Mark", (marked ? "Unmark " : "Mark ") + label, crew.militiaActive || !site.active, marked ? "marked" : "")}${ctl(focused ? "unfocus" : "focus", focused ? "\u2605 Focus" : "Focus", (focused ? "Stop focusing " : "Focus on ") + label, crew.militiaActive || !site.active, focused ? "marked" : "")} ${marked && !n && !incoming.length ? "<strong>Queued</strong>" : ""}</div>` : ""}
+   ${canMark && (!isV10 || activeShoreCount >= 2) ? `<div class="picks">${ctl(marked ? "unmark" : "mark", marked ? "\u2713 Marked" : "Mark", (marked ? "Unmark " : "Mark ") + label, crew.militiaActive || !site.active, marked ? "marked" : "")}${ctl(focused ? "unfocus" : "focus", focused ? "\u2605 Focus" : "Focus", (focused ? "Stop focusing " : "Focus on ") + label, crew.militiaActive || !site.active, focused ? "marked" : "")} ${marked && !n && !incoming.length ? "<strong>Queued</strong>" : ""}</div>` : ""}
    ${note ? `<span class="what${warn ? " warn" : ""}">${esc(note)}</span>` : ""}
    ${loan && !deferred && preview?.ok ? ctl("borrow", "Borrow 1 load", "Borrow for one load at " + label, false, "loan") : ""}
  </div>`;
@@ -177062,19 +177107,21 @@ function siegeChoices(info, scene, side, render, look) {
     for (const button2 of info.querySelectorAll("[data-pay]")) button2.onclick = () => finish(api.payBanditTruce(side, button2.dataset.pay), scene, render, "Truce until dawn.");
   } else if (truce?.archetype === "bandit_camp" && truce.reason) info.insertAdjacentHTML("beforeend", '<p class="reason">' + esc(truce.reason) + "</p>");
   const offers = api.getSiegeOffers(side);
-  const routes = offers.map((o) => {
-    const prepaid = o.id === "gunboat" && scene.campaignRules?.gunboatContractsOwned > 0;
-    const price = [
-      o.woodCost && o.woodCost + " wood",
-      o.stoneCost && o.stoneCost + " stone",
-      o.mealSurplusCost && o.mealSurplusCost + " surplus meals",
-      prepaid ? "1 contract" : o.moneyCost && "$" + o.moneyCost
-    ].filter(Boolean).join(" \xB7 ");
-    return `<details><summary>${esc(o.label)} <small>\xB7 ${price}</small></summary>
-    <p>${esc(o.description)}</p>${o.mealSurplusCost ? dawnNote(scene, -o.mealSurplusCost) : ""}
-    ${o.canExecute ? `<button class="choose" data-siege="${o.id}">Deploy \xB7 ${price}</button>` : `<p class="reason">${esc(o.disabledReason)}</p>`}</details>`;
-  });
-  info.insertAdjacentHTML("beforeend", "<h3>Siege orders</h3>" + routes.join(""));
+  if (offers.length) {
+    const routes = offers.map((o) => {
+      const prepaid = o.id === "gunboat" && scene.campaignRules?.gunboatContractsOwned > 0;
+      const price = [
+        o.woodCost && o.woodCost + " wood",
+        o.stoneCost && o.stoneCost + " stone",
+        o.mealSurplusCost && o.mealSurplusCost + " meals",
+        prepaid ? "1 contract" : o.moneyCost && "$" + o.moneyCost
+      ].filter(Boolean).join(" \xB7 ");
+      return `<div class="siege-item"><div class="stall-head"><b>${esc(o.label)}</b><small>${esc(price)}</small></div>
+      <p>${esc(o.description)}</p>${o.mealSurplusCost ? dawnNote(scene, -o.mealSurplusCost) : ""}
+      ${o.canExecute ? `<button class="choose" data-siege="${o.id}">Deploy \xB7 ${esc(price)}</button>` : `<p class="reason">${esc(o.disabledReason)}</p>`}</div>`;
+    });
+    info.insertAdjacentHTML("beforeend", '<h3>Siege tools</h3><div class="siege-list">' + routes.join("") + "</div>");
+  }
   for (const b of info.querySelectorAll("[data-siege]")) b.onclick = () => finish(api.executeSiegeAction(side, b.dataset.siege), scene, render, "", look);
 }
 function workingShore({ info, scene, side, cell, render, look }, heading, view) {
@@ -177089,30 +177136,32 @@ function workingShore({ info, scene, side, cell, render, look }, heading, view) 
     const canBuyFire = !hasFireCrate && scene.money >= fcCost.money && (state?.wood || 0) >= fcCost.wood;
     const canBuyWater = (state?.water || 0) < (state?.waterCap || 12) && scene.money >= wcCost.money;
     const exportTitle = m.usesMeals ? "Export Meals" : "Export Grain";
-    const exportAmt = m.usesMeals ? m.requiredMeals + " surplus meals" : m.requiredGrain + " grain";
-    info.innerHTML = heading + `
+    const exportAmt = m.usesMeals ? m.requiredMeals + " meals" : m.requiredGrain + " grain";
+    info.innerHTML = heading + `<div class="stall-grid">
+    ${isV102 && !hasFireCrate ? `<section class="stall wide">
+      <div class="stall-head"><b>Firearms Crate</b><small>Unlocks Fire \xB7 Pierce</small></div>
+      <button id="buyFireCrate" class="choose" ${canBuyFire ? "" : "disabled"}>Buy \xB7 $${fcCost.money} \xB7 ${fcCost.wood} wood</button>
+    </section>` : ""}
     <section class="stall">
-      <div class="stall-head"><b>Seed Pack</b><small>${packs} left</small></div>
-      <button id="buySeeds" class="choose" ${error ? "disabled" : ""}>Buy ${count} seeds \xB7 $${price}</button>
+      <div class="stall-head"><b>Seeds</b><small>${packs} left</small></div>
+      <button id="buySeeds" class="choose" ${error ? "disabled" : ""}>+${count} \xB7 $${price}</button>
       ${error ? '<p class="reason">' + esc(error) + "</p>" : ""}
     </section>
     <section class="stall">
       <div class="stall-head"><b>${exportTitle}</b><small>+$${m.payout}</small></div>
-      ${m.canComplete ? dawnNote(scene, -(m.usesMeals ? m.requiredMeals : m.requiredGrain)) + `<button id="export" class="choose">Deliver ${exportAmt} \xB7 +$${m.payout}</button>` : `<p class="reason">${esc(m.disabledReason)}</p>`}
+      ${m.canComplete ? `<button id="export" class="choose">${exportAmt} \u2192 +$${m.payout}</button>` : `<p class="reason">${esc(m.disabledReason)}</p>`}
     </section>
-    ${isV102 && !hasFireCrate ? `<section class="stall">
-      <div class="stall-head"><b>Firearms Crate</b><small>Unlocks Fire doctrine</small></div>
-      <button id="buyFireCrate" class="choose" ${canBuyFire ? "" : "disabled"}>Buy Crate \xB7 $${fcCost.money} \xB7 ${fcCost.wood} wood</button>
-    </section>` : ""}
     ${isV102 ? `<section class="stall">
-      <div class="stall-head"><b>Emergency Water Cask</b><small>+${wcCost.drinks} drinks</small></div>
-      <button id="buyWaterCask" ${canBuyWater ? "" : "disabled"}>Buy Cask \xB7 $${wcCost.money}</button>
+      <div class="stall-head"><b>Water Cask</b><small>+${wcCost.drinks} drinks</small></div>
+      <button id="buyWaterCask" class="choose" ${canBuyWater ? "" : "disabled"}>Buy \xB7 $${wcCost.money}</button>
     </section>` : ""}
     <section class="stall">
-      <div class="stall-head"><b>Gunboat Broadside</b><small>Damages 1 fort gate</small></div>
+      <div class="stall-head"><b>Gunboat</b><small>Hits 1 gate</small></div>
       <button id="gunboat" ${scene.money < cost ? "disabled" : ""}>Charter \xB7 $${cost}</button>
     </section>
-    <p class="note">Sell cargo crates from Storage while docked here.</p>` + view;
+    </div>
+    ${m.canComplete ? dawnNote(scene, -(m.usesMeals ? m.requiredMeals : m.requiredGrain)) : ""}
+    <p class="note">Tap crates in Storage to sell while docked.</p>` + view;
     find("buySeeds").onclick = () => finish(work.buy(side), scene, render, "Seeds delivered.");
     if (find("export")) find("export").onclick = () => finish(api.completeMarketCommission(side), scene, render, (m.usesMeals ? "Meals" : "Grain") + " exported \xB7 +$" + m.payout);
     if (find("buyFireCrate")) find("buyFireCrate").onclick = () => finish(api.buyMarketFireCrate(side), scene, render, "Firearms Crate delivered to Armory!");
@@ -177128,10 +177177,10 @@ function workingShore({ info, scene, side, cell, render, look }, heading, view) 
     const claimed = (state.claimedSpringIds || []).includes(coord);
     const wellFull = (state.water || 0) >= (state.waterCap || 12);
     const canClear2 = typeof work.canClear === "function" ? work.canClear(side) : work.freeForagers() > 0;
-    const springMsg = claimed ? "Already tapped on this voyage (+2 Well cap granted)." : wellFull ? "Unclaimed Spring \u2014 preserved while Well is full (" + state.water + "/" + state.waterCap + "). Auto-refills + +2 cap when you need water." : "Docking here refills your Well to full and adds +2 max capacity.";
-    info.innerHTML = heading + `<div class="stock">${claimed ? "Spring Tapped" : "Fresh Spring \xB7 Unclaimed"}</div>
+    const springMsg = claimed ? "Already tapped (+2 Well cap granted)." : wellFull ? `Saved while Well is full (${state.water}/${state.waterCap}). Auto-refills when needed.` : "Refills Well to full + +2 max capacity.";
+    info.innerHTML = heading + `<div class="stock">${claimed ? "Spring Tapped" : "Fresh Spring \xB7 Full Well +2 cap"}</div>
       <p class="note">${esc(springMsg)}</p>
-      ${status ? `<p class="bill">${esc(status)}</p><button id="stopWork">Cancel order</button>` : quote ? `<button id="clear" ${canClear2 ? "" : "disabled"}>Clear passage \xB7 ${quote.seconds}s</button>` : ""}` + view;
+      ${status ? `<p class="bill">${esc(status)}</p><button id="stopWork">Cancel</button>${view}` : `<div class="row-actions">${view}${quote ? `<button id="clear" ${canClear2 ? "" : "disabled"}>Clear \xB7 ${quote.seconds}s</button>` : ""}</div>`}`;
     find("viewShore").onclick = look;
     if (find("stopWork")) find("stopWork").onclick = () => {
       work.stop(side);
@@ -177151,7 +177200,7 @@ function workingShore({ info, scene, side, cell, render, look }, heading, view) 
   const order = assignment || (status ? `<p class="bill">${esc(status)}</p><button id="stopWork">Cancel order</button>` : active ? '<p class="bill">Forager working this shore.</p><button id="stopWork">Stop harvest</button>' : `<button class="choose" id="harvest">${icon(spring2 ? "water" : "build")} ${spring2 ? last ? "Use last drink\u2026" : "Fill Well" : "Harvest"}</button>
       ${spring2 ? `<p class="note">${spring2.reserved ? "Auto-draw paused (saved)." : last ? "Last drink opens this route." : "Cook draws free water here."}</p><button id="holdWater">${spring2.reserved ? "Allow auto-draw" : "Save spring"}</button>` : ""}`);
   const canClear = typeof work.canClear === "function" ? work.canClear(side) : work.freeForagers() > 0;
-  info.innerHTML = heading + `<div class="stock">${esc(quote?.description || "Depleted")}</div>` + order + (!status && quote ? `<p class="note">Deplete or clear this shore to sail onto it.</p><button id="clear" ${canClear ? "" : "disabled"}>Clear passage \xB7 ${quote.seconds}s (no loot)</button>` : "") + view;
+  info.innerHTML = heading + `<div class="stock">${esc(quote?.description || "Depleted")}</div>` + order + (!status && quote ? `<div class="row-actions">${view}<button id="clear" ${canClear ? "" : "disabled"} title="Deplete or clear this shore to sail onto it.">Clear \xB7 ${quote.seconds}s</button></div>` : view);
   find("viewShore").onclick = look;
   for (const b of info.querySelectorAll("[data-job]")) b.onclick = () => {
     const res = sendJobOrder(api, b);
@@ -177186,7 +177235,7 @@ function renderCoastControls({ info, scene, side, cell, label, render, look, swa
   const find = (id) => info.querySelector("#" + id);
   const water3 = cell.terrain === "SPRING";
   const heading = "<small>" + { N: "NORTH", E: "EAST", S: "SOUTH", W: "WEST" }[side] + " SHORE</small><h2>" + label + "</h2>";
-  const view = '<button id="viewShore" class="line"><span>View ' + label.toLowerCase() + "</span></button>";
+  const view = '<button id="viewShore" class="line" aria-label="View ' + esc(label) + '"><span>View</span></button>';
   if (voyage && scene.harbourCommands) return workingShore({ info, scene, side, cell, render, look, swap, summary, threat }, heading, view);
   if (cell.market) {
     const { price, count, packs, error } = work.offer(side);
@@ -177329,7 +177378,7 @@ function watchStock(root) {
 }
 var watchStyle = `
 :host{--bar:60px;--pen:#142f40;--hand:"Segoe Print","Comic Sans MS","Source Sans 3",sans-serif}
-header{position:relative;z-index:3;margin:5px auto 0;max-width:min(97.5vw,93em);height:var(--bar);border:3px solid var(--pen);padding:0 5px;gap:0;
+header{position:relative;z-index:4;margin:5px auto 0;max-width:min(97.5vw,93em);height:var(--bar);border:3px solid var(--pen);padding:0 5px;gap:0;
  background:#173f4b;border-radius:22px 15px 18px 13px/15px 12px 19px 12px;box-shadow:inset 0 2px #386474,0 3px #102e3d,0 6px #12374641}
 header>button{padding:0 .48em;border-radius:9px;min-width:0;flex:none}
 header #town{margin-right:auto;font-size:1em;padding-inline:.52em;font-family:var(--hand)}
@@ -178385,14 +178434,16 @@ function inventory(data, bins, market2, priceOf) {
       const sell = price && !["food", "clean_water"].includes(key4);
       const tip = esc(label + " \xD7 " + slot.amount + (sell ? " \xB7 Sell 1 for $" + price : ""));
       const body = picture(key4) + "<b>" + slot.amount + "</b>" + (sell ? `<em class="tag">$${price}</em>` : "");
-      return sell ? `<button data-do="sale:${i + 1}-${j}" title="${tip}" aria-label="${tip}">${body}</button>` : `<span title="${tip}" aria-label="${tip}">${body}</span>`;
+      const foodRisk = ["rawFood", "crop"].includes(key4);
+      const action = foodRisk ? `sale:${i + 1}-${j}` : `quicksell:${i + 1}-${j}-${key4}`;
+      return sell ? `<button data-do="${action}" title="${tip}" aria-label="${tip}">${body}</button>` : `<span title="${tip}" aria-label="${tip}">${body}</span>`;
     });
     return `${bins.length > 1 ? `<h3>Warehouse ${i + 1}</h3>` : ""}<div class="crates">${items.join("")}</div>`;
   }).join("");
   return `<div class="holdline">${tally("box")} <span><b>${free}</b> / ${total} slots free</span> <strong>${tally("coin")}$${data.money}</strong></div>
  ${traffic}
  ${hold || '<p class="note">Build a Warehouse to hold cargo.</p>'}
- <p class="note">${market2 ? "Tap a green crate to sell 1 item." : "Dock at a Market to sell cargo."}</p>`;
+ <p class="note">${market2 ? "Tap any green crate to sell 1 instantly." : "Dock beside a Market to sell cargo."}</p>`;
 }
 var cards = {
   declared_as_luggage: ["Next sail", "Move 1 building free on arrival."],
@@ -178438,7 +178489,7 @@ var styles = commonCSS + `
 button,aside,header,nav,form{pointer-events:auto}button,summary{touch-action:manipulation}
 header,nav,.flex,.slip,.counter{display:flex;align-items:center}
 header,nav{background:linear-gradient(#14475a,#0c3241);color:var(--paper);box-shadow:0 3px #092e3d65;border:1px solid #092a38}
-header{height:var(--bar);gap:.23em;padding:0 .5em;border-bottom:3px solid #efc275}
+header{position:relative;z-index:4;height:var(--bar);gap:.23em;padding:0 .5em;border-bottom:3px solid #efc275}
 header>button{align-items:center;gap:.44em;padding:3px .68em;height:100%;min-width:44px;line-height:1.02}
 header svg,nav svg{color:var(--brass);width:1.46em;height:1.46em}
 header>button:hover,nav button:hover,nav [aria-pressed=true]{background:#247386}
@@ -178450,7 +178501,7 @@ header #town{font:740 1.07em Bitter,Georgia,serif;margin-right:auto;min-width:0}
 #clock svg{color:#ffdf80}header .low svg,header .low small{color:#ffb89a}
 #water svg{color:#80e2ed}#food svg{color:#f6d16f}
 #pause{border-left:1px solid #49707c}#speed{min-width:3.3em}
-#tray{position:absolute;display:grid;bottom:12px;left:50%;transform:translateX(-50%);justify-items:center;gap:10px;width:max-content;max-width:calc(100% - 20px)}
+#tray{position:absolute;z-index:4;display:grid;bottom:12px;left:50%;transform:translateX(-50%);justify-items:center;gap:10px;width:max-content;max-width:calc(100% - 20px)}
 nav{max-width:100%;border-radius:7px;border:2px solid #153540;outline:1px solid #ebc786;box-shadow:0 4px 0 #0c3241aa;overflow:hidden;pointer-events:auto}
 nav button{min-height:48px;font-weight:680;padding:.54em 1.5em;border-right:1px solid #436977}
 nav button:last-child{border:0}nav button:hover{color:white}
@@ -178537,45 +178588,65 @@ dialog p:empty{display:none}dialog p{margin:.3em 0}dialog .split{display:flex;ga
 .promises{display:flex;gap:6px;align-items:center;margin:.55em 0 .2em;padding-top:.5em;border-top:1px dashed #b18d56}
 .promises small{color:#5e4928;margin-right:auto}
 .promises button{min-height:36px;padding:4px 10px;border-radius:8px;border:1.5px solid #9c7946;font-size:.88em}
-.armory-banner{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#143d4c;color:#fff2cf;margin:4px 0 8px;border:2px solid #ebc786}
-.armory-banner small{display:block;color:#a7dbe0;font-size:.8em;text-transform:none;letter-spacing:0}
-.armory-presets,.armory-recruit{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
-.armory-presets button,.armory-recruit button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:7px 9px;border-radius:10px;border:2px solid #163c4a;background:#ffebae;color:#143644;text-align:left;margin:0}
+#drawerScrim{display:none;position:fixed;inset:0;background:#07233042;z-index:2;pointer-events:auto}
+@media(max-width:760px){#drawerScrim:not([hidden]){display:block}}
+aside{z-index:5}
+#coilQuick{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:calc(var(--nav) + 12px);display:flex;align-items:center;gap:4px;z-index:2;pointer-events:auto}
+#coilQuick.above-cue{bottom:calc(var(--nav) + 74px)}
+@media(max-width:760px){#coilQuick.above-cue{bottom:calc(var(--nav) + max(72px,calc(env(safe-area-inset-bottom) + 66px)))}}
+#coilQuick button{min-height:40px;padding:6px 11px;border-radius:18px;border:2px solid #67e6f5;background:#103a4beb;color:#e8feff;box-shadow:0 3px #08233088;font:820 13px/1 "Source Sans 3",sans-serif;white-space:nowrap}
+#coilQuick button.ready{background:linear-gradient(180deg,#186b7a,#104659);box-shadow:0 0 12px #67e6f588,0 3px #08233088;color:#fff9d6}
+#coilQuick button.side{min-width:36px;padding:6px 8px;background:#14485ceb;color:#9ef6ff}
+.armory-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0 6px;font-size:.88em}
+.armory-top .era-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:#143d4c;color:#ffe69b;font-weight:800}
+.armory-presets,.armory-recruit,.quick-row,.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:5px 0 7px}
+.armory-presets button,.armory-recruit button,.quick-row button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:6px 9px;border-radius:10px;border:2px solid #163c4a;background:#ffebae;color:#143644;text-align:left;margin:0}
+.quick-row button{flex-direction:row;align-items:center;justify-content:center;gap:5px;min-height:40px;font:780 .88em/1 "Source Sans 3",sans-serif}
 .armory-presets button.active{background:#18645d;color:#fff2cf;border-color:#0f3a3c}
 .armory-presets button.active small{color:#c7efe6}
-.armory-presets button small,.armory-recruit button small{font-size:.78em;color:#456066;font-weight:650;text-transform:none;letter-spacing:0}
+.armory-presets button small,.armory-recruit button small{font-size:.76em;color:#456066;font-weight:650;text-transform:none;letter-spacing:0}
 .armory-recruit button.go{background:#ffd567}
-.co-card{padding:8px 10px;margin:7px 0;border-radius:11px;background:#f8e2b2;border:2px solid #b88b4c}
-.co-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
-.co-head b{font:820 1em Bitter,Georgia,serif}
-.co-badge{font:800 .76em/1 "Source Sans 3",sans-serif;padding:3px 7px;border-radius:99px;background:#164a57;color:#ffe69b}
+.stat-card{padding:7px 9px;border-radius:9px;background:#f7e2b3;border:1.5px solid #c39a56;display:flex;flex-direction:column;gap:2px}
+.stat-card small{font-size:.73em;color:#624822;letter-spacing:.04em}
+.stat-card b{font:840 1.15em/1.1 Bitter,Georgia,serif;color:#143847}
+.co-card{padding:7px 9px;margin:6px 0;border-radius:10px;background:#f8e2b2;border:2px solid #b88b4c}
+.co-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px}
+.co-head b{font:820 .98em Bitter,Georgia,serif}
+.co-badge{font:800 .74em/1 "Source Sans 3",sans-serif;padding:3px 7px;border-radius:99px;background:#164a57;color:#ffe69b}
 .co-badge.vet{background:#8b4a16;color:#fff3cf}
-.co-traits{font-size:.82em;color:#3d5c62;margin:0 0 6px}
+.co-badge.warn{background:#a73822;color:#fff2cf}
 .doc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.doc-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:5px 4px;border-radius:9px;border:2px solid #967241;background:#fff4d2;color:#143644;font:800 .88em/1.05 "Source Sans 3",sans-serif;margin:0}
+.doc-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;padding:5px 3px;border-radius:9px;border:2px solid #967241;background:#fff4d2;color:#143644;font:800 .86em/1.05 "Source Sans 3",sans-serif;margin:0}
 .doc-btn.active{background:#145666;color:#fff2cf;border-color:#0e2e3a;box-shadow:inset 0 -3px #f2be52}
-.doc-btn small{font-size:.74em;font-weight:700;opacity:.85;text-transform:none;letter-spacing:0}
-.doc-btn:disabled{opacity:.48}
-.trophy-box{padding:8px 10px;margin:8px 0 4px;border-radius:11px;background:#123947;color:#fff2cf;border:2px solid #67e6f5}
-.trophy-box small{color:#a8e5ed;font-size:.82em;display:block;margin:2px 0 6px;text-transform:none;letter-spacing:0}
-.flank-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}
-.flank-row button{min-height:38px;padding:4px;border-radius:7px;background:#1e5669;color:#fff2cf;border:1.5px solid #67e6f5;font-weight:800}
+.doc-btn small{font-size:.71em;font-weight:700;opacity:.85;text-transform:none;letter-spacing:0}
+.doc-btn:disabled{opacity:.44}
+.upgrade-bar{padding:7px 9px;margin:6px 0;border-radius:10px;background:#f5dc9e;border:2px solid #b68438;display:flex;flex-direction:column;gap:5px}
+.upgrade-bar .co-head{margin-bottom:0}
+.trophy-box{padding:7px 9px;margin:6px 0;border-radius:10px;background:#123947;color:#fff2cf;border:2px solid #67e6f5}
+.trophy-box small{color:#a8e5ed;font-size:.8em;display:block;margin:2px 0 5px;text-transform:none;letter-spacing:0}
+.trophy-teaser{padding:6px 9px;margin:6px 0 2px;border-radius:9px;background:#123947d8;color:#c3edf2;font-size:.82em;border:1.5px solid #4ba5b5}
+.flank-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:5px 0}
+.flank-row button{min-height:36px;padding:4px;border-radius:7px;background:#1e5669;color:#fff2cf;border:1.5px solid #67e6f5;font-weight:800}
 .flank-row button.active{background:#67e6f5;color:#0e2f3d}
+.slip.dim{opacity:.62}
+.slip.dim strong{color:#9a2f1d}
 nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 8px}
 @media(max-height:510px){#tray{bottom:5px}:host{--nav:3.6em}aside{bottom:calc(var(--nav) + 4px);max-height:calc(100% - var(--bar) - var(--nav) - 13px)}#unit{display:none}}
 `;
 var wellSummary = (d) => Number(d.rulesVersion || 0) >= 10 ? d.water + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (d.nearestUnclaimedSpringCrossings === 0 ? " \xB7 Spring beside town" : d.nearestUnclaimedSpringCrossings != null ? " \xB7 next Spring " + d.nearestUnclaimedSpringCrossings + " away" : " \xB7 route-driven Well") : d.water + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (d.warmBoiler?.active ? " \xB7 " + d.warmBoiler.drinks + " boiling" : d.inFlightWater ? " \xB7 Cook " + (d.wellStatus?.activeJobKind === "spring_hose" ? "fetching " : "boiling ") + d.inFlightWater : d.inFlightMeals ? " \xB7 Cook baking meals" : !d.crewAssignment?.buckets.stoke ? " \xB7 No Cook" : Object.values(d.springStatus || {}).some((v) => !v.reserved && v.remaining) ? " \xB7 Spring in reach" : " \xB7 Cook boils as needed");
 var sides = { N: "North", E: "East", S: "South", W: "West" };
+var sideOrder = ["N", "E", "S", "W"];
 var names = { farmer: "Farmer", fireman: "Cook", builder: "Builder", forager: "Forager", blademaster: "Blademaster", gunslinger: "Gunslinger", brawler: "Brawler" };
+var buildShortDesc = { house: "+2 beds & raid shelter", storage: "Holds 8 cargo stacks", woodWall: "Quick timber barrier", stoneWall: "Heavy stone wall", turret: "Auto-fires arrows", catapult: "Splash boulder defense", clayOven: "Boils water & cooks" };
 var alive = () => (Teams.teamLists?.[1]?.playerList || []).filter((u) => u.active && u.health > 0);
 var role = (u) => Object.keys(names).find((k) => u["is" + k[0].toUpperCase() + k.slice(1)] || u.type?.name?.toLowerCase() === k) || "farmer";
 var portrait = (u) => u.health <= u.maxHealth / 2 ? cast[role(u)].hurt : cast[role(u)].bust;
-var strip = (id, title, sub = "", sym = "", tail = "", img = "") => `<button class="slip" data-do="${id}">${img ? `<img src="${img}" alt="">` : sym ? icon(sym) : ""}<span><b>${esc(title)}</b><em>${esc(sub)}</em></span><strong>${esc(tail)}</strong></button>`;
+var strip = (id, title, sub = "", sym = "", tail = "", img = "", cls = "") => `<button class="slip${cls ? " " + cls : ""}" data-do="${id}">${img ? `<img src="${img}" alt="">` : sym ? icon(sym) : ""}<span><b>${esc(title)}</b><em>${esc(sub)}</em></span><strong>${esc(tail)}</strong></button>`;
 var stat = (title, n, k) => `<div class="flex stat"><span>${k ? icon(k) : ""}${esc(title)}</span><b>${esc(n)}</b></div>`;
 var button = (id, label, k = "", c = "") => `<button data-do="${id}" class="${c}">${k ? icon(k) : ""}${esc(label)}</button>`;
 var fmt = (price) => Object.entries(price || {}).filter(([, v]) => v > 0).map(([k, v]) => k === "money" ? "$" + v : v + " " + k).join(" \xB7 ") || "Free";
 var fighterRoles = { brawler: "Tough melee frontline", blademaster: "Fast heavy-hit swordsman", gunslinger: "Long-range rifle support" };
-var bill = (f) => !f ? "" : `<div class="stripe ${f.foodShortfall || f.waterShortfall ? "alert" : ""}">Next dawn (${f.owed} crew): ${esc(f.foodShortfall || f.waterShortfall ? [f.foodShortfall && "Short " + f.foodShortfall + " food", f.waterShortfall && "Short " + f.waterShortfall + " water"].filter(Boolean).join(" \xB7 ") : f.statusLabel)}</div>`;
+var bill = (f) => !f ? "" : `<div class="stripe ${f.foodShortfall || f.waterShortfall ? "alert" : ""}">${f.foodShortfall || f.waterShortfall ? "\u26A0 Dawn (" + f.owed + "): " + esc([f.foodShortfall && "short " + f.foodShortfall + " food", f.waterShortfall && "short " + f.waterShortfall + " water"].filter(Boolean).join(" \xB7 ")) : "\u2713 Dawn safe (" + f.owed + " crew \xB7 +10 HP)"}</div>`;
 var sideActions = (action) => '<div id="actions">' + Object.keys(sides).map((k) => button(action + ":" + k, sides[k], "", "dark")).join("") + "</div>";
 function createHarbourHUD(s, saves, open, overview) {
   const host = document.createElement("harbour-hud");
@@ -178595,12 +178666,16 @@ function createHarbourHUD(s, saves, open, overview) {
    <button id="zoomToggle" data-do="zoom:toggle" aria-label="Switch zoom mode">Close view</button>
    <button id="recenterBtn" data-do="zoom:home" aria-label="Center on town" hidden>\u2316 Center</button>
  </div>
+ <div id="coilQuick" aria-label="Storm Coil quick strike" hidden>
+   <button id="coilFireBtn" data-do="coil:fire">\u26A1 Storm Coil</button>
+   <button id="coilSideBtn" class="side" data-do="coilside:next" title="Aim flank">N</button>
+ </div>
  <div id="miniWrap" aria-label="Nearby regions radar" hidden>
    <canvas id="miniMap" width="108" height="108"></canvas>
    <button id="miniHide" data-do="mini:toggle" aria-label="Hide minimap" title="Hide minimap">\u2212</button>
  </div>
  <button id="miniShow" data-do="mini:toggle" aria-label="Show minimap" hidden>Radar</button>
- <div id="cue" class="flex paper" hidden></div><button data-do="defend" id="edge" hidden></button><aside class="paper" hidden></aside>`;
+ <div id="cue" class="flex paper" hidden></div><button data-do="defend" id="edge" hidden></button><div id="drawerScrim" data-do="scrim" hidden></div><aside class="paper" hidden></aside>`;
   const q = (sel) => root.querySelector(sel), tray = q("nav"), panel = q("aside"), cue = q("#cue"), edge3 = q("#edge"), unit = q("#unit");
   const updateStock = watchStock(root), night = q("#sail-night"), instruction = q("#instruction");
   const hide = () => host.hidden = true;
@@ -178752,13 +178827,30 @@ function createHarbourHUD(s, saves, open, overview) {
       miniCtx.strokeRect(vx, vy, viewW / t * tilePx, viewH / t * tilePx);
     }
   }
-  let page = "", selected = null, noticeTimer, next = 0, data, raid, layoutMode = null;
+  let page = "", selected = null, noticeTimer, next = 0, data, raid, layoutMode = null, pressingPanel = false;
+  panel.addEventListener("pointerdown", () => {
+    pressingPanel = true;
+  });
+  const releasePress = () => {
+    pressingPanel = false;
+  };
+  addEventListener("pointerup", releasePress, true);
+  addEventListener("pointercancel", releasePress, true);
   const api = () => s.harbourCommands;
+  const syncBottomLift = () => {
+    const lift = !cue.hidden && !cue.classList.contains("danger") || !q("#notice").hidden;
+    q("#mobileCam").classList.toggle("above-cue", lift);
+    q("#coilQuick").classList.toggle("above-cue", lift);
+  };
   const notice = (t) => {
     q("#notice").textContent = t;
     q("#notice").hidden = false;
+    syncBottomLift();
     clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => q("#notice").hidden = true, 2600);
+    noticeTimer = setTimeout(() => {
+      q("#notice").hidden = true;
+      syncBottomLift();
+    }, 2600);
   };
   const text = (selector, value) => {
     let n = q(selector);
@@ -178774,9 +178866,10 @@ function createHarbourHUD(s, saves, open, overview) {
     page = p;
     next = 0;
     panel.hidden = !p;
+    q("#drawerScrim").hidden = !p;
     if (p) {
       snapshot();
-      render();
+      render(true);
       panel.scrollTop = 0;
     }
   }
@@ -178808,8 +178901,9 @@ function createHarbourHUD(s, saves, open, overview) {
     issue(result, status);
     return true;
   }
-  function render() {
+  function render(force = false) {
     if (!page || !data) return;
+    if (pressingPanel && !force) return;
     const c = api(), f = data.nextDawnForecast, b = s.overworldBoard;
     const [mode, k] = page.split(":"), crew = data.crewAssignment, isV10 = Number(data.rulesVersion || 0) >= 10;
     const job = (id) => jobControls(c, crew, id);
@@ -178828,58 +178922,51 @@ function createHarbourHUD(s, saves, open, overview) {
       const house = s.uiScene.buildTab.catalogue(false).find((o) => o.key === "house");
       body = stat("Crew", data.crew + " / " + data.crewCap, "crew") + '<p class="note">+2 crew beds &amp; raid shelter.</p>' + button("place:house", "Build house \xB7 " + fmt(house?.price), "house", "go") + strip("crew", "Manage crew", "Reassign jobs or recruit", "crew");
     } else if (mode === "hire" && isV10 && data.armory) {
-      const arm = data.armory, freeBeds = Math.max(0, data.crewCap - data.crew);
+      const arm = data.armory, freeBeds = Math.max(0, data.crewCap - data.crew), port = arm.trophySockets?.port;
       title = "Armory \xB7 Lv. " + arm.armoryLevel;
-      body += `<div class="armory-banner"><span><b>${esc(arm.eraLabel)}</b><small>${arm.livingSoldiers} / ${arm.maxSoldiers} Soldiers \xB7 Crates: G\xD7${arm.ownedCrates.guard} R\xD7${arm.ownedCrates.raid} F\xD7${arm.ownedCrates.fire}</small></span>${arm.inCombat ? '<span class="co-badge">In combat</span>' : ""}</div>`;
+      body += `<div class="armory-top"><span class="era-pill">${esc(arm.eraLabel)} \xB7 ${arm.livingSoldiers}/${arm.maxSoldiers} Soldiers</span>${arm.inCombat ? '<span class="co-badge warn">In combat</span>' : ""}</div>`;
+      if (port && (port.commissioned || port.blueprintId === "storm_coil")) {
+        body += port.commissioned ? `<div class="trophy-box"><div class="co-head"><b>\u26A1 Storm Coil</b><span class="co-badge">${port.ready ? "Ready \xB7 " + sides[port.targetSide] : Math.ceil(port.cooldownRemainingSec) + "s"}</span></div>
+             <div class="flank-row">${sideOrder.map((sd) => `<button class="${port.targetSide === sd ? "active" : ""}" data-do="coilside:${sd}">${sd}</button>`).join("")}</div>
+             ${port.ready ? button("coil:fire", "\u26A1 Fire Down " + sides[port.targetSide], "", "go") : ""}</div>` : `<div class="trophy-box"><b>\u26A1 Storm Coil Ready to Mount</b><small>Chain lightning every 12s down chosen flank.</small>
+             ${port.commissionStatus?.ok ? button("coil:commission", "Mount Coil \xB7 6w \xB7 4s \xB7 $100", "", "go") : `<p class="note" style="color:#ffd8a8">${esc(port.commissionStatus?.reason || "Gather materials")}</p>`}</div>`;
+      }
       if (freeBeds <= 0) body += strip("house", "Housing full (" + data.crew + "/" + data.crewCap + ")", "Build a house (+2 beds)", "house");
       body += `<div class="armory-recruit">
        <button data-do="villager" ${freeBeds <= 0 ? "disabled" : ""}><b>+ Villager \xB7 $${arm.prices.villager}</b><small>Farm \xB7 Build \xB7 Forage</small></button>
-       <button class="go" data-do="soldier" ${freeBeds <= 0 || arm.livingSoldiers >= arm.maxSoldiers ? "disabled" : ""}><b>+ Soldier \xB7 $${arm.prices.soldier}</b><small>${arm.prices.soldierReplacementActive ? "Replacement rate (" + arm.prices.nextRecruitCompany.toUpperCase() + ")" : "Joins " + (arm.prices.nextRecruitCompany === "co1" ? "Co. 1" : "Co. 2")}</small></button>
+       <button class="go" data-do="soldier" ${freeBeds <= 0 || arm.livingSoldiers >= arm.maxSoldiers ? "disabled" : ""}><b>+ Soldier \xB7 $${arm.prices.soldier}</b><small>${arm.prices.soldierReplacementActive ? "Replacement rate" : "Joins " + (arm.prices.nextRecruitCompany === "co1" ? "Co. 1" : "Co. 2")}</small></button>
      </div>`;
+      const presetSub = { hold: "Guard + " + (arm.ownedCrates.fire ? "Fire" : "Raid"), assault: "Raid + " + (arm.ownedCrates.fire ? "Fire" : "Guard") };
       body += `<div class="armory-presets">${["hold", "assault"].map((pid) => {
         const pr = arm.presets[pid];
-        return `<button class="${arm.activePreset === pid ? "active" : ""}" data-do="cpreset:${pid}" ${arm.inCombat ? "disabled" : ""}><b>${esc(pr.label)}</b><small>${esc(arm.inCombat ? "Locked in combat" : pr.summary)}</small></button>`;
+        return `<button class="${arm.activePreset === pid ? "active" : ""}" data-do="cpreset:${pid}" ${arm.inCombat ? "disabled" : ""}><b>${pid === "hold" ? "\u{1F6E1} " : "\u2694 "}${esc(pr.label)}</b><small>${esc(arm.inCombat ? "Locked in fight" : presetSub[pid])}</small></button>`;
       }).join("")}</div>`;
+      const docInfo = { guard: ["\u{1F6E1} Guard", "Tank \xB7 Shock"], raid: ["\u2694 Raid", "Flank \xB7 Break"], fire: ["\u{1F3AF} Fire", "Range \xB7 Pierce"] };
       for (const co of arm.companies) {
         const members = arm.memberCounts[co.id] || 0;
-        const vet = co.veteranTier > 0 ? '<span class="co-badge vet">\u2605 Veteran +15%</span>' : `<span class="co-badge">XP ${co.veteranXp}/5</span>`;
-        body += `<div class="co-card"><div class="co-head"><b>${esc(co.label)} (${members})</b>${vet}</div>
-         <p class="co-traits">${esc(co.roleTag)}${co.replacementCredits > 0 ? " \xB7 $95 replacement ready" : ""}</p>
+        const vet = co.veteranTier > 0 ? '<span class="co-badge vet">\u2605 Vet +15%</span>' : co.veteranXp > 0 ? `<span class="co-badge">XP ${co.veteranXp}/5</span>` : "";
+        body += `<div class="co-card"><div class="co-head"><b>${esc(co.label)} \xB7 ${members}</b>${vet}</div>
          <div class="doc-row">${["guard", "raid", "fire"].map((doc) => {
           const owned = arm.ownedCrates[doc] || 0, active = co.doctrine === doc;
-          const lbl = { guard: "Guard", raid: "Raid", fire: "Fire" }[doc];
-          const sub = owned === 0 ? "Find/Buy" : "\xD7" + owned;
+          const [lbl, tag] = docInfo[doc];
+          const sub = owned === 0 ? "Find/Market" : (owned > 1 ? "\xD7" + owned + " \xB7 " : "") + tag;
           return `<button class="doc-btn${active ? " active" : ""}" data-do="doc:${co.id}:${doc}" ${arm.inCombat || owned === 0 ? "disabled" : ""}><span>${lbl}</span><small>${sub}</small></button>`;
         }).join("")}</div></div>`;
       }
       if (arm.armoryLevel < 2) {
         const up = arm.upgradeStatus;
-        body += `<div class="co-card"><div class="co-head"><b>Upgrade: Harbour Town</b><span class="co-badge">Lv. 2</span></div>
-         <p class="co-traits">Raises cap to 6 Soldiers, unlocks 2nd crate crafting &amp; stone harbour trim.</p>
-         ${up.ok ? button("armory:upgrade", "Charter Harbour Town \xB7 6 wood \xB7 4 stone \xB7 $120", "house", "go") : `<p class="note">${esc(up.reason)}</p>`}</div>`;
+        body += `<div class="upgrade-bar"><div class="co-head"><b>Harbour Town \xB7 Lv. 2</b><span class="co-badge">6 Soldiers</span></div>
+         ${up.ok ? button("armory:upgrade", "\u2605 Upgrade \xB7 6w \xB7 4s \xB7 $120", "house", "go") : `<p class="note">${esc(up.reason)}</p>`}</div>`;
       } else if (!arm.duplicateCrafted) {
-        body += `<div class="co-card"><div class="co-head"><b>Craft 2nd Core Crate</b><span class="co-badge">Max 1</span></div>
-         <p class="co-traits">$160 \xB7 6 wood \xB7 2 stone \xB7 Run both Companies in one doctrine.</p>
+        body += `<div class="upgrade-bar"><div class="co-head"><b>Craft 2nd Crate</b><span class="co-badge">$160 \xB7 6w \xB7 2s</span></div>
          <div class="doc-row">${["guard", "raid", "fire"].map((doc) => {
           const owned = arm.ownedCrates[doc] || 0;
-          const lbl = { guard: "2nd Guard", raid: "2nd Raid", fire: "2nd Fire" }[doc];
-          return `<button class="doc-btn" data-do="craftcrate:${doc}" ${owned < 1 || owned >= 2 ? "disabled" : ""}><span>${lbl}</span><small>${owned < 1 ? "Locked" : "Craft"}</small></button>`;
+          return `<button class="doc-btn" data-do="craftcrate:${doc}" ${owned < 1 || owned >= 2 ? "disabled" : ""}><span>2nd ${doc[0].toUpperCase() + doc.slice(1)}</span><small>${owned < 1 ? "Locked" : "Craft"}</small></button>`;
         }).join("")}</div></div>`;
       }
-      const port = arm.trophySockets?.port;
-      if (port) {
-        if (port.commissioned) {
-          body += `<div class="trophy-box"><b>\u26A1 Storm Coil (Port Socket)</b><small>${port.ready ? "Charged \xB7 Auto-fires down " + sides[port.targetSide] + " flank" : "Recharging \xB7 " + Math.ceil(port.cooldownRemainingSec) + "s"}</small>
-           <div class="flank-row">${["N", "E", "S", "W"].map((sd) => `<button class="${port.targetSide === sd ? "active" : ""}" data-do="coilside:${sd}">${sd}</button>`).join("")}</div>
-           ${port.ready ? button("coil:fire", "\u26A1 Discharge Now (" + sides[port.targetSide] + ")", "", "go") : ""}</div>`;
-        } else if (port.blueprintId === "storm_coil") {
-          body += `<div class="trophy-box"><b>\u26A1 Storm Coil Blueprint</b><small>Bolt onto Town Tower (Port): 42 Blast+Shock chain every 12s.</small>
-           ${port.commissionStatus?.ok ? button("coil:commission", "Commission \xB7 6 wood \xB7 4 stone \xB7 $100", "", "go") : `<p class="note" style="color:#ffd8a8">${esc(port.commissionStatus?.reason || "Gather materials")}</p>`}</div>`;
-        } else {
-          body += `<div class="trophy-box" style="opacity:.82"><b>Port Socket \xB7 Empty</b><small>Defeat The Shocker (Storm Spire) to salvage the Storm Coil.</small></div>`;
-        }
+      if (port && !port.commissioned && port.blueprintId !== "storm_coil") {
+        body += `<div class="trophy-teaser">\u26A1 <b>Storm Coil</b> \xB7 Beat The Shocker to mount chain lightning on your Tower.</div>`;
       }
-      body += bill(c.forecastAction({ crewDelta: 1 }));
     } else if (mode === "build" || mode === "hire") {
       const recruit = mode === "hire";
       title = recruit ? "Recruit" : "Build";
@@ -178888,32 +178975,45 @@ function createHarbourHUD(s, saves, open, overview) {
         if (freeBeds <= 0) body += strip("house", "Housing full (" + data.crew + "/" + data.crewCap + ")", "Build a house (+2 beds)", "house");
         else body += stat("Free beds", freeBeds + " / " + data.crewCap, "crew");
         body += strip("villager", "Villager", "Flexible worker & militia", "crew", "$" + data.villagerRecruitCost, cast.forager.bust);
+      } else {
+        body += `<div class="quick-row"><button data-do="beds">${icon("seed")}Farm Beds (${data.seeds})</button>` + (data.canRearrangeStarter?.allowed ? `<button data-do="layout">${icon("house")}Move Town</button>` : `<button data-do="cash">${icon("coin")}Storage</button>`) + `</div>`;
       }
-      body += s.uiScene.buildTab.catalogue(recruit).filter((d) => !recruit || ["blademaster", "brawler", "gunslinger"].includes(d.key)).map((d) => strip((recruit ? "buy:" : "place:") + d.key, names[d.key] || d.name, recruit ? fighterRoles[d.key] || d.desc : d.desc, d.isWall ? "shield" : d.key === "house" ? "house" : "build", fmt(d.price), cast[d.key]?.bust)).join("");
+      body += s.uiScene.buildTab.catalogue(recruit).filter((d) => !recruit || ["blademaster", "brawler", "gunslinger"].includes(d.key)).map((d) => strip(
+        (recruit ? "buy:" : "place:") + d.key,
+        names[d.key] || d.name,
+        recruit ? fighterRoles[d.key] || d.desc : buildShortDesc[d.key] || d.desc,
+        d.isWall ? "shield" : d.key === "house" ? "house" : "build",
+        fmt(d.price),
+        cast[d.key]?.bust,
+        !recruit && d.affordable === false ? "dim" : ""
+      )).join("");
       if (recruit) body += bill(c.forecastAction({ crewDelta: 1 }));
-      if (!recruit) {
-        body += strip("beds", "Paint farm beds", data.seeds + " seeds ready", "seed");
-        if (data.canRearrangeStarter?.allowed) body += strip("layout", "Rearrange town", "Free before first sail or dusk", "house");
-      }
     } else if (mode === "crew") {
+      const freeBeds = Math.max(0, data.crewCap - data.crew);
+      const vCost = isV10 ? data.armory?.prices?.villager ?? data.villagerRecruitCost : data.villagerRecruitCost;
       title = "Crew \xB7 " + data.crew + " / " + data.crewCap;
-      body = crewCounts(crew) + civilianPresetChips(crew) + tasks("all");
+      body = `<div class="crew-top">${crewCounts(crew)}${freeBeds > 0 ? `<button class="crew-hire" data-do="villager">+ Villager \xB7 $${vCost}</button>` : `<button class="crew-hire full" data-do="house">Full \xB7 +House</button>`}</div>`;
+      body += civilianPresetChips(crew) + tasks("all");
       if (crew && !isV10) body += '<div class="promises"><small>Protect dawn</small>' + ["water", "food"].map((k2) => button("promise:cover_" + k2, (k2 === "water" ? "Water" : "Food") + (crew.pinnedPromises["cover_" + k2] ? " \u2713" : ""), k2, crew.pinnedPromises["cover_" + k2] ? "dark" : "")).join("") + "</div>";
-      if (crew && isV10) body += '<div class="promises"><small>Protect dawn</small>' + button("promise:cover_food", "Food" + (crew.pinnedPromises.cover_food ? " \u2713" : ""), "food", crew.pinnedPromises.cover_food ? "dark" : "") + "</div>";
-      body += "<h3>Roster</h3>" + alive().map((u) => {
+      const units = alive();
+      body += `<details class="roster-fold"><summary>Roster (${units.length})</summary>` + units.map((u) => {
         const m = s.getUnitIntent(u);
         const detail2 = m.blocker || (m.intent && m.intent !== "Standing by" ? m.intent : "");
         return strip("pick:" + u.id, u.name || names[role(u)], detail2 ? currentRole(u) + " \xB7 " + detail2 : currentRole(u), "", Math.ceil(u.health) + " HP", portrait(u));
-      }).join("");
+      }).join("") + "</details>";
     } else if (mode === "food" || mode === "water") {
       const w = mode === "water", pref = s.survivalSystem.preferences;
-      title = w ? "Well" : "Pantry & seeds";
+      title = w ? "Well" : "Pantry";
       if (isV10) {
         const spDist = data.nearestUnclaimedSpringCrossings;
-        const spText = spDist === 0 ? "Docked beside unclaimed Spring" : spDist != null ? spDist + " crossing" + (spDist === 1 ? "" : "s") + " away" : "All tapped (Market Cask $45)";
-        body = (w ? stat("Drinks", data.water + " / " + data.waterCap, "water") + `<div class="meter"><i style="width:${Math.min(100, data.water / data.waterCap * 100)}%"></i></div>` + stat("Next Spring", spText, "sail") + `<p class="note">Auto-refills full + +2 max cap once per Spring visited (stays unclaimed if full). Farm watering is free.</p>` : stat("Ready meals", data.localMeals, "food") + stat("Seeds", data.seeds, "seed") + `<p class="note">Farms stock Pantry directly (+1 meal/harvest \xB7 1 seed per 2 harvests). No oven needed.</p>`) + bill(f);
+        const spText = spDist === 0 ? "Right beside town" : spDist != null ? spDist + " sail" + (spDist === 1 ? "" : "s") + " away" : "Market Cask ($45)";
+        const dawnsLeft = data.crew ? Math.floor((w ? data.water : data.localMeals) / data.crew) : 0;
+        body = (w ? `<div class="stat-grid"><div class="stat-card"><small>Water</small><b>${data.water} / ${data.waterCap}</b></div><div class="stat-card"><small>Next Spring</small><b>${esc(spText)}</b></div></div>
+            <div class="meter"><i style="width:${Math.min(100, data.water / data.waterCap * 100)}%"></i></div>
+            <p class="note">Dock by any Spring for a full refill + +2 cap (${dawnsLeft} dawn${dawnsLeft === 1 ? "" : "s"} stored).</p>` : `<div class="stat-grid"><div class="stat-card"><small>Meals</small><b>${data.localMeals} (${dawnsLeft}d)</b></div><div class="stat-card"><small>Seeds</small><b>${data.seeds}</b></div></div>
+            <p class="note">Farms stock meals directly (+1 meal \xB7 1 seed per 2 harvests).</p>`) + bill(f);
         if (w) body += button("well", "Center on Well", "water", "go");
-        else body += job("town:farm") + strip("beds", "Paint farm beds", data.farmBeds.length + " beds planted", "seed");
+        else body += job("town:farm") + button("beds", "Paint Farm Beds (" + data.farmBeds.length + " planted)", "seed", "go");
       } else {
         body = (w ? stat("Drinks", data.water + " / " + data.waterCap, "water") + `<div class="meter"><i style="width:${Math.min(100, data.water / data.waterCap * 100)}%"></i></div>` + (data.inFlightWater ? stat("On way", "+" + data.inFlightWater) : "") + (data.reservedWood ? stat("Wood held", data.reservedWood, "wood") : "") + `<p class="note">Cook draws springs free or boils 4 drinks/log. Farm water is free.</p>` : stat("Ready meals", data.localMeals, "food") + stat("Raw grain", data.rawGrain) + (data.inFlightMeals ? stat("On way", "+" + data.inFlightMeals) : "") + stat("Seeds", data.seeds, "seed") + `<p class="note">2 grain + 1 wood \u2192 4 meals \xB7 1 seed per 2 harvests.</p>`) + bill(f);
         if (w && data.warmBoiler?.active) body += `<div class="stripe">${data.water} stored \xB7 +${data.warmBoiler.drinks} boiling<div class="meter"><i style="width:${Math.round(data.warmBoiler.progress * 100)}%"></i></div></div>`;
@@ -178927,45 +179027,49 @@ function createHarbourHUD(s, saves, open, overview) {
     } else if (mode === "sale") {
       const [i, j] = k.split("-"), slot = Teams.teamLists[1].storageList[i - 1]?.storageItems[j];
       if (!slot?.item) return change("cash");
-      title = "Sell one " + (slot.item.label || slot.item.name);
+      title = "Sell 1 " + (slot.item.label || slot.item.name);
       body = bill(c.forecastAction({ foodDelta: ["rawFood", "crop"].includes(slot.item.name) ? -1 : 0 })) + button("sell:" + k + "-" + slot.item.name, "Sell for $" + StorageManager.getStorageSellPrice(slot.item), "coin", "go") + button("cash", "Back");
     } else if (mode === "defend" || mode === "clock") {
-      title = "Tonight \xB7 " + raid.totalEnemies + " attackers";
-      body = button("bell", crew?.militiaActive ? "Stand down" : "Militia Bell", "bell", "go") + `<p>${raid.freeFirstNight ? "Your first night is quiet." : esc(raid.previewLines.join(" \xB7 "))}</p><h3>Rally defenders</h3><p>Guard one edge with selected fighters or all ready defenders.</p>` + sideActions("rally");
-      for (const [side, n] of Object.entries(b.getCardinalNeighbors())) if (n?.fort && !n.fort.defeated) body += strip("shore:" + side, sides[side] + " \xB7 " + (n.terrain === "CITADEL" ? "Citadel" : "Fort"), "Inspect siege options", "blade");
-      if (data.freeNightRepairsRemaining) body += strip("repair", "Night repair", "Restore a damaged structure", "build");
+      title = raid.totalEnemies ? "Tonight \xB7 " + raid.totalEnemies + " raiders" : "Tonight \xB7 Quiet";
+      body = button("bell", crew?.militiaActive ? "Stand down" : "Militia Bell", "bell", "go") + `<p class="note">${raid.freeFirstNight ? "First night is quiet." : esc(raid.previewLines.join(" \xB7 "))}</p><h3>Rally edge</h3>` + sideActions("rally");
+      for (const [side, n] of Object.entries(b.getCardinalNeighbors())) if (n?.fort && !n.fort.defeated) body += strip("shore:" + side, sides[side] + " \xB7 " + (n.terrain === "CITADEL" ? "Citadel" : "Fort"), "Inspect & attack", "blade");
+      if (data.freeNightRepairsRemaining) body += strip("repair", "Free night repair", "Fix a damaged building", "build");
     } else if (mode === "bylaws") {
       title = "Cards";
-      body = data.pendingBylawChoices?.length ? "<h3>Choose one to keep</h3>" : "";
+      body = data.pendingBylawChoices?.length ? "<h3>Pick 1 card</h3>" : "";
       for (const [group, cmd] of [[data.pendingBylawChoices, "choose"], [data.heldBylaws, "use"]]) {
-        if (cmd === "use" && group?.length) body += "<h3>In your hand</h3>";
+        if (cmd === "use" && group?.length) body += "<h3>In hand</h3>";
         for (const card of group || []) body += cardButton(card, cmd);
       }
       if (data.reservedMarket) {
-        body += "<h3>Rain Check</h3><p>One order from the market at " + esc(data.reservedMarket) + ".</p>" + button("redeem:seeds", "3 seeds \xB7 $20", "seed", "go") + bill(c.forecastAction({ foodDelta: -6 })) + button("redeem:export", "Export 6 " + (isV10 ? "meals" : "grain") + " \xB7 $120", "coin", "dark");
+        body += "<h3>Rain Check</h3>" + button("redeem:seeds", "3 seeds \xB7 $20", "seed", "go") + bill(c.forecastAction({ foodDelta: -6 })) + button("redeem:export", "Export 6 " + (isV10 ? "meals" : "grain") + " \xB7 $120", "coin", "dark");
       }
-      if (data.luggageInTransit) body += "<p>Your next move includes one free building rearrangement on arrival.</p>";
+      if (data.luggageInTransit) body += '<p class="note">Next sail unlocks 1 free building move.</p>';
       if (data.activeDayEffects.luggagePackReady) body += button("layout", "Unpack a building", "house", "go");
-      if (data.activeDayEffects.doubleShiftReady) body += "<p>One extra batch is reserved at the boiler.</p>";
-      if (!body) body = "<p>Earn a choice by reaching a new milestone.</p>";
+      if (data.activeDayEffects.doubleShiftReady) body += '<p class="note">Extra boiler batch ready.</p>';
+      if (!body) body = '<p class="note">Complete deeds or find crates to earn cards.</p>';
     } else if (mode === "flank") {
       title = k === "overnight_parking" ? "Overnight Parking" : "Salvage Rights";
-      body = "<p>" + (k === "overnight_parking" ? "Stay here until dawn for up to three temporary walls." : "Use a free repair to place one temporary wall.") + "</p><p>Choose the shore to protect.</p>" + Object.keys(sides).map((side) => button("post:" + k + ":" + side, sides[side] + (raid?.baseline?.side === side ? " \xB7 threatened" : ""), "shield", "dark")).join("") + button("bylaws", "Back");
+      body = '<p class="note">' + (k === "overnight_parking" ? "Stay until dawn for 3 temporary walls." : "Place 1 temporary wall using free repair.") + "</p>" + Object.keys(sides).map((side) => button("post:" + k + ":" + side, sides[side] + (raid?.baseline?.side === side ? " \xB7 threatened" : ""), "shield", "dark")).join("") + button("bylaws", "Back");
     } else if (mode === "unit" && selected?.active) {
       const m = s.getUnitIntent(selected);
       title = selected.name || names[role(selected)];
-      body = `<div class="slip"><img class="hero" src="${portrait(selected)}" alt=""><div><b>${esc(currentRole(selected))}</b>${Math.ceil(selected.health)} / ${selected.maxHealth} HP</div></div><p>${esc([m.intent, m.destination].filter(Boolean).join(" \u2192 "))}</p>${m.blocker ? '<p class="alert">' + esc(m.blocker) + "</p><p>" + esc(m.remedy) + "</p>" : ""}`;
+      body = `<div class="slip"><img class="hero" src="${portrait(selected)}" alt=""><div><b>${esc(currentRole(selected))}</b>${Math.ceil(selected.health)} / ${selected.maxHealth} HP</div></div><p class="note">${esc([m.intent, m.destination].filter(Boolean).join(" \u2192 "))}</p>${m.blocker ? '<p class="alert">' + esc(m.blocker) + "</p>" : ""}`;
       if (selected.isBrawler || selected.isGunslinger || selected.isBlademaster) body += sideActions("rally") + button("stand", "Toggle last stand", "shield", "dark");
       if (data.fieldDressings && selected.health < selected.maxHealth) body += button("dress", "Bandage \xB7 +20 HP (" + data.fieldDressings + " left)", "shield", "go");
-      body += button("locate", "Locate", "sail") + button("crew", "Crew");
+      body += `<div class="quick-row">${button("locate", "Locate", "sail")}${button("crew", "Crew", "crew")}</div>`;
     } else if (mode === "layout") {
-      title = "Arrange town";
-      body = "<p>Choose a building, then a free place inside your town.</p>" + (data.movableBuildings || []).map((t) => strip("move:" + t.id, t.label, "Choose new location", "house")).join("");
-      if (!data.movableBuildings?.length) body = "<p>Layout changes close after the first relocation or night.</p>";
+      title = "Move buildings";
+      body = '<p class="note">Tap a building, then tap a free spot in town.</p>' + (data.movableBuildings || []).map((t) => strip("move:" + t.id, t.label, "Move", "house")).join("");
+      if (!data.movableBuildings?.length) body = '<p class="note">Free moving closes after first sail or night.</p>';
     } else {
-      title = "Town log";
+      title = "Town";
       body = `<div class="flex"><input id="rename" aria-label="Town name" maxlength="24" value="${esc(data.townName)}">${button("rename", "Rename", "", "dark")}</div>
-     <p>Sail to a Citadel gate, breach it, then capture the tower.</p>` + stat("Crossings", b.moveHistory.length, "sail") + stat("Town level " + (s._townXp?.level || 1), (s._townXp?.xpIntoLevel || 0) + " / " + (s._townXp?.xpForNextLevel || 100) + " XP", "house") + strip("cash", "Storage", "Trade goods and treasury", "coin") + strip("bylaws", "Cards", "Held cards and new choices", "law") + strip("quality", effects.quality === "high" ? "Animated ocean and lights" : "Low graphics", effects.quality === "high" ? "Switch to flat sea and static lights" : "Enable ocean foam and warm lights", "water") + strip("scale", "Text size \xB7 " + Math.round(Number(host.style.getPropertyValue("--unit") || 1) * 100) + "%", "Cycle 100%, 125% and 150%", "log") + (data.deeds || []).slice(-6).reverse().map((x) => '<p class="note">' + esc(x.label || x) + "</p>").join("");
+     <div class="stat-grid"><div class="stat-card"><small>Crossings</small><b>${b.moveHistory.length}</b></div><div class="stat-card"><small>Town Lv. ${s._townXp?.level || 1}</small><b>${s._townXp?.xpIntoLevel || 0}/${s._townXp?.xpForNextLevel || 100} XP</b></div></div>
+     <div class="quick-row">${button("cash", "Storage", "coin")}${button("bylaws", "Cards", "law")}</div>
+     ${strip("quality", effects.quality === "high" ? "Graphics \xB7 High" : "Graphics \xB7 Low", "Toggle water & light effects", "water")}
+     ${strip("scale", "Text size \xB7 " + Math.round(Number(host.style.getPropertyValue("--unit") || 1) * 100) + "%", "Tap to resize UI", "log")}
+     ${(data.deeds || []).length ? "<h3>Deeds</h3>" + (data.deeds || []).slice(-5).reverse().map((x) => '<p class="note">\u2713 ' + esc(x.label || x) + "</p>").join("") : ""}`;
     }
     const html = `<div class="flex"><h2>${esc(title)}</h2><button class="close" data-do="close" aria-label="Close">${icon("close")}</button></div>${body}`;
     if (panel._html !== html && root.activeElement?.id !== "rename") {
@@ -179100,8 +179204,8 @@ function createHarbourHUD(s, saves, open, overview) {
       return;
     }
     if (a === "speed") {
-      const rates = [1, 1.5, 2];
-      s.setSimulationSpeed(rates[(rates.indexOf(s.getSimulationSpeed()) + 1) % 3]);
+      const rates = [1, 1.5, 2, 3];
+      s.setSimulationSpeed(rates[(rates.indexOf(s.getSimulationSpeed()) + 1) % rates.length]);
       next = 0;
       return;
     }
@@ -179124,7 +179228,7 @@ function createHarbourHUD(s, saves, open, overview) {
       next = 0;
       return;
     }
-    if (a === "close") {
+    if (a === "close" || a === "scrim") {
       change();
       return;
     }
@@ -179177,15 +179281,18 @@ function createHarbourHUD(s, saves, open, overview) {
     }
     if (a === "villager") {
       const res = c.recruitVillager();
-      if (issue(res, "Villager hired")) change(Number(data?.rulesVersion || 0) >= 10 ? "hire" : "crew");
-      else if (data.crew >= data.crewCap) change("house");
+      if (issue(res, "Villager hired")) {
+        snapshot();
+        if (page === "crew" || page === "hire") render(true);
+        else change("crew");
+      } else if (data.crew >= data.crewCap) change("house");
       return;
     }
     if (a === "soldier") {
       const res = c.recruitSoldier();
       if (issue(res, "Soldier enlisted (" + (res.companyId === "co1" ? "Co. 1" : "Co. 2") + ")")) {
         snapshot();
-        render();
+        render(true);
       } else if (data.crew >= data.crewCap) change("house");
       return;
     }
@@ -179194,7 +179301,7 @@ function createHarbourHUD(s, saves, open, overview) {
       const res = c.setCompanyDoctrine(cid, docId);
       if (issue(res, res.message || "Doctrine updated")) {
         snapshot();
-        render();
+        render(true);
       }
       return;
     }
@@ -179202,7 +179309,7 @@ function createHarbourHUD(s, saves, open, overview) {
       const res = c.applyCombatPreset(k);
       if (issue(res, res.label + " preset applied")) {
         snapshot();
-        render();
+        render(true);
       }
       return;
     }
@@ -179210,7 +179317,7 @@ function createHarbourHUD(s, saves, open, overview) {
       const res = c.upgradeArmory();
       if (issue(res, res.message || "Harbour Town chartered!")) {
         snapshot();
-        render();
+        render(true);
       }
       return;
     }
@@ -179218,7 +179325,7 @@ function createHarbourHUD(s, saves, open, overview) {
       const res = c.craftDuplicateCrate(k);
       if (issue(res, res.message || "2nd crate crafted!")) {
         snapshot();
-        render();
+        render(true);
       }
       return;
     }
@@ -179226,15 +179333,16 @@ function createHarbourHUD(s, saves, open, overview) {
       const res = k === "commission" ? c.commissionStormCoil() : c.fireStormCoil();
       if (issue(res, k === "commission" ? res.message || "Storm Coil commissioned!" : "Storm Coil discharged!")) {
         snapshot();
-        render();
+        render(true);
       }
       return;
     }
     if (a === "coilside") {
-      const res = c.setStormCoilSide(k);
-      if (issue(res, "Storm Coil aimed " + sides[k])) {
+      const nextSide = k === "next" ? sideOrder[(sideOrder.indexOf(data?.armory?.trophySockets?.port?.targetSide || "N") + 1) % 4] : k;
+      const res = c.setStormCoilSide(nextSide);
+      if (issue(res, "Storm Coil aimed " + sides[nextSide])) {
         snapshot();
-        render();
+        if (page) render(true);
       }
       return;
     }
@@ -179242,7 +179350,7 @@ function createHarbourHUD(s, saves, open, overview) {
       const res = c.applyCivilianPreset(k);
       if (issue(res, res.label + " stance applied")) {
         snapshot();
-        render();
+        render(true);
       }
       return;
     }
@@ -179285,13 +179393,13 @@ function createHarbourHUD(s, saves, open, overview) {
       return;
     }
     if (a === "beds" || a === "move") return beginBrush(k);
-    if (a === "sell") {
+    if (a === "sell" || a === "quicksell") {
       const [i, j, name2] = k.split("-"), bin = Teams.teamLists[1].storageList[i - 1];
       if (bin?.storageItems[j]?.item?.name === name2 && marketInReach(s.overworldBoard)) {
         const res = StorageManager.sellFromStorage(bin, Number(j), 1, s);
         if (res.sold) issue(true, "Sold for $" + res.revenue);
       }
-      change("cash");
+      if (page === "cash" || page === "sale") change("cash");
       return;
     }
     if (a === "rename") {
@@ -179355,6 +179463,7 @@ function createHarbourHUD(s, saves, open, overview) {
       act(b.dataset.do);
     }
   });
+  for (const ev of ["pointerdown", "mousedown", "touchstart"]) host.addEventListener(ev, (e) => e.stopPropagation());
   const pause = document.createElement("dialog");
   pause.className = "paper";
   pause.setAttribute("aria-label", "Voyage paused");
@@ -179568,6 +179677,16 @@ function createHarbourHUD(s, saves, open, overview) {
     q("#mobileCam").hidden = hideOverlay || unitVisible;
     q("#recenterBtn").hidden = !displaced;
     text("#zoomToggle", s.getTownZoomMode?.() === "close" ? "Wide view" : "Close view");
+    const portCoil = d.armory?.trophySockets?.port;
+    const showCoil = !hideOverlay && !unitVisible && !!portCoil?.commissioned;
+    q("#coilQuick").hidden = !showCoil;
+    if (showCoil) {
+      const fireBtn = q("#coilFireBtn");
+      fireBtn.classList.toggle("ready", !!portCoil.ready);
+      fireBtn.disabled = !portCoil.ready;
+      text("#coilFireBtn", portCoil.ready ? "\u26A1 Fire Coil" : "\u26A1 " + Math.ceil(portCoil.cooldownRemainingSec) + "s");
+      text("#coilSideBtn", portCoil.targetSide || "N");
+    }
     q("#miniWrap").hidden = hideOverlay || miniCollapsed;
     q("#miniShow").hidden = hideOverlay || !miniCollapsed;
     if (!q("#miniWrap").hidden && now >= nextMiniPaint) {
@@ -179635,15 +179754,15 @@ function createHarbourHUD(s, saves, open, overview) {
         const type2 = b.startId === "west" ? "FOREST" : "SPRING";
         const dir = edges[hint]?.terrain === type2 ? hint : Object.keys(edges).find((k) => edges[k]?.terrain === type2);
         const compass2 = { N: "north", W: "west", S: "south", E: "east" };
-        if (dir) suggest("first", type2 === "FOREST" ? "Harvest the " + compass2[dir] + " forest" : "Visit the " + compass2[dir] + " spring", type2 === "FOREST" ? "Two logs unlock the Breach Ram." : "See how the Well fills.", "shore:" + dir, type2 === "FOREST" ? "pine" : "water");
+        if (dir) suggest("first", type2 === "FOREST" ? "Harvest " + compass2[dir] + " forest" : "Visit " + compass2[dir] + " spring", type2 === "FOREST" ? "Tap to send crew" : "Refills Well +2 cap", "shore:" + dir, type2 === "FOREST" ? "pine" : "water");
       }
     }
     if (!go && d.quietSuggestion?.id === "storage_full" && d.storageInventory?.isFull && d.storageInventory.items?.some((i) => i.location === "Warehouse" && i.incoming > 0))
-      suggest("storage_full", "No space for a delivery", "Build another store", "build", "box");
+      suggest("storage_full", "Storage full", "Build a Warehouse", "build", "box");
     if (!go || cue._tag !== dismissed) dismissed = "";
     cue.hidden = board || !night.hidden || !!page || !!layoutMode || !!placing || !go || !!u || !!d.activeFortWarning || !!dismissed;
     cue.classList.toggle("danger", threat);
-    q("#mobileCam").classList.toggle("above-cue", !cue.hidden && !threat);
+    syncBottomLift();
     if (!cue.hidden) setHTML(cue, `<button data-do="${go}">${icon(symbol)}<div><b>${esc(cueText)}</b><span>${esc(detail2)}</span></div></button><button data-do="dismiss" aria-label="Dismiss">${icon("close")}</button>`);
     const side = raid?.baseline?.totalEnemies ? raid.baseline.side : raid?.fortReinforcements?.[0]?.side;
     edge3.hidden = board || !!page || !!layoutMode || !side || !raid.totalEnemies;
@@ -179664,6 +179783,7 @@ function createHarbourHUD(s, saves, open, overview) {
     if (page) render();
   }
   const detail = (p) => {
+    if (page || pause.open || overview.active || layoutMode) return;
     const route = { storage: "cash", ovens: "water", houses: "crew", players: "crew", cards: "bylaws", build: "build" }[p];
     if (route) change(route);
   };
@@ -179679,6 +179799,8 @@ function createHarbourHUD(s, saves, open, overview) {
     return data?.droppedBundles;
   }, sync, notice, detail, register, togglePause, arrange: () => change("layout"), close: () => change(), destroy() {
     effects.destroy();
+    removeEventListener("pointerup", releasePress, true);
+    removeEventListener("pointercancel", releasePress, true);
     for (const kind of ["pointerdown", "keydown", "wheel"]) document.removeEventListener(kind, interrupt, true);
     document.removeEventListener("keydown", key4, true);
     clearTimeout(noticeTimer);
@@ -179783,6 +179905,32 @@ var routeSkin = `
   dialog button.line{color:#153d4a;background:transparent}
   dialog #leave,dialog #west,dialog #south{width:auto}
   dialog .choose{background:#ffd47a;color:#113d48;border-bottom:3px solid #ae682e}
+  dialog .choose.sail-go,dialog #commit.sail-go{background:linear-gradient(180deg,#ffe07d,#f5be41);color:#103442;border:2px solid #103b49;border-bottom:4px solid #a86220;box-shadow:0 3px #8a561e;font-weight:850}
+  dialog .choose.danger-go{background:#b23724;color:#fff7df;border-bottom:3px solid #6b1d12}
+  dialog .compass-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
+  dialog .compass-grid .line{display:flex;width:100%;align-items:center;gap:6px;padding:6px 7px;border:1px solid #cbb17d;border-radius:7px;background:#fae7bc;font-size:.86em}
+  dialog .compass-grid .line b{min-width:20px;padding:2px 4px;font-size:11px;flex:none}
+  dialog .compass-grid .line span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  dialog .row-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  dialog .row-actions button{margin:0;min-height:40px;font-size:.9em;padding:7px 8px}
+  dialog .stall-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+  dialog .stall-grid section.stall{margin:0;padding:7px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+  dialog .stall-grid section.stall button{min-height:38px;padding:6px;font-size:.86em}
+  dialog .stall-grid section.stall.wide{grid-column:1 / -1}
+  dialog .hp-track{height:10px;border-radius:99px;background:#d7bc89;overflow:hidden;margin:4px 0 7px;border:1px solid #96713c}
+  dialog .hp-track i{display:block;height:100%;background:linear-gradient(90deg,#c93e28,#e86e38)}
+  dialog .trait-pills{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+  dialog .trait-pills span{padding:2px 8px;border-radius:99px;background:#164554;color:#ffeab0;font:780 .78em/1.3 "Source Sans 3",sans-serif}
+  dialog .trait-pills span.bolt{background:#2d2d6b;color:#8cf7ff;border:1px solid #6cf2ff88}
+  dialog .trait-pills span.loot{background:#7d4a18;color:#fff2c9}
+  dialog .siege-list{display:grid;gap:6px;margin:6px 0}
+  dialog .siege-item{padding:7px 9px;border-radius:9px;background:#f8e2b2;border:1.5px solid #be9353}
+  dialog .siege-item .stall-head{margin-bottom:3px}
+  dialog .siege-item p{margin:0 0 6px;font-size:.84em;color:#3c575d;line-height:1.22}
+  dialog .siege-item button{min-height:38px;padding:6px 10px;font-size:.9em}
+  dialog .meta-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 9px;margin:6px 0;border-radius:8px;background:#f3dcab;font-size:.88em}
+  dialog .meta-strip b.ok{color:#15614d}
+  dialog .meta-strip b.bad{color:#a12c1d}
   dialog #clear,dialog #commit.swap{color:#942a1c;background:none;border:1px solid #bd734b}
   dialog p,dialog .line,dialog #scope,dialog #msg{font-size:.95em}
   dialog h2{font:780 1.55em Bitter,Georgia,serif}
@@ -179948,7 +180096,7 @@ function attachRouteTrial(scene, saves, team3, townName) {
     if (p && !p.allowed) help = { not_adjacent: "Choose a square next to town.", fort_blocking: "Defeat this fort to open the route.", impassable_market: "Trade from an adjacent square.", impassable_water: "Open sea blocks this route.", impassable_citadel: "Attack the Citadel from beside it.", no_relocation_permit: "No permits left. This resource needs to be depleted first." }[p.reason] || help;
     const summary = Object.entries(next).map(([d, n]) => {
       const r = n?.resource;
-      const count = r ? " \xB7 " + r.remaining + (r.seedsRemaining ? " + " + r.seedsRemaining + " seeds" : "") : "";
+      const count = r ? " \xB7 " + r.remaining : "";
       const body = "<b>" + d + "</b><span>" + ((n?.portal ? "Whirlpool" : fortName(n?.fort)) || labels[n?.terrain ?? "WATER_BORDER"]) + count + "</span>";
       return !onward && !p?.allowed && n && n.terrain !== "WATER_BORDER" ? '<button class="line" title="View parcel" data-side="' + d + '">' + body + "</button>" : '<div class="line">' + body + "</div>";
     }).join("");
@@ -179974,26 +180122,29 @@ function attachRouteTrial(scene, saves, team3, townName) {
       const hazard = Object.entries(next).find(([, n]) => n?.fort && !n.fort.defeated && n.fort.tier !== "citadel" && board.canFortLaunchDaytime?.(n, now.day));
       const onArrival = hazard ? "Watch " + compass2[hazard[0]] + " \xB7 " + fortName(hazard[1].fort) : "";
       const cost = jump ? "Whirlpool" : r.category === "quick" ? "Quick crossing" : r.category === "first_visit" ? "New landing" : "Return trip";
-      const heading = jump ? esc(cell.portal.label) : compass2[side] + " to (" + cell.row + ", " + cell.col + ")";
-      info.innerHTML = `<small>${cost} \xB7 ${r.crossingSec}s at sea</small><h2>${heading}</h2>
-            ${jump ? '<p class="stock">One ride in either direction per day. Return at dawn.</p>' : cell.portal ? '<p class="stock">Whirlpool \xB7 Dock here to ride to ' + esc(cell.portal.partnerLabel) + ".</p>" : ""}
-            ${find ? '<p class="stock">' + esc(find) + (cell.find.kind === "patrol" ? "" : " \xB7 " + cell.find.workSec + "s to collect") + "</p>" : ""}
-            ${summary}${onArrival ? '<p class="reason">' + esc(onArrival) + "</p>" : ""}
-            <p>${esc(threat)}${raid.beaconAuraActive && raid.baselineReduction ? " \xB7 Beacon prevented " + raid.baselineReduction : ""}</p>
-            ${interruptions.length ? '<p class="reason">Leaving interrupts ' + esc(interruptions.join(" and ")) + ".</p>" : ""}
-            ${p.allowed ? '<button class="choose" id="commit">' + (jump ? "Ride current" : "Sail now") + "</button>" : '<p class="stock">' + esc(sailNote(p.reason, r)) + '</p><button id="keep">Keep working</button>'}
-            ${dawnNote(scene)}`;
+      const heading = jump ? esc(cell.portal.label) : "Sail " + compass2[side];
+      const dawnForecast = scene.harbourCommands?.forecastAction({});
+      const dawnRisk = dawnForecast && (dawnForecast.foodShortfall || dawnForecast.waterShortfall);
+      const dawnTag = dawnForecast ? dawnRisk ? '<b class="bad">\u26A0 Short at dawn</b>' : '<b class="ok">\u2713 Dawn safe</b>' : "";
+      info.innerHTML = `<small>${cost} \xB7 ${r.crossingSec}s \xB7 (${cell.row}, ${cell.col})</small><h2>${heading}</h2>
+            ${jump ? '<p class="stock">1 whirlpool ride/day \xB7 returns at dawn.</p>' : cell.portal ? '<p class="stock">Whirlpool \u2192 ' + esc(cell.portal.partnerLabel) + "</p>" : ""}
+            ${find ? '<p class="stock">\u2605 ' + esc(find) + (cell.find.kind === "patrol" ? "" : " \xB7 " + cell.find.workSec + "s") + "</p>" : ""}
+            <div class="compass-grid">${summary}</div>
+            ${onArrival ? '<p class="reason">\u26A0 ' + esc(onArrival) + "</p>" : ""}
+            <div class="meta-strip"><span>${esc(threat)}${raid.beaconAuraActive && raid.baselineReduction ? " (\u2212" + raid.baselineReduction + " beacon)" : ""}</span>${dawnTag}</div>
+            ${interruptions.length ? '<p class="reason">Recalls ' + esc(interruptions.join(" & ")) + ".</p>" : ""}
+            ${p.allowed ? '<button class="choose sail-go" id="commit">' + (jump ? "Ride current" : "Sail now") + "</button>" : '<p class="stock">' + esc(sailNote(p.reason, r)) + '</p><button id="keep">Keep working</button>'}
+            ${dawnRisk ? dawnNote(scene) : ""}`;
       if (get("keep")) get("keep").onclick = () => dialog.close();
     } else if (board.v08 && cell && !side) {
       const forecast = cell.resource, discovery = findName(cell.find);
       const mark = Object.values(board.landmarks || {}).find((m) => m.row === cell.row && m.col === cell.col);
-      const detail = cell.portal ? "Dock here to ride the current to " + cell.portal.partnerLabel + " (" + cell.portal.partner.row + ", " + cell.portal.partner.col + "). One ride a day, in either direction." : forecast ? forecast.remaining + " remaining" + (forecast.seedsRemaining ? " \xB7 " + forecast.seedsRemaining + " seeds" : "") : cell.fort ? cell.fort.hp + " HP \xB7 " + (cell.fort.archetype === "bandit_camp" ? "Patrol or paid truce" : cell.terrain === "CITADEL" ? "Destroy the tower to win" : "Mortar fire on your shore") : cell.market ? "Trade and buy seeds from the next square" : cell.visited ? "Visited" : "Unexplored";
+      const detail = cell.portal ? "Whirlpool \u2192 " + cell.portal.partnerLabel + " (1 ride/day)" : forecast ? forecast.remaining + " left" + (forecast.seedsRemaining ? " \xB7 " + forecast.seedsRemaining + " seeds" : "") : cell.fort ? cell.fort.hp + " HP \xB7 " + (cell.fort.miniBoss === "shocker" ? "Drops Storm Coil trophy" : cell.fort.archetype === "bandit_camp" ? "Patrol or paid truce" : cell.terrain === "CITADEL" ? "Destroy tower to win" : "Mortar battery") : cell.market ? "Trade & buy supplies when adjacent" : cell.visited ? "Visited plain" : "Unexplored plain";
       const directions = Object.entries(board.getCardinalNeighbors(cell.row, cell.col)).filter(([, n]) => n?.terrain === "PLAIN").map(([d]) => compass2[d]);
-      const approach = directions.length ? "Open approaches \xB7 " + directions.join(", ") : "A route needs clearing first.";
-      info.innerHTML = `<small>Looking ahead \xB7 (${cell.row}, ${cell.col})</small><h2>${esc(cell.portal?.label || mark?.label || fortName(cell.fort) || labels[cell.terrain])}</h2>
-            <p class="stock">${esc(detail)}</p>${discovery ? '<p class="reason">' + esc(discovery) + "</p>" : ""}
-            <p>${esc(approach)}</p><p>Sail one adjacent plain square at a time. Clear forests, quarries, or springs, or defeat forts to open new lanes.</p>
-            `;
+      const approach = directions.length ? "Open from " + directions.join(", ") : "Clear a route to reach.";
+      info.innerHTML = `<small>Scout \xB7 (${cell.row}, ${cell.col})</small><h2>${esc(cell.portal?.label || mark?.label || fortName(cell.fort) || labels[cell.terrain])}</h2>
+            <p class="stock">${esc(detail)}</p>${discovery ? '<p class="reason">\u2605 ' + esc(discovery) + "</p>" : ""}
+            <p class="note">${esc(approach)}</p>`;
     } else if (fort) {
       const count = battle.squad().length;
       const wave = fort.bonusEnemiesTonight;
@@ -180006,13 +180157,19 @@ function attachRouteTrial(scene, saves, team3, townName) {
         ...waves.filter((w) => w.totalEnemies).map((w) => w.totalEnemies + (w.pursuing ? " pursuing from " : " from ") + compass2[w.side]),
         attacking && risk.addedEnemies ? risk.addedEnemies + " from " + compass2[side] : null
       ].filter(Boolean);
-      const detail = fort.duskCutoffPassed ? "Waves are locked in." : response && attacking ? "Destroy this tower by dusk or its raiders follow you." : !response ? "" : "Destroy this tower by dusk to cancel its wave.";
-      const warning = '<p class="bill"><b>' + (attacking ? "After attacking \xB7 " : "") + totals + " tonight</b>" + (directions.length ? "<br>" + directions.join(" + ") : "") + (detail ? "<br>" + detail : "") + "</p>";
+      const detail = fort.duskCutoffPassed ? "Waves locked in." : response && attacking ? "Destroy by dusk or survivors pursue." : "";
+      const warning = '<div class="meta-strip"><span><b>' + (attacking ? "If attacked: " : "Tonight: ") + totals + "</b>" + (directions.length ? " \xB7 " + directions.join(" + ") : "") + "</span>" + (detail ? "<small>" + detail + "</small>" : "") + "</div>";
       const isV10Fort = Number(board.rulesVersion || 0) >= 10;
       const isShocker = cell.fort?.miniBoss === "shocker" || cell.fort?.archetype === "shocker_spire";
-      const traitsLine = isV10Fort && cell.fort?.protection ? `<p class="note"><b>Traits:</b> ${esc(cell.fort.protection[0].toUpperCase() + cell.fort.protection.slice(1))} \xB7 ${esc(cell.fort.formation[0].toUpperCase() + cell.fort.formation.slice(1))}${Array.isArray(cell.fort.attackTags) && cell.fort.attackTags.length ? " \xB7 " + esc(cell.fort.attackTags.join(" + ")) : ""}</p>` : "";
-      const shockerForecast = isShocker ? `<p class="stock">\u26A1 Storm Conduits: ${cell.fort.conduitsRemaining ?? 3}/${cell.fort.conduitsTotal ?? 3} \xB7 Drops Storm Coil</p><p class="note">Break Conduits with Raid (+35%) \xB7 Ground shock chains with Guard \xB7 Pierce armor with Fire.</p>` : "";
-      info.innerHTML = "<small>" + side + " SHORE \xB7 " + (isShocker ? "MINI-BOSS" : fort.tier.toUpperCase()) + "</small><h2>" + (voyage ? fortName(cell.fort) : labels[cell.terrain]) + " (" + cell.row + ", " + cell.col + ')</h2><div class="stock">' + fort.hp + " / " + fort.maxHp + " HP \xB7 " + fort.garrisonAlive + " guards \xB7 " + fort.breachedWallCount + " breaches</div>" + shockerForecast + traitsLine + "<p>" + (fort.isCitadel ? "Destroy the Citadel tower to win the run." : isShocker ? "Defeat The Shocker for Storm Coil trophy \xB7 $" + fort.clearReward.money + " and " + fort.clearReward.xp + " XP" : "Capture \xB7 $" + fort.clearReward.money + " and " + fort.clearReward.xp + " XP") + "</p>" + warning + '<div class="fortOrders"><button id="assault" class="choose" ' + (!count || !fort.canAttack ? "disabled" : "") + ">" + (!fort.canAttack ? "Attack at dawn" : !count ? "No fighters \xB7 try a siege order" : "Send " + count + " fighter" + (count === 1 ? "" : "s")) + '</button><button class="line" data-side="' + side + '"><span>View defences</span></button></div>';
+      const hpPct = Math.max(0, Math.min(100, Math.round(fort.hp / Math.max(1, fort.maxHp) * 100)));
+      const pills = [
+        isShocker ? `<span class="bolt">\u26A1 ${cell.fort.conduitsRemaining ?? 3}/${cell.fort.conduitsTotal ?? 3} Conduits</span>` : "",
+        isV10Fort && cell.fort?.protection ? `<span>${esc(cell.fort.protection[0].toUpperCase() + cell.fort.protection.slice(1))}</span>` : "",
+        isV10Fort && cell.fort?.formation ? `<span>${esc(cell.fort.formation[0].toUpperCase() + cell.fort.formation.slice(1))}</span>` : "",
+        `<span class="loot">${fort.isCitadel ? "Win Voyage" : (isShocker ? "Storm Coil \xB7 " : "") + "$" + fort.clearReward.money}</span>`
+      ].filter(Boolean).join("");
+      const shockerTip = isShocker ? `<p class="note">Tip: Raid breaks Conduits \xB7 Guard blocks shock \xB7 Fire pierces armor.</p>` : "";
+      info.innerHTML = "<small>" + compass2[side].toUpperCase() + " \xB7 " + (isShocker ? "MINI-BOSS" : fort.tier.toUpperCase()) + "</small><h2>" + (voyage ? fortName(cell.fort) : labels[cell.terrain]) + `</h2><div class="stock">${fort.hp} / ${fort.maxHp} HP \xB7 ${fort.garrisonAlive} guards${fort.breachedWallCount ? " \xB7 " + fort.breachedWallCount + " breach" + (fort.breachedWallCount === 1 ? "" : "es") : ""}</div><div class="hp-track"><i style="width:${hpPct}%"></i></div><div class="trait-pills">${pills}</div>` + shockerTip + warning + '<div class="fortOrders"><button id="assault" class="choose danger-go" ' + (!count || !fort.canAttack ? "disabled" : "") + ">" + (!fort.canAttack ? "Attack at dawn" : !count ? "Need soldiers" : "\u2694 Attack (" + count + ")") + '</button><button class="line" data-side="' + side + '"><span>View</span></button></div>';
       siegeChoices(info, scene, side, render, look);
       get("assault").onclick = () => {
         const error = battle.attack(side);
@@ -286359,7 +286516,7 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
     };
   }
   setSimulationSpeed(multiplier) {
-    const allowed = /* @__PURE__ */ new Set([1, 1.5, 2]);
+    const allowed = /* @__PURE__ */ new Set([1, 1.5, 2, 3]);
     const next = Number(multiplier);
     const normalized = allowed.has(next) ? next : 1;
     if (this.selectedSimSpeed === normalized) {
@@ -305543,7 +305700,7 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
   <p class="caption" id="description" aria-live="polite"></p></section>
   <section class="provisions">
   <h3>Starting coast</h3><div class="row"><button data-coast="west"><b>West</b><span></span></button><button data-coast="south"><b>South</b><span></span></button></div>
-  <h3>Starting supplies</h3><div class="row decks">${STARTER_DECKS.map((d, i) => `<button data-key="${d.id}"><img src="${cast[["farmer", "builder", "fireman"][i]].bust}" alt=""><b>${esc(d.name)}</b><span>${["Extra food & seeds.", "Extra wood & stone.", "Extra cash & fuel."][i]}</span><small>$${d.resources.money} \xB7 ${d.resources.food} food \xB7 ${d.resources.water} water</small></button>`).join("")}</div></section>
+  <h3>Starting supplies</h3><div class="row decks">${STARTER_DECKS.map((d, i) => `<button data-key="${d.id}"><img src="${cast[["farmer", "builder", "brawler"][i]].bust}" alt=""><b>${esc(d.name)}</b><span>${["Extra meals & seeds.", "Extra wood & stone.", "Extra coin for soldiers."][i]}</span><small>$${d.resources.money} \xB7 ${d.resources.food} meals \xB7 12 water</small></button>`).join("")}</div></section>
   <footer><label>Town name <input maxlength="24" id="name" value="${esc(townName)}"></label>
   <button id="back">Back</button><button id="layout">Arrange buildings</button><button class="go" id="start">Set sail ${icon("sail")}</button></footer></div>`);
     const el = (id) => r.getElementById(id), input = el("code"), canvas = el("atlas");
@@ -305555,7 +305712,7 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
         stamp = next;
         preview = new OverworldBoard({ chartId, v08: true, rulesVersion: 10, startId: coast2, seedCode: rolled ? seedCode : void 0 });
         el("seedTools").hidden = !rolled;
-        el("description").textContent = rolled ? "Reach the Citadel \xB7 Whirlpools share 1 ride/day \xB7 Lighthouse halves nearby night raids." : chartId === "m0" ? "Home Waters (11\xD711) \xB7 Compact island run." : "The Narrows (25\xD713) \xB7 Fortified Cut or southern Merchant Lock.";
+        el("description").textContent = rolled ? "Beat The Shocker for Storm Coil \xB7 Breach a gate to take the Citadel." : chartId === "m0" ? "Home Waters (11\xD711) \xB7 Compact island run." : "The Narrows (25\xD713) \xB7 Fortified Cut or southern Merchant Lock.";
         for (const b of r.querySelectorAll("[data-coast]")) b.querySelector("span").textContent = preview.starts[b.dataset.coast].label;
       }
       const pitch = 48;

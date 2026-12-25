@@ -141005,9 +141005,10 @@ function computeBiomes(grid, citadel, beacons, starts) {
   }
   return biomes;
 }
-function bfsDistances(grid, start, { plainOnly = false, portalPair = null } = {}) {
+function bfsDistances(grid, start, { plainOnly = false, portalPair = null, blockedKeys = null } = {}) {
   const dist = /* @__PURE__ */ new Map();
   const startKey = coordKey(start.row, start.col);
+  if (blockedKeys?.has?.(startKey)) return dist;
   dist.set(startKey, 0);
   const queue = [{ row: start.row, col: start.col, d: 0 }];
   const portalAKey = portalPair ? coordKey(portalPair.a.row, portalPair.a.col) : null;
@@ -141021,6 +141022,7 @@ function bfsDistances(grid, start, { plainOnly = false, portalPair = null } = {}
       const nr = cur.row + dir.dr;
       const nc = cur.col + dir.dc;
       if (nr < 0 || nr >= ARCHIPELAGO_ROWS || nc < 0 || nc >= ARCHIPELAGO_COLS) continue;
+      if (blockedKeys?.has?.(coordKey(nr, nc))) continue;
       const terrain2 = grid[nr][nc];
       if (terrain2 === TERRAIN.WATER_BORDER) continue;
       if (plainOnly && terrain2 !== TERRAIN.PLAIN) continue;
@@ -141032,8 +141034,8 @@ function bfsDistances(grid, start, { plainOnly = false, portalPair = null } = {}
       nextSteps.push({ row: nr, col: nc, d: cur.d + 1 });
     }
     if (portalPair) {
-      if (curKey === portalAKey) nextSteps.push({ row: portalPair.b.row, col: portalPair.b.col, d: cur.d + 1 });
-      else if (curKey === portalBKey) nextSteps.push({ row: portalPair.a.row, col: portalPair.a.col, d: cur.d + 1 });
+      if (curKey === portalAKey && !blockedKeys?.has?.(portalBKey)) nextSteps.push({ row: portalPair.b.row, col: portalPair.b.col, d: cur.d + 1 });
+      else if (curKey === portalBKey && !blockedKeys?.has?.(portalAKey)) nextSteps.push({ row: portalPair.a.row, col: portalPair.a.col, d: cur.d + 1 });
     }
     for (const step of nextSteps) {
       const sk = coordKey(step.row, step.col);
@@ -141043,6 +141045,60 @@ function bfsDistances(grid, start, { plainOnly = false, portalPair = null } = {}
     }
   }
   return dist;
+}
+function pickShockerFort(grid, citadel) {
+  const candidates = [];
+  for (let r = 1; r < ARCHIPELAGO_ROWS - 1; r++) {
+    for (let c = 1; c < ARCHIPELAGO_COLS - 1; c++) {
+      if (grid[r][c] !== TERRAIN.FORT) continue;
+      if (citadel && Math.abs(r - citadel.row) + Math.abs(c - citadel.col) <= 1) continue;
+      candidates.push({ row: r, col: c });
+    }
+  }
+  if (!candidates.length) return null;
+  const central = candidates.filter((p) => p.col >= 9 && p.col <= 14);
+  const pool = central.length ? central : candidates;
+  pool.sort((a, b) => Math.abs(a.col - 11.5) - Math.abs(b.col - 11.5) || a.row - b.row);
+  return { row: pool[0].row, col: pool[0].col, label: "Storm Spire \xB7 The Shocker" };
+}
+function pickPreShockerFireCrate(grid, starts, portals, shockerFort, citadel) {
+  if (!starts?.west || !starts?.south) return null;
+  const blocked = /* @__PURE__ */ new Set();
+  if (shockerFort) blocked.add(coordKey(shockerFort.row, shockerFort.col));
+  if (citadel) blocked.add(coordKey(citadel.row, citadel.col));
+  const westLand = bfsDistances(grid, starts.west, { plainOnly: false, blockedKeys: blocked });
+  const southLand = bfsDistances(grid, starts.south, { plainOnly: false, blockedKeys: blocked });
+  const westPlain = bfsDistances(grid, starts.west, { plainOnly: true, blockedKeys: blocked });
+  const southPlain = bfsDistances(grid, starts.south, { plainOnly: true, blockedKeys: blocked });
+  const forbidden = /* @__PURE__ */ new Set([
+    coordKey(starts.west.row, starts.west.col),
+    coordKey(starts.south.row, starts.south.col)
+  ]);
+  for (const pair of portals || []) {
+    if (pair?.a) forbidden.add(coordKey(pair.a.row, pair.a.col));
+    if (pair?.b) forbidden.add(coordKey(pair.b.row, pair.b.col));
+  }
+  const maxCol = shockerFort ? Math.max(4, shockerFort.col - 1) : 10;
+  const candidates = [];
+  for (let r = 1; r < ARCHIPELAGO_ROWS - 1; r++) {
+    for (let c = 1; c <= maxCol; c++) {
+      if (grid[r][c] !== TERRAIN.PLAIN) continue;
+      const key4 = coordKey(r, c);
+      if (forbidden.has(key4)) continue;
+      const dW = westLand.get(key4);
+      const dS = southLand.get(key4);
+      if (dW == null || dS == null) continue;
+      const minStartDist = Math.min(dW, dS);
+      if (minStartDist < 2) continue;
+      const plainReachBoth = westPlain.has(key4) && southPlain.has(key4);
+      const plainReachAny = westPlain.has(key4) || southPlain.has(key4);
+      const score = (plainReachBoth ? -40 : plainReachAny ? -15 : 0) + Math.abs(c - 7) * 3 + Math.abs(r - 6) + Math.abs(dW - dS) * 1.5;
+      candidates.push({ row: r, col: c, score });
+    }
+  }
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => a.score - b.score || a.col - b.col || a.row - b.row);
+  return { row: candidates[0].row, col: candidates[0].col, crateId: "fire", label: "Firearms Crate (Fire Doctrine)" };
 }
 function shortestMovesToCitadelAdjacent(grid, start, citadel, portalPair = null) {
   const dist = bfsDistances(grid, start, { plainOnly: false, portalPair });
@@ -141168,6 +141224,23 @@ function validateArchipelago(chart) {
     }).length;
     if (plainBerths < 2) errors.push(`Signal Beacon has only ${plainBerths} PLAIN berths (need >= 2)`);
   }
+  const shocker = chart.shockerFort;
+  if (!shocker || grid[shocker.row]?.[shocker.col] !== TERRAIN.FORT) {
+    errors.push("Missing Shocker mini-boss fort");
+  }
+  const fc = chart.fireCrate;
+  if (!fc || grid[fc.row]?.[fc.col] !== TERRAIN.PLAIN) {
+    errors.push("Missing guaranteed pre-Shocker Fire Crate PLAIN cell");
+  } else if (shocker && starts.west && starts.south) {
+    const blocked = /* @__PURE__ */ new Set([coordKey(shocker.row, shocker.col)]);
+    if (citadel) blocked.add(coordKey(citadel.row, citadel.col));
+    const fcKey = coordKey(fc.row, fc.col);
+    const wPre = bfsDistances(grid, starts.west, { plainOnly: false, blockedKeys: blocked });
+    const sPre = bfsDistances(grid, starts.south, { plainOnly: false, blockedKeys: blocked });
+    if (!wPre.has(fcKey) || !sPre.has(fcKey)) {
+      errors.push("Fire Crate is not reachable from both starts before The Shocker");
+    }
+  }
   const routeAudit = citadel && starts.west && starts.south ? {
     shortestLandMovesWest: shortestMovesToCitadelAdjacent(grid, starts.west, citadel, null),
     shortestWithPortalWest: pair ? shortestMovesToCitadelAdjacent(grid, starts.west, citadel, pair) : null,
@@ -141252,12 +141325,16 @@ function assembleFromChoice(westIdx, centralIdx, eastIdx, flipCentral, flipEast,
   ];
   const cNorth = mirrorCoord(central.landmarks.northPass, flipCentral);
   const cSouth = mirrorCoord(central.landmarks.southPass, flipCentral);
+  const shockerFort = pickShockerFort(grid, citadel);
+  const fireCrate = pickPreShockerFireCrate(grid, starts, portals, shockerFort, citadel);
   const landmarks2 = {
     northPass: flipCentral ? cSouth : cNorth,
     southPass: flipCentral ? cNorth : cSouth,
     beacon: { row: beaconCoord.row, col: beaconCoord.col, label: beaconCoord.label },
     portalA: { row: portalA.row, col: portalA.col, label: portalA.label },
-    portalB: { row: portalB.row, col: portalB.col, label: portalB.label }
+    portalB: { row: portalB.row, col: portalB.col, label: portalB.label },
+    ...shockerFort ? { shocker: shockerFort } : {},
+    ...fireCrate ? { fireCrate } : {}
   };
   const biomes = computeBiomes(grid, citadel, beacons, starts);
   return {
@@ -141277,6 +141354,8 @@ function assembleFromChoice(westIdx, centralIdx, eastIdx, flipCentral, flipEast,
     terrainGrid: grid,
     starts,
     citadel,
+    shockerFort,
+    fireCrate,
     seedBushForests,
     landmarks: landmarks2,
     portals,
@@ -141419,18 +141498,21 @@ function createInitialPlainFind(terrain2, row, col, chartId, starts) {
   }
   return null;
 }
-function createInitialFort(terrain2, row, col, citadelCoord, presets) {
+function createInitialFort(terrain2, row, col, citadelCoord, presets, { rulesVersion = 0, shockerKey = null } = {}) {
   if (terrain2 !== TERRAIN.FORT && terrain2 !== TERRAIN.CITADEL) return null;
   const tier = classifyFortTier(row, col, terrain2, citadelCoord);
   const tierPreset = getFortTierPreset(tier);
+  const isShocker = rulesVersion >= 10 && terrain2 === TERRAIN.FORT && shockerKey && coordKey(row, col) === shockerKey;
   const override = tier === "citadel" ? presets.CITADEL : tier === "gate" ? presets.FORT_GATE : presets.FORT;
-  const maxHp = Math.max(1, toNonNegativeInt(override?.maxHp ?? tierPreset.maxHp, tierPreset.maxHp));
+  const maxHp = isShocker ? 460 : Math.max(1, toNonNegativeInt(override?.maxHp ?? tierPreset.maxHp, tierPreset.maxHp));
   const objectivesTotal = Math.max(1, toNonNegativeInt(override?.objectivesTotal ?? tierPreset.objectivesTotal, 1));
   const bonusGroups = toNonNegativeInt(override?.bonusGroups ?? tierPreset.bonusGroups, tierPreset.bonusGroups);
+  const archetype = isShocker ? "shocker_spire" : classifyFortArchetype(row, col, tier);
+  const physical = rulesVersion >= 10 ? isShocker ? { protection: "armored", formation: "spread", attackTags: ["blast", "shock"], miniBoss: "shocker", conduitsTotal: 3, conduitsRemaining: 3, trophyDropId: "storm_coil" } : archetype === "bandit_camp" ? { protection: "light", formation: "packed", attackTags: ["melee"] } : archetype === "siege_fortress" ? { protection: "armored", formation: "spread", attackTags: ["ranged", "blast"] } : { protection: "armored", formation: "spread", attackTags: ["ranged", "blast", "piercing"] } : {};
   return {
     kind: terrain2,
     tier,
-    archetype: classifyFortArchetype(row, col, tier),
+    archetype,
     hp: maxHp,
     maxHp,
     objectivesRemaining: objectivesTotal,
@@ -141441,7 +141523,8 @@ function createInitialFort(terrain2, row, col, citadelCoord, presets) {
     defeatedDay: null,
     defeatedPhase: null,
     daytimeAttemptSpentDay: null,
-    truceDay: null
+    truceDay: null,
+    ...physical
   };
 }
 function createInitialMarket(terrain2, presets) {
@@ -141468,13 +141551,27 @@ function createInitialBeacon(terrain2, row, col, beaconOverrides) {
     label: String(info?.label || "Signal Beacon")
   };
 }
-function createCellRecord(row, col, terrain2, citadelCoord, seedBushOverrides, presets, v08 = false, chartId = "m0", starts = null, portalLookup = null, beaconLookup = null) {
+function createCellRecord(row, col, terrain2, citadelCoord, seedBushOverrides, presets, v08 = false, chartId = "m0", starts = null, portalLookup = null, beaconLookup = null, v10Opts = null) {
   if (!VALID_TERRAINS.has(terrain2)) {
     throw new Error(`Invalid overworld terrain "${terrain2}" at (${row},${col})`);
   }
   const key4 = coordKey(row, col);
+  const rulesVersion = toNonNegativeInt(v10Opts?.rulesVersion ?? 0, 0);
   const portal = terrain2 === TERRAIN.PLAIN ? portalLookup?.get?.(key4) ?? null : null;
   const beacon = createInitialBeacon(terrain2, row, col, beaconLookup);
+  let find = v08 && !portal && !beacon ? createInitialPlainFind(terrain2, row, col, chartId, starts) : null;
+  if (rulesVersion >= 10 && terrain2 === TERRAIN.PLAIN && !portal && !beacon && v10Opts?.fireCrateKey === key4) {
+    find = {
+      id: "find:fire_crate",
+      kind: "weapon_crate",
+      crateId: "fire",
+      label: "Firearms Crate (Fire Doctrine)",
+      workSec: 4,
+      amount: 1,
+      claimed: false,
+      telegraphedDanger: false
+    };
+  }
   return {
     id: key4,
     row,
@@ -141483,11 +141580,11 @@ function createCellRecord(row, col, terrain2, citadelCoord, seedBushOverrides, p
     initialTerrain: terrain2,
     visited: false,
     resource: createInitialResource(terrain2, row, col, seedBushOverrides, presets),
-    fort: createInitialFort(terrain2, row, col, citadelCoord, presets),
+    fort: createInitialFort(terrain2, row, col, citadelCoord, presets, { rulesVersion, shockerKey: v10Opts?.shockerKey ?? null }),
     market: createInitialMarket(terrain2, presets),
     portal: portal ? cloneDeep(portal) : null,
     beacon,
-    find: v08 && !portal && !beacon ? createInitialPlainFind(terrain2, row, col, chartId, starts) : null
+    find
   };
 }
 function hasRemainingResource(cell) {
@@ -141658,7 +141755,42 @@ var OverworldBoard = class _OverworldBoard {
     const explicitCitadel = opts.citadel !== void 0 ? opts.citadel : chart?.citadel ?? (terrainGrid === M0_TERRAIN_GRID ? M0_CITADEL : null);
     this.citadel = resolveCitadelCoord(terrainGrid, explicitCitadel);
     this.v08 = Boolean(opts.v08 ?? false);
+    this.rulesVersion = toNonNegativeInt(opts.rulesVersion ?? 0, 0);
     this.dockedMs = Math.max(0, Number(opts.dockedMs ?? 0));
+    let shockerFort = opts.shockerFort !== void 0 ? cloneDeep(opts.shockerFort) : cloneDeep(generatedChart?.shockerFort ?? null);
+    let fireCrate = opts.fireCrate !== void 0 ? cloneDeep(opts.fireCrate) : cloneDeep(generatedChart?.fireCrate ?? null);
+    if (this.rulesVersion >= 10) {
+      if (!shockerFort) {
+        if (this.chartId === "continent25x13" && terrainGrid[5]?.[9] === TERRAIN.FORT) {
+          shockerFort = { row: 5, col: 9, label: "Storm Spire \xB7 The Shocker" };
+        } else if (this.chartId === "m0" && terrainGrid[4]?.[7] === TERRAIN.FORT) {
+          shockerFort = { row: 4, col: 7, label: "Storm Spire \xB7 The Shocker" };
+        } else {
+          outer: for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              if (terrainGrid[r][c] === TERRAIN.FORT && classifyFortTier(r, c, TERRAIN.FORT, this.citadel) === "outer") {
+                shockerFort = { row: r, col: c, label: "Storm Spire \xB7 The Shocker" };
+                break outer;
+              }
+            }
+          }
+        }
+      }
+      if (!fireCrate) {
+        if (this.chartId === "continent25x13" && terrainGrid[5]?.[4] === TERRAIN.PLAIN) {
+          fireCrate = { row: 5, col: 4, crateId: "fire", label: "Firearms Crate (Fire Doctrine)" };
+        } else if (this.chartId === "m0" && terrainGrid[3]?.[4] === TERRAIN.PLAIN) {
+          fireCrate = { row: 3, col: 4, crateId: "fire", label: "Firearms Crate (Fire Doctrine)" };
+        }
+      }
+    }
+    this.shockerFort = shockerFort;
+    this.fireCrate = fireCrate;
+    const v10Opts = {
+      rulesVersion: this.rulesVersion,
+      shockerKey: shockerFort ? coordKey(shockerFort.row, shockerFort.col) : null,
+      fireCrateKey: fireCrate ? coordKey(fireCrate.row, fireCrate.col) : null
+    };
     const portalLookup = /* @__PURE__ */ new Map();
     for (const pair of this.portals) {
       if (!pair?.a || !pair?.b) continue;
@@ -141696,7 +141828,8 @@ var OverworldBoard = class _OverworldBoard {
         this.chartId,
         this.starts,
         portalLookup,
-        beaconLookup
+        beaconLookup,
+        v10Opts
       ));
     });
     const startId = opts.startId ?? "west";
@@ -142773,6 +142906,8 @@ var OverworldBoard = class _OverworldBoard {
       col,
       kind: cell.fort.kind,
       tier: cell.fort.tier ?? classifyFortTier(row, col, cell.fort.kind, this.citadel),
+      miniBoss: cell.fort.miniBoss ?? null,
+      trophyDropId: cell.fort.trophyDropId ?? null,
       hp: cell.fort.hp,
       maxHp: cell.fort.maxHp,
       objectivesRemaining: cell.fort.objectivesRemaining,
@@ -142782,6 +142917,68 @@ var OverworldBoard = class _OverworldBoard {
       fortBonusCancelledBeforeDusk,
       terrainAfter: cell.terrain
     };
+  }
+  /**
+   * Persist destruction of one or more Storm Conduits on a Shocker Storm Spire fort.
+   */
+  damageFortConduit(row, col, { count = 1, requireAdjacent = true } = {}) {
+    const cell = this._getCellRef(row, col);
+    if (!cell) return { ok: false, reason: "out_of_bounds" };
+    if (requireAdjacent && !this.isOrthogonallyAdjacentToTown(row, col)) {
+      return { ok: false, reason: "not_adjacent" };
+    }
+    if (!cell.fort || cell.fort.defeated) {
+      return { ok: false, reason: "not_an_active_fort" };
+    }
+    const prev = toNonNegativeInt(cell.fort.conduitsRemaining ?? 0, 0);
+    if (prev <= 0) {
+      return { ok: false, reason: "no_conduits_remaining", conduitsRemaining: 0 };
+    }
+    const next = Math.max(0, prev - Math.max(1, toNonNegativeInt(count, 1)));
+    cell.fort.conduitsRemaining = next;
+    return {
+      ok: true,
+      row,
+      col,
+      conduitsRemaining: next,
+      conduitsTotal: toNonNegativeInt(cell.fort.conduitsTotal ?? 3, 3)
+    };
+  }
+  /**
+   * v1.0 route-planning forecast: minimum crossings from current town position
+   * to dock orthogonally adjacent to any unclaimed SPRING tile (0 if already adjacent, null if none).
+   */
+  getNearestUnclaimedSpringDistance(claimedSpringIds = []) {
+    const claimed = claimedSpringIds instanceof Set ? claimedSpringIds : new Set(Array.isArray(claimedSpringIds) ? claimedSpringIds.map(String) : []);
+    const isUnclaimedSpringAdjacent = (r, c) => {
+      for (const dirId of CARDINAL_ORDER) {
+        const dir = CARDINAL_DIRS[dirId];
+        const nb = this._getCellRef(r + dir.dr, c + dir.dc);
+        if (nb && nb.terrain === TERRAIN.SPRING && !claimed.has(nb.id)) return true;
+      }
+      return false;
+    };
+    if (isUnclaimedSpringAdjacent(this.town.row, this.town.col)) return 0;
+    const visited = /* @__PURE__ */ new Set([coordKey(this.town.row, this.town.col)]);
+    const queue = [{ row: this.town.row, col: this.town.col, d: 0 }];
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      for (const dirId of CARDINAL_ORDER) {
+        const dir = CARDINAL_DIRS[dirId];
+        const nr = cur.row + dir.dr;
+        const nc = cur.col + dir.dc;
+        const nb = this._getCellRef(nr, nc);
+        if (!nb) continue;
+        if (nb.terrain === TERRAIN.WATER_BORDER || nb.terrain === TERRAIN.MARKET || nb.terrain === TERRAIN.BEACON || nb.terrain === TERRAIN.CITADEL) continue;
+        const key4 = coordKey(nr, nc);
+        if (visited.has(key4)) continue;
+        visited.add(key4);
+        const nd = cur.d + 1;
+        if (isUnclaimedSpringAdjacent(nr, nc)) return nd;
+        queue.push({ row: nr, col: nc, d: nd });
+      }
+    }
+    return null;
   }
   /**
    * Persist market visits, purchases, stock and prices on an adjacent MARKET cell.
@@ -142838,6 +143035,9 @@ var OverworldBoard = class _OverworldBoard {
       citadel: cloneDeep(this.citadel),
       town: { row: this.town.row, col: this.town.col },
       v08: !!this.v08,
+      rulesVersion: this.rulesVersion ?? 0,
+      shockerFort: cloneDeep(this.shockerFort ?? null),
+      fireCrate: cloneDeep(this.fireCrate ?? null),
       dockedMs: Math.max(0, Number(this.dockedMs || 0)),
       swapEnabled: !!this.swapEnabled,
       relocationPermits: this.relocationPermits,
@@ -142920,6 +143120,9 @@ var OverworldBoard = class _OverworldBoard {
       col: snapshot.town.col
     };
     board.v08 = !!snapshot.v08;
+    board.rulesVersion = toNonNegativeInt(snapshot.rulesVersion ?? 0, 0);
+    board.shockerFort = cloneDeep(snapshot.shockerFort ?? null);
+    board.fireCrate = cloneDeep(snapshot.fireCrate ?? null);
     board.dockedMs = Math.max(0, Number(snapshot.dockedMs || 0));
     board.swapEnabled = !!snapshot.swapEnabled;
     board.relocationPermits = snapshot.relocationPermits;
@@ -143609,25 +143812,30 @@ var CampaignRules = class _CampaignRules {
   // ---------------------------------------------------------------------------
   // Market Export Commissions ($90 for 6 surplus grain, once per market)
   // ---------------------------------------------------------------------------
-  getMarketCommissionOffer(marketCoord, rawGrainAvailable = 0, { localMeals = 0, nextDawnReserve = 0 } = {}) {
+  getMarketCommissionOffer(marketCoord, rawGrainAvailable = 0, { localMeals = 0, nextDawnReserve = 0, rulesVersion = 0 } = {}) {
     const coord = String(marketCoord || "");
     const completed = this.completedMarketCommissions.has(coord);
     const required = CAMPAIGN_ECONOMY.marketCommissionGrainRequired;
     const payout = CAMPAIGN_ECONOMY.marketCommissionPayout;
-    const available = toNonNegInt(rawGrainAvailable, 0);
+    const isV10 = toNonNegInt(rulesVersion, 0) >= 10;
     const reserve = toNonNegInt(nextDawnReserve, 0);
-    const totalFood = toNonNegInt(localMeals, 0) + available;
+    const meals = toNonNegInt(localMeals, 0);
+    const available = isV10 ? meals : toNonNegInt(rawGrainAvailable, 0);
+    const totalFood = isV10 ? meals : meals + available;
     const surplusAboveReserve = Math.max(0, totalFood - reserve);
+    const noun = isV10 ? "meals" : "grain";
     let disabledReason = null;
     if (!coord) disabledReason = "Dock beside a Market first.";
     else if (completed) disabledReason = "Commission already fulfilled at this Market.";
-    else if (available < required) disabledReason = `Need ${required} grain in storage (have ${available}).`;
+    else if (available < required) disabledReason = `Need ${required} ${noun} (have ${available}).`;
     else if (surplusAboveReserve < required) {
-      disabledReason = `Protect tomorrow's food reserve (${reserve}): need ${required} surplus grain above reserve (surplus ${surplusAboveReserve}).`;
+      disabledReason = `Protect tomorrow's food reserve (${reserve}): need ${required} surplus ${noun} above reserve (surplus ${surplusAboveReserve}).`;
     }
     return {
       coord,
       requiredGrain: required,
+      requiredMeals: isV10 ? required : 0,
+      usesMeals: isV10,
       payout,
       completed,
       surplusAboveReserve,
@@ -143638,14 +143846,17 @@ var CampaignRules = class _CampaignRules {
   completeMarketCommission(marketCoord, rawGrainAvailable = 0, opts = {}) {
     const offer = this.getMarketCommissionOffer(marketCoord, rawGrainAvailable, opts);
     if (!offer.canComplete) {
-      return { ok: false, error: offer.disabledReason, payout: 0, grainConsumed: 0 };
+      return { ok: false, error: offer.disabledReason, payout: 0, grainConsumed: 0, mealsConsumed: 0 };
     }
     this.completedMarketCommissions.add(offer.coord);
-    this.recordDeed(`Filled grain charter at (${offer.coord}) for $${offer.payout}`);
+    const label = offer.usesMeals ? "provisions charter" : "grain charter";
+    this.recordDeed(`Filled ${label} at (${offer.coord}) for $${offer.payout}`);
     return {
       ok: true,
       coord: offer.coord,
-      grainConsumed: offer.requiredGrain,
+      grainConsumed: offer.usesMeals ? 0 : offer.requiredGrain,
+      mealsConsumed: offer.usesMeals ? offer.requiredMeals : 0,
+      usesMeals: offer.usesMeals,
       payout: offer.payout
     };
   }
@@ -158245,6 +158456,604 @@ var weapons = {
   }
 };
 
+// overworld/ArmorySystem.js
+var ARMORY_SCHEMA_VERSION = 1;
+var COMPANY_IDS = Object.freeze(["co1", "co2"]);
+var DOCTRINE_CATALOG = Object.freeze({
+  guard: Object.freeze({
+    id: "guard",
+    label: "Guard",
+    shortLabel: "Guard",
+    costumeRole: "brawler",
+    roleTag: "Shields \xB7 Brace \xB7 Grounds shock",
+    protection: "armored",
+    formation: "packed",
+    traits: Object.freeze(["armored", "packed", "grounded", "brace"]),
+    attackTags: Object.freeze(["melee"]),
+    maxHp: 155,
+    damage: 18,
+    speedFactor: 1,
+    isRanged: false,
+    strongInto: "Light boarders & Shocker arcs",
+    weakInto: "Blast / Mortars (Packed)"
+  }),
+  raid: Object.freeze({
+    id: "raid",
+    label: "Raid",
+    shortLabel: "Raid",
+    costumeRole: "blademaster",
+    roleTag: "Fast flank \xB7 Breaks conduits & gates",
+    protection: "light",
+    formation: "spread",
+    traits: Object.freeze(["light", "spread", "fast", "breaker"]),
+    attackTags: Object.freeze(["melee", "breaker"]),
+    maxHp: 112,
+    damage: 24,
+    speedFactor: 1.32,
+    isRanged: false,
+    strongInto: "Conduits, ranged foes & blind zones",
+    weakInto: "Braced Guard lines"
+  }),
+  fire: Object.freeze({
+    id: "fire",
+    label: "Fire",
+    shortLabel: "Fire",
+    costumeRole: "gunslinger",
+    roleTag: "Piercing rifles \xB7 Long range",
+    protection: "light",
+    formation: "spread",
+    traits: Object.freeze(["light", "spread", "ranged"]),
+    attackTags: Object.freeze(["ranged", "piercing"]),
+    maxHp: 96,
+    damage: 22,
+    speedFactor: 1.05,
+    isRanged: true,
+    strongInto: "Armored targets & distant threats",
+    weakInto: "Fast Light flankers"
+  })
+});
+var CORE_DOCTRINES = Object.freeze(["guard", "raid", "fire"]);
+var ARMORY_LEVELS = Object.freeze({
+  1: Object.freeze({
+    level: 1,
+    era: "camp",
+    eraLabel: "Camp",
+    maxSoldiers: 4,
+    maxDuplicateCrates: 0,
+    upgradeCost: null
+  }),
+  2: Object.freeze({
+    level: 2,
+    era: "harbour_town",
+    eraLabel: "Harbour Town",
+    maxSoldiers: 6,
+    maxDuplicateCrates: 1,
+    // Requires resources + ANY 1 Deed (trade export, fort victory, beacon lit, or Fire crate found).
+    upgradeCost: Object.freeze({ wood: 6, stone: 4, money: 120, deedsRequired: 1 })
+  })
+});
+var ARMORY_COSTS = Object.freeze({
+  // Fallback Market Fire Crate so RNG never bricks a run before The Shocker.
+  marketFireCrate: Object.freeze({ money: 140, wood: 4 }),
+  // At most 1 duplicate core crate at Armory Lv. 2 (serious opportunity cost).
+  duplicateCoreCrate: Object.freeze({ money: 160, wood: 6, stone: 2 }),
+  // Emergency Market Water Cask (costly safety net, never efficient routine supply).
+  marketWaterCask: Object.freeze({ money: 45, drinks: 6 }),
+  // Commissioning salvaged Storm Coil into the Town Tower's Port socket.
+  stormCoilCommission: Object.freeze({ wood: 6, stone: 4, money: 100 }),
+  // Capped Armory replacement rate after a Soldier dies in a Company (non-transferable).
+  soldierReplacementCost: 95,
+  maxReplacementCreditsPerCompany: 2
+});
+var TROPHY_CATALOG = Object.freeze({
+  storm_coil: Object.freeze({
+    id: "storm_coil",
+    socket: "port",
+    label: "Storm Coil",
+    description: "Bolts onto Town Tower (Port). Charges every 12s to fire a Blast chain-lightning strike down your chosen flank.",
+    cooldownSec: 12,
+    damage: 42,
+    chainTargets: 3,
+    commissionCost: ARMORY_COSTS.stormCoilCommission
+  })
+});
+var COMBAT_PRESETS = Object.freeze({
+  hold: Object.freeze({
+    id: "hold",
+    label: "Hold Town",
+    description: "Co. 1 Guard holds walls \xB7 Co. 2 Fire (or Raid) supports",
+    preferred: Object.freeze({ co1: "guard", co2: "fire" }),
+    fallback: Object.freeze({ co1: "guard", co2: "raid" })
+  }),
+  assault: Object.freeze({
+    id: "assault",
+    label: "Assault",
+    description: "Co. 1 Raid breaches & breaks conduits \xB7 Co. 2 Fire (or Guard) covers",
+    preferred: Object.freeze({ co1: "raid", co2: "fire" }),
+    fallback: Object.freeze({ co1: "raid", co2: "guard" })
+  })
+});
+function computePhysicalDamageMultiplier({
+  attackTags = [],
+  defenderProtection = "light",
+  // "light" | "armored"
+  defenderFormation = "spread",
+  // "packed" | "spread"
+  defenderTraits = [],
+  isStructureOrConduit = false
+} = {}) {
+  const tags = new Set((Array.isArray(attackTags) ? attackTags : []).map((t) => String(t).toLowerCase()));
+  const defTraits = new Set((Array.isArray(defenderTraits) ? defenderTraits : []).map((t) => String(t).toLowerCase()));
+  const prot = String(defenderProtection || "light").toLowerCase();
+  const form = String(defenderFormation || "spread").toLowerCase();
+  let mult = 1;
+  const reasons = [];
+  if (prot === "armored") {
+    if (tags.has("piercing")) {
+      mult *= 1.35;
+      reasons.push("Piercing vs Armored (+35%)");
+    } else if (!tags.has("shock")) {
+      mult *= 0.8;
+      reasons.push("Armored plating (-20%)");
+    }
+  }
+  if (tags.has("blast")) {
+    if (form === "packed") {
+      mult *= 1.35;
+      reasons.push("Blast vs Packed (+35%)");
+    } else if (form === "spread") {
+      mult *= 0.85;
+      reasons.push("Spread vs Blast (-15%)");
+    }
+  }
+  if (isStructureOrConduit && tags.has("breaker")) {
+    mult *= 1.35;
+    reasons.push("Breaker vs Structure (+35%)");
+  }
+  if (tags.has("shock") && defTraits.has("grounded")) {
+    mult *= 0.7;
+    reasons.push("Grounded shield (-30% shock)");
+  }
+  return {
+    multiplier: Number(Math.max(0.55, Math.min(1.75, mult)).toFixed(3)),
+    groundsChain: tags.has("shock") && defTraits.has("grounded"),
+    reasons
+  };
+}
+function getV10VillagerCost(livingPermanentCrew = 4) {
+  const pop = Math.max(0, Math.floor(Number(livingPermanentCrew) || 0));
+  const afterHire = pop + 1;
+  if (afterHire <= 6) return 65;
+  if (afterHire <= 8) return 105;
+  if (afterHire <= 10) return 155;
+  return 215;
+}
+function getV10SoldierCost(livingPermanentCrew = 4, { hasReplacementCredit = false } = {}) {
+  if (hasReplacementCredit) return ARMORY_COSTS.soldierReplacementCost;
+  const pop = Math.max(0, Math.floor(Number(livingPermanentCrew) || 0));
+  const afterHire = pop + 1;
+  if (afterHire <= 6) return 135;
+  if (afterHire <= 8) return 175;
+  if (afterHire <= 10) return 225;
+  return 280;
+}
+function toNonNegInt2(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : fallback;
+}
+var ArmorySystem = class _ArmorySystem {
+  constructor(opts = {}) {
+    this.armoryLevel = opts.armoryLevel === 2 ? 2 : 1;
+    this.townEra = opts.townEra === "harbour_town" || this.armoryLevel >= 2 ? "harbour_town" : "camp";
+    this.ownedCrates = {
+      guard: Math.max(1, toNonNegInt2(opts.ownedCrates?.guard ?? 1, 1)),
+      raid: Math.max(1, toNonNegInt2(opts.ownedCrates?.raid ?? 1, 1)),
+      fire: toNonNegInt2(opts.ownedCrates?.fire ?? 0, 0)
+    };
+    this.duplicateCrafted = Boolean(opts.duplicateCrafted ?? false);
+    this.duplicateDoctrine = opts.duplicateDoctrine || null;
+    this.fireCrateDiscovered = Boolean(opts.fireCrateDiscovered ?? this.ownedCrates.fire > 0);
+    this.activePreset = opts.activePreset || null;
+    const defaultCos = {
+      co1: { id: "co1", label: "Company 1", doctrine: "guard", lane: "N", veteranXp: 0, veteranTier: 0, replacementCredits: 0 },
+      co2: { id: "co2", label: "Company 2", doctrine: "raid", lane: "E", veteranXp: 0, veteranTier: 0, replacementCredits: 0 }
+    };
+    this.companies = {};
+    for (const cid of COMPANY_IDS) {
+      const src = opts.companies?.[cid] || {};
+      const base2 = defaultCos[cid];
+      const doc = CORE_DOCTRINES.includes(src.doctrine) ? src.doctrine : base2.doctrine;
+      this.companies[cid] = {
+        id: cid,
+        label: base2.label,
+        doctrine: doc,
+        lane: ["N", "E", "S", "W", "town"].includes(src.lane) ? src.lane : base2.lane,
+        veteranXp: toNonNegInt2(src.veteranXp ?? 0, 0),
+        veteranTier: Math.min(1, toNonNegInt2(src.veteranTier ?? 0, 0)),
+        replacementCredits: Math.min(
+          ARMORY_COSTS.maxReplacementCreditsPerCompany,
+          toNonNegInt2(src.replacementCredits ?? 0, 0)
+        )
+      };
+    }
+    if (!this._isValidAssignment(this.companies.co1.doctrine, this.companies.co2.doctrine)) {
+      this.companies.co1.doctrine = "guard";
+      this.companies.co2.doctrine = "raid";
+    }
+    const portSrc = opts.trophySockets?.port || {};
+    this.trophySockets = {
+      port: {
+        id: "port",
+        blueprintId: portSrc.blueprintId || null,
+        commissioned: Boolean(portSrc.commissioned ?? false),
+        targetSide: ["N", "E", "S", "W"].includes(portSrc.targetSide) ? portSrc.targetSide : "N",
+        cooldownRemainingSec: Math.max(0, Number(portSrc.cooldownRemainingSec ?? 0) || 0)
+      }
+    };
+  }
+  getMaxSoldiers() {
+    return (ARMORY_LEVELS[this.armoryLevel] || ARMORY_LEVELS[1]).maxSoldiers;
+  }
+  getDoctrineSpec(doctrineId) {
+    return DOCTRINE_CATALOG[doctrineId] || DOCTRINE_CATALOG.guard;
+  }
+  getCompany(companyId) {
+    return this.companies[companyId] || null;
+  }
+  getCompanyStats(companyId) {
+    const co = this.getCompany(companyId);
+    if (!co) return null;
+    const spec = this.getDoctrineSpec(co.doctrine);
+    const vetBonus = co.veteranTier > 0 ? 1.15 : 1;
+    return {
+      ...spec,
+      companyId: co.id,
+      veteranTier: co.veteranTier,
+      maxHp: Math.round(spec.maxHp * vetBonus),
+      damage: Math.round(spec.damage * vetBonus)
+    };
+  }
+  _isValidAssignment(doc1, doc2) {
+    if (!CORE_DOCTRINES.includes(doc1) || !CORE_DOCTRINES.includes(doc2)) return false;
+    const needed = { guard: 0, raid: 0, fire: 0 };
+    needed[doc1]++;
+    needed[doc2]++;
+    return CORE_DOCTRINES.every((k) => needed[k] <= (this.ownedCrates[k] || 0));
+  }
+  /**
+   * Pick which company a newly recruited soldier joins:
+   * prefers a company with a replacement credit if explicitly targeted, otherwise balances headcounts.
+   */
+  chooseCompanyForRecruit(memberCounts = { co1: 0, co2: 0 }, preferredCompanyId = null) {
+    if (preferredCompanyId && this.companies[preferredCompanyId]) return preferredCompanyId;
+    const c1 = toNonNegInt2(memberCounts.co1 ?? 0, 0);
+    const c2 = toNonNegInt2(memberCounts.co2 ?? 0, 0);
+    return c1 <= c2 ? "co1" : "co2";
+  }
+  /**
+   * Non-transferable casualty entitlement: when a Soldier dies in companyId,
+   * grant 1 capped Armory replacement credit strictly to that company.
+   */
+  recordSoldierCasualty(companyId) {
+    const co = this.getCompany(companyId);
+    if (!co) return false;
+    co.replacementCredits = Math.min(
+      ARMORY_COSTS.maxReplacementCreditsPerCompany,
+      co.replacementCredits + 1
+    );
+    return true;
+  }
+  consumeReplacementCredit(companyId) {
+    const co = this.getCompany(companyId);
+    if (!co || co.replacementCredits <= 0) return false;
+    co.replacementCredits -= 1;
+    return true;
+  }
+  /**
+   * Veteran progression lives on the Company (survives individual soldier casualties!).
+   */
+  recordCompanyKill(companyId, xp = 1) {
+    const co = this.getCompany(companyId);
+    if (!co) return false;
+    co.veteranXp += Math.max(1, toNonNegInt2(xp, 1));
+    if (co.veteranTier === 0 && co.veteranXp >= 5) {
+      co.veteranTier = 1;
+      return true;
+    }
+    return false;
+  }
+  /**
+   * Atomic 1-tap doctrine swap for a Company while safely docked.
+   * If the other Company holds the only crate of targetDoctrine, atomically exchanges crates
+   * so mobile players never have to do a 3-tap shuffle â€” while strictly enforcing crate scarcity.
+   */
+  setCompanyDoctrine(companyId, targetDoctrine, { inCombat = false } = {}) {
+    if (inCombat) {
+      return { ok: false, reason: "Locked during active combat." };
+    }
+    const co = this.getCompany(companyId);
+    const otherId = companyId === "co1" ? "co2" : "co1";
+    const other = this.getCompany(otherId);
+    if (!co || !other) return { ok: false, reason: "Unknown company." };
+    if (!CORE_DOCTRINES.includes(targetDoctrine)) return { ok: false, reason: "Unknown doctrine." };
+    if ((this.ownedCrates[targetDoctrine] || 0) <= 0) {
+      return { ok: false, reason: `Find or buy a ${this.getDoctrineSpec(targetDoctrine).label} crate first.` };
+    }
+    if (co.doctrine === targetDoctrine) {
+      return { ok: true, changed: false, exchanged: false, companies: this.getCompanySummary() };
+    }
+    const nextSelf = targetDoctrine;
+    let nextOther = other.doctrine;
+    let exchanged = false;
+    if (!this._isValidAssignment(companyId === "co1" ? nextSelf : nextOther, companyId === "co2" ? nextSelf : nextOther)) {
+      nextOther = co.doctrine;
+      exchanged = true;
+    }
+    const finalCo1 = companyId === "co1" ? nextSelf : nextOther;
+    const finalCo2 = companyId === "co2" ? nextSelf : nextOther;
+    if (!this._isValidAssignment(finalCo1, finalCo2)) {
+      return { ok: false, reason: `Only ${this.ownedCrates[targetDoctrine]} ${this.getDoctrineSpec(targetDoctrine).label} crate owned.` };
+    }
+    co.doctrine = nextSelf;
+    other.doctrine = nextOther;
+    this.activePreset = null;
+    return {
+      ok: true,
+      changed: true,
+      exchanged,
+      companies: this.getCompanySummary(),
+      message: exchanged ? `${co.label} \u2192 ${this.getDoctrineSpec(nextSelf).label} (swapped with ${other.label})` : `${co.label} \u2192 ${this.getDoctrineSpec(nextSelf).label}`
+    };
+  }
+  /**
+   * Preview a combat preset atomically without mutating state.
+   */
+  previewPreset(presetId, { inCombat = false } = {}) {
+    const preset = COMBAT_PRESETS[presetId];
+    if (!preset) return { ok: false, reason: "Unknown preset." };
+    const want1 = (this.ownedCrates[preset.preferred.co1] || 0) > 0 ? preset.preferred.co1 : preset.fallback.co1;
+    let want2 = (this.ownedCrates[preset.preferred.co2] || 0) > 0 ? preset.preferred.co2 : preset.fallback.co2;
+    if (!this._isValidAssignment(want1, want2)) {
+      want2 = preset.fallback.co2;
+    }
+    if (!this._isValidAssignment(want1, want2)) {
+      return { ok: false, reason: "Not enough crates owned for this preset." };
+    }
+    const changes = [];
+    if (this.companies.co1.doctrine !== want1) {
+      changes.push(`Co. 1: ${this.getDoctrineSpec(this.companies.co1.doctrine).label} \u2192 ${this.getDoctrineSpec(want1).label}`);
+    }
+    if (this.companies.co2.doctrine !== want2) {
+      changes.push(`Co. 2: ${this.getDoctrineSpec(this.companies.co2.doctrine).label} \u2192 ${this.getDoctrineSpec(want2).label}`);
+    }
+    return {
+      ok: !inCombat,
+      reason: inCombat ? "Locked during active combat." : null,
+      presetId: preset.id,
+      label: preset.label,
+      target: { co1: want1, co2: want2 },
+      changes,
+      summary: changes.length ? changes.join(" \xB7 ") : "Already active"
+    };
+  }
+  applyPreset(presetId, { inCombat = false } = {}) {
+    const check = this.previewPreset(presetId, { inCombat });
+    if (!check.ok) return check;
+    this.companies.co1.doctrine = check.target.co1;
+    this.companies.co2.doctrine = check.target.co2;
+    this.activePreset = presetId;
+    return { ...check, applied: true, companies: this.getCompanySummary() };
+  }
+  grantWeaponCrate(doctrineId, { fromMapCache = false } = {}) {
+    if (!CORE_DOCTRINES.includes(doctrineId)) return { ok: false, reason: "Unknown crate." };
+    if (doctrineId === "fire" && fromMapCache && this.fireCrateDiscovered) {
+      return { ok: false, reason: "Fire crate already recovered." };
+    }
+    if (this.ownedCrates[doctrineId] >= 2) {
+      return { ok: false, reason: "Already own 2 crates of this doctrine." };
+    }
+    this.ownedCrates[doctrineId] += 1;
+    if (doctrineId === "fire") this.fireCrateDiscovered = true;
+    return {
+      ok: true,
+      doctrineId,
+      owned: this.ownedCrates[doctrineId],
+      message: `${this.getDoctrineSpec(doctrineId).label} Crate secured!`
+    };
+  }
+  canCraftDuplicateCrate(doctrineId, stock = {}) {
+    if (this.armoryLevel < 2) return { ok: false, reason: "Requires Armory Lv. 2 (Harbour Town)." };
+    if (this.duplicateCrafted) return { ok: false, reason: "Duplicate crate limit reached (1 per voyage)." };
+    if (!CORE_DOCTRINES.includes(doctrineId)) return { ok: false, reason: "Unknown doctrine." };
+    if ((this.ownedCrates[doctrineId] || 0) < 1) return { ok: false, reason: `Discover ${this.getDoctrineSpec(doctrineId).label} crate first.` };
+    if ((this.ownedCrates[doctrineId] || 0) >= 2) return { ok: false, reason: "Already own 2 crates." };
+    const cost = ARMORY_COSTS.duplicateCoreCrate;
+    if ((stock.money || 0) < cost.money || (stock.wood || 0) < cost.wood || (stock.stone || 0) < cost.stone) {
+      return { ok: false, reason: `Needs $${cost.money}, ${cost.wood} wood, ${cost.stone} stone.`, cost };
+    }
+    return { ok: true, cost };
+  }
+  craftDuplicateCrate(doctrineId, stock = {}) {
+    const check = this.canCraftDuplicateCrate(doctrineId, stock);
+    if (!check.ok) return check;
+    this.ownedCrates[doctrineId] += 1;
+    this.duplicateCrafted = true;
+    this.duplicateDoctrine = doctrineId;
+    return {
+      ok: true,
+      cost: check.cost,
+      doctrineId,
+      owned: this.ownedCrates[doctrineId],
+      message: `Crafted 2nd ${this.getDoctrineSpec(doctrineId).label} Crate!`
+    };
+  }
+  canUpgradeArmory({ wood = 0, stone = 0, money = 0, deedsCount = 0 } = {}) {
+    if (this.armoryLevel >= 2) return { ok: false, reason: "Armory already Lv. 2 (Harbour Town)." };
+    const req = ARMORY_LEVELS[2].upgradeCost;
+    if (deedsCount < req.deedsRequired) {
+      return { ok: false, reason: "Complete 1 Deed first (export meals, beat a fort, light beacon, or recover Fire crate).", cost: req };
+    }
+    if (wood < req.wood || stone < req.stone || money < req.money) {
+      return { ok: false, reason: `Needs ${req.wood} wood, ${req.stone} stone, $${req.money}.`, cost: req };
+    }
+    return { ok: true, cost: req };
+  }
+  upgradeArmory(resources = {}) {
+    const check = this.canUpgradeArmory(resources);
+    if (!check.ok) return check;
+    this.armoryLevel = 2;
+    this.townEra = "harbour_town";
+    return {
+      ok: true,
+      cost: check.cost,
+      armoryLevel: 2,
+      townEra: "harbour_town",
+      maxSoldiers: this.getMaxSoldiers(),
+      message: "Harbour Town era reached \xB7 Armory Lv. 2 (6 soldiers + duplicate crate)!"
+    };
+  }
+  // ---------------------------------------------------------------------------
+  // Fixed Town Tower Trophy Socket (Port -> Storm Coil)
+  // ---------------------------------------------------------------------------
+  unlockTrophyBlueprint(trophyId = "storm_coil") {
+    const spec = TROPHY_CATALOG[trophyId];
+    if (!spec) return { ok: false, reason: "Unknown trophy." };
+    const socket = this.trophySockets[spec.socket];
+    if (!socket) return { ok: false, reason: "Socket unavailable." };
+    if (socket.blueprintId === trophyId) return { ok: true, alreadyUnlocked: true };
+    socket.blueprintId = trophyId;
+    return { ok: true, trophyId, label: spec.label, message: `${spec.label} blueprint salvaged! Commission it in Armory.` };
+  }
+  canCommissionTrophy(socketId = "port", { wood = 0, stone = 0, money = 0 } = {}) {
+    const socket = this.trophySockets[socketId];
+    if (!socket || !socket.blueprintId) return { ok: false, reason: "Defeat The Shocker to salvage Storm Coil." };
+    if (socket.commissioned) return { ok: false, reason: "Already installed on Town Tower." };
+    const spec = TROPHY_CATALOG[socket.blueprintId];
+    const cost = spec.commissionCost;
+    if (wood < cost.wood || stone < cost.stone || money < cost.money) {
+      return { ok: false, reason: `Needs ${cost.wood} wood, ${cost.stone} stone, $${cost.money}.`, cost };
+    }
+    return { ok: true, cost, spec };
+  }
+  commissionTrophy(socketId = "port", resources = {}) {
+    const check = this.canCommissionTrophy(socketId, resources);
+    if (!check.ok) return check;
+    const socket = this.trophySockets[socketId];
+    socket.commissioned = true;
+    socket.cooldownRemainingSec = 0;
+    return {
+      ok: true,
+      cost: check.cost,
+      spec: check.spec,
+      message: `${check.spec.label} commissioned on Town Tower (${socketId.toUpperCase()})!`
+    };
+  }
+  setTrophyTargetSide(socketId = "port", side = "N") {
+    const socket = this.trophySockets[socketId];
+    if (!socket || !socket.commissioned) return false;
+    if (!["N", "E", "S", "W"].includes(side)) return false;
+    socket.targetSide = side;
+    return true;
+  }
+  tickTrophyCooldowns(dtSec) {
+    const dt = Math.max(0, Number(dtSec) || 0);
+    const port = this.trophySockets.port;
+    if (port?.commissioned && port.cooldownRemainingSec > 0) {
+      port.cooldownRemainingSec = Math.max(0, port.cooldownRemainingSec - dt);
+    }
+  }
+  isStormCoilReady() {
+    const port = this.trophySockets.port;
+    return Boolean(port?.commissioned && port.blueprintId === "storm_coil" && port.cooldownRemainingSec <= 0.01);
+  }
+  consumeStormCoilCharge() {
+    if (!this.isStormCoilReady()) return false;
+    this.trophySockets.port.cooldownRemainingSec = TROPHY_CATALOG.storm_coil.cooldownSec;
+    return true;
+  }
+  getCompanySummary() {
+    return COMPANY_IDS.map((cid) => {
+      const co = this.companies[cid];
+      const spec = this.getDoctrineSpec(co.doctrine);
+      return {
+        ...co,
+        doctrineLabel: spec.label,
+        costumeRole: spec.costumeRole,
+        roleTag: spec.roleTag,
+        protection: spec.protection,
+        formation: spec.formation,
+        strongInto: spec.strongInto,
+        weakInto: spec.weakInto
+      };
+    });
+  }
+  getState(context = {}) {
+    const inCombat = Boolean(context.inCombat);
+    const livingPermanentCrew = toNonNegInt2(context.livingPermanentCrew ?? 4, 4);
+    const deedsCount = toNonNegInt2(context.deedsCount ?? 0, 0);
+    const stock = context.stock || {};
+    const memberCounts = context.memberCounts || { co1: 0, co2: 0 };
+    const nextRecruitCo = this.chooseCompanyForRecruit(memberCounts);
+    const hasCredit = (this.companies[nextRecruitCo]?.replacementCredits || 0) > 0;
+    return {
+      armoryLevel: this.armoryLevel,
+      townEra: this.townEra,
+      eraLabel: (ARMORY_LEVELS[this.armoryLevel] || ARMORY_LEVELS[1]).eraLabel,
+      maxSoldiers: this.getMaxSoldiers(),
+      livingSoldiers: toNonNegInt2(memberCounts.co1, 0) + toNonNegInt2(memberCounts.co2, 0),
+      memberCounts: { co1: toNonNegInt2(memberCounts.co1, 0), co2: toNonNegInt2(memberCounts.co2, 0) },
+      ownedCrates: { ...this.ownedCrates },
+      duplicateCrafted: this.duplicateCrafted,
+      duplicateDoctrine: this.duplicateDoctrine,
+      fireCrateDiscovered: this.fireCrateDiscovered,
+      activePreset: this.activePreset,
+      inCombat,
+      companies: this.getCompanySummary(),
+      presets: {
+        hold: this.previewPreset("hold", { inCombat }),
+        assault: this.previewPreset("assault", { inCombat })
+      },
+      prices: {
+        villager: getV10VillagerCost(livingPermanentCrew),
+        soldier: getV10SoldierCost(livingPermanentCrew, { hasReplacementCredit: hasCredit }),
+        soldierReplacementActive: hasCredit,
+        nextRecruitCompany: nextRecruitCo
+      },
+      upgradeStatus: this.canUpgradeArmory({ ...stock, deedsCount }),
+      trophySockets: {
+        port: {
+          ...this.trophySockets.port,
+          spec: this.trophySockets.port.blueprintId ? TROPHY_CATALOG[this.trophySockets.port.blueprintId] : null,
+          ready: this.isStormCoilReady(),
+          commissionStatus: this.canCommissionTrophy("port", stock)
+        }
+      }
+    };
+  }
+  toSnapshot() {
+    return {
+      schemaVersion: ARMORY_SCHEMA_VERSION,
+      armoryLevel: this.armoryLevel,
+      townEra: this.townEra,
+      ownedCrates: { ...this.ownedCrates },
+      duplicateCrafted: this.duplicateCrafted,
+      duplicateDoctrine: this.duplicateDoctrine,
+      fireCrateDiscovered: this.fireCrateDiscovered,
+      activePreset: this.activePreset,
+      companies: {
+        co1: { ...this.companies.co1 },
+        co2: { ...this.companies.co2 }
+      },
+      trophySockets: {
+        port: { ...this.trophySockets.port }
+      }
+    };
+  }
+  static fromSnapshot(snap) {
+    return new _ArmorySystem(snap || {});
+  }
+};
+
 // Manager/fightManager.js
 var _fightManager = class _fightManager {
   static _now(sprite2 = null) {
@@ -158491,10 +159300,29 @@ var _fightManager = class _fightManager {
     if (currentHealth / maxHealth > threshold) return 1;
     return Math.max(1, Number(this.lastStandDamageMultiplier ?? 1.2) || 1.2);
   }
-  static getModifiedWeaponDamage(attacker, damage) {
+  static getPhysicalDamageFactor(attacker, target) {
+    const scene = attacker?.scene ?? target?.scene ?? this.scene;
+    if (!IS_OVERWORLD || Number(scene?.overworldBoard?.rulesVersion || 0) < 10) {
+      return { multiplier: 1, groundsChain: false, reasons: [] };
+    }
+    const attackTags = Array.isArray(attacker?._attackTags) ? attacker._attackTags : attacker?.isGunslinger ? ["ranged", "piercing"] : attacker?.isBlademaster ? ["melee", "breaker"] : attacker?.isShocker ? ["blast", "shock"] : attacker?.isBomber ? ["blast"] : attacker?.isHunter ? ["ranged", "piercing"] : ["melee"];
+    const defenderProtection = target?._protection ?? (target?.isBrawler || target?.isFortGrunt || target?.isShocker ? "armored" : "light");
+    const defenderFormation = target?._formation ?? (target?.isBrawler || target?.isFortGrunt || target?.isRaider ? "packed" : "spread");
+    const defenderTraits = Array.isArray(target?._traits) ? target._traits : target?.isBrawler ? ["armored", "packed", "grounded"] : [];
+    const isStructureOrConduit = Boolean(target?.isConduit || target?.isTower || target?.wallRef);
+    return computePhysicalDamageMultiplier({
+      attackTags,
+      defenderProtection,
+      defenderFormation,
+      defenderTraits,
+      isStructureOrConduit
+    });
+  }
+  static getModifiedWeaponDamage(attacker, damage, target = null) {
     const baseDamage = Math.max(0, Number(damage) || 0);
     if (!(baseDamage > 0)) return 0;
-    return Math.max(1, Math.round(baseDamage * this.getAttackerDamageMultiplier(attacker)));
+    const physical = target ? this.getPhysicalDamageFactor(attacker, target).multiplier : 1;
+    return Math.max(1, Math.round(baseDamage * this.getAttackerDamageMultiplier(attacker) * physical));
   }
   static attack(sprite2) {
     if (this.hasAttackRecovery(sprite2)) return;
@@ -158536,7 +159364,7 @@ var _fightManager = class _fightManager {
     let text = "";
     let color = "#ffffff";
     if (isHit) {
-      damage = this.getModifiedWeaponDamage(sprite2, isCrit ? weapon.critDmg : weapon.baseDmg);
+      damage = this.getModifiedWeaponDamage(sprite2, isCrit ? weapon.critDmg : weapon.baseDmg, target);
       _fightManager.applyHitReaction(target, sprite2, weapon);
       target.health = Math.max(0, target.health - damage);
       Player.showMiniBarsOnHit(target);
@@ -158548,7 +159376,7 @@ var _fightManager = class _fightManager {
     }
     this._showAttackGhostText(sprite2.scene, textX, textY, text, color);
     if (target.health <= 0) {
-      this.checkForKillReward(sprite2.body.team, target);
+      this.checkForKillReward(sprite2.body.team, target, sprite2);
       Player._cleanupCombatTicketForTarget?.(sprite2.body.team, target);
       Player.destroyPlayer(target);
       if (sprite2.track?.[0]?.gameObject === target || sprite2.forcedTarget === target) {
@@ -158558,8 +159386,8 @@ var _fightManager = class _fightManager {
     }
     this._scheduleAttackRecovery(sprite2, weapon);
   }
-  static checkForKillReward(teamNumber, target) {
-    const overworldEnemy = IS_OVERWORLD && !!(target?.overworldNightRaider || target?.isRaider || target?.isHunter || target?.isBomber || target?.isFortGrunt);
+  static checkForKillReward(teamNumber, target, attacker = null) {
+    const overworldEnemy = IS_OVERWORLD && !!(target?.overworldNightRaider || target?.isRaider || target?.isHunter || target?.isBomber || target?.isFortGrunt || target?.isShocker);
     const reward = overworldEnemy ? getOverworldEnemyKillReward(target) : Number(target?.killReward || 0);
     if (teamNumber && reward > 0) {
       this.scene.updateMoney(reward, {
@@ -158568,13 +159396,16 @@ var _fightManager = class _fightManager {
       });
     }
     if (Number(teamNumber) === 1 && target?.body?.team !== 1) {
+      if (attacker?._companyId) {
+        this.scene?.harbourBridge?.onCompanyKill?.(attacker._companyId, 1);
+      }
       this.scene?.registerRunEnemyDefeat?.(target, {
         sourceX: Number(target?.x),
         sourceY: Number(target?.y)
       });
     }
   }
-  static calculateHitResultFromWeapon(weapon, attacker = null) {
+  static calculateHitResultFromWeapon(weapon, attacker = null, target = null) {
     if (!weapon) {
       return {
         hit: false,
@@ -158600,7 +159431,7 @@ var _fightManager = class _fightManager {
       1,
       Math.round(Number(weapon.critDmg || weapon.baseDmg || 1) * Math.max(1, Number(critProfile.critDamageMultiplier || 1)))
     );
-    const damage = this.getModifiedWeaponDamage(attacker, isCrit ? critDamage : weapon.baseDmg);
+    const damage = this.getModifiedWeaponDamage(attacker, isCrit ? critDamage : weapon.baseDmg, target);
     return {
       hit: true,
       missed: false,
@@ -159180,7 +160011,7 @@ var _Projectile = class _Projectile {
     return true;
   }
   static handleCollision(target, projectile) {
-    const result = fightManager.calculateHitResultFromWeapon(projectile.weapon, projectile.player || null);
+    const result = fightManager.calculateHitResultFromWeapon(projectile.weapon, projectile.player || null, target);
     if (result.hit) {
       const attacker = projectile.player || null;
       fightManager.applyHitReaction(target, attacker, projectile.weapon);
@@ -159188,7 +160019,7 @@ var _Projectile = class _Projectile {
       Player.showMiniBarsOnHit?.(target);
       _Projectile.playProjectileImpact(projectile, target.x, target.y - 6);
       if (target.health <= 0) {
-        fightManager.checkForKillReward(projectile.team, target);
+        fightManager.checkForKillReward(projectile.team, target, attacker);
         Player._cleanupCombatTicketForTarget?.(projectile.team, target);
         Player.destroyPlayer(target);
         const shooterStillTrackingTarget = projectile.player?.track?.[0]?.gameObject === target || projectile.player?.forcedTarget === target;
@@ -168350,14 +169181,19 @@ var tillManager = class {
     const { x, y } = sprite2.task;
     const cropData = Teams.getCropAt(x, y, sprite2.body.team);
     if (!cropData || cropData.growthStage < MAX_CROP_GROWTH_STAGE) return;
-    const reservedDropoff = StorageManager.getDeliveryReservation(sprite2, UI_ITEM_TYPES.crop) || StorageManager.reserveDeliverySpace(sprite2, UI_ITEM_TYPES.crop, 1);
-    if (!reservedDropoff) {
-      if (typeof sprite2.task.assigned === "number" && sprite2.task.assigned > 0) {
-        sprite2.task.assigned -= 1;
+    const isV10DirectMeal = Boolean(
+      IS_OVERWORLD && this.scene?.harbourBridge?.survival && Number(this.scene?.overworldBoard?.rulesVersion || this.scene.harbourBridge.survival.rulesVersion || 0) >= 10
+    );
+    if (!isV10DirectMeal) {
+      const reservedDropoff = StorageManager.getDeliveryReservation(sprite2, UI_ITEM_TYPES.crop) || StorageManager.reserveDeliverySpace(sprite2, UI_ITEM_TYPES.crop, 1);
+      if (!reservedDropoff) {
+        if (typeof sprite2.task.assigned === "number" && sprite2.task.assigned > 0) {
+          sprite2.task.assigned -= 1;
+        }
+        sprite2.task = null;
+        Teams.movePlayerState(sprite2, CONTROL_STATES.TRACK_MODE);
+        return;
       }
-      sprite2.task = null;
-      Teams.movePlayerState(sprite2, CONTROL_STATES.TRACK_MODE);
-      return;
     }
     Teams.removeFromStateArray(sprite2.body.team, "TeamFarmSpots", sprite2.task);
     Teams.removeFromStateArray(sprite2.body.team, "cropList", sprite2.task);
@@ -168373,7 +169209,24 @@ var tillManager = class {
       Teams.addFarmSpots(cropData.sprite, cropData.x, cropData.y);
       Teams.syncCropWaterIndicator?.(cropData);
     } else {
-      if (IS_OVERWORLD && this.scene?.harbourBridge?.survival) {
+      if (isV10DirectMeal) {
+        Teams.resetCrop(cropData, { disableAutoReseed: true });
+        const mealRes = this.scene.harbourBridge.survival.recordDirectMealHarvest(1);
+        if (mealRes.seedsReturned > 0) {
+          this.playReseedProcFeedback(cropData);
+        }
+        const cx = Number(cropData.sprite?.x ?? (cropData.x + 0.5) * SQUARESIZE);
+        const cy = Number(cropData.sprite?.y ?? (cropData.y + 0.5) * SQUARESIZE);
+        showGhostText?.(this.scene, cx, cy - 14, "+1 Meal", 1, false, false, "#ffd580");
+        const team3 = Teams.teamLists?.[String(sprite2.body.team)] ?? Teams.teamLists?.[sprite2.body.team];
+        if (team3) {
+          team3.tileList = Array.isArray(team3.tileList) ? team3.tileList : [];
+          if (!team3.tileList.some((t) => t?.x === cropData.x && t?.y === cropData.y)) {
+            team3.tileList.push({ x: cropData.x, y: cropData.y, kind: "reseed", teamNumber: Number(sprite2.body.team || 1), assigned: 0 });
+          }
+        }
+        this.scene.harbourBridge.emitUpdate();
+      } else if (IS_OVERWORLD && this.scene?.harbourBridge?.survival) {
         Teams.resetCrop(cropData, { disableAutoReseed: true });
         const seedRes = this.scene.harbourBridge.survival.recordGrainHarvest(1);
         if (seedRes.seedsReturned > 0) {
@@ -168395,10 +169248,14 @@ var tillManager = class {
       }
     }
     this.scene?.achievementSystem?.addStat?.("cropsHarvested", 1);
-    StorageManager.addCarriedItem(sprite2, UI_ITEM_TYPES.crop);
     AudioManager.playCropHarvest();
     Player.spendStamina(sprite2, Player.getStaminaDrain(sprite2, Player.WORK_STAMINA_MULTIPLIER));
     sprite2.task = null;
+    if (isV10DirectMeal) {
+      Teams.movePlayerState(sprite2, CONTROL_STATES.TRACK_MODE);
+      return;
+    }
+    StorageManager.addCarriedItem(sprite2, UI_ITEM_TYPES.crop);
     if (!StorageManager.tryCreateStorageDeliveryTask(sprite2)) {
       Teams.movePlayerState(sprite2, CONTROL_STATES.TRACK_MODE);
     }
@@ -169467,6 +170324,9 @@ var _Player = class _Player {
   static destroyPlayer(player) {
     if (!player) return;
     const teamNum = player.body?.team ?? player._teamNumber ?? null;
+    if (Number(teamNum) === 1 && player._companyId && !player._isTemporaryVolunteer) {
+      player.scene?.harbourBridge?.onSoldierCasualty?.(player._companyId);
+    }
     const state = player.state;
     fightManager.clearAttackRecovery(player);
     fightManager.clearHitReaction(player);
@@ -173386,6 +174246,7 @@ function findName(find) {
     seeds: "Seeds \xD7 " + find.amount,
     card: "Hidden card",
     patrol: find.amount + " scouts on arrival",
+    weapon_crate: "Firearms Crate (Fire)",
     salvage: salvage || "Supplies",
     rescue: "Stranded villager"
   }[find.kind] || find.label;
@@ -173393,6 +174254,7 @@ function findName(find) {
 function fortName(fort) {
   if (!fort) return "";
   if (fort.tier === "citadel") return "Citadel";
+  if (fort.miniBoss === "shocker" || fort.archetype === "shocker_spire") return "Storm Spire \xB7 The Shocker";
   return fort.archetype === "siege_fortress" ? "Siege Fortress" : fort.archetype === "bandit_camp" ? "Bandit Camp" : "Fort";
 }
 
@@ -174886,12 +175748,31 @@ function drawEmblem(c, cell) {
     shape(c, "M-9 29L-2 18L10 19L13 28L1 35Z", "#fdd55d", ink, 3);
   } else if (t === "SPRING") spring(c);
   else if (t === "MARKET") market(c);
-  else if (t === "CITADEL" || t === "FORT") stronghold(c, t === "CITADEL", t !== "CITADEL" && cell.fort?.archetype !== "siege_fortress");
-  else if (t === "PLAIN") {
+  else if (t === "CITADEL" || t === "FORT") {
+    const isShocker = cell.fort?.miniBoss === "shocker" || cell.fort?.archetype === "shocker_spire";
+    if (isShocker) {
+      oval(c, 0, 12, 42, 23, "#3e3a78", ink, 4);
+      oval(c, 0, -10, 34, 34, "#6cf2ff38");
+      shape(c, "M-18 28L-10 -24H10L18 28Z", "#4a498f", ink, 4);
+      shape(c, "M-22 10H22L16 26H-16Z", "#2d3062", ink, 3);
+      shape(c, "M5 -44L-14 -8H2L-8 20L18 -14H2Z", "#74f7ff", ink, 3);
+      oval(c, 0, -38, 9, 9, "#fff6a8", ink, 2);
+    } else {
+      stronghold(c, t === "CITADEL", t !== "CITADEL" && cell.fort?.archetype !== "siege_fortress");
+    }
+  } else if (t === "PLAIN") {
     if (cell.initialTerrain && cell.initialTerrain !== "PLAIN") {
       for (const x of [-24, 24]) oval(c, x, 21, 9, 5, "#b28556", ink, 2);
     }
-    oval(c, 0, 0, 10, 9, cream, "#796344", 3);
+    if (cell.find && !cell.find.claimed && cell.find.kind === "weapon_crate") {
+      oval(c, 0, 6, 26, 18, "#ffcf4866");
+      shape(c, "M-17 -10H17V14H-17Z", "#b66b2d", ink, 3.5);
+      shape(c, "M-17 -10H17V-2H-17Z", "#ffd55e", ink, 3);
+      line(c, "M0 -10V14", ink, 3);
+      shape(c, "M0 -28L4 -19L14 -18L6 -12L8 -2L0 -7L-8 -2L-6 -12L-14 -18L-4 -19Z", "#fff3a0", ink, 2);
+    } else {
+      oval(c, 0, 0, 10, 9, cream, "#796344", 3);
+    }
   }
   c.restore();
 }
@@ -175845,9 +176726,15 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     if (drag) {
       const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
       if (!suppressClick && Math.hypot(dx, dy) < 6) return;
+      if (!suppressClick && drag.pointerId != null) {
+        try {
+          survey.setPointerCapture?.(drag.pointerId);
+        } catch {
+        }
+      }
       suppressClick = true;
       survey.classList.add("dragging");
-      drag = { x: event.clientX, y: event.clientY };
+      drag = { x: event.clientX, y: event.clientY, pointerId: drag.pointerId };
       pan(dx, dy);
       tip.hidden = true;
       return;
@@ -175870,11 +176757,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   survey.addEventListener("pointerdown", (event) => {
     suppressClick = false;
     if (!active() || event.target.closest("nav") || animation) return;
-    drag = { x: event.clientX, y: event.clientY };
-    try {
-      survey.setPointerCapture?.(event.pointerId);
-    } catch {
-    }
+    drag = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
   });
   const resetTouches = () => {
     drag = null;
@@ -175981,8 +176864,21 @@ var workStyle = `
 .crew-count .pill{display:inline-flex;gap:4px;align-items:center;padding:3px 9px;border-radius:99px;background:#e8cf95;color:#143b49;border:1px solid #b58d52}
 .crew-count .pill.free{background:#c5e4c8;border-color:#2c725a;color:#104637}
 .crew-count .pill.alert{background:#f9cbb7;border-color:#a73822;color:#7e2214}
+.civ-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+.civ-presets button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:5px 4px;border-radius:9px;border:2px solid #163b49;background:#ffebae;color:#143644;font:800 .9em/1.1 "Source Sans 3",sans-serif;margin:0}
+.civ-presets button small{font:700 .76em/1 "Source Sans 3",sans-serif;color:#52696c;letter-spacing:0;text-transform:none}
+.civ-presets button:hover:not(:disabled){background:#ffd668}
+.civ-presets button:disabled{opacity:.55}
 `;
 var roleName = (worker) => worker?.militia ? "Home militia" : buckets[worker?.bucket] || "Free hand";
+function civilianPresetChips(crew) {
+  if (!crew || Number(crew.rulesVersion || 0) < 10 || !Array.isArray(crew.presets) || !crew.presets.length) return "";
+  return '<div class="civ-presets" role="group" aria-label="Civilian stance presets">' + crew.presets.map((p) => {
+    const id = p.presetId || p.id;
+    const sub = p.summary || (p.counts ? `${p.counts.farm}F\xB7${p.counts.build}B\xB7${p.counts.shore}G` : "");
+    return `<button data-do="civpreset:${esc(id)}" ${crew.militiaActive ? "disabled" : ""} title="${esc(p.label + " \xB7 " + sub)}"><b>${esc(p.label)}</b><small>${esc(sub)}</small></button>`;
+  }).join("") + "</div>";
+}
 function crewCounts(a) {
   if (!a) return "";
   const free = Number(a.freeCount || 0);
@@ -176087,6 +176983,14 @@ function workingShore({ info, scene, side, cell, render, look }, heading, view) 
   const find = (id) => info.querySelector("#" + id);
   if (cell.market) {
     const { price, count, packs, error } = work.offer(side), m = api.getMarketCommission(side), cost = SIEGE_ROUTES.gunboat.moneyCost;
+    const isV102 = Number(state?.rulesVersion || 0) >= 10;
+    const hasFireCrate = (state?.armory?.ownedCrates?.fire || 0) >= 1;
+    const fcCost = ARMORY_COSTS.marketFireCrate;
+    const wcCost = ARMORY_COSTS.marketWaterCask;
+    const canBuyFire = !hasFireCrate && scene.money >= fcCost.money && (state?.wood || 0) >= fcCost.wood;
+    const canBuyWater = (state?.water || 0) < (state?.waterCap || 12) && scene.money >= wcCost.money;
+    const exportTitle = m.usesMeals ? "Export Meals" : "Export Grain";
+    const exportAmt = m.usesMeals ? m.requiredMeals + " surplus meals" : m.requiredGrain + " grain";
     info.innerHTML = heading + `
     <section class="stall">
       <div class="stall-head"><b>Seed Pack</b><small>${packs} left</small></div>
@@ -176094,21 +176998,55 @@ function workingShore({ info, scene, side, cell, render, look }, heading, view) 
       ${error ? '<p class="reason">' + esc(error) + "</p>" : ""}
     </section>
     <section class="stall">
-      <div class="stall-head"><b>Export Grain</b><small>+$${m.payout}</small></div>
-      ${m.canComplete ? dawnNote(scene, -m.requiredGrain) + `<button id="export" class="choose">Deliver ${m.requiredGrain} grain \xB7 +$${m.payout}</button>` : `<p class="reason">${esc(m.disabledReason)}</p>`}
+      <div class="stall-head"><b>${exportTitle}</b><small>+$${m.payout}</small></div>
+      ${m.canComplete ? dawnNote(scene, -(m.usesMeals ? m.requiredMeals : m.requiredGrain)) + `<button id="export" class="choose">Deliver ${exportAmt} \xB7 +$${m.payout}</button>` : `<p class="reason">${esc(m.disabledReason)}</p>`}
     </section>
+    ${isV102 && !hasFireCrate ? `<section class="stall">
+      <div class="stall-head"><b>Firearms Crate</b><small>Unlocks Fire doctrine</small></div>
+      <button id="buyFireCrate" class="choose" ${canBuyFire ? "" : "disabled"}>Buy Crate \xB7 $${fcCost.money} \xB7 ${fcCost.wood} wood</button>
+    </section>` : ""}
+    ${isV102 ? `<section class="stall">
+      <div class="stall-head"><b>Emergency Water Cask</b><small>+${wcCost.drinks} drinks</small></div>
+      <button id="buyWaterCask" ${canBuyWater ? "" : "disabled"}>Buy Cask \xB7 $${wcCost.money}</button>
+    </section>` : ""}
     <section class="stall">
       <div class="stall-head"><b>Gunboat Broadside</b><small>Damages 1 fort gate</small></div>
       <button id="gunboat" ${scene.money < cost ? "disabled" : ""}>Charter \xB7 $${cost}</button>
     </section>
     <p class="note">Sell cargo crates from Storage while docked here.</p>` + view;
     find("buySeeds").onclick = () => finish(work.buy(side), scene, render, "Seeds delivered.");
-    if (find("export")) find("export").onclick = () => finish(api.completeMarketCommission(side), scene, render, "Grain exported \xB7 +$" + m.payout);
+    if (find("export")) find("export").onclick = () => finish(api.completeMarketCommission(side), scene, render, (m.usesMeals ? "Meals" : "Grain") + " exported \xB7 +$" + m.payout);
+    if (find("buyFireCrate")) find("buyFireCrate").onclick = () => finish(api.buyMarketFireCrate(side), scene, render, "Firearms Crate delivered to Armory!");
+    if (find("buyWaterCask")) find("buyWaterCask").onclick = () => finish(api.buyMarketWaterCask(side), scene, render, "Emergency Water Cask delivered.");
     find("gunboat").onclick = () => finish(api.purchaseGunboatContract(side), scene, render, "Gunboat ready \xB7 deploy beside a fort.");
     find("viewShore").onclick = look;
     return;
   }
+  const isV10 = Number(state?.rulesVersion || 0) >= 10;
   const quote = work.quote(side), spring2 = state.springStatus?.[side], active = state.activeHarvestSides.includes(side), status = work.status(side);
+  if (isV10 && cell.terrain === "SPRING") {
+    const coord = cell.id || `${cell.row},${cell.col}`;
+    const claimed = (state.claimedSpringIds || []).includes(coord);
+    const wellFull = (state.water || 0) >= (state.waterCap || 12);
+    const canClear2 = typeof work.canClear === "function" ? work.canClear(side) : work.freeForagers() > 0;
+    const springMsg = claimed ? "Already tapped on this voyage (+2 Well cap granted)." : wellFull ? "Unclaimed Spring \u2014 preserved while Well is full (" + state.water + "/" + state.waterCap + "). Auto-refills + +2 cap when you need water." : "Docking here refills your Well to full and adds +2 max capacity.";
+    info.innerHTML = heading + `<div class="stock">${claimed ? "Spring Tapped" : "Fresh Spring \xB7 Unclaimed"}</div>
+      <p class="note">${esc(springMsg)}</p>
+      ${status ? `<p class="bill">${esc(status)}</p><button id="stopWork">Cancel order</button>` : quote ? `<button id="clear" ${canClear2 ? "" : "disabled"}>Clear passage \xB7 ${quote.seconds}s</button>` : ""}` + view;
+    find("viewShore").onclick = look;
+    if (find("stopWork")) find("stopWork").onclick = () => {
+      work.stop(side);
+      work.checkpoint();
+      render("Order cancelled.");
+    };
+    if (find("clear")) find("clear").onclick = () => {
+      const error = work.start(side, "clear", 1);
+      if (error) return render(error);
+      work.checkpoint();
+      look();
+    };
+    return;
+  }
   const last = spring2?.remaining === 1 && spring2?.needsFinalConfirmation;
   const assignment = !spring2 && !status ? jobControls(api, state.crewAssignment, "shore:" + side, true) : "";
   const order = assignment || (status ? `<p class="bill">${esc(status)}</p><button id="stopWork">Cancel order</button>` : active ? '<p class="bill">Forager working this shore.</p><button id="stopWork">Stop harvest</button>' : `<button class="choose" id="harvest">${icon(spring2 ? "water" : "build")} ${spring2 ? last ? "Use last drink\u2026" : "Fill Well" : "Harvest"}</button>
@@ -176253,17 +177191,24 @@ function watchStock(root) {
       el.querySelector("svg").animate([{ transform: "rotate(-8deg)" }, { transform: "translateY(-4px) rotate(10deg) scale(1.2)" }, { transform: "rotate(-8deg)" }], { duration: 340 });
   }
   return function update(d, notify) {
+    const isV10 = Number(d.rulesVersion || 0) >= 10;
+    root.querySelector("header")?.classList.toggle("v10-bar", isV10);
     for (const item of items) {
       const { el, key: key4, count, caption, value } = item, n = Math.floor(d[key4] || 0);
+      if (key4 === "rawGrain") {
+        el.hidden = isV10;
+        if (isV10) continue;
+      }
       const text = key4 === "crew" ? n + "/" + d.crewCap : key4 === "money" ? "$" + n : String(n);
       const full = key4 === "crew" && n >= d.crewCap;
-      const hot = key4 === "water" && d.warmBoiler?.active;
+      const hot = !isV10 && key4 === "water" && d.warmBoiler?.active;
       const name2 = key4 === "water" ? hot ? "+" + d.warmBoiler.drinks + " boiling" : "Water" : key4 === "crew" ? full ? "House +2" : "Crew" : null;
       if (name2 && name2 !== caption.textContent) caption.textContent = name2;
       if (count.textContent !== text) count.textContent = text;
-      if (n !== value || item.label !== caption.textContent || item.text !== text || key4 === "water" && item.stock !== [d.waterCap, d.crew].join("/")) {
-        item.stock = [d.waterCap, d.crew].join("/");
-        const tip = key4 === "water" ? n + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (hot ? " \xB7 " + d.warmBoiler.drinks + " boiling" : "") : full ? "Housing full. Build a house for two more villagers." : hot ? n + " stored \xB7 " + d.warmBoiler.drinks + " boiling" : caption.textContent + " \xB7 " + text;
+      if (n !== value || item.label !== caption.textContent || item.text !== text || key4 === "water" && item.stock !== [d.waterCap, d.crew, d.nearestUnclaimedSpringCrossings].join("/")) {
+        item.stock = [d.waterCap, d.crew, d.nearestUnclaimedSpringCrossings].join("/");
+        const springTip = isV10 ? d.nearestUnclaimedSpringCrossings === 0 ? " \xB7 Spring adjacent" : d.nearestUnclaimedSpringCrossings != null ? " \xB7 Spring " + d.nearestUnclaimedSpringCrossings + " away" : "" : "";
+        const tip = key4 === "water" ? n + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (hot ? " \xB7 " + d.warmBoiler.drinks + " boiling" : springTip) : full ? "Housing full. Build a house for two more villagers." : hot ? n + " stored \xB7 " + d.warmBoiler.drinks + " boiling" : caption.textContent + " \xB7 " + text;
         el.setAttribute("aria-label", tip);
         el.dataset.do = full ? "house" : opens[key4];
         if (key4 === "crew") el.title = full ? tip : "Crew \xB7 Housing and villagers";
@@ -176357,6 +177302,7 @@ aside h2,dialog h2{font-family:var(--hand);line-height:1.34}
 @media(max-width:760px){
   :host{--bar:92px}
   header{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));height:auto;max-width:calc(100vw - 8px);margin:max(4px,env(safe-area-inset-top)) auto 0;padding:4px;gap:3px;border-radius:14px}
+  header.v10-bar{grid-template-columns:repeat(7,minmax(0,1fr))}
   header #town{display:none}
   header #clock{grid-column:1 / span 3;grid-row:1;display:inline-flex!important;justify-content:flex-start;padding:2px 6px;height:36px;margin:0}
   header #clock svg{display:none}
@@ -176364,15 +177310,20 @@ aside h2,dialog h2{font-family:var(--hand);line-height:1.34}
   header #clock b{font-size:13px;white-space:nowrap}
   header #clock small{display:inline!important;font-size:11px;color:#bfdde0}
   header #militia{grid-column:4 / span 2;grid-row:1;display:inline-flex!important;height:36px;padding:0 5px;flex-direction:row;justify-content:center;gap:3px;min-width:0}
+  header.v10-bar #militia{grid-column:4 / span 1}
+  header.v10-bar #militia small{display:none!important}
   header #militia small{display:inline!important;font-size:11px}
   header #militia svg{width:18px;height:18px}
   header #trip{grid-column:6;grid-row:1;display:inline-flex!important;justify-content:center;height:36px;padding:0 4px;margin:0;min-width:0}
+  header.v10-bar #trip{grid-column:5}
   header #trip small,header #trip svg{display:none}
   header #trip b{font-size:12px}
   header #speed{grid-column:7;grid-row:1;display:inline-flex!important;justify-content:center;height:36px;min-width:0;padding:0 4px}
+  header.v10-bar #speed{grid-column:6}
   header #speed svg{display:none}
   header #speed b{font-size:12px}
   header #pause{grid-column:8;grid-row:1;display:inline-flex!important;justify-content:center;height:36px;min-width:0;padding:0 4px}
+  header.v10-bar #pause{grid-column:7}
   button.crate{grid-row:2;min-width:0;width:100%;height:40px;padding:2px 1px;gap:1px;flex-direction:column;justify-content:center;border-radius:7px!important;border:1px solid #bc9557!important;margin:0!important}
   button.crate svg{width:16px;height:16px;max-width:none;transform:none}
   button.crate span{display:flex;align-items:center;justify-content:center;gap:0;max-width:100%}
@@ -176924,6 +177875,96 @@ function createTideFX(scene) {
   }
   const gauge = scene.add.graphics().setDepth(4.1);
   const well = scene.add.image(0, 0, "harbourMarks", 0).setVisible(false).setDepth(3.1);
+  const plazaGfx = scene.add.graphics().setDepth(2.05);
+  const coilGfx = scene.add.graphics().setDepth(5.2);
+  const boltGfx = scene.add.graphics().setDepth(9.86);
+  const activeBolts = [];
+  const activeTelegraphs = [];
+  let plazaKey = "";
+  function drawV10TownAccents(o, t, now) {
+    const isV10 = Number(scene.overworldBoard?.rulesVersion || 0) >= 10;
+    const tap = scene.harbourHUD?.well;
+    const armory = scene.harbourBridge?.armory;
+    const era = armory?.townEra || "camp";
+    const port = armory?.trophySockets?.port;
+    const keep = Teams.teamLists?.[1]?.townTowerList?.find((u) => !u._destroyed && !u.overworldCombat);
+    plazaGfx.setVisible(isV10 && !view && cam.zoom > 0.26);
+    coilGfx.setVisible(isV10 && !view && !!port?.commissioned && cam.zoom > 0.26);
+    if (plazaGfx.visible) {
+      const key4 = [tap?.localX, tap?.localY, era, keep?.x, keep?.y].join("/");
+      if (key4 !== plazaKey) {
+        plazaKey = key4;
+        plazaGfx.clear();
+        if (tap) {
+          const px = (o.x + tap.localX - 1) * t, py = (o.y + tap.localY - 1) * t, sz = 3 * t;
+          plazaGfx.fillStyle(15061927, 0.58).fillRoundedRect(px + 2, py + 2, sz - 4, sz - 4, 8);
+          plazaGfx.lineStyle(2, 9268291, 0.85).strokeRoundedRect(px + 2, py + 2, sz - 4, sz - 4, 8);
+          plazaGfx.lineStyle(1, 16774095, 0.65).strokeRoundedRect(px + 5, py + 5, sz - 10, sz - 10, 6);
+          for (const [cx, cy] of [[0, 0], [2, 0], [0, 2], [2, 2]]) {
+            plazaGfx.fillStyle(13152898, 0.55).fillRoundedRect(px + cx * t + 6, py + cy * t + 6, t - 12, t - 12, 3);
+          }
+        }
+        if (era === "harbour_town" && keep) {
+          const tw = (keep.tileType?.lenX || 3) * t, th = (keep.tileType?.lenY || 3) * t;
+          const kx = keep.x * t - 8, ky = keep.y * t - 8;
+          plazaGfx.lineStyle(5, 14273712, 0.9).strokeRoundedRect(kx + 2, ky + 2, tw + 12, th + 12, 9);
+          plazaGfx.lineStyle(2.5, 1656665, 0.95).strokeRoundedRect(kx, ky, tw + 16, th + 16, 10);
+          plazaGfx.lineStyle(2, 15712871, 0.98).strokeRoundedRect(kx + 4, ky + 4, tw + 8, th + 8, 7);
+          for (const [bx, by] of [[kx + 5, ky + 5], [kx + tw + 11, ky + 5], [kx + 5, ky + th + 11], [kx + tw + 11, ky + th + 11]]) {
+            plazaGfx.fillStyle(16172115, 1).fillCircle(bx, by, 4.5);
+            plazaGfx.lineStyle(1.5, 1456455, 1).strokeCircle(bx, by, 4.5);
+          }
+        }
+      }
+    }
+    if (coilGfx.visible && keep) {
+      coilGfx.clear();
+      const cx = keep.x * t - 6, cy = (keep.y + 1.4) * t;
+      const ready = armory.isStormCoilReady();
+      const pulse = media() ? 0.8 : 0.65 + 0.35 * Math.sin(now * 0.01);
+      coilGfx.fillStyle(1259594, 1).fillRoundedRect(cx - 10, cy - 12, 18, 24, 5);
+      coilGfx.fillStyle(14458950, 1).fillRoundedRect(cx - 8, cy - 10, 14, 20, 4);
+      coilGfx.lineStyle(2, ready ? 7009791 : 5799820, 1).strokeCircle(cx - 1, cy - 2, 7);
+      coilGfx.fillStyle(ready ? 10418687 : 4943994, ready ? pulse : 0.65).fillCircle(cx - 1, cy - 2, 5);
+    }
+    if (activeBolts.length || activeTelegraphs.length) {
+      boltGfx.clear();
+      for (let i = activeTelegraphs.length - 1; i >= 0; i--) {
+        const tg = activeTelegraphs[i], p = (now - tg.at) / tg.dur;
+        if (p >= 1) {
+          activeTelegraphs.splice(i, 1);
+          continue;
+        }
+        const a = 0.35 + 0.45 * Math.sin(p * Math.PI * 6);
+        boltGfx.fillStyle(8054783, 0.16 * a).fillCircle(tg.x, tg.y, tg.r);
+        boltGfx.lineStyle(3, 10418687, 0.9 * a).strokeCircle(tg.x, tg.y, tg.r * (1 - 0.25 * p));
+      }
+      for (let i = activeBolts.length - 1; i >= 0; i--) {
+        const b = activeBolts[i], p = (now - b.at) / 340;
+        if (p >= 1) {
+          activeBolts.splice(i, 1);
+          continue;
+        }
+        const alpha = 1 - p;
+        boltGfx.lineStyle(5, b.color, 0.4 * alpha);
+        for (let j = 0; j < b.points.length - 1; j++) {
+          const p0 = b.points[j], p1 = b.points[j + 1];
+          const mx = (p0.x + p1.x) / 2 + (j % 2 ? 1 : -1) * 10, my = (p0.y + p1.y) / 2 - 8;
+          boltGfx.lineBetween(p0.x, p0.y, mx, my);
+          boltGfx.lineBetween(mx, my, p1.x, p1.y);
+        }
+        boltGfx.lineStyle(2, 16777215, 0.95 * alpha);
+        for (let j = 0; j < b.points.length - 1; j++) {
+          const p0 = b.points[j], p1 = b.points[j + 1];
+          const mx = (p0.x + p1.x) / 2 + (j % 2 ? 1 : -1) * 10, my = (p0.y + p1.y) / 2 - 8;
+          boltGfx.lineBetween(p0.x, p0.y, mx, my);
+          boltGfx.lineBetween(mx, my, p1.x, p1.y);
+        }
+      }
+    } else {
+      boltGfx.clear();
+    }
+  }
   const cargo3 = scene.add.graphics().setDepth(4.2);
   let cargoKey = "";
   function showBundles(items) {
@@ -177136,6 +178177,12 @@ function createTideFX(scene) {
     shot(from, target) {
       if (!media() && preset === "high") shots.push({ from, to: { x: target.x, y: target.y }, at: performance.now() });
     },
+    lightningChain(points2, color = 6485247) {
+      if (Array.isArray(points2) && points2.length >= 2) activeBolts.push({ points: points2, color, at: performance.now() });
+    },
+    stormTelegraph(x, y, r = 64, dur = 2200) {
+      activeTelegraphs.push({ x, y, r, dur, at: performance.now() });
+    },
     win() {
       win = performance.now();
       signal(true);
@@ -177167,13 +178214,14 @@ function createTideFX(scene) {
       markLane(scene.harbourHUD?.warning, o, t, pausedAt);
       showBundles(scene.harbourHUD?.bundles);
       cistern(o, t, now);
+      drawV10TownAccents(o, t, now);
       lights(o, t, dark, now);
       drawMarks(now, g);
     },
     destroy() {
       shores.destroy();
       for (const a of audio) a.pause();
-      for (const x of [shader, spray, flag, grade, ray, well, gauge, cargo3, danger, ...lamps]) if (x?.scene) x.destroy();
+      for (const x of [shader, spray, flag, grade, ray, well, gauge, plazaGfx, coilGfx, boltGfx, cargo3, danger, ...lamps]) if (x?.scene) x.destroy();
       if (mask && scene.textures.exists(key2)) scene.textures.remove(key2);
       scene.harbourFX = null;
     }
@@ -177388,10 +178436,34 @@ dialog p:empty{display:none}dialog p{margin:.3em 0}dialog .split{display:flex;ga
 .promises{display:flex;gap:6px;align-items:center;margin:.55em 0 .2em;padding-top:.5em;border-top:1px dashed #b18d56}
 .promises small{color:#5e4928;margin-right:auto}
 .promises button{min-height:36px;padding:4px 10px;border-radius:8px;border:1.5px solid #9c7946;font-size:.88em}
+.armory-banner{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#143d4c;color:#fff2cf;margin:4px 0 8px;border:2px solid #ebc786}
+.armory-banner small{display:block;color:#a7dbe0;font-size:.8em;text-transform:none;letter-spacing:0}
+.armory-presets,.armory-recruit{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
+.armory-presets button,.armory-recruit button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:7px 9px;border-radius:10px;border:2px solid #163c4a;background:#ffebae;color:#143644;text-align:left;margin:0}
+.armory-presets button.active{background:#18645d;color:#fff2cf;border-color:#0f3a3c}
+.armory-presets button.active small{color:#c7efe6}
+.armory-presets button small,.armory-recruit button small{font-size:.78em;color:#456066;font-weight:650;text-transform:none;letter-spacing:0}
+.armory-recruit button.go{background:#ffd567}
+.co-card{padding:8px 10px;margin:7px 0;border-radius:11px;background:#f8e2b2;border:2px solid #b88b4c}
+.co-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
+.co-head b{font:820 1em Bitter,Georgia,serif}
+.co-badge{font:800 .76em/1 "Source Sans 3",sans-serif;padding:3px 7px;border-radius:99px;background:#164a57;color:#ffe69b}
+.co-badge.vet{background:#8b4a16;color:#fff3cf}
+.co-traits{font-size:.82em;color:#3d5c62;margin:0 0 6px}
+.doc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.doc-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:5px 4px;border-radius:9px;border:2px solid #967241;background:#fff4d2;color:#143644;font:800 .88em/1.05 "Source Sans 3",sans-serif;margin:0}
+.doc-btn.active{background:#145666;color:#fff2cf;border-color:#0e2e3a;box-shadow:inset 0 -3px #f2be52}
+.doc-btn small{font-size:.74em;font-weight:700;opacity:.85;text-transform:none;letter-spacing:0}
+.doc-btn:disabled{opacity:.48}
+.trophy-box{padding:8px 10px;margin:8px 0 4px;border-radius:11px;background:#123947;color:#fff2cf;border:2px solid #67e6f5}
+.trophy-box small{color:#a8e5ed;font-size:.82em;display:block;margin:2px 0 6px;text-transform:none;letter-spacing:0}
+.flank-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}
+.flank-row button{min-height:38px;padding:4px;border-radius:7px;background:#1e5669;color:#fff2cf;border:1.5px solid #67e6f5;font-weight:800}
+.flank-row button.active{background:#67e6f5;color:#0e2f3d}
 nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 8px}
 @media(max-height:510px){#tray{bottom:5px}:host{--nav:3.6em}aside{bottom:calc(var(--nav) + 4px);max-height:calc(100% - var(--bar) - var(--nav) - 13px)}#unit{display:none}}
 `;
-var wellSummary = (d) => d.water + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (d.warmBoiler?.active ? " \xB7 " + d.warmBoiler.drinks + " boiling" : d.inFlightWater ? " \xB7 Cook " + (d.wellStatus?.activeJobKind === "spring_hose" ? "fetching " : "boiling ") + d.inFlightWater : d.inFlightMeals ? " \xB7 Cook baking meals" : !d.crewAssignment?.buckets.stoke ? " \xB7 No Cook" : Object.values(d.springStatus || {}).some((v) => !v.reserved && v.remaining) ? " \xB7 Spring in reach" : " \xB7 Cook boils as needed");
+var wellSummary = (d) => Number(d.rulesVersion || 0) >= 10 ? d.water + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (d.nearestUnclaimedSpringCrossings === 0 ? " \xB7 Spring beside town" : d.nearestUnclaimedSpringCrossings != null ? " \xB7 next Spring " + d.nearestUnclaimedSpringCrossings + " away" : " \xB7 route-driven Well") : d.water + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (d.warmBoiler?.active ? " \xB7 " + d.warmBoiler.drinks + " boiling" : d.inFlightWater ? " \xB7 Cook " + (d.wellStatus?.activeJobKind === "spring_hose" ? "fetching " : "boiling ") + d.inFlightWater : d.inFlightMeals ? " \xB7 Cook baking meals" : !d.crewAssignment?.buckets.stoke ? " \xB7 No Cook" : Object.values(d.springStatus || {}).some((v) => !v.reserved && v.remaining) ? " \xB7 Spring in reach" : " \xB7 Cook boils as needed");
 var sides = { N: "North", E: "East", S: "South", W: "West" };
 var names = { farmer: "Farmer", fireman: "Cook", builder: "Builder", forager: "Forager", blademaster: "Blademaster", gunslinger: "Gunslinger", brawler: "Brawler" };
 var alive = () => (Teams.teamLists?.[1]?.playerList || []).filter((u) => u.active && u.health > 0);
@@ -177484,12 +178556,37 @@ function createHarbourHUD(s, saves, open, overview) {
     for (const [dir, [gx, gy]] of Object.entries(slots)) {
       const c = nbrs[dir];
       if (!c || c.terrain === "WATER_BORDER") continue;
-      miniCtx.fillStyle = terrainTint[c.terrain] || "#9dc868";
+      const isShocker = c.fort?.miniBoss === "shocker" || c.fort?.archetype === "shocker_spire";
+      miniCtx.fillStyle = isShocker ? "#5743a8" : terrainTint[c.terrain] || "#9dc868";
       miniCtx.fillRect(gx * cellPx + 1, gy * cellPx + 1, cellPx - 2, cellPx - 2);
-      miniCtx.fillStyle = "#103b49cc";
+      if (isShocker) {
+        miniCtx.strokeStyle = "#6cf2ff";
+        miniCtx.lineWidth = 2;
+        miniCtx.strokeRect(gx * cellPx + 2, gy * cellPx + 2, cellPx - 4, cellPx - 4);
+      }
+      const isUnclaimedSpring = c.terrain === "SPRING" && Number(b.rulesVersion || 0) >= 10 && !s.harbourBridge?.survival?.isSpringClaimed?.(c.id);
+      if (isUnclaimedSpring) {
+        miniCtx.beginPath();
+        miniCtx.arc(gx * cellPx + cellPx / 2, gy * cellPx + cellPx / 2 + 2, 5, 0, Math.PI * 2);
+        miniCtx.fillStyle = "#aefcff";
+        miniCtx.fill();
+        miniCtx.strokeStyle = "#0d4a57";
+        miniCtx.lineWidth = 1.5;
+        miniCtx.stroke();
+      }
+      if (c.find && !c.find.claimed && c.find.kind === "weapon_crate") {
+        miniCtx.beginPath();
+        miniCtx.arc(gx * cellPx + cellPx / 2, gy * cellPx + cellPx / 2 + 2, 5, 0, Math.PI * 2);
+        miniCtx.fillStyle = "#ffd657";
+        miniCtx.fill();
+        miniCtx.strokeStyle = "#7a3d0c";
+        miniCtx.lineWidth = 1.5;
+        miniCtx.stroke();
+      }
+      miniCtx.fillStyle = isShocker ? "#aefcff" : "#103b49cc";
       miniCtx.font = '800 9px "Source Sans 3",sans-serif';
       miniCtx.textAlign = "center";
-      miniCtx.fillText(dir, gx * cellPx + cellPx / 2, gy * cellPx + (dir === "N" ? 11 : dir === "S" ? cellPx - 4 : cellPx / 2 + 3));
+      miniCtx.fillText(isShocker ? "\u26A1" + dir : dir, gx * cellPx + cellPx / 2, gy * cellPx + (dir === "N" ? 11 : dir === "S" ? cellPx - 4 : cellPx / 2 + 3));
     }
     miniCtx.fillStyle = "#96c462";
     miniCtx.fillRect(cellPx + 1, cellPx + 1, cellPx - 2, cellPx - 2);
@@ -177613,16 +178710,75 @@ function createHarbourHUD(s, saves, open, overview) {
   function render() {
     if (!page || !data) return;
     const c = api(), f = data.nextDawnForecast, b = s.overworldBoard;
-    const [mode, k] = page.split(":"), crew = data.crewAssignment;
+    const [mode, k] = page.split(":"), crew = data.crewAssignment, isV10 = Number(data.rulesVersion || 0) >= 10;
     const job = (id) => jobControls(c, crew, id);
     const tasks = (kind) => '<div class="jobs">' + (crew?.sites || []).filter((site) => kind === "all" ? site.terrain !== "SPRING" : site.bucket === kind).map((site) => job(site.id)).join("") + "</div>";
     const roster = (u) => crew?.workers.find((w) => String(w.id) === String(u.id));
-    const currentRole = (u) => roster(u) ? roleName(roster(u)) : names[role(u)];
+    const currentRole = (u) => {
+      if (isV10 && u._companyId) {
+        const co = data.armory?.companies?.find((x) => x.id === u._companyId);
+        return (u._companyId === "co1" ? "Co. 1" : "Co. 2") + " \xB7 " + (co?.doctrineLabel || names[role(u)]);
+      }
+      return roster(u) ? roleName(roster(u)) : names[role(u)];
+    };
     let title = "", body = "";
     if (mode === "house") {
       title = "Room for two";
       const house = s.uiScene.buildTab.catalogue(false).find((o) => o.key === "house");
       body = stat("Crew", data.crew + " / " + data.crewCap, "crew") + '<p class="note">+2 crew beds &amp; raid shelter.</p>' + button("place:house", "Build house \xB7 " + fmt(house?.price), "house", "go") + strip("crew", "Manage crew", "Reassign jobs or recruit", "crew");
+    } else if (mode === "hire" && isV10 && data.armory) {
+      const arm = data.armory, freeBeds = Math.max(0, data.crewCap - data.crew);
+      title = "Armory \xB7 Lv. " + arm.armoryLevel;
+      body += `<div class="armory-banner"><span><b>${esc(arm.eraLabel)}</b><small>${arm.livingSoldiers} / ${arm.maxSoldiers} Soldiers \xB7 Crates: G\xD7${arm.ownedCrates.guard} R\xD7${arm.ownedCrates.raid} F\xD7${arm.ownedCrates.fire}</small></span>${arm.inCombat ? '<span class="co-badge">In combat</span>' : ""}</div>`;
+      if (freeBeds <= 0) body += strip("house", "Housing full (" + data.crew + "/" + data.crewCap + ")", "Build a house (+2 beds)", "house");
+      body += `<div class="armory-recruit">
+       <button data-do="villager" ${freeBeds <= 0 ? "disabled" : ""}><b>+ Villager \xB7 $${arm.prices.villager}</b><small>Farm \xB7 Build \xB7 Forage</small></button>
+       <button class="go" data-do="soldier" ${freeBeds <= 0 || arm.livingSoldiers >= arm.maxSoldiers ? "disabled" : ""}><b>+ Soldier \xB7 $${arm.prices.soldier}</b><small>${arm.prices.soldierReplacementActive ? "Replacement rate (" + arm.prices.nextRecruitCompany.toUpperCase() + ")" : "Joins " + (arm.prices.nextRecruitCompany === "co1" ? "Co. 1" : "Co. 2")}</small></button>
+     </div>`;
+      body += `<div class="armory-presets">${["hold", "assault"].map((pid) => {
+        const pr = arm.presets[pid];
+        return `<button class="${arm.activePreset === pid ? "active" : ""}" data-do="cpreset:${pid}" ${arm.inCombat ? "disabled" : ""}><b>${esc(pr.label)}</b><small>${esc(arm.inCombat ? "Locked in combat" : pr.summary)}</small></button>`;
+      }).join("")}</div>`;
+      for (const co of arm.companies) {
+        const members = arm.memberCounts[co.id] || 0;
+        const vet = co.veteranTier > 0 ? '<span class="co-badge vet">\u2605 Veteran +15%</span>' : `<span class="co-badge">XP ${co.veteranXp}/5</span>`;
+        body += `<div class="co-card"><div class="co-head"><b>${esc(co.label)} (${members})</b>${vet}</div>
+         <p class="co-traits">${esc(co.roleTag)}${co.replacementCredits > 0 ? " \xB7 $95 replacement ready" : ""}</p>
+         <div class="doc-row">${["guard", "raid", "fire"].map((doc) => {
+          const owned = arm.ownedCrates[doc] || 0, active = co.doctrine === doc;
+          const lbl = { guard: "Guard", raid: "Raid", fire: "Fire" }[doc];
+          const sub = owned === 0 ? "Find/Buy" : "\xD7" + owned;
+          return `<button class="doc-btn${active ? " active" : ""}" data-do="doc:${co.id}:${doc}" ${arm.inCombat || owned === 0 ? "disabled" : ""}><span>${lbl}</span><small>${sub}</small></button>`;
+        }).join("")}</div></div>`;
+      }
+      if (arm.armoryLevel < 2) {
+        const up = arm.upgradeStatus;
+        body += `<div class="co-card"><div class="co-head"><b>Upgrade: Harbour Town</b><span class="co-badge">Lv. 2</span></div>
+         <p class="co-traits">Raises cap to 6 Soldiers, unlocks 2nd crate crafting &amp; stone harbour trim.</p>
+         ${up.ok ? button("armory:upgrade", "Charter Harbour Town \xB7 6 wood \xB7 4 stone \xB7 $120", "house", "go") : `<p class="note">${esc(up.reason)}</p>`}</div>`;
+      } else if (!arm.duplicateCrafted) {
+        body += `<div class="co-card"><div class="co-head"><b>Craft 2nd Core Crate</b><span class="co-badge">Max 1</span></div>
+         <p class="co-traits">$160 \xB7 6 wood \xB7 2 stone \xB7 Run both Companies in one doctrine.</p>
+         <div class="doc-row">${["guard", "raid", "fire"].map((doc) => {
+          const owned = arm.ownedCrates[doc] || 0;
+          const lbl = { guard: "2nd Guard", raid: "2nd Raid", fire: "2nd Fire" }[doc];
+          return `<button class="doc-btn" data-do="craftcrate:${doc}" ${owned < 1 || owned >= 2 ? "disabled" : ""}><span>${lbl}</span><small>${owned < 1 ? "Locked" : "Craft"}</small></button>`;
+        }).join("")}</div></div>`;
+      }
+      const port = arm.trophySockets?.port;
+      if (port) {
+        if (port.commissioned) {
+          body += `<div class="trophy-box"><b>\u26A1 Storm Coil (Port Socket)</b><small>${port.ready ? "Charged \xB7 Auto-fires down " + sides[port.targetSide] + " flank" : "Recharging \xB7 " + Math.ceil(port.cooldownRemainingSec) + "s"}</small>
+           <div class="flank-row">${["N", "E", "S", "W"].map((sd) => `<button class="${port.targetSide === sd ? "active" : ""}" data-do="coilside:${sd}">${sd}</button>`).join("")}</div>
+           ${port.ready ? button("coil:fire", "\u26A1 Discharge Now (" + sides[port.targetSide] + ")", "", "go") : ""}</div>`;
+        } else if (port.blueprintId === "storm_coil") {
+          body += `<div class="trophy-box"><b>\u26A1 Storm Coil Blueprint</b><small>Bolt onto Town Tower (Port): 42 Blast+Shock chain every 12s.</small>
+           ${port.commissionStatus?.ok ? button("coil:commission", "Commission \xB7 6 wood \xB7 4 stone \xB7 $100", "", "go") : `<p class="note" style="color:#ffd8a8">${esc(port.commissionStatus?.reason || "Gather materials")}</p>`}</div>`;
+        } else {
+          body += `<div class="trophy-box" style="opacity:.82"><b>Port Socket \xB7 Empty</b><small>Defeat The Shocker (Storm Spire) to salvage the Storm Coil.</small></div>`;
+        }
+      }
+      body += bill(c.forecastAction({ crewDelta: 1 }));
     } else if (mode === "build" || mode === "hire") {
       const recruit = mode === "hire";
       title = recruit ? "Recruit" : "Build";
@@ -177640,8 +178796,9 @@ function createHarbourHUD(s, saves, open, overview) {
       }
     } else if (mode === "crew") {
       title = "Crew \xB7 " + data.crew + " / " + data.crewCap;
-      body = crewCounts(crew) + tasks("all");
-      if (crew) body += '<div class="promises"><small>Protect dawn</small>' + ["water", "food"].map((k2) => button("promise:cover_" + k2, (k2 === "water" ? "Water" : "Food") + (crew.pinnedPromises["cover_" + k2] ? " \u2713" : ""), k2, crew.pinnedPromises["cover_" + k2] ? "dark" : "")).join("") + "</div>";
+      body = crewCounts(crew) + civilianPresetChips(crew) + tasks("all");
+      if (crew && !isV10) body += '<div class="promises"><small>Protect dawn</small>' + ["water", "food"].map((k2) => button("promise:cover_" + k2, (k2 === "water" ? "Water" : "Food") + (crew.pinnedPromises["cover_" + k2] ? " \u2713" : ""), k2, crew.pinnedPromises["cover_" + k2] ? "dark" : "")).join("") + "</div>";
+      if (crew && isV10) body += '<div class="promises"><small>Protect dawn</small>' + button("promise:cover_food", "Food" + (crew.pinnedPromises.cover_food ? " \u2713" : ""), "food", crew.pinnedPromises.cover_food ? "dark" : "") + "</div>";
       body += "<h3>Roster</h3>" + alive().map((u) => {
         const m = s.getUnitIntent(u);
         const detail2 = m.blocker || (m.intent && m.intent !== "Standing by" ? m.intent : "");
@@ -177650,11 +178807,19 @@ function createHarbourHUD(s, saves, open, overview) {
     } else if (mode === "food" || mode === "water") {
       const w = mode === "water", pref = s.survivalSystem.preferences;
       title = w ? "Well" : "Pantry & seeds";
-      body = (w ? stat("Drinks", data.water + " / " + data.waterCap, "water") + `<div class="meter"><i style="width:${Math.min(100, data.water / data.waterCap * 100)}%"></i></div>` + (data.inFlightWater ? stat("On way", "+" + data.inFlightWater) : "") + (data.reservedWood ? stat("Wood held", data.reservedWood, "wood") : "") + `<p class="note">Cook draws springs free or boils 4 drinks/log. Farm water is free.</p>` : stat("Ready meals", data.localMeals, "food") + stat("Raw grain", data.rawGrain) + (data.inFlightMeals ? stat("On way", "+" + data.inFlightMeals) : "") + stat("Seeds", data.seeds, "seed") + `<p class="note">2 grain + 1 wood \u2192 4 meals \xB7 1 seed per 2 harvests.</p>`) + bill(f);
-      if (w && data.warmBoiler?.active) body += `<div class="stripe">${data.water} stored \xB7 +${data.warmBoiler.drinks} boiling<div class="meter"><i style="width:${Math.round(data.warmBoiler.progress * 100)}%"></i></div></div>`;
-      body += w ? job("town:stoke") : job("town:farm") + job("town:stoke");
-      if (w) body += button("well", "Center on Well", "water", "go") + strip("protect", "Keep last log \xB7 " + (pref.protectLastLog ? "On" : "Off"), "Fuel reserve", "wood") + strip("conserve", "Conserve wood \xB7 " + (pref.conserveWood ? "On" : "Off"), "Boiler priority", "water") + (data.waterCap < 32 ? strip("expand", "Expand Well to 32", "4 wood \xB7 2 stone", "build") : "");
-      else body += strip("beds", "Paint farm beds", data.farmBeds.length + " beds planted", "seed");
+      if (isV10) {
+        const spDist = data.nearestUnclaimedSpringCrossings;
+        const spText = spDist === 0 ? "Docked beside unclaimed Spring" : spDist != null ? spDist + " crossing" + (spDist === 1 ? "" : "s") + " away" : "All tapped (Market Cask $45)";
+        body = (w ? stat("Drinks", data.water + " / " + data.waterCap, "water") + `<div class="meter"><i style="width:${Math.min(100, data.water / data.waterCap * 100)}%"></i></div>` + stat("Next Spring", spText, "sail") + `<p class="note">Auto-refills full + +2 max cap once per Spring visited (stays unclaimed if full). Farm watering is free.</p>` : stat("Ready meals", data.localMeals, "food") + stat("Seeds", data.seeds, "seed") + `<p class="note">Farms stock Pantry directly (+1 meal/harvest \xB7 1 seed per 2 harvests). No oven needed.</p>`) + bill(f);
+        if (w) body += button("well", "Center on Well", "water", "go");
+        else body += job("town:farm") + strip("beds", "Paint farm beds", data.farmBeds.length + " beds planted", "seed");
+      } else {
+        body = (w ? stat("Drinks", data.water + " / " + data.waterCap, "water") + `<div class="meter"><i style="width:${Math.min(100, data.water / data.waterCap * 100)}%"></i></div>` + (data.inFlightWater ? stat("On way", "+" + data.inFlightWater) : "") + (data.reservedWood ? stat("Wood held", data.reservedWood, "wood") : "") + `<p class="note">Cook draws springs free or boils 4 drinks/log. Farm water is free.</p>` : stat("Ready meals", data.localMeals, "food") + stat("Raw grain", data.rawGrain) + (data.inFlightMeals ? stat("On way", "+" + data.inFlightMeals) : "") + stat("Seeds", data.seeds, "seed") + `<p class="note">2 grain + 1 wood \u2192 4 meals \xB7 1 seed per 2 harvests.</p>`) + bill(f);
+        if (w && data.warmBoiler?.active) body += `<div class="stripe">${data.water} stored \xB7 +${data.warmBoiler.drinks} boiling<div class="meter"><i style="width:${Math.round(data.warmBoiler.progress * 100)}%"></i></div></div>`;
+        body += w ? job("town:stoke") : job("town:farm") + job("town:stoke");
+        if (w) body += button("well", "Center on Well", "water", "go") + strip("protect", "Keep last log \xB7 " + (pref.protectLastLog ? "On" : "Off"), "Fuel reserve", "wood") + strip("conserve", "Conserve wood \xB7 " + (pref.conserveWood ? "On" : "Off"), "Boiler priority", "water") + (data.waterCap < 32 ? strip("expand", "Expand Well to 32", "4 wood \xB7 2 stone", "build") : "");
+        else body += strip("beds", "Paint farm beds", data.farmBeds.length + " beds planted", "seed");
+      }
     } else if (mode === "cash") {
       title = "Storage";
       body = inventory(data, Teams.teamLists[1].storageList || [], marketInReach(b), (item) => StorageManager.getStorageSellPrice(item));
@@ -177676,7 +178841,7 @@ function createHarbourHUD(s, saves, open, overview) {
         for (const card of group || []) body += cardButton(card, cmd);
       }
       if (data.reservedMarket) {
-        body += "<h3>Rain Check</h3><p>One order from the market at " + esc(data.reservedMarket) + ".</p>" + button("redeem:seeds", "3 seeds \xB7 $20", "seed", "go") + bill(c.forecastAction({ foodDelta: -6 })) + button("redeem:export", "Export 6 grain \xB7 $120", "coin", "dark");
+        body += "<h3>Rain Check</h3><p>One order from the market at " + esc(data.reservedMarket) + ".</p>" + button("redeem:seeds", "3 seeds \xB7 $20", "seed", "go") + bill(c.forecastAction({ foodDelta: -6 })) + button("redeem:export", "Export 6 " + (isV10 ? "meals" : "grain") + " \xB7 $120", "coin", "dark");
       }
       if (data.luggageInTransit) body += "<p>Your next move includes one free building rearrangement on arrival.</p>";
       if (data.activeDayEffects.luggagePackReady) body += button("layout", "Unpack a building", "house", "go");
@@ -177911,8 +179076,73 @@ function createHarbourHUD(s, saves, open, overview) {
     }
     if (a === "villager") {
       const res = c.recruitVillager();
-      if (issue(res, "Villager hired")) change("crew");
+      if (issue(res, "Villager hired")) change(Number(data?.rulesVersion || 0) >= 10 ? "hire" : "crew");
       else if (data.crew >= data.crewCap) change("house");
+      return;
+    }
+    if (a === "soldier") {
+      const res = c.recruitSoldier();
+      if (issue(res, "Soldier enlisted (" + (res.companyId === "co1" ? "Co. 1" : "Co. 2") + ")")) {
+        snapshot();
+        render();
+      } else if (data.crew >= data.crewCap) change("house");
+      return;
+    }
+    if (a === "doc") {
+      const [cid, docId] = k.split(":");
+      const res = c.setCompanyDoctrine(cid, docId);
+      if (issue(res, res.message || "Doctrine updated")) {
+        snapshot();
+        render();
+      }
+      return;
+    }
+    if (a === "cpreset") {
+      const res = c.applyCombatPreset(k);
+      if (issue(res, res.label + " preset applied")) {
+        snapshot();
+        render();
+      }
+      return;
+    }
+    if (a === "armory" && k === "upgrade") {
+      const res = c.upgradeArmory();
+      if (issue(res, res.message || "Harbour Town chartered!")) {
+        snapshot();
+        render();
+      }
+      return;
+    }
+    if (a === "craftcrate") {
+      const res = c.craftDuplicateCrate(k);
+      if (issue(res, res.message || "2nd crate crafted!")) {
+        snapshot();
+        render();
+      }
+      return;
+    }
+    if (a === "coil") {
+      const res = k === "commission" ? c.commissionStormCoil() : c.fireStormCoil();
+      if (issue(res, k === "commission" ? res.message || "Storm Coil commissioned!" : "Storm Coil discharged!")) {
+        snapshot();
+        render();
+      }
+      return;
+    }
+    if (a === "coilside") {
+      const res = c.setStormCoilSide(k);
+      if (issue(res, "Storm Coil aimed " + sides[k])) {
+        snapshot();
+        render();
+      }
+      return;
+    }
+    if (a === "civpreset") {
+      const res = c.applyCivilianPreset(k);
+      if (issue(res, res.label + " stance applied")) {
+        snapshot();
+        render();
+      }
       return;
     }
     if (a === "well" && data.well) {
@@ -178214,7 +179444,7 @@ function createHarbourHUD(s, saves, open, overview) {
     if (!pickup.hidden) {
       pickup.disabled = !!find.inProgress;
       pickup.classList.toggle("below", !!warning);
-      const sym = { card: "cards", seeds: "seed", rescue: "recruit" }[find.kind] || "box";
+      const sym = { card: "cards", seeds: "seed", rescue: "recruit", weapon_crate: "recruit" }[find.kind] || "box";
       const job = find.inProgress ? (find.workerName || "Collecting") + " \xB7 " + Math.max(1, Math.ceil(find.remainingSec)) + "s" : (find.kind === "rescue" ? "Rescue" : "Collect") + " \xB7 " + find.workSec + "s";
       setHTML(pickup, `${tally(sym)}<span>${esc(findName(find))}<b>${esc(job)}</b></span>`);
     }
@@ -178232,8 +179462,9 @@ function createHarbourHUD(s, saves, open, overview) {
     const placing = ui.buildTab?.pendingDef;
     tray.parentNode.hidden = board;
     const hideOverlay = board || !!page || !!layoutMode || !!placing;
+    const unitVisible = !board && !page && !!u && !placing && !layoutMode;
     const displaced = (s.getTownDisplacementPx?.() || 0) > 140;
-    q("#mobileCam").hidden = hideOverlay;
+    q("#mobileCam").hidden = hideOverlay || unitVisible;
     q("#recenterBtn").hidden = !displaced;
     text("#zoomToggle", s.getTownZoomMode?.() === "close" ? "Wide view" : "Close view");
     q("#miniWrap").hidden = hideOverlay || miniCollapsed;
@@ -178254,7 +179485,8 @@ function createHarbourHUD(s, saves, open, overview) {
       nav = (u.isBrawler || u.isGunslinger || u.isBlademaster ? button("defend", "Rally", "shield") : button("crew", "Crew", "crew")) + button("trip", "Map", "chart") + button("cancel", "Back", "close");
     } else {
       const cards2 = (d.pendingBylawChoices?.length || 0) + (d.heldBylaws?.length || 0);
-      nav = [["build", "build", "Build"], ["hire", "recruit", "Recruit"], ["beds", "farm", "Farm"], ["crew", "crew", "Crew"], ["trip", "chart", "Map"]].map(([a, k, title]) => `<button data-do="${a}">${tally(k)}${title}</button>`).join("");
+      const isV10Nav = Number(d.rulesVersion || 0) >= 10;
+      nav = [["build", "build", "Build"], ["hire", "recruit", isV10Nav ? "Armory" : "Recruit"], ["beds", "farm", "Farm"], ["crew", "crew", "Crew"], ["trip", "chart", "Map"]].map(([a, k, title]) => `<button data-do="${a}">${tally(k)}${title}</button>`).join("");
       if (cards2 || d.reservedMarket || d.luggageInTransit || d.activeDayEffects.luggagePackReady)
         nav += `<button data-do="bylaws">${tally("cards")}Cards${cards2 ? "<b>" + cards2 + "</b>" : ""}</button>`;
     }
@@ -178286,7 +179518,7 @@ function createHarbourHUD(s, saves, open, overview) {
         const work = d.beaconWork;
         suggest("beacon-" + work.side, "Signal Beacon", work.paused ? work.pausedReason : "Lighting in " + Math.ceil(work.remainingSec) + "s", "shore:" + work.side, "build");
       }
-      if (!workers?.buckets?.stoke && (shortWater || shortFood))
+      if (Number(d.rulesVersion || 0) < 10 && !workers?.buckets?.stoke && (shortWater || shortFood))
         suggest("cook", "Assign Cook", shortWater ? "Drinks needed by dawn" : "Meals needed by dawn", "assign:town:stoke", "water");
       if (d.farmBeds?.length && !workers?.buckets?.farm)
         suggest("farm", "Assign farmer", "Beds need tending", "assign:town:farm", "seed");
@@ -178515,6 +179747,7 @@ function attachRouteTrial(scene, saves, team3, townName) {
       swapEnabled,
       chartId,
       v08: voyage,
+      rulesVersion: voyage ? 10 : 0,
       seedCode: scene._voyageStart?.seedCode,
       ...voyage && chartId === "m0" ? { terrainGrid: HOME_WATERS_V08, seedBushForests: M0_SEED_BUSH_FORESTS } : {}
     });
@@ -178673,7 +179906,11 @@ function attachRouteTrial(scene, saves, team3, townName) {
       ].filter(Boolean);
       const detail = fort.duskCutoffPassed ? "Waves are locked in." : response && attacking ? "Destroy this tower by dusk or its raiders follow you." : !response ? "" : "Destroy this tower by dusk to cancel its wave.";
       const warning = '<p class="bill"><b>' + (attacking ? "After attacking \xB7 " : "") + totals + " tonight</b>" + (directions.length ? "<br>" + directions.join(" + ") : "") + (detail ? "<br>" + detail : "") + "</p>";
-      info.innerHTML = "<small>" + side + " SHORE \xB7 " + fort.tier.toUpperCase() + "</small><h2>" + (voyage ? fortName(cell.fort) : labels[cell.terrain]) + " (" + cell.row + ", " + cell.col + ')</h2><div class="stock">' + fort.hp + " / " + fort.maxHp + " HP \xB7 " + fort.garrisonAlive + " guards \xB7 " + fort.breachedWallCount + " breaches</div><p>" + (fort.isCitadel ? "Destroy the Citadel tower to win the run." : "Capture \xB7 $" + fort.clearReward.money + " and " + fort.clearReward.xp + " XP") + "</p>" + warning + '<div class="fortOrders"><button id="assault" class="choose" ' + (!count || !fort.canAttack ? "disabled" : "") + ">" + (!fort.canAttack ? "Attack at dawn" : !count ? "No fighters \xB7 try a siege order" : "Send " + count + " fighter" + (count === 1 ? "" : "s")) + '</button><button class="line" data-side="' + side + '"><span>View defences</span></button></div>';
+      const isV10Fort = Number(board.rulesVersion || 0) >= 10;
+      const isShocker = cell.fort?.miniBoss === "shocker" || cell.fort?.archetype === "shocker_spire";
+      const traitsLine = isV10Fort && cell.fort?.protection ? `<p class="note"><b>Traits:</b> ${esc(cell.fort.protection[0].toUpperCase() + cell.fort.protection.slice(1))} \xB7 ${esc(cell.fort.formation[0].toUpperCase() + cell.fort.formation.slice(1))}${Array.isArray(cell.fort.attackTags) && cell.fort.attackTags.length ? " \xB7 " + esc(cell.fort.attackTags.join(" + ")) : ""}</p>` : "";
+      const shockerForecast = isShocker ? `<p class="stock">\u26A1 Storm Conduits: ${cell.fort.conduitsRemaining ?? 3}/${cell.fort.conduitsTotal ?? 3} \xB7 Drops Storm Coil</p><p class="note">Break Conduits with Raid (+35%) \xB7 Ground shock chains with Guard \xB7 Pierce armor with Fire.</p>` : "";
+      info.innerHTML = "<small>" + side + " SHORE \xB7 " + (isShocker ? "MINI-BOSS" : fort.tier.toUpperCase()) + "</small><h2>" + (voyage ? fortName(cell.fort) : labels[cell.terrain]) + " (" + cell.row + ", " + cell.col + ')</h2><div class="stock">' + fort.hp + " / " + fort.maxHp + " HP \xB7 " + fort.garrisonAlive + " guards \xB7 " + fort.breachedWallCount + " breaches</div>" + shockerForecast + traitsLine + "<p>" + (fort.isCitadel ? "Destroy the Citadel tower to win the run." : isShocker ? "Defeat The Shocker for Storm Coil trophy \xB7 $" + fort.clearReward.money + " and " + fort.clearReward.xp + " XP" : "Capture \xB7 $" + fort.clearReward.money + " and " + fort.clearReward.xp + " XP") + "</p>" + warning + '<div class="fortOrders"><button id="assault" class="choose" ' + (!count || !fort.canAttack ? "disabled" : "") + ">" + (!fort.canAttack ? "Attack at dawn" : !count ? "No fighters \xB7 try a siege order" : "Send " + count + " fighter" + (count === 1 ? "" : "s")) + '</button><button class="line" data-side="' + side + '"><span>View defences</span></button></div>';
       siegeChoices(info, scene, side, render, look);
       get("assault").onclick = () => {
         const error = battle.attack(side);
@@ -180877,6 +182114,774 @@ var OverworldCombat = class {
   }
 };
 
+// players/Shocker.js
+var import_phaser14 = __toESM(require_phaser());
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_down.png
+var shocker_walk_down_default = "./assets/shocker_walk_down-FPLQ56FQ.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_down_left.png
+var shocker_walk_down_left_default = "./assets/shocker_walk_down_left-G4NPP76G.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_down_right.png
+var shocker_walk_down_right_default = "./assets/shocker_walk_down_right-REIJJTA5.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_up.png
+var shocker_walk_up_default = "./assets/shocker_walk_up-KRKS2RYJ.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_up_left.png
+var shocker_walk_up_left_default = "./assets/shocker_walk_up_left-SKEBS3F4.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_up_right.png
+var shocker_walk_up_right_default = "./assets/shocker_walk_up_right-ZG7LZY2J.png";
+
+// players/Shocker.js
+var SHOCK_RANGE = SQUARESIZE * 4.8;
+var WALL_SHOCK_RANGE = SQUARESIZE * 5.25;
+var CHARGE_MS = 170;
+var COOLDOWN_MS = 900;
+var WALL_DAMAGE_PRIMARY = 72;
+var WALL_DAMAGE_CHAIN = 34;
+var BUILDING_DAMAGE2 = 40;
+var PLAYER_DAMAGE2 = 26;
+var SHOCK_DAMAGE_SCALE_BY_TARGET_COUNT = [0, 1.25, 0.9, 0.75];
+var SHOCK_DAMAGE_SPREAD_FALLOFF = 0.1;
+var SHOCK_DAMAGE_MIN_SPREAD_SCALE = 0.5;
+var _Shocker = class _Shocker {
+  static preload(scene) {
+    scene.load.spritesheet("shocker_walk_down", shocker_walk_down_default, { frameWidth: 32, frameHeight: 32 });
+    scene.load.spritesheet("shocker_walk_down_left", shocker_walk_down_left_default, { frameWidth: 32, frameHeight: 32 });
+    scene.load.spritesheet("shocker_walk_down_right", shocker_walk_down_right_default, { frameWidth: 32, frameHeight: 32 });
+    scene.load.spritesheet("shocker_walk_up", shocker_walk_up_default, { frameWidth: 32, frameHeight: 32 });
+    scene.load.spritesheet("shocker_walk_up_left", shocker_walk_up_left_default, { frameWidth: 32, frameHeight: 32 });
+    scene.load.spritesheet("shocker_walk_up_right", shocker_walk_up_right_default, { frameWidth: 32, frameHeight: 32 });
+    scene.load.spritesheet("shocker_swim_up", raider_swim_up_default, { frameWidth: 32, frameHeight: 32 });
+    scene.load.spritesheet("shocker_swim_down", raider_swim_down_default, { frameWidth: 32, frameHeight: 32 });
+    scene.load.spritesheet("shocker_swim_sidewards", raider_swim_sidewards_default, { frameWidth: 32, frameHeight: 32 });
+  }
+  constructor(x, y, teamNumber = 0) {
+    const shocker = Player.addPlayer(
+      x,
+      y,
+      teamNumber,
+      "shocker_walk_down",
+      "walk",
+      "idle",
+      "action",
+      {
+        name: "Shocker Arc",
+        baseDmg: PLAYER_DAMAGE2,
+        range: SHOCK_RANGE,
+        duration: COOLDOWN_MS,
+        projectile: false
+      }
+    );
+    shocker.name = "The Shocker";
+    shocker.unitTint = _Shocker.tint;
+    shocker.type = _Shocker;
+    shocker.isRaider = true;
+    shocker.isShocker = true;
+    shocker.isBoss = true;
+    shocker.roam = false;
+    shocker.maxHealth = 2200;
+    shocker.health = shocker.maxHealth;
+    shocker.killReward = 0;
+    shocker.maxStamina = shocker.maxStamina ?? 100;
+    shocker.stamina = shocker.stamina ?? shocker.maxStamina;
+    shocker.customDoAction = () => _Shocker.handleAction(shocker);
+    shocker.destroySelf = (opts = {}) => _Shocker.destroy(shocker, opts);
+    shocker._bobPhase = Math.random() * Math.PI * 2;
+    shocker._bobAppliedOffset = 0;
+    shocker._shockerChargeFx = null;
+    shocker._shockerChargeTween = null;
+    shocker._shockerChargeEvent = null;
+    shocker._shockerLightningSerial = 0;
+    attachDirectionalSix(shocker, {
+      animPrefix: "shocker",
+      defaultDirection: "down",
+      walkStateKey: "walk",
+      idleStateKey: "idle",
+      swimStateKey: "swim",
+      idleFrame: 0,
+      swimIdleFrame: 1,
+      frameRate: 4,
+      swimFrameRate: 8,
+      frameEnd: 0,
+      swimFrameEnd: 2,
+      directions: {
+        down: "shocker_walk_down",
+        down_left: "shocker_walk_down_left",
+        down_right: "shocker_walk_down_right",
+        up: "shocker_walk_up",
+        up_left: "shocker_walk_up_left",
+        up_right: "shocker_walk_up_right"
+      },
+      swimDirections: {
+        up: "shocker_swim_up",
+        down: "shocker_swim_down",
+        side: "shocker_swim_sidewards"
+      }
+    });
+    ZoomMixer.createPlayerMoniker(shocker);
+    return shocker;
+  }
+  static update(troop) {
+    const recoveringFromWater = !!(troop && (troop._enemyWaterRecovery || Player._isOnWater?.(troop)));
+    if (recoveringFromWater) {
+      _Shocker._clearShockCycle(troop);
+    }
+    const hadPlayerTarget = _Shocker._hasActivePlayerTarget(troop) || !!troop?._raiderPlayerChase;
+    const result = Raider.update(troop);
+    const finishedWaterRecovery = recoveringFromWater && troop?.active && !troop._enemyWaterRecovery && !Player._isOnWater?.(troop);
+    if (hadPlayerTarget && !_Shocker._hasActivePlayerTarget(troop) && !troop?._raiderPlayerChase) {
+      _Shocker._clearShockCycle(troop);
+    }
+    if (finishedWaterRecovery || _Shocker._needsMissionBreachTask(troop)) {
+      _Shocker._ensureMissionBreachTask(troop, { preferDirectZap: true });
+    }
+    return result;
+  }
+  static postUpdate(troop) {
+    if (!troop?.active) return;
+    const now = troop.scene?.getSimulationNow?.() ?? troop.scene?.simNowMs ?? troop.scene?.time?.now ?? 0;
+    const baseY = troop.y - Number(troop._bobAppliedOffset || 0);
+    const moving = (troop.body?.velocity?.lengthSq?.() ?? 0) > 36;
+    const amplitude = moving ? 3.2 : 2.1;
+    const bob = Math.sin(now * 8e-3 + Number(troop._bobPhase || 0)) * amplitude;
+    troop.y = baseY + bob;
+    troop._bobAppliedOffset = bob;
+  }
+  static handleAction(troop) {
+    if (!troop?.active || !troop.isShocker) return false;
+    const state = troop.state;
+    const intercept = state === CONTROL_STATES.ATTACK_MODE || state === CONTROL_STATES.DESTROY_MODE || state === CONTROL_STATES.DESTROY_MODE_T || state === CONTROL_STATES.SIEGE_MODE;
+    if (!intercept) return false;
+    if (troop.timer) return true;
+    const plan = _Shocker._resolveShockPlan(troop);
+    if (!plan) {
+      if (state === CONTROL_STATES.ATTACK_MODE) {
+        Teams.movePlayerState(troop, CONTROL_STATES.TRACK_TARGET);
+        return true;
+      }
+      return false;
+    }
+    troop.body?.setVelocity?.(0, 0);
+    troop.currentPath?.splice?.(0);
+    Player.setAnimState?.(troop, troop.idle);
+    _Shocker._startShockCycle(troop, plan);
+    return true;
+  }
+  static destroy(troop, opts = {}) {
+    if (!troop) return;
+    _Shocker._clearShockCycle(troop);
+    if (!opts?.silentStageCleanup && troop.scene?._activeShockerBoss === troop && !troop._shockerDefeatHandled) {
+      troop._shockerDefeatHandled = true;
+      troop.scene.handleShockerBossDefeated?.(troop);
+    }
+    return Raider.destroy(troop, opts);
+  }
+  static _dropPlayerChase(troop) {
+    if (!troop?.active) return false;
+    _Shocker._clearShockCycle(troop);
+    _Shocker._clearCombatTaskClaim(troop);
+    return Raider._dropPlayerChase(troop);
+  }
+  static _releaseSiegeTasks(troop) {
+    return Raider._releaseSiegeTasks?.(troop);
+  }
+  static _clearCombatTaskClaim(troop) {
+    if (troop?.taskMeta?.state !== CONTROL_STATES.TRACK_TARGET) return;
+    if (typeof troop.task?.assigned === "number" && troop.task.assigned > 0) {
+      troop.task.assigned -= 1;
+    }
+    troop.task = null;
+    troop.taskMeta = null;
+  }
+  static _startShockCycle(troop, plan) {
+    const scene = troop.scene;
+    const cycleDelay = _Shocker._currentCooldownMs(troop);
+    troop._shockerChargeEvent?.remove?.(false);
+    troop._shockerChargeEvent = null;
+    troop._shockerChargeTween?.remove?.();
+    troop._shockerChargeTween = null;
+    troop?._shockerChargeFx?.destroy?.();
+    troop._shockerChargeFx = null;
+    const chargeFx = scene.add.circle(troop.x, troop.y, 10, 10344447, 0.12).setStrokeStyle(2, 15137791, 0.8).setDepth((troop.depth ?? UIDEPTH) + 1);
+    troop._shockerChargeFx = chargeFx;
+    troop._shockerChargeTween = scene.tweens.add({
+      targets: chargeFx,
+      radius: plan.primary?.kind === "wall" ? 34 : 26,
+      alpha: 0,
+      duration: CHARGE_MS,
+      ease: "Cubic.easeOut",
+      onComplete: () => {
+        if (troop._shockerChargeTween?.targets?.includes?.(chargeFx)) {
+          troop._shockerChargeTween = null;
+        }
+        if (chargeFx.active) chargeFx.destroy();
+        if (troop._shockerChargeFx === chargeFx) troop._shockerChargeFx = null;
+      }
+    });
+    troop.setTint?.(14677759);
+    troop._shockerChargeEvent = scene.time.delayedCall(CHARGE_MS, () => {
+      troop._shockerChargeEvent = null;
+      if (!troop?.active) return;
+      troop.clearTint?.();
+      _Shocker._executeShock(troop, plan);
+    });
+    troop.timer = scene.time.delayedCall(cycleDelay, () => {
+      troop.timer = null;
+      if (!troop?.active) return;
+      troop.clearTint?.();
+      const nextPlan = _Shocker._resolveShockPlan(troop);
+      if (!nextPlan) {
+        if (troop.state === CONTROL_STATES.ATTACK_MODE) {
+          Teams.movePlayerState(troop, CONTROL_STATES.TRACK_TARGET);
+        }
+        return;
+      }
+      _Shocker._startShockCycle(troop, nextPlan);
+    });
+  }
+  static _clearShockCycle(troop) {
+    troop?.timer?.remove?.(false);
+    troop.timer = null;
+    troop?._shockerChargeEvent?.remove?.(false);
+    troop._shockerChargeEvent = null;
+    troop?._shockerChargeTween?.remove?.();
+    troop._shockerChargeTween = null;
+    troop?._shockerChargeFx?.destroy?.();
+    troop._shockerChargeFx = null;
+    troop?.clearTint?.();
+  }
+  static _resolveShockPlan(troop) {
+    const intensity = _Shocker._getIntensity(troop);
+    const sameRegionTargets = _Shocker._collectSameRegionTargets(troop);
+    const contextualPrimary = _Shocker._resolveContextualPrimary(troop);
+    let primary = contextualPrimary;
+    if (!primary && sameRegionTargets.length) {
+      primary = sameRegionTargets.shift();
+    }
+    const primaryId = _Shocker._descriptorId(primary);
+    const chains = sameRegionTargets.filter((entry) => _Shocker._descriptorId(entry) !== primaryId).slice(0, intensity.chainCount);
+    const sideWalls = _Shocker._collectNearbyWalls(troop, WALL_SHOCK_RANGE).filter((entry) => _Shocker._descriptorId(entry) !== primaryId).slice(0, intensity.sideWallCount);
+    if (!primary && sideWalls.length) {
+      primary = sideWalls.shift();
+    }
+    if (!primary) return null;
+    return {
+      primary,
+      chains,
+      sideWalls
+    };
+  }
+  static _resolveContextualPrimary(troop) {
+    const playerTargets = [
+      troop.forcedTarget,
+      troop.track?.[0]?.gameObject
+    ];
+    for (const target of playerTargets) {
+      if (_Shocker._canShockSameRegionTarget(troop, target, SHOCK_RANGE)) {
+        return _Shocker._describeTarget("player", target, troop);
+      }
+    }
+    const wallTask = _Shocker._getTaskWall(troop);
+    if (wallTask?.wall && _Shocker._distanceToWall(troop, wallTask.wall) <= WALL_SHOCK_RANGE) {
+      return wallTask;
+    }
+    const buildingTarget = troop.task?.value?.buildingRef || troop.task?.value || null;
+    if (buildingTarget && _Shocker._isBuildingActive(buildingTarget) && _Shocker._canShockSameRegionTarget(troop, buildingTarget, SHOCK_RANGE)) {
+      return _Shocker._describeTarget("building", buildingTarget, troop);
+    }
+    return null;
+  }
+  static _collectSameRegionTargets(troop) {
+    const out2 = [];
+    const pushIfValid = (kind, target) => {
+      if (!_Shocker._canShockSameRegionTarget(troop, target, SHOCK_RANGE)) return;
+      out2.push(_Shocker._describeTarget(kind, target, troop));
+    };
+    for (const target of Teams.teamLists?.["1"]?.playerList || []) {
+      pushIfValid("player", target);
+    }
+    for (const entry of Teams.teamLists?.["1"]?.buildings || []) {
+      const building = entry?.[3]?.buildingRef || entry?.[3] || null;
+      if (!building || !_Shocker._isBuildingActive(building)) continue;
+      pushIfValid("building", building);
+    }
+    out2.sort((a, b) => {
+      const pa = _Shocker._priorityForDescriptor(a);
+      const pb = _Shocker._priorityForDescriptor(b);
+      if (pa !== pb) return pa - pb;
+      return a.distance - b.distance;
+    });
+    return out2;
+  }
+  static _collectNearbyWalls(troop, range) {
+    const walls = [];
+    for (const wall of Wall.byCell.values()) {
+      if (!wall?.active) continue;
+      const dist = _Shocker._distanceToWall(troop, wall);
+      if (dist > range) continue;
+      walls.push({
+        kind: "wall",
+        target: wall,
+        wall,
+        x: wall.sprite?.x ?? wall.x * SQUARESIZE + SQUARESIZE / 2,
+        y: wall.sprite?.y ?? wall.y * SQUARESIZE + SQUARESIZE / 2,
+        distance: dist,
+        task: _Shocker._makeWallTask(wall)
+      });
+    }
+    walls.sort((a, b) => a.distance - b.distance);
+    return walls;
+  }
+  static _executeShock(troop, plan) {
+    if (!troop?.active || !plan?.primary) return;
+    const targets = [plan.primary, ...plan.chains || [], ...plan.sideWalls || []];
+    const unique = [];
+    const seen = /* @__PURE__ */ new Set();
+    targets.forEach((entry) => {
+      const id = _Shocker._descriptorId(entry);
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      unique.push(entry);
+    });
+    const from = { x: troop.x, y: troop.y - 8 };
+    unique.forEach((entry, index) => {
+      const to = _Shocker._targetPoint(entry);
+      const primaryArc = index === 0;
+      AudioManager.playShockerZap(index, {
+        volume: primaryArc ? 0.29 + Math.random() * 0.05 : 0.16 + Math.random() * 0.07,
+        rate: 0.94 + Math.random() * 0.12
+      });
+      _Shocker._drawElectricArc(troop.scene, from, to, index);
+      _Shocker._applyShockDamage(troop, entry, index === 0, unique.length);
+    });
+  }
+  static _damageScaleForTargetCount(targetCount = 1) {
+    const count = Math.max(1, Math.floor(Number(targetCount) || 1));
+    if (count < SHOCK_DAMAGE_SCALE_BY_TARGET_COUNT.length) {
+      return SHOCK_DAMAGE_SCALE_BY_TARGET_COUNT[count];
+    }
+    return Math.max(
+      SHOCK_DAMAGE_MIN_SPREAD_SCALE,
+      SHOCK_DAMAGE_SCALE_BY_TARGET_COUNT[3] - (count - 3) * SHOCK_DAMAGE_SPREAD_FALLOFF
+    );
+  }
+  static _scaleShockDamage(baseDamage, targetCount = 1) {
+    const raw = Number(baseDamage || 0) * _Shocker._damageScaleForTargetCount(targetCount);
+    return Math.max(1, Math.round(raw));
+  }
+  static _applyShockDamage(troop, entry, isPrimary, targetCount = 1) {
+    if (!entry) return false;
+    if (entry.kind === "player") {
+      const target = entry.target;
+      if (!target?.active) return false;
+      const wasFocusedTarget = _Shocker._isFocusedPlayerTarget(troop, target);
+      target.health = Math.max(0, Number(target.health || 0) - _Shocker._scaleShockDamage(PLAYER_DAMAGE2, targetCount));
+      fightManager.applyHitReaction(target, troop, troop.weapon);
+      if (target.health <= 0) {
+        Player._cleanupCombatTicketForTarget?.(troop.body?.team, target);
+        Player.destroyPlayer(target);
+        if (wasFocusedTarget && _Shocker._isFocusedPlayerTarget(troop, target)) {
+          _Shocker._dropPlayerChase(troop);
+        }
+      }
+      return true;
+    }
+    if (entry.kind === "building") {
+      const target = entry.target;
+      if (!_Shocker._isBuildingActive(target)) return false;
+      const tempTask = { value: target, duration: Number(target.health ?? target.hp ?? target.maxHealth ?? target.maxHp ?? 1) };
+      const result = buildingManager.applyDestroyDamage(tempTask, _Shocker._scaleShockDamage(BUILDING_DAMAGE2, targetCount));
+      if (result?.destroyed) {
+        target.destroy?.();
+      }
+      return true;
+    }
+    if (entry.kind === "wall") {
+      const wall = entry.wall || entry.target;
+      if (!wall?.active) return false;
+      const missionTask = _Shocker._getMissionTask(troop);
+      const countsSiegeProgress = _Shocker._isActiveBreachWall(troop, entry, wall);
+      const completionTask = countsSiegeProgress ? troop.task : entry.task || _Shocker._makeWallTask(wall);
+      const baseDamage = isPrimary ? WALL_DAMAGE_PRIMARY : WALL_DAMAGE_CHAIN;
+      const destroyed = wall.damage(_Shocker._scaleShockDamage(baseDamage, targetCount));
+      if (destroyed) {
+        buildingManager._completeDestroyTile(troop, completionTask, wall.x, wall.y, {
+          countRaiderSiegeProgress: countsSiegeProgress,
+          preserveSpriteTimer: !countsSiegeProgress,
+          preserveTroopState: !countsSiegeProgress
+        });
+        if (!countsSiegeProgress) {
+          _Shocker._removeDestroyedWallFromPendingSiege(troop, wall.x, wall.y);
+        }
+        _Shocker._tryResumeReachableMission(troop, missionTask);
+      }
+      return true;
+    }
+    return false;
+  }
+  static _hasActivePlayerTarget(troop) {
+    const forced = troop?.forcedTarget;
+    if (forced?.active && forced.body?.team === 1) return true;
+    const tracked = troop?.track?.[0]?.gameObject;
+    return !!(tracked?.active && tracked.body?.team === 1);
+  }
+  static _isFocusedPlayerTarget(troop, target) {
+    if (!target?.body || target.body.team !== 1) return false;
+    return troop?.forcedTarget === target || troop?.track?.[0]?.gameObject === target;
+  }
+  static _wallTaskMatches(task, wallOrX, y = null) {
+    if (!task?.siege) return false;
+    const tx = Number(task.tx ?? task.x);
+    const ty = Number(task.ty ?? task.y);
+    const wx = typeof wallOrX === "object" ? Number(wallOrX?.x) : Number(wallOrX);
+    const wy = typeof wallOrX === "object" ? Number(wallOrX?.y) : Number(y);
+    return Number.isFinite(tx) && Number.isFinite(ty) && tx === wx && ty === wy;
+  }
+  static _isActiveBreachWall(troop, entry, wall) {
+    return !!(troop?.task?.siege && _Shocker._wallTaskMatches(troop.task, wall) && (!entry?.task || _Shocker._wallTaskMatches(entry.task, wall)));
+  }
+  static _getMissionTask(troop, preferredTask = null) {
+    const candidates = [
+      preferredTask,
+      troop?._postSiegeTask,
+      troop?._raidMissionTask,
+      troop?.task
+    ];
+    for (const task of candidates) {
+      if (!task || task.siege) continue;
+      if (Raider._isBuildingTaskValid(task)) return task;
+    }
+    return null;
+  }
+  static _findMissionApproach(troop, task) {
+    const building = Raider._buildingFromTask(task);
+    const type2 = task?.type || building?.tileType || building?.buildType || building?.type;
+    const x = Number(task?.x ?? building?.x ?? building?.gridX);
+    const y = Number(task?.y ?? building?.y ?? building?.gridY);
+    if (!troop?.active || !type2 || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+    return buildingManager.findApproachAnyPerimeter(x, y, type2, troop, null, null, task);
+  }
+  static _removeDestroyedWallFromPendingSiege(troop, tx, ty) {
+    const key4 = `${tx},${ty}`;
+    const matches = (task) => _Shocker._wallTaskMatches(task, tx, ty);
+    const team0 = Teams.teamLists?.["0"];
+    if (Array.isArray(troop?._siegeQueue)) {
+      troop._siegeQueue = troop._siegeQueue.filter((task) => {
+        if (!matches(task)) return true;
+        team0?._siegeSeen?.delete?.(key4);
+        if (Array.isArray(team0?.siegeTileStates)) {
+          Teams.removeFromStateArray("0", "siegeTileStates", task);
+        }
+        return false;
+      });
+    }
+    if (Array.isArray(team0?.siegeTileStates)) {
+      for (let i = team0.siegeTileStates.length - 1; i >= 0; i--) {
+        const task = team0.siegeTileStates[i];
+        if (matches(task)) team0.siegeTileStates.splice(i, 1);
+      }
+    }
+    team0?._siegeSeen?.delete?.(key4);
+  }
+  static _tryResumeReachableMission(troop, preferredTask = null) {
+    if (!troop?.active || _Shocker._hasActivePlayerTarget(troop)) return false;
+    const task = _Shocker._getMissionTask(troop, preferredTask);
+    if (!task) return false;
+    if (troop.task === task && !task.siege) {
+      Raider._rememberMission(troop, task);
+      return true;
+    }
+    const approach = _Shocker._findMissionApproach(troop, task);
+    if (!approach?.path?.length) return false;
+    _Shocker._clearShockCycle(troop);
+    Raider._releaseSiegeTasks?.(troop);
+    troop._postSiegeTask = null;
+    troop._siegeQueue = [];
+    troop.task = null;
+    troop.taskMeta = null;
+    troop.roam = false;
+    troop.currentPath?.splice?.(0);
+    troop.finalPos = null;
+    troop.body?.setVelocity?.(0, 0);
+    Raider._rememberMission(troop, task);
+    task.assigned = Math.max(0, Number(task.assigned || 0));
+    Teams.movePlayerState(troop, CONTROL_STATES.DESTROY_MODE);
+    troop.task = task;
+    troop.task.assigned += 1;
+    troop.destX = approach.tx;
+    troop.destY = approach.ty;
+    Manager._setTaskMeta?.(troop, task, CONTROL_STATES.DESTROY_MODE, null);
+    if (approach.polyIds?.length) troop.__pendingPolyIds = approach.polyIds;
+    Player.moveTo(troop, approach.path);
+    return true;
+  }
+  static _needsMissionBreachTask(troop) {
+    if (!troop?.active || troop._enemyWaterRecovery || Player._isOnWater?.(troop)) return false;
+    if (_Shocker._hasActivePlayerTarget(troop) || troop._raiderPlayerChase) return false;
+    if (troop.task || troop.timer || troop.currentPath?.length) return false;
+    if (troop.state !== CONTROL_STATES.TRACK_MODE) return false;
+    return !!_Shocker._getMissionTask(troop);
+  }
+  static _ensureMissionBreachTask(troop, opts = {}) {
+    if (!troop?.active || _Shocker._hasActivePlayerTarget(troop) || troop._raiderPlayerChase) return false;
+    const missionTask = _Shocker._getMissionTask(troop);
+    if (!missionTask) return false;
+    const reachableApproach = _Shocker._findMissionApproach(troop, missionTask);
+    if (reachableApproach?.path?.length) return false;
+    const breachTasks = _Shocker._buildMissionBreachTasks(troop, missionTask);
+    if (!breachTasks.length) return false;
+    const firstTask = breachTasks[0];
+    const firstWall = Wall.getAt(firstTask.x, firstTask.y);
+    if (!firstWall?.active) return false;
+    const preferDirectZap = opts?.preferDirectZap !== false;
+    if (preferDirectZap && _Shocker._distanceToWall(troop, firstWall) <= WALL_SHOCK_RANGE) {
+      return _Shocker._assignDirectBreachTask(troop, missionTask, breachTasks);
+    }
+    return Raider.beginSiegeForTask?.(troop, missionTask) || false;
+  }
+  static _buildMissionBreachTasks(troop, missionTask) {
+    if (!troop?.active || !missionTask) return [];
+    const fp = Raider._taskToFootprint?.(missionTask) || {
+      x: missionTask.x,
+      y: missionTask.y,
+      w: missionTask.type?.lenX ?? 1,
+      h: missionTask.type?.lenY ?? 1
+    };
+    const gridH = Map2.enemyNavGrid?.length ?? 0;
+    const gridW = gridH ? Map2.enemyNavGrid[0]?.length ?? 0 : 0;
+    if (!gridW || !gridH) return [];
+    Map2.enemyRegionSystem?.ensureUpToDate?.();
+    const targets = SiegePlanner.buildPerimeterTargets(fp.x, fp.y, fp.w, fp.h, gridW, gridH);
+    const planner = Raider._ensureSiegePlanner?.();
+    let breachTiles = planner?.planBreach?.(troop.x, troop.y, targets);
+    if (!breachTiles?.length) {
+      breachTiles = Raider._fallbackAdjacentBreachTiles?.(troop) || [];
+    }
+    if (!breachTiles?.length) return [];
+    const now = troop.scene?.getSimulationNow?.() ?? troop.scene?.simNowMs ?? troop.scene?.time?.now ?? Date.now();
+    const breachPlanId = `shocker-siege-${troop.id ?? "boss"}-${Math.round(now)}`;
+    const tasks = [];
+    for (let i = 0; i < breachTiles.length; i++) {
+      const tile = breachTiles[i];
+      const wall = Wall.getAt(tile.x, tile.y);
+      if (!wall?.active) continue;
+      tasks.push({
+        ..._Shocker._makeWallTask(wall),
+        duration: 500,
+        breachPlanId,
+        breachOrder: i,
+        breachChainLength: breachTiles.length,
+        eligibleTroopIds: [troop.id],
+        shockerDirectSiege: true
+      });
+    }
+    return tasks;
+  }
+  static _assignDirectBreachTask(troop, missionTask, breachTasks = []) {
+    if (!troop?.active || !breachTasks.length) return false;
+    const team0 = Teams.teamLists?.["0"];
+    if (!team0) return false;
+    if (!Array.isArray(team0.siegeTileStates)) team0.siegeTileStates = [];
+    if (!team0._siegeSeen) team0._siegeSeen = /* @__PURE__ */ new Set();
+    Raider._releaseSiegeTasks?.(troop);
+    _Shocker._clearShockCycle(troop);
+    const queued = [];
+    for (const task of breachTasks) {
+      const key4 = `${task.x},${task.y}`;
+      if (!team0.siegeTileStates.includes(task)) {
+        team0.siegeTileStates.push(task);
+      }
+      team0._siegeSeen.add(key4);
+      queued.push(task);
+    }
+    if (!queued.length) return false;
+    const first = queued[0];
+    troop._postSiegeTask = missionTask;
+    troop._siegeQueue = queued.slice(1);
+    troop.task = first;
+    first.assigned = Math.max(0, Number(first.assigned || 0)) + 1;
+    troop.roam = false;
+    troop.destX = first.x;
+    troop.destY = first.y;
+    troop.currentPath?.splice?.(0);
+    troop.finalPos = null;
+    troop.body?.setVelocity?.(0, 0);
+    Raider._rememberMission?.(troop, missionTask);
+    Manager._setTaskMeta?.(troop, first, CONTROL_STATES.DESTROY_MODE_T, "siegeTileStates");
+    Teams.movePlayerState(troop, CONTROL_STATES.DESTROY_MODE_T);
+    Player.setAnimState?.(troop, troop.idle);
+    const plan = _Shocker._resolveShockPlan(troop);
+    if (plan) {
+      _Shocker._startShockCycle(troop, plan);
+    }
+    return true;
+  }
+  static _describeTarget(kind, target, troop = null) {
+    const point = _Shocker._worldPointForTarget(target);
+    return {
+      kind,
+      target,
+      x: point.x,
+      y: point.y,
+      distance: troop ? import_phaser14.default.Math.Distance.Between(troop.x, troop.y, point.x, point.y) : 0
+    };
+  }
+  static _liveTargetVisual(target) {
+    return target?.sprite || target?.baseSprite || target;
+  }
+  static _worldPointForTarget(target) {
+    const sprite2 = _Shocker._liveTargetVisual(target);
+    return {
+      x: Number(sprite2?.x ?? target?.x ?? 0),
+      y: Number(sprite2?.y ?? target?.y ?? 0)
+    };
+  }
+  static _priorityForDescriptor(entry) {
+    if (!entry) return 99;
+    if (entry.kind === "player") return 0;
+    const target = entry.target;
+    const tileName2 = target?.tileType?.name ?? target?.type?.name ?? null;
+    if (tileName2 === "tower") return 1;
+    if (entry.kind === "building") return 2;
+    return 4;
+  }
+  static _canShockSameRegionTarget(troop, target, range = SHOCK_RANGE) {
+    if (!troop?.active || !_Shocker._isShockTargetActive(target)) return false;
+    const point = _Shocker._worldPointForTarget(target);
+    const dist = import_phaser14.default.Math.Distance.Between(troop.x, troop.y, point.x, point.y);
+    if (dist > range) return false;
+    if (!Map2.enemyRegionSystem?.canReachWorldToWorld) return true;
+    Map2.enemyRegionSystem.ensureUpToDate?.();
+    const from = Player._regionCheckPointForTroop?.(troop, troop.x, troop.y);
+    if (!from) return false;
+    return !!Map2.enemyRegionSystem.canReachWorldToWorld(from.x, from.y, point.x, point.y);
+  }
+  static _descriptorId(entry) {
+    if (!entry) return null;
+    if (entry.kind === "wall") return `wall:${entry.wall?.x},${entry.wall?.y}`;
+    return `${entry.kind}:${entry.target?.id ?? entry.target?.x ?? 0}:${entry.target?.y ?? 0}`;
+  }
+  static _targetPoint(entry) {
+    return {
+      x: Number(entry?.x ?? 0),
+      y: Number(entry?.y ?? 0)
+    };
+  }
+  static _distanceToWall(troop, wall) {
+    const x = wall?.sprite?.x ?? wall?.x * SQUARESIZE + SQUARESIZE / 2;
+    const y = wall?.sprite?.y ?? wall?.y * SQUARESIZE + SQUARESIZE / 2;
+    return import_phaser14.default.Math.Distance.Between(troop.x, troop.y, x, y);
+  }
+  static _isShockTargetActive(target) {
+    if (!target || target._destroyed || target._isDestroyed) return false;
+    const visual = _Shocker._liveTargetVisual(target);
+    if (visual?._destroyed || visual?._isDestroyed) return false;
+    if (target.active === false || visual?.active === false) return false;
+    const health = Number(target.health ?? target.hp ?? visual?.health ?? visual?.hp ?? 1);
+    return !Number.isFinite(health) || health > 0;
+  }
+  static _isBuildingActive(target) {
+    if (!_Shocker._isShockTargetActive(target)) return false;
+    const health = Number(target.health ?? target.hp ?? target.maxHealth ?? target.maxHp ?? 1);
+    return !Number.isFinite(health) || health > 0;
+  }
+  static _getTaskWall(troop) {
+    const task = troop?.task;
+    if (!task) return null;
+    const tx = Number(task.tx ?? task.x);
+    const ty = Number(task.ty ?? task.y);
+    if (!Number.isFinite(tx) || !Number.isFinite(ty)) return null;
+    const wall = Wall.getAt(tx, ty);
+    if (!wall?.active) return null;
+    return {
+      kind: "wall",
+      target: wall,
+      wall,
+      x: wall.sprite?.x ?? tx * SQUARESIZE + SQUARESIZE / 2,
+      y: wall.sprite?.y ?? ty * SQUARESIZE + SQUARESIZE / 2,
+      distance: _Shocker._distanceToWall(troop, wall),
+      task: _Shocker._makeWallTask(wall)
+    };
+  }
+  static _makeWallTask(wall) {
+    const gridCell = Map2.grid?.[wall.y]?.[wall.x];
+    const top = Array.isArray(gridCell) ? gridCell[1] : gridCell;
+    const typeName = TILE_MAP(top) || (wall.isDoor ? wall.material === "wood" ? "woodWall_door" : "wall_door" : wall.material === "wood" ? "woodWall" : "wall");
+    return {
+      x: wall.x,
+      y: wall.y,
+      tx: wall.x,
+      ty: wall.y,
+      type: TILE_TYPES[typeName] || { name: typeName },
+      assigned: 0,
+      siege: true
+    };
+  }
+  static _drawElectricArc(scene, from, to, arcIndex = 0) {
+    const g = scene.add.graphics().setDepth((UIDEPTH ?? 2e3) + 180);
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.max(12, Math.hypot(dx, dy));
+    const norm = { x: dx / length, y: dy / length };
+    const perp = { x: -norm.y, y: norm.x };
+    const segments = Math.max(5, Math.round(length / 18));
+    const jitter = 10 + Math.min(14, length * 0.05) + arcIndex * 1.8;
+    const drawLayer = (width, color, alpha, variance) => {
+      g.lineStyle(width, color, alpha);
+      g.beginPath();
+      g.moveTo(from.x, from.y);
+      for (let i = 1; i < segments; i++) {
+        const t = i / segments;
+        const alongX = import_phaser14.default.Math.Linear(from.x, to.x, t);
+        const alongY = import_phaser14.default.Math.Linear(from.y, to.y, t);
+        const offset = (Math.random() * 2 - 1) * variance;
+        g.lineTo(
+          alongX + perp.x * offset,
+          alongY + perp.y * offset
+        );
+      }
+      g.lineTo(to.x, to.y);
+      g.strokePath();
+    };
+    drawLayer(5, 4923279, 0.34, jitter + 6);
+    drawLayer(3, 8246268, 0.92, jitter);
+    drawLayer(1.6, 16777215, 0.96, Math.max(4, jitter * 0.45));
+    scene.tweens.add({
+      targets: g,
+      alpha: 0,
+      duration: 180,
+      ease: "Quad.easeOut",
+      onComplete: () => g.destroy()
+    });
+  }
+  static _getIntensity(troop) {
+    const ratio = Math.max(0, Math.min(1, Number(troop?.health || 0) / Math.max(1, Number(troop?.maxHealth || 1))));
+    if (ratio <= 0.25) {
+      return { chainCount: 3, sideWallCount: 3, cooldownScale: 0.68 };
+    }
+    if (ratio <= 0.5) {
+      return { chainCount: 2, sideWallCount: 2, cooldownScale: 0.78 };
+    }
+    if (ratio <= 0.75) {
+      return { chainCount: 2, sideWallCount: 1, cooldownScale: 0.88 };
+    }
+    return { chainCount: 1, sideWallCount: 1, cooldownScale: 1 };
+  }
+  static _currentCooldownMs(troop) {
+    const intensity = _Shocker._getIntensity(troop);
+    return Math.max(540, Math.round(COOLDOWN_MS * intensity.cooldownScale));
+  }
+};
+__publicField(_Shocker, "speed", 66);
+__publicField(_Shocker, "stamina", 0);
+__publicField(_Shocker, "awareness", SQUARESIZE * 5.2);
+__publicField(_Shocker, "tint", 10259711);
+var Shocker = _Shocker;
+
 // overworld/PhaserCombat.js
 var edge2 = { N: "top", E: "right", S: "bottom", W: "left" };
 var team2 = () => Teams.teamLists["1"];
@@ -180893,6 +182898,7 @@ var PhaserCombat = class {
     this.wounds = {};
     this.assaults = /* @__PURE__ */ new Map();
     this.nextDispatch = 0;
+    this.shockerSpires = /* @__PURE__ */ new Map();
   }
   snapshot() {
     for (const f of this.rules.mountedForts.values()) this.remember(f);
@@ -180928,14 +182934,165 @@ var PhaserCombat = class {
       Map2.grid[ty][tx] = [Map2.grid[ty][tx], TILE_TYPES.tower.grid];
       Map2.navGrid[ty][tx] = Map2.enemyNavGrid[ty][tx] = 0;
     }
+    const cell = this.rules.board?.cells?.[spec.row]?.[spec.col];
+    const isShockerSpire = Boolean(cell?.fort?.miniBoss === "shocker" || cell?.fort?.archetype === "shocker_spire");
     const tower = new TowerBuilding(x, y, 0, { maxHealth: spec.maxHp });
     tower.overworldCombat = true;
     tower.health = spec.hp;
     tower.sprite.anims.stop();
     tower.sprite.setTexture("harbourMarks", spec.isCitadel ? 3 : 2).setDisplaySize(width * SQUARESIZE, height * SQUARESIZE);
+    if (isShockerSpire) {
+      tower.sprite.setTint(8120575);
+      this._mountShockerSpireExtras(spec, cell);
+    }
     tower.sprite.off("pointerdown");
     tower.sprite.on("pointerdown", () => this.scene.events.emit("coast:inspect", { row: spec.row, col: spec.col }));
     return tower;
+  }
+  _mountShockerSpireExtras(spec, cell) {
+    const side = spec.side;
+    this._cleanupShockerSpire(side);
+    const liveConduits = Math.max(0, Math.min(3, Number(cell?.fort?.conduitsRemaining ?? 3)));
+    const cx = spec.x + Math.floor((spec.width || 3) / 2);
+    const cy = spec.y + Math.floor((spec.height || 3) / 2);
+    let boss = null;
+    try {
+      const bx = cx, by = Math.max(1, cy + (side === "N" ? 2 : side === "S" ? -2 : 0));
+      boss = new Shocker(bx, by, 0);
+      boss.overworldCombat = true;
+      boss.maxHealth = 380;
+      boss.health = 380;
+      boss.killReward = 60;
+      boss._protection = "armored";
+      boss._formation = "spread";
+      boss._attackTags = ["blast", "shock"];
+      boss.name = "The Shocker";
+    } catch {
+      boss = null;
+    }
+    const offsets = [[-3, 0], [3, 0], [0, side === "N" ? 3 : -3]];
+    const conduits = [];
+    for (let i = 0; i < liveConduits; i++) {
+      const [ox, oy] = offsets[i] || [0, 0];
+      const px = (cx + ox + 0.5) * SQUARESIZE, py = (cy + oy + 0.5) * SQUARESIZE;
+      const g = this.scene.add.graphics().setDepth(4.5);
+      g.fillStyle(1062471, 1).fillCircle(0, 0, 14);
+      g.lineStyle(3, 6485247, 1).strokeCircle(0, 0, 13);
+      g.fillStyle(16769149, 1).fillCircle(0, 0, 5);
+      g.setPosition(px, py);
+      conduits.push({
+        id: `conduit:${spec.cellId}:${i}`,
+        x: px,
+        y: py,
+        tileX: cx + ox,
+        tileY: cy + oy,
+        hp: 140,
+        maxHp: 140,
+        isConduit: true,
+        active: true,
+        gfx: g,
+        recordedDestroyed: false
+      });
+    }
+    const now = this.scene.getSimulationNow?.() || 0;
+    this.shockerSpires.set(side, {
+      side,
+      cellId: spec.cellId,
+      row: spec.row,
+      col: spec.col,
+      boss,
+      conduits,
+      nextSurgeAt: now + 9e3,
+      telegraphActive: false,
+      telegraphTarget: null
+    });
+  }
+  _cleanupShockerSpire(side) {
+    const spire = this.shockerSpires.get(side);
+    if (!spire) return;
+    if (spire.boss?.active) spire.boss.destroySelf?.({ silentStageCleanup: true });
+    for (const c of spire.conduits || []) {
+      c.active = false;
+      c.gfx?.destroy?.();
+    }
+    this.shockerSpires.delete(side);
+  }
+  _tickShockerSpires(now) {
+    if (!this.shockerSpires.size) return;
+    const defenders = (team2()?.playerList || []).filter((u) => living(u) && fighter(u));
+    for (const [side, spire] of this.shockerSpires) {
+      const f = this.rules.getMountedFort(side);
+      if (!f) {
+        this._cleanupShockerSpire(side);
+        continue;
+      }
+      const liveConduits = spire.conduits.filter((c) => c.active && c.hp > 0);
+      for (const u of defenders) {
+        if (this.assaults.get(u) !== side) continue;
+        for (const c of liveConduits) {
+          if (Math.hypot(u.x - c.x, u.y - c.y) <= SQUARESIZE * 2.4) {
+            const lastHit = Number(u._lastConduitHitMs || 0);
+            if (now - lastHit >= 950) {
+              u._lastConduitHitMs = now;
+              const phys = computePhysicalDamageMultiplier({
+                attackTags: u._attackTags || (u.isBlademaster ? ["melee", "breaker"] : ["melee"]),
+                isStructureOrConduit: true
+              });
+              const baseDmg = Number(u.weapon?.baseDmg || 18);
+              const dmg = Math.max(1, Math.round(baseDmg * phys.multiplier));
+              c.hp = Math.max(0, c.hp - dmg);
+              showGhostText?.(this.scene, c.x, c.y - 14, `-${dmg}`, 1, false, false, "#ffe599");
+              if (c.hp <= 0) {
+                c.active = false;
+                c.gfx?.destroy?.();
+                c.recordedDestroyed = true;
+                this.rules.board?.damageFortConduit?.(spire.row, spire.col, { count: 1, requireAdjacent: false });
+                showAlert?.(this.scene, `Storm Conduit shattered! (${spire.conduits.filter((x) => x.active).length} left)`, "#7ae7ff", 2400);
+                this.scene.harbourBridge?.emitUpdate?.();
+              }
+            }
+          }
+        }
+      }
+      const engaged = defenders.filter((u) => this.assaults.get(u) === side || spire.boss?.active && Math.hypot(u.x - spire.boss.x, u.y - spire.boss.y) <= SQUARESIZE * 9);
+      if (!engaged.length) {
+        spire.telegraphActive = false;
+        continue;
+      }
+      const conduitCount = spire.conduits.filter((c) => c.active && c.hp > 0).length;
+      const cadenceMs = [19e3, 14e3, 11e3, 8e3][conduitCount] ?? 11e3;
+      const telegraphLeadMs = 2200;
+      if (!spire.telegraphActive && now >= spire.nextSurgeAt - telegraphLeadMs) {
+        const primary = engaged[0];
+        spire.telegraphActive = true;
+        spire.telegraphTarget = { x: primary.x, y: primary.y };
+        this.scene.harbourFX?.stormTelegraph?.(primary.x, primary.y, SQUARESIZE * 2.2, telegraphLeadMs);
+      }
+      if (now >= spire.nextSurgeAt) {
+        spire.telegraphActive = false;
+        spire.nextSurgeAt = now + cadenceMs;
+        const originPt = spire.boss?.active ? { x: spire.boss.x, y: spire.boss.y } : { x: (f.towerAnchor.x + 1.5) * SQUARESIZE, y: (f.towerAnchor.y + 1.5) * SQUARESIZE };
+        const anchor = spire.telegraphTarget || engaged[0];
+        const sorted = [...engaged].sort((a, b) => Math.hypot(a.x - anchor.x, a.y - anchor.y) - Math.hypot(b.x - anchor.x, b.y - anchor.y));
+        const maxChain = 1 + conduitCount;
+        const pts = [originPt];
+        for (const target of sorted.slice(0, maxChain)) {
+          const phys = computePhysicalDamageMultiplier({
+            attackTags: ["blast", "shock"],
+            defenderProtection: target._protection || (target.isBrawler ? "armored" : "light"),
+            defenderFormation: target._formation || (target.isBrawler ? "packed" : "spread"),
+            defenderTraits: target._traits || (target.isBrawler ? ["armored", "packed", "grounded"] : [])
+          });
+          const dmg = Math.max(1, Math.round(28 * phys.multiplier));
+          target.health = Math.max(0, Number(target.health || 0) - dmg);
+          pts.push({ x: target.x, y: target.y });
+          showGhostText?.(this.scene, target.x, target.y - 16, phys.groundsChain ? `GROUNDED -${dmg}` : `\u26A1-${dmg}`, 0, false, false, phys.groundsChain ? "#a7f3d0" : "#ff8585");
+          if (target.health <= 0) Player.destroyPlayer?.(target);
+          if (phys.groundsChain) break;
+        }
+        this.scene.harbourFX?.lightningChain?.(pts, 10190079);
+      }
+    }
   }
   spawnFortWall(spec) {
     const { x, y, sectionKey, doorType, wallType } = spec;
@@ -180964,6 +183121,7 @@ var PhaserCombat = class {
   destroyFortEntities(f, { silent }) {
     if (silent) this.remember(f);
     else delete this.wounds[f.cellId];
+    this._cleanupShockerSpire(f.side);
     for (const [u, side] of this.assaults) if (side === f.side) this.assaults.delete(u);
     for (const u of f.handles.garrison) if (u.active) u.destroySelf({ silentStageCleanup: true });
     for (const w of occupants(f)) if (w.active) Wall.destroyAt(w.x, w.y);
@@ -181253,6 +183411,7 @@ var PhaserCombat = class {
     if (this.rules.board.victory) return;
     this.rules.tick(now);
     this.advanceAssaults(now);
+    this._tickShockerSpires(now);
   }
 };
 
@@ -181577,7 +183736,7 @@ var SURVIVAL_DEFAULTS = Object.freeze({
   springAutoDrawBatchSize: 4,
   requireExplicitSpringSave: false
 });
-function toNonNegInt2(value, fallback = 0) {
+function toNonNegInt3(value, fallback = 0) {
   const n = Number(value);
   if (!Number.isFinite(n)) return Math.max(0, Math.floor(fallback));
   return Math.max(0, Math.floor(n));
@@ -181596,24 +183755,24 @@ var SurvivalSystem = class _SurvivalSystem {
     }
     this.config = Object.freeze(cfg);
     this.cistern = {
-      potable: toNonNegInt2(opts.initialWater ?? 0, 0),
-      capacity: Math.max(1, toNonNegInt2(opts.cisternCapacity ?? cfg.cisternBaseCap, cfg.cisternBaseCap)),
-      targetDawns: Math.max(1, toNonNegInt2(opts.targetDawns ?? cfg.cisternTargetDawns, cfg.cisternTargetDawns)),
+      potable: toNonNegInt3(opts.initialWater ?? 0, 0),
+      capacity: Math.max(1, toNonNegInt3(opts.cisternCapacity ?? cfg.cisternBaseCap, cfg.cisternBaseCap)),
+      targetDawns: Math.max(1, toNonNegInt3(opts.targetDawns ?? cfg.cisternTargetDawns, cfg.cisternTargetDawns)),
       rawTapAvailable: true,
       upgraded: Boolean(opts.cisternUpgraded ?? false)
     };
     this.cistern.potable = Math.min(this.cistern.potable, this.cistern.capacity);
     this.pantry = {
-      localMeals: toNonNegInt2(opts.initialLocalMeals ?? 0, 0)
+      localMeals: toNonNegInt3(opts.initialLocalMeals ?? 0, 0)
     };
     this.seedPouch = {
-      seeds: toNonNegInt2(opts.initialSeeds ?? 0, 0),
-      harvestRemainder: toNonNegInt2(opts.harvestRemainder ?? 0, 0) % Math.max(1, cfg.seedReturnInterval)
+      seeds: toNonNegInt3(opts.initialSeeds ?? 0, 0),
+      harvestRemainder: toNonNegInt3(opts.harvestRemainder ?? 0, 0) % Math.max(1, cfg.seedReturnInterval)
     };
     this.dawnState = {
       firstMissProtected: opts.firstMissProtected !== false,
-      consecutivePaidDawns: toNonNegInt2(opts.consecutivePaidDawns ?? 0, 0),
-      lastResolvedDay: toNonNegInt2(opts.lastResolvedDay ?? 0, 0),
+      consecutivePaidDawns: toNonNegInt3(opts.consecutivePaidDawns ?? 0, 0),
+      lastResolvedDay: toNonNegInt3(opts.lastResolvedDay ?? 0, 0),
       lastReport: null
     };
     this.preferences = {
@@ -181625,8 +183784,69 @@ var SurvivalSystem = class _SurvivalSystem {
     };
     this.activeJobs = /* @__PURE__ */ new Map();
     this.completedJobIds = /* @__PURE__ */ new Set();
-    this._nextJobSeq = toNonNegInt2(opts.nextJobSeq ?? 1, 1);
+    this._nextJobSeq = toNonNegInt3(opts.nextJobSeq ?? 1, 1);
     this.lastStandUnits = new Set(Array.isArray(opts.lastStandUnits) ? opts.lastStandUnits : []);
+    this.rulesVersion = toNonNegInt3(opts.rulesVersion ?? 0, 0);
+    this.claimedSpringIds = new Set(Array.isArray(opts.claimedSpringIds) ? opts.claimedSpringIds.map(String) : []);
+  }
+  // ---------------------------------------------------------------------------
+  // v1.0 Route-Driven Well (Auto-Refill Once Per Spring + +2 Max Cap) & Direct Pantry
+  // ---------------------------------------------------------------------------
+  isSpringClaimed(springId) {
+    return this.claimedSpringIds.has(String(springId || ""));
+  }
+  /**
+   * Auto-refill Town Well once per Spring tile reached, adding +2 permanent max capacity.
+   * Guardrail: never wastes a Spring when the Well is already full (stays unclaimed until needed).
+   */
+  claimSpringAutoRefill(springId, { capacityBonus = 2 } = {}) {
+    const id = String(springId || "").trim();
+    if (!id) return { ok: false, reason: "missing_spring_id" };
+    if (this.claimedSpringIds.has(id)) {
+      return { ok: false, reason: "already_claimed", springId: id };
+    }
+    if (this.cistern.potable >= this.cistern.capacity) {
+      return {
+        ok: false,
+        reason: "well_full_unclaimed",
+        unclaimedPreserved: true,
+        springId: id,
+        potable: this.cistern.potable,
+        capacity: this.cistern.capacity
+      };
+    }
+    const prevPotable = this.cistern.potable;
+    const bonus = toNonNegInt3(capacityBonus, 2);
+    this.cistern.capacity += bonus;
+    this.cistern.potable = this.cistern.capacity;
+    this.claimedSpringIds.add(id);
+    return {
+      ok: true,
+      springId: id,
+      refilled: this.cistern.potable - prevPotable,
+      capacityBonus: bonus,
+      potable: this.cistern.potable,
+      capacity: this.cistern.capacity
+    };
+  }
+  buyEmergencyWaterCask(drinks = 6) {
+    return this.addPotableWater(drinks);
+  }
+  /**
+   * v1.0 direct Farm -> Pantry harvest (+1 meal per crop + deterministic seed return).
+   * Eliminates Clay Oven / raw-grain baking bottleneck while keeping farm growth meaningful.
+   */
+  recordDirectMealHarvest(amount = 1) {
+    const n = toNonNegInt3(amount, 1);
+    if (n <= 0) return { mealsAdded: 0, seedsReturned: 0, localMeals: this.pantry.localMeals, seeds: this.seedPouch.seeds };
+    this.pantry.localMeals += n;
+    const seedRes = this.recordGrainHarvest(n);
+    return {
+      mealsAdded: n,
+      localMeals: this.pantry.localMeals,
+      seedsReturned: seedRes.seedsReturned,
+      seeds: seedRes.seeds
+    };
   }
   // ---------------------------------------------------------------------------
   // Cistern (potable tank) + separate raw-water tap
@@ -181644,13 +183864,13 @@ var SurvivalSystem = class _SurvivalSystem {
     return this.cistern.rawTapAvailable === true;
   }
   upgradeCistern(newCapacity = this.config.cisternUpgradedCap) {
-    const cap = Math.max(this.cistern.capacity, toNonNegInt2(newCapacity, this.config.cisternUpgradedCap));
+    const cap = Math.max(this.cistern.capacity, toNonNegInt3(newCapacity, this.config.cisternUpgradedCap));
     this.cistern.capacity = cap;
     this.cistern.upgraded = true;
     return { capacity: this.cistern.capacity, potable: this.cistern.potable };
   }
   addPotableWater(amount) {
-    const add = toNonNegInt2(amount, 0);
+    const add = toNonNegInt3(amount, 0);
     if (add <= 0) return { added: 0, overflow: 0, potable: this.cistern.potable };
     const space = this.getCisternFreeSpace();
     const added = Math.min(space, add);
@@ -181658,7 +183878,7 @@ var SurvivalSystem = class _SurvivalSystem {
     return { added, overflow: add - added, potable: this.cistern.potable };
   }
   consumePotableWater(amount) {
-    const req = toNonNegInt2(amount, 0);
+    const req = toNonNegInt3(amount, 0);
     const taken = Math.min(this.cistern.potable, req);
     this.cistern.potable -= taken;
     return { taken, remaining: this.cistern.potable };
@@ -181705,7 +183925,7 @@ var SurvivalSystem = class _SurvivalSystem {
       return { allowed: false, reason: "not_a_spring", safeDrawCount: 0, isFinalCharge: false };
     }
     const coord = springCell.id ?? `${springCell.row},${springCell.col}`;
-    const remaining = toNonNegInt2(springCell.resource?.remaining ?? 0, 0);
+    const remaining = toNonNegInt3(springCell.resource?.remaining ?? 0, 0);
     if (remaining <= 0) {
       return { allowed: false, reason: "spring_depleted", safeDrawCount: 0, isFinalCharge: false };
     }
@@ -181744,12 +183964,12 @@ var SurvivalSystem = class _SurvivalSystem {
     return false;
   }
   addLocalMeals(amount) {
-    const add = toNonNegInt2(amount, 0);
+    const add = toNonNegInt3(amount, 0);
     this.pantry.localMeals += add;
     return this.pantry.localMeals;
   }
   consumeLocalMeals(amount) {
-    const req = toNonNegInt2(amount, 0);
+    const req = toNonNegInt3(amount, 0);
     const taken = Math.min(this.pantry.localMeals, req);
     this.pantry.localMeals -= taken;
     return { taken, remaining: this.pantry.localMeals };
@@ -181758,12 +183978,12 @@ var SurvivalSystem = class _SurvivalSystem {
     return this.seedPouch.seeds;
   }
   addSeeds(amount) {
-    const add = toNonNegInt2(amount, 0);
+    const add = toNonNegInt3(amount, 0);
     this.seedPouch.seeds += add;
     return this.seedPouch.seeds;
   }
   consumeSeeds(amount = 1) {
-    const req = toNonNegInt2(amount, 0);
+    const req = toNonNegInt3(amount, 0);
     if (req <= 0) return { ok: true, taken: 0, remaining: this.seedPouch.seeds };
     if (this.seedPouch.seeds < req) {
       return { ok: false, taken: 0, remaining: this.seedPouch.seeds };
@@ -181772,7 +183992,7 @@ var SurvivalSystem = class _SurvivalSystem {
     return { ok: true, taken: req, remaining: this.seedPouch.seeds };
   }
   recordGrainHarvest(harvestedCount = 1) {
-    const count = toNonNegInt2(harvestedCount, 0);
+    const count = toNonNegInt3(harvestedCount, 0);
     const interval = Math.max(1, this.config.seedReturnInterval);
     const total = this.seedPouch.harvestRemainder + count;
     const seedsReturned = Math.floor(total / interval);
@@ -181795,15 +184015,15 @@ var SurvivalSystem = class _SurvivalSystem {
     let grainReserved = 0;
     for (const job of this.activeJobs.values()) {
       if (job.kind === "spring_hose" || job.kind === "boil_water") {
-        water3 += toNonNegInt2(job.expectedYield, 0);
+        water3 += toNonNegInt3(job.expectedYield, 0);
       } else if (job.kind === "bake_meals") {
-        meals += toNonNegInt2(job.expectedYield, 0);
+        meals += toNonNegInt3(job.expectedYield, 0);
       }
       if (!job.fuelPaid) {
-        woodReserved += toNonNegInt2(job.woodRequired, 0);
+        woodReserved += toNonNegInt3(job.woodRequired, 0);
       }
       if (!job.inputsPaid) {
-        grainReserved += toNonNegInt2(job.grainRequired, 0);
+        grainReserved += toNonNegInt3(job.grainRequired, 0);
       }
     }
     return { water: water3, meals, woodReserved, grainReserved };
@@ -181831,21 +184051,21 @@ var SurvivalSystem = class _SurvivalSystem {
     previewingSwap = false,
     allowCooking = true
   } = {}) {
-    const crew = toNonNegInt2(crewCount, 0);
+    const crew = toNonNegInt3(crewCount, 0);
     if (crew <= 0) {
       return { action: "idle", reason: "no_crew", blocker: null, remedy: null };
     }
-    const cookCount = aliveCooks !== void 0 ? toNonNegInt2(aliveCooks, 0) : toNonNegInt2(aliveStokers ?? 1, 0);
+    const cookCount = aliveCooks !== void 0 ? toNonNegInt3(aliveCooks, 0) : toNonNegInt3(aliveStokers ?? 1, 0);
     const committed = this.getCommittedInTransit();
     const targetWater = Math.min(this.cistern.capacity, crew * this.cistern.targetDawns);
     const projectedWater = this.cistern.potable + committed.water;
     const waterSpaceRemaining = Math.max(0, this.cistern.capacity - projectedWater);
-    const projectedFood = this.pantry.localMeals + toNonNegInt2(rawGrainAvailable, 0) + committed.meals;
+    const projectedFood = this.pantry.localMeals + toNonNegInt3(rawGrainAvailable, 0) + committed.meals;
     const targetFood = crew * this.cistern.targetDawns;
     const isBackupLabour = cookCount === 0;
     const speedFactor = isBackupLabour ? this.config.backupLabourSpeedFactor : 1;
-    const freeWood = Math.max(0, toNonNegInt2(woodAvailable, 0) - toNonNegInt2(reservedBuildWood, 0) - committed.woodReserved);
-    const freeGrain = Math.max(0, toNonNegInt2(rawGrainAvailable, 0) - committed.grainReserved);
+    const freeWood = Math.max(0, toNonNegInt3(woodAvailable, 0) - toNonNegInt3(reservedBuildWood, 0) - committed.woodReserved);
+    const freeGrain = Math.max(0, toNonNegInt3(rawGrainAvailable, 0) - committed.grainReserved);
     const batchYield = this.config.boilerDrinksPerBatch;
     const boilWoodCost = this.config.boilerWoodCost;
     const grainCost = this.config.kitchenGrainCost;
@@ -182006,9 +184226,9 @@ var SurvivalSystem = class _SurvivalSystem {
       workerId,
       destination: destination ?? plan.springCoord ?? "cistern",
       springCoord: plan.springCoord ?? null,
-      expectedYield: toNonNegInt2(plan.expectedYield, 0),
-      woodRequired: toNonNegInt2(plan.woodRequired, 0),
-      grainRequired: toNonNegInt2(plan.grainRequired, 0),
+      expectedYield: toNonNegInt3(plan.expectedYield, 0),
+      woodRequired: toNonNegInt3(plan.woodRequired, 0),
+      grainRequired: toNonNegInt3(plan.grainRequired, 0),
       fuelPaid: false,
       inputsPaid: false,
       progress: 0,
@@ -182030,7 +184250,7 @@ var SurvivalSystem = class _SurvivalSystem {
     const job = this.activeJobs.get(jobId);
     if (!job) return false;
     job.progress = clamp5(Number(progress || 0), 0, 1);
-    if (cargo3 !== null) job.cargo = toNonNegInt2(cargo3, 0);
+    if (cargo3 !== null) job.cargo = toNonNegInt3(cargo3, 0);
     return true;
   }
   /**
@@ -182068,7 +184288,7 @@ var SurvivalSystem = class _SurvivalSystem {
     if (this.completedJobIds.has(jobId) || this.activeJobs.has(jobId)) {
       return null;
     }
-    const yieldAmount = Math.max(1, toNonNegInt2(drinks, 4));
+    const yieldAmount = Math.max(1, toNonNegInt3(drinks, 4));
     const job = {
       jobId,
       kind: "boil_water",
@@ -182127,17 +184347,17 @@ var SurvivalSystem = class _SurvivalSystem {
     const crewCount = Math.max(0, living2.length + Math.floor(Number(crewDelta || 0)));
     const committed = this.getCommittedInTransit();
     const localMealsDelivered = Math.max(0, this.pantry.localMeals);
-    const rawGrainDelivered = toNonNegInt2(rawGrain, 0);
+    const rawGrainDelivered = toNonNegInt3(rawGrain, 0);
     const foodDelivered = Math.max(0, localMealsDelivered + rawGrainDelivered + Math.floor(Number(foodDelta || 0)));
-    const waterDelivered = Math.max(0, this.cistern.potable + toNonNegInt2(legacyCleanWater, 0) + Math.floor(Number(waterDelta || 0)));
+    const waterDelivered = Math.max(0, this.cistern.potable + toNonNegInt3(legacyCleanWater, 0) + Math.floor(Number(waterDelta || 0)));
     const foodEnRoute = committed.meals;
     const waterEnRoute = committed.water;
     const foodRunwayDawns = crewCount > 0 ? Number((foodDelivered / crewCount).toFixed(2)) : Infinity;
     const waterRunwayDawns = crewCount > 0 ? Number((waterDelivered / crewCount).toFixed(2)) : Infinity;
-    if (toNonNegInt2(day, 1) <= 1 || crewCount === 0) {
+    if (toNonNegInt3(day, 1) <= 1 || crewCount === 0) {
       return {
-        day: toNonNegInt2(day, 1),
-        freeDay: toNonNegInt2(day, 1) <= 1,
+        day: toNonNegInt3(day, 1),
+        freeDay: toNonNegInt3(day, 1) <= 1,
         owed: crewCount,
         localMealsDelivered,
         rawGrainDelivered,
@@ -182158,7 +184378,7 @@ var SurvivalSystem = class _SurvivalSystem {
         lethalUnitIds: [],
         firstMissProtected: this.dawnState.firstMissProtected,
         consecutivePaidDawns: this.dawnState.consecutivePaidDawns,
-        statusLabel: toNonNegInt2(day, 1) <= 1 ? "Free first dawn" : "No crew"
+        statusLabel: toNonNegInt3(day, 1) <= 1 ? "Free first dawn" : "No crew"
       };
     }
     const paidFood = Math.min(crewCount, foodDelivered);
@@ -182187,7 +184407,7 @@ var SurvivalSystem = class _SurvivalSystem {
       statusLabel = `LETHAL SHORTAGE \xB7 -${projectedDamage} HP (${lethalUnitIds.length} at risk)`;
     }
     return {
-      day: toNonNegInt2(day, 1),
+      day: toNonNegInt3(day, 1),
       freeDay: false,
       owed: crewCount,
       localMealsDelivered,
@@ -182223,7 +184443,7 @@ var SurvivalSystem = class _SurvivalSystem {
     rawGrainAvailable = 0,
     legacyCleanWaterAvailable = 0
   } = {}) {
-    const resolvedDay = toNonNegInt2(day, 1);
+    const resolvedDay = toNonNegInt3(day, 1);
     if (resolvedDay <= 1) {
       return { skipped: true, reason: "day_one", day: resolvedDay };
     }
@@ -182238,11 +184458,11 @@ var SurvivalSystem = class _SurvivalSystem {
     const owed = living2.length;
     const localUsed = this.consumeLocalMeals(owed).taken;
     const grainNeeded = Math.max(0, owed - localUsed);
-    const rawGrainConsumed = Math.min(toNonNegInt2(rawGrainAvailable, 0), grainNeeded);
+    const rawGrainConsumed = Math.min(toNonNegInt3(rawGrainAvailable, 0), grainNeeded);
     const paidFood = localUsed + rawGrainConsumed;
     const cisternUsed = this.consumePotableWater(owed).taken;
     const legacyNeeded = Math.max(0, owed - cisternUsed);
-    const legacyCleanWaterConsumed = Math.min(toNonNegInt2(legacyCleanWaterAvailable, 0), legacyNeeded);
+    const legacyCleanWaterConsumed = Math.min(toNonNegInt3(legacyCleanWaterAvailable, 0), legacyNeeded);
     const paidWater = cisternUsed + legacyCleanWaterConsumed;
     const coverage = Math.min(paidFood / owed, paidWater / owed);
     const uncoveredShare = Math.max(0, 1 - coverage);
@@ -182344,7 +184564,7 @@ var SurvivalSystem = class _SurvivalSystem {
       },
       pantry: {
         localMeals: this.pantry.localMeals,
-        rawGrain: toNonNegInt2(rawGrain, 0),
+        rawGrain: toNonNegInt3(rawGrain, 0),
         totalFood: forecast.foodDelivered,
         enRoute: forecast.foodEnRoute
       },
@@ -182425,7 +184645,9 @@ var SurvivalSystem = class _SurvivalSystem {
       activeJobs: [...this.activeJobs.values()].map((j) => clonePlain(j)),
       completedJobIds: [...this.completedJobIds].slice(-128),
       nextJobSeq: this._nextJobSeq,
-      lastStandUnits: [...this.lastStandUnits]
+      lastStandUnits: [...this.lastStandUnits],
+      rulesVersion: this.rulesVersion,
+      claimedSpringIds: [...this.claimedSpringIds]
     };
   }
   static fromSnapshot(snapshot, config2 = {}) {
@@ -182434,6 +184656,8 @@ var SurvivalSystem = class _SurvivalSystem {
     }
     const sys = new _SurvivalSystem({
       config: config2,
+      rulesVersion: snapshot.rulesVersion ?? config2.rulesVersion ?? 0,
+      claimedSpringIds: snapshot.claimedSpringIds ?? [],
       initialWater: snapshot.cistern?.potable ?? 0,
       cisternCapacity: snapshot.cistern?.capacity ?? SURVIVAL_DEFAULTS.cisternBaseCap,
       targetDawns: snapshot.cistern?.targetDawns ?? SURVIVAL_DEFAULTS.cisternTargetDawns,
@@ -182518,8 +184742,9 @@ function estimateShoreTripSeconds({
 }
 var CrewAssignment = class _CrewAssignment {
   constructor(opts = {}) {
+    this.rulesVersion = Math.max(0, Math.floor(Number(opts.rulesVersion ?? 0)));
     this.pinnedPromises = {
-      cover_water: opts.pinnedPromises?.cover_water !== false,
+      cover_water: this.rulesVersion >= 10 ? false : opts.pinnedPromises?.cover_water !== false,
       cover_food: Boolean(opts.pinnedPromises?.cover_food ?? false)
     };
     this.militiaActive = Boolean(opts.militiaActive ?? false);
@@ -182611,7 +184836,7 @@ var CrewAssignment = class _CrewAssignment {
     const freeCount = this._countFreeHands(context);
     const hasCommittedBorrowable = this._pickCandidateWorker(null, context, { allowBorrow: true }) != null;
     const sites = [
-      {
+      ...this.rulesVersion >= 10 ? [] : [{
         id: SITE_IDS.STOKE,
         bucket: "stoke",
         kind: "town",
@@ -182627,7 +184852,7 @@ var CrewAssignment = class _CrewAssignment {
         deferredToDawn: false,
         canAssign: !this.militiaActive && countForSite(SITE_IDS.STOKE) < 2 && (freeCount > 0 || hasCommittedBorrowable),
         canBorrow: !this.militiaActive && freeCount === 0 && hasCommittedBorrowable
-      },
+      }],
       {
         id: SITE_IDS.FARM,
         bucket: "farm",
@@ -183278,6 +185503,106 @@ var CrewAssignment = class _CrewAssignment {
     this.collectedBundleIds.add(id);
     return { ok: true, bundle: clonePlain2(bundle) };
   }
+  /**
+   * v1.0 Lightweight Civilian Stance Presets: "gather" | "balanced" | "build".
+   * Guardrails (Codex):
+   * - Redistribute ONLY free/available labour (never cancel carrying workers or active borrowed/manual orders).
+   * - Protect forecasted minimum Farmers first before allocating Gather or Build.
+   * - Preview resulting headcounts directly on each chip.
+   */
+  _pickDefaultGatherSite(neighbors = {}) {
+    if (this.focusedSiteId && sideForSiteId(this.focusedSiteId)) {
+      const side = sideForSiteId(this.focusedSiteId);
+      const c = neighbors[side];
+      if (c && ["FOREST", "ROCK"].includes(c.terrain) && (c.resource?.remaining > 0 || c.resource?.seedsRemaining > 0)) {
+        return this.focusedSiteId;
+      }
+    }
+    for (const side of ["N", "E", "S", "W"]) {
+      const c = neighbors[side];
+      if (c && ["FOREST", "ROCK"].includes(c.terrain) && (c.resource?.remaining > 0 || c.resource?.seedsRemaining > 0)) {
+        return SITE_IDS.shore(side);
+      }
+    }
+    return null;
+  }
+  previewCivilianPreset(presetId, context = {}) {
+    const id = String(presetId || "").toLowerCase();
+    const labels2 = { gather: "Gather", balanced: "Balanced", build: "Build" };
+    if (!labels2[id]) return { ok: false, reason: "Unknown civilian preset." };
+    const farmBeds = Math.max(0, Number(context.farmBedCount ?? 0));
+    const minFarmers = farmBeds > 0 ? Math.max(1, Math.min(2, Number(context.minFarmersForDawn ?? 1))) : 0;
+    const gatherSite = this._pickDefaultGatherSite(context.neighbors || {});
+    const all = [...this.workers.values()];
+    const locked = [];
+    const available = [];
+    for (const w of all) {
+      const hasManualOrder = Boolean(w.borrowReturnSiteId || w.pendingSiteId || w.carrying);
+      if (hasManualOrder || this.militiaActive) locked.push(w);
+      else available.push(w);
+    }
+    const plan = /* @__PURE__ */ new Map();
+    let farmCount = 0, buildCount = 0, shoreCount = 0;
+    for (const w of locked) {
+      const b = w.siteId ? bucketForSiteId(w.siteId) : "free";
+      if (b === "farm") farmCount++;
+      else if (b === "build") buildCount++;
+      else if (b === "shore") shoreCount++;
+    }
+    const pool = [...available];
+    const assignNext = (siteId) => {
+      const w = pool.shift();
+      if (!w) return false;
+      plan.set(w.id, siteId);
+      const b = bucketForSiteId(siteId);
+      if (b === "farm") farmCount++;
+      else if (b === "build") buildCount++;
+      else if (b === "shore") shoreCount++;
+      return true;
+    };
+    while (farmCount < minFarmers && pool.length > 0) assignNext(SITE_IDS.FARM);
+    if (id === "gather") {
+      while (pool.length > 0) {
+        if (gatherSite) assignNext(gatherSite);
+        else if (farmBeds > 0 && farmCount < Math.max(1, Math.min(3, farmBeds))) assignNext(SITE_IDS.FARM);
+        else assignNext(SITE_IDS.BUILD);
+      }
+    } else if (id === "build") {
+      while (pool.length > 0) assignNext(SITE_IDS.BUILD);
+    } else {
+      const cycle = [SITE_IDS.BUILD, ...gatherSite ? [gatherSite] : [], ...farmBeds > 0 ? [SITE_IDS.FARM] : [SITE_IDS.BUILD]];
+      let idx2 = 0;
+      while (pool.length > 0) {
+        assignNext(cycle[idx2 % cycle.length]);
+        idx2++;
+      }
+    }
+    return {
+      ok: !this.militiaActive,
+      reason: this.militiaActive ? "Stand down Militia Bell first." : null,
+      presetId: id,
+      label: labels2[id],
+      counts: { farm: farmCount, build: buildCount, shore: shoreCount, locked: locked.length },
+      chipText: `${labels2[id]} (${farmCount}F\xB7${buildCount}B\xB7${shoreCount}G)`,
+      plan
+    };
+  }
+  applyCivilianPreset(presetId, context = {}) {
+    const preview = this.previewCivilianPreset(presetId, context);
+    if (!preview.ok) return preview;
+    const seq = ++this._orderSeq;
+    let moved = 0;
+    for (const [workerId, siteId] of preview.plan.entries()) {
+      const w = this.workers.get(workerId);
+      if (!w || w.siteId === siteId) continue;
+      w.siteId = siteId;
+      w.bucket = bucketForSiteId(siteId);
+      w.assignedSeq = seq;
+      moved++;
+    }
+    this.lastToast = `${preview.label} stance active`;
+    return { ...preview, applied: true, moved };
+  }
   getSnapshotState(context = {}) {
     const buckets2 = { stoke: 0, farm: 0, build: 0, shore: 0, free: 0 };
     const siteCounts = {};
@@ -183298,12 +185623,19 @@ var CrewAssignment = class _CrewAssignment {
         militia: this.militiaActive
       });
     }
+    const presets = this.rulesVersion >= 10 ? ["gather", "balanced", "build"].map((pid) => {
+      const p = this.previewCivilianPreset(pid, context);
+      const summary = `${p.counts.farm}F\xB7${p.counts.build}B\xB7${p.counts.shore}G`;
+      return { id: p.presetId, presetId: p.presetId, label: p.label, counts: p.counts, summary, chipText: p.chipText, ok: p.ok };
+    }) : [];
     return {
+      rulesVersion: this.rulesVersion,
       buckets: buckets2,
       freeCount: buckets2.free,
       pinnedPromises: { ...this.pinnedPromises },
       siteCounts,
       sites: this.listAssignableSites(context),
+      presets,
       markedSites: [...this.markedSites.keys()],
       focusedSiteId: this.focusedSiteId,
       militiaActive: this.militiaActive,
@@ -183318,6 +185650,7 @@ var CrewAssignment = class _CrewAssignment {
   toSnapshot() {
     return {
       schemaVersion: CREW_ASSIGNMENT_SCHEMA_VERSION,
+      rulesVersion: this.rulesVersion,
       pinnedPromises: { ...this.pinnedPromises },
       militiaActive: this.militiaActive,
       orderSeq: this._orderSeq,
@@ -183334,6 +185667,7 @@ var CrewAssignment = class _CrewAssignment {
   static fromSnapshot(snapshot) {
     if (!snapshot || typeof snapshot !== "object") return new _CrewAssignment();
     const ca = new _CrewAssignment({
+      rulesVersion: snapshot.rulesVersion ?? 0,
       pinnedPromises: snapshot.pinnedPromises,
       militiaActive: snapshot.militiaActive,
       orderSeq: snapshot.orderSeq,
@@ -183417,8 +185751,8 @@ function collectTeam1Buildings() {
   for (const h of team3.houseList || []) push(h, "house1");
   for (const s of team3.storageList || []) push(s, "storage");
   for (const o of team3.ovenList || []) push(o, "clayOven");
-  for (const t of team3.towerList || []) {
-    if (t?.isTownTower || t?.isStarterTownTower) push(t, "tower");
+  for (const t of [...team3.townTowerList || [], ...team3.towerList || []]) {
+    if (t && !t.overworldCombat) push(t, "tower");
   }
   return out2;
 }
@@ -183531,12 +185865,30 @@ function clearWellBlockingTile(worldX, worldY) {
   }
   return changed;
 }
+function isV10Scene(scene) {
+  return Number(scene?.overworldBoard?.rulesVersion || scene?.harbourBridge?.survival?.rulesVersion || 0) >= 10;
+}
+function isInWellCourtyard(scene, worldX, worldY, width = 1, height = 1) {
+  if (!isV10Scene(scene)) return false;
+  const well = getTownWell(scene);
+  if (!well) return false;
+  const wx = Math.floor(Number(worldX));
+  const wy = Math.floor(Number(worldY));
+  const w = Math.max(1, Math.floor(Number(width || 1)));
+  const h = Math.max(1, Math.floor(Number(height || 1)));
+  const minX = well.worldX - 1;
+  const maxX = well.worldX + 1;
+  const minY = well.worldY - 1;
+  const maxY = well.worldY + 1;
+  return wx <= maxX && wx + w - 1 >= minX && wy <= maxY && wy + h - 1 >= minY;
+}
 function getTownWell(scene) {
   const well = scene?.harbourBridge?._townWell;
   if (!well || !Number.isFinite(well.localX) || !Number.isFinite(well.localY)) return null;
   const origin = getOrigin(scene);
   const lx = Math.floor(well.localX);
   const ly = Math.floor(well.localY);
+  const v10 = isV10Scene(scene);
   return {
     id: `well:${lx},${ly}`,
     typeKey: "well",
@@ -183547,6 +185899,7 @@ function getTownWell(scene) {
     worldY: origin.y + ly,
     width: 1,
     height: 1,
+    courtyardRadius: v10 ? 1 : 0,
     blocking: true,
     edgeTiles: getWellEdgeTiles(origin, lx, ly)
   };
@@ -183574,7 +185927,16 @@ function ensureTownWell(scene) {
     localX: Math.floor(Number(c.x || 0)) - origin.x,
     localY: Math.floor(Number(c.y || 0)) - origin.y
   }));
+  const v10 = isV10Scene(scene);
   const preferred = [
+    [12, 8],
+    [12, 16],
+    [8, 12],
+    [16, 12],
+    [9, 9],
+    [15, 9],
+    [9, 15],
+    [15, 15],
     [10, 12],
     [14, 12],
     [12, 10],
@@ -183582,44 +185944,51 @@ function ensureTownWell(scene) {
     [10, 11],
     [14, 11],
     [10, 13],
-    [14, 13],
-    [9, 12],
-    [15, 12],
-    [11, 9],
-    [13, 9]
+    [14, 13]
   ];
-  for (const [lx, ly] of preferred) {
+  const tryWellSpot = (lx, ly, requirePlaza) => {
     const check = validateFootprintPlacement({
-      localX: lx,
-      localY: ly,
-      width: 1,
-      height: 1,
+      localX: requirePlaza ? lx - 1 : lx,
+      localY: requirePlaza ? ly - 1 : ly,
+      width: requirePlaza ? 3 : 1,
+      height: requirePlaza ? 3 : 1,
       otherBuildings: allBuildings,
       cropCoords
     });
     const gx = origin.x + lx;
     const gy = origin.y + ly;
-    if (check.ok && (!Map2.navGrid?.[gy] || Map2.navGrid[gy][gx] !== 0)) {
+    return check.ok && (!Map2.navGrid?.[gy] || Map2.navGrid[gy][gx] !== 0);
+  };
+  if (v10) {
+    for (const [lx, ly] of preferred) {
+      if (tryWellSpot(lx, ly, true)) {
+        if (scene?.harbourBridge) scene.harbourBridge._townWell = { localX: lx, localY: ly };
+        applyWellBlockingTile(origin.x + lx, origin.y + ly);
+        return getTownWell(scene);
+      }
+    }
+    for (let ly = 3; ly <= 21; ly++) {
+      for (let lx = 3; lx <= 21; lx++) {
+        if (tryWellSpot(lx, ly, true)) {
+          if (scene?.harbourBridge) scene.harbourBridge._townWell = { localX: lx, localY: ly };
+          applyWellBlockingTile(origin.x + lx, origin.y + ly);
+          return getTownWell(scene);
+        }
+      }
+    }
+  }
+  for (const [lx, ly] of preferred) {
+    if (tryWellSpot(lx, ly, false)) {
       if (scene?.harbourBridge) scene.harbourBridge._townWell = { localX: lx, localY: ly };
-      applyWellBlockingTile(gx, gy);
+      applyWellBlockingTile(origin.x + lx, origin.y + ly);
       return getTownWell(scene);
     }
   }
   for (let ly = 4; ly <= 20; ly++) {
     for (let lx = 4; lx <= 20; lx++) {
-      const check = validateFootprintPlacement({
-        localX: lx,
-        localY: ly,
-        width: 1,
-        height: 1,
-        otherBuildings: allBuildings,
-        cropCoords
-      });
-      const gx = origin.x + lx;
-      const gy = origin.y + ly;
-      if (check.ok && (!Map2.navGrid?.[gy] || Map2.navGrid[gy][gx] !== 0)) {
+      if (tryWellSpot(lx, ly, false)) {
         if (scene?.harbourBridge) scene.harbourBridge._townWell = { localX: lx, localY: ly };
-        applyWellBlockingTile(gx, gy);
+        applyWellBlockingTile(origin.x + lx, origin.y + ly);
         return getTownWell(scene);
       }
     }
@@ -183737,15 +186106,16 @@ function moveStarterBuilding(scene, id, localX, localY) {
       localX: Math.floor(Number(c.x || 0)) - origin.x,
       localY: Math.floor(Number(c.y || 0)) - origin.y
     }));
+    const v10 = isV10Scene(scene);
     const check2 = validateFootprintPlacement({
-      localX: lx2,
-      localY: ly2,
-      width: 1,
-      height: 1,
+      localX: v10 ? lx2 - 1 : lx2,
+      localY: v10 ? ly2 - 1 : ly2,
+      width: v10 ? 3 : 1,
+      height: v10 ? 3 : 1,
       otherBuildings: entries,
       cropCoords: cropCoords2
     });
-    if (!check2.ok) return { ok: false, reason: check2.reason };
+    if (!check2.ok) return { ok: false, reason: v10 ? "Town Well needs a clear 3\xD73 courtyard." : check2.reason };
     const newX2 = origin.x + lx2;
     const newY2 = origin.y + ly2;
     if (Map2.navGrid?.[newY2] && Map2.navGrid[newY2][newX2] === 0) {
@@ -183775,13 +186145,14 @@ function moveStarterBuilding(scene, id, localX, localY) {
   }));
   const otherBuildings = entries.filter((e) => e !== target);
   if (well) {
+    const v10 = isV10Scene(scene);
     otherBuildings.push({
       typeKey: "well",
-      label: LABELS.well,
-      localX: well.localX,
-      localY: well.localY,
-      width: 1,
-      height: 1
+      label: v10 ? "Town Well 3\xD73 courtyard" : LABELS.well,
+      localX: v10 ? well.localX - 1 : well.localX,
+      localY: v10 ? well.localY - 1 : well.localY,
+      width: v10 ? 3 : 1,
+      height: v10 ? 3 : 1
     });
   }
   const check = validateFootprintPlacement({
@@ -183884,13 +186255,14 @@ function canPaintFarmBed(scene, localX, localY) {
   });
   const well = getTownWell(scene);
   if (well) {
+    const v10 = isV10Scene(scene);
     allBuildings.push({
       typeKey: "well",
-      label: LABELS.well,
-      localX: well.localX,
-      localY: well.localY,
-      width: 1,
-      height: 1
+      label: v10 ? "Town Well 3\xD73 courtyard" : LABELS.well,
+      localX: v10 ? well.localX - 1 : well.localX,
+      localY: v10 ? well.localY - 1 : well.localY,
+      width: v10 ? 3 : 1,
+      height: v10 ? 3 : 1
     });
   }
   const check = validateFootprintPlacement({
@@ -184074,6 +186446,7 @@ var HarbourBridge = class {
     });
     this.campaign = opts.campaign instanceof CampaignRules ? opts.campaign : new CampaignRules();
     this.crewAssignment = opts.crewAssignment instanceof CrewAssignment ? opts.crewAssignment : new CrewAssignment();
+    this.armory = opts.armory instanceof ArmorySystem ? opts.armory : new ArmorySystem();
     this._lastStokerTickMs = 0;
     this._lastCropTickSimMs = 0;
     this._lastWatchShotMs = 0;
@@ -184173,6 +186546,17 @@ var HarbourBridge = class {
       setPinnedPromise: (key4, enabled) => this.setPinnedPromise(key4, enabled),
       toggleMilitiaBell: (enabled = null) => this.toggleMilitiaBell(enabled),
       recruitVillager: () => this.recruitVillager(),
+      recruitSoldier: (companyId = null) => this.recruitSoldier(companyId),
+      setCompanyDoctrine: (companyId, doctrineId) => this.setCompanyDoctrine(companyId, doctrineId),
+      applyCombatPreset: (presetId) => this.applyCombatPreset(presetId),
+      upgradeArmory: () => this.upgradeArmory(),
+      craftDuplicateCrate: (doctrineId) => this.craftDuplicateCrate(doctrineId),
+      buyMarketFireCrate: (side) => this.buyMarketFireCrate(side),
+      buyMarketWaterCask: (side) => this.buyMarketWaterCask(side),
+      commissionStormCoil: () => this.commissionStormCoil(),
+      setStormCoilSide: (side) => this.setStormCoilSide(side),
+      fireStormCoil: () => this.fireStormCoil(),
+      applyCivilianPreset: (presetId) => this.applyCivilianPreset(presetId),
       previewAttack: (side) => this.previewAttack(side),
       previewMove: (dirOrRow, col = null) => this.previewMoveWithForecast(dirOrRow, col),
       previewPortalJump: () => this.previewPortalJumpWithForecast(),
@@ -184223,9 +186607,21 @@ var HarbourBridge = class {
     this.emitUpdate();
     return true;
   }
+  isV10() {
+    return Number(this.scene?.overworldBoard?.rulesVersion || this.survival?.rulesVersion || 0) >= 10;
+  }
   _syncV08Flags() {
-    if (this.scene?.overworldBoard?.v08) {
+    const board = this.scene?.overworldBoard;
+    if (board?.v08) {
       this.survival?.setRequireExplicitSpringSave?.(true);
+    }
+    const rv = Number(board?.rulesVersion || 0);
+    if (rv >= 10) {
+      if (this.survival) this.survival.rulesVersion = rv;
+      if (this.crewAssignment) {
+        this.crewAssignment.rulesVersion = rv;
+        this.crewAssignment.pinnedPromises.cover_water = false;
+      }
     }
   }
   /**
@@ -184287,11 +186683,28 @@ var HarbourBridge = class {
       this._fieldDressings = Math.min(4, Math.max(1, Math.ceil(starterBerries / 3)));
     }
     if (Number(s.berries || 0) > 0) s.berries = 0;
-    const isGuidedQuickStart = Boolean(s._voyageStart?.guided || s._guidedVoyage);
-    if (isGuidedQuickStart) {
-      this.survival.cistern.potable = 6;
-      this.survival.pantry.localMeals = 8;
-      this.survival.seedPrepaidWarmBoilerBatch({ drinks: 4, initialProgress: 0.25 });
+    const isV10NewVoyage = this.isV10() || Boolean(s._voyageStart);
+    if (isV10NewVoyage) {
+      this.survival.rulesVersion = 10;
+      this.crewAssignment.rulesVersion = 10;
+      this.crewAssignment.pinnedPromises.cover_water = false;
+      this.survival.cistern.capacity = 12;
+      this.survival.cistern.potable = 12;
+      this.survival.pantry.localMeals = Math.max(8, this.survival.pantry.localMeals);
+      for (const u of getLivingTeam1Crew()) {
+        if (u.isFireman) {
+          u.isFireman = false;
+          u._isVillager = true;
+          u._assignedBucket = "free";
+        }
+      }
+    } else {
+      const isGuidedQuickStart = Boolean(s._voyageStart?.guided || s._guidedVoyage);
+      if (isGuidedQuickStart) {
+        this.survival.cistern.potable = 6;
+        this.survival.pantry.localMeals = 8;
+        this.survival.seedPrepaidWarmBoilerBatch({ drinks: 4, initialProgress: 0.25 });
+      }
     }
     ensureTownWell(s);
     this.syncLegacyCounters();
@@ -184325,6 +186738,9 @@ var HarbourBridge = class {
     if (cropDt > 0) {
       const matured = Teams.advanceOverworldWateredCrops?.(1, cropDt, CROP_STAGE_DURATION_MS) || 0;
       if (matured > 0) this.emitUpdate();
+      if (!this.scene.isSimulationPaused?.() && this.isV10()) {
+        this.armory?.tickTrophyCooldowns?.(cropDt / 1e3);
+      }
       const phaseKey = String(this.scene.clock?.getPhaseKey?.() || "day").toLowerCase();
       const daylight = phaseKey === "dawn" || phaseKey === "day";
       const nightCleared = phaseKey === "night" && this.isNightClearedForTravel();
@@ -184339,15 +186755,22 @@ var HarbourBridge = class {
             this._stepPlainFindWork(leftover);
             this._stepBeaconWork(leftover);
           }
-          if (this._crossingRemainingMs === 0) this.emitUpdate();
+          if (this._crossingRemainingMs === 0) {
+            if (this.isV10()) this._tryAutoRefillAdjacentSprings();
+            this.emitUpdate();
+          }
         } else {
           this.scene.overworldBoard?.advanceDockedTime?.(cropDt);
           if (daylight) this._stepActiveFortWarning(cropDt);
           this._stepPlainFindWork(cropDt);
           this._stepBeaconWork(cropDt);
+          if (this.isV10()) this._tryAutoRefillAdjacentSprings();
         }
       } else if (!this.scene.isSimulationPaused?.()) {
         this._stepBeaconWork(cropDt);
+      }
+      if (!this.scene.isSimulationPaused?.() && this.isV10() && this.armory?.isStormCoilReady?.()) {
+        this._maybeAutoFireStormCoil();
       }
     }
     this._stepQuietNight(realDeltaMs);
@@ -184540,6 +186963,7 @@ var HarbourBridge = class {
     return out2;
   }
   _stepAutonomousStoker(now) {
+    if (this.isV10()) return;
     if (this.crewAssignment.militiaActive) return;
     if (this._activeTimerJob || this._restUntilDusk) return;
     const crew = getLivingTeam1Crew();
@@ -184809,6 +187233,7 @@ var HarbourBridge = class {
       this.toggleMilitiaBell(false);
     }
     this.crewAssignment.flushDeferredDawnOrders(this._buildAssignmentContext());
+    if (this.isV10()) this._tryAutoRefillAdjacentSprings();
     this._syncCrewAssignment();
     this.emitUpdate();
   }
@@ -184868,7 +187293,17 @@ var HarbourBridge = class {
       const n = this.scene?.overworldBoard?.getCardinalNeighbors()?.[side];
       if (!n?.fort || n.fort.defeated) this._activeBridgeSides.delete(side);
     }
-    this.campaign.recordDeed(`Cleared ${tier || "outer"} fort at (${coord})`, this.scene?.clock?.day);
+    const isShocker = Boolean(cell?.fort?.miniBoss === "shocker" || cell?.fort?.trophyDropId === "storm_coil");
+    this.campaign.recordDeed(
+      isShocker ? `Defeated The Shocker at (${coord})` : `Cleared ${tier || "outer"} fort at (${coord})`,
+      this.scene?.clock?.day
+    );
+    if (isShocker && this.isV10()) {
+      const unlocked = this.armory.unlockTrophyBlueprint("storm_coil");
+      if (unlocked?.ok && !unlocked.alreadyUnlocked) {
+        showAlert?.(this.scene, "The Shocker defeated! Storm Coil blueprint salvaged \u2014 open Armory to bolt it onto Town Tower.", "#7ae7ff", 4200);
+      }
+    }
     const milestoneKey = tier === "gate" ? `gate_${coord}` : `fort_${coord}`;
     this.campaign.triggerMilestoneOffer(milestoneKey, Number(this.scene?.clock?.day || 1));
     this.despawnTemporaryVolunteers();
@@ -184889,11 +187324,14 @@ var HarbourBridge = class {
     const origin = this.scene?.parcelManager?.mainIslandOrigin;
     if (!origin) return false;
     const well = getTownWell(this.scene);
-    for (let dy = 9; dy <= 16; dy++) {
-      for (let dx = 9; dx <= 16; dx++) {
+    const targetBeds = this.isV10() || Boolean(this.scene?._voyageStart) ? 2 : 1;
+    let planted = 0;
+    for (let dy = 8; dy <= 17 && planted < targetBeds; dy++) {
+      for (let dx = 8; dx <= 17 && planted < targetBeds; dx++) {
         if (well && well.localX === dx && well.localY === dy) continue;
         const gx = origin.x + dx;
         const gy = origin.y + dy;
+        if (isInWellCourtyard(this.scene, gx, gy, 1, 1)) continue;
         const nav = Map2.navGrid?.[gy]?.[gx];
         if (nav === 1 && !Map2.cropDict?.[`${gx},${gy}`]) {
           if (this.survival.getSeedCount() > 0) {
@@ -184935,11 +187373,14 @@ var HarbourBridge = class {
             team3.crops.push(crop);
           }
           Teams.syncCropWaterIndicator?.(crop);
-          this._starterPlotSeeded = true;
-          this.emitUpdate();
-          return true;
+          planted++;
         }
       }
+    }
+    if (planted > 0) {
+      this._starterPlotSeeded = true;
+      this.emitUpdate();
+      return true;
     }
     return false;
   }
@@ -185086,10 +187527,11 @@ var HarbourBridge = class {
   }
   _syncCrewAssignment() {
     const crew = getLivingTeam1Crew();
+    const isV10 = this.isV10();
     const descriptors = crew.map((u) => ({
       id: String(u.id),
       name: u.name || getUnitRoleLabel(u),
-      defaultBucket: u.isFireman ? "stoke" : u.isFarmer ? "farm" : u.isBuilder ? "build" : "free",
+      defaultBucket: !isV10 && u.isFireman ? "stoke" : u.isFarmer ? "farm" : u.isBuilder ? "build" : "free",
       carrying: Boolean(u.carrying),
       active: u.active !== false && Number(u.health || 0) > 0,
       isFighter: isCombatTroop(u),
@@ -185891,6 +188333,10 @@ var HarbourBridge = class {
         s?.updateMoney?.(45);
         label = "Card cache (+$45)";
       }
+    } else if (find.kind === "weapon_crate") {
+      const crateId = find.crateId || "fire";
+      const granted = this.armory.grantWeaponCrate(crateId, { fromMapCache: true });
+      label = granted.ok ? granted.message : "Firearms Crate recovered";
     }
     this.campaign.recordDeed(`Recovered ${find.label} at (${coord})`, day);
     showGhostText?.(s, center.x, center.y - 24, label, 1, false, false, "#ffe599");
@@ -185976,7 +188422,7 @@ var HarbourBridge = class {
     if (crew.length >= cap) {
       return { ok: false, reason: "No free housing \u2014 build a Cottage first (4 wood \xB7 4 stone)." };
     }
-    const cost = getCrewScaledRecruitCost("villager", crew.length);
+    const cost = this.isV10() ? getV10VillagerCost(crew.length) : getCrewScaledRecruitCost("villager", crew.length);
     const money = Math.max(0, Number(s?.money || 0));
     if (money < cost) {
       return { ok: false, reason: `Need $${cost} to recruit a Villager (have $${money}).`, cost };
@@ -185993,6 +188439,396 @@ var HarbourBridge = class {
     this._syncCrewAssignment();
     this.emitUpdate();
     return { ok: true, unitId: unit.id, name: unit.name, cost, crew: crew.length + 1, crewCap: cap };
+  }
+  // ---------------------------------------------------------------------------
+  // v1.0 Route-Driven Well Auto-Refill, Armory Companies, Costumes & Storm Coil
+  // ---------------------------------------------------------------------------
+  _tryAutoRefillAdjacentSprings() {
+    if (!this.isV10()) return 0;
+    const springs = this._getAdjacentSprings();
+    if (!springs.length) return 0;
+    let totalRefilled = 0;
+    for (const sp of springs) {
+      const id = sp.id || `${sp.row},${sp.col}`;
+      const res = this.survival.claimSpringAutoRefill(id, { capacityBonus: 2 });
+      if (res.ok) {
+        totalRefilled += res.refilled;
+        const center = getTownCenterWorld(this.scene);
+        showGhostText?.(this.scene, center.x, center.y - 24, `+${res.refilled} Water \xB7 Cap ${res.capacity}`, 1, false, false, "#7ad7ff");
+        showAlert?.(this.scene, `Spring tapped! Well refilled to ${res.potable}/${res.capacity} (+2 max cap).`, "#7ae7ff", 2800);
+        this.emitUpdate();
+      }
+    }
+    return totalRefilled;
+  }
+  isInActiveCombat() {
+    const battle = this.scene?.overworldParcels?.battle;
+    if (battle?.raiders?.size) {
+      for (const e of battle.raiders.values()) {
+        if (e?.active !== false && Number(e.health || 0) > 0) return true;
+      }
+    }
+    if (battle?.assaults?.size) {
+      for (const u of battle.assaults.keys()) {
+        if (u?.active && Number(u.health || 0) > 0) return true;
+      }
+    }
+    const raid = battle?.rules?.activeNightRaid;
+    if (raid && !raid.completed && !raid.cleared) {
+      const unspawned = Array.isArray(raid.pendingSpawns) ? raid.pendingSpawns.some((p) => !p?.spawned) : false;
+      const aliveIds = (raid.activeTroopIds?.size ?? raid.liveRaiderIds?.size ?? 0) > 0;
+      if (unspawned || aliveIds) return true;
+    }
+    return false;
+  }
+  getCompanyMemberCounts() {
+    const counts = { co1: 0, co2: 0 };
+    const fighters = getLivingTeam1Crew().filter(isCombatTroop);
+    for (const u of fighters) {
+      if (!u._companyId || u._companyId !== "co1" && u._companyId !== "co2") {
+        u._companyId = counts.co1 <= counts.co2 ? "co1" : "co2";
+      }
+      counts[u._companyId]++;
+    }
+    return counts;
+  }
+  getQualifyingDeedCount() {
+    let count = 0;
+    if (this.armory?.fireCrateDiscovered) count++;
+    count += this.campaign.completedMarketCommissions?.size || 0;
+    const board = this.scene?.overworldBoard;
+    if (board?.cells) {
+      for (const rowArr of board.cells) {
+        for (const cell of rowArr) {
+          if (cell?.fort?.defeated) count++;
+          if (cell?.beacon?.lit) count++;
+        }
+      }
+    }
+    return count;
+  }
+  applyDoctrineToSoldier(unit, companyId = null) {
+    if (!unit || !isCombatTroop(unit) || unit._isTemporaryVolunteer) return false;
+    const cid = companyId || unit._companyId || "co1";
+    unit._companyId = cid;
+    const stats = this.armory.getCompanyStats(cid);
+    if (!stats) return false;
+    const prevMax = Math.max(1, Number(unit.maxHealth || stats.maxHp));
+    const ratio = Math.max(0.15, Math.min(1, Number(unit.health || prevMax) / prevMax));
+    unit.maxHealth = stats.maxHp;
+    unit.health = Math.max(1, Math.min(stats.maxHp, Math.round(stats.maxHp * ratio)));
+    const doc = stats.id;
+    unit.isBrawler = doc === "guard";
+    unit.isBlademaster = doc === "raid";
+    unit.isGunslinger = doc === "fire";
+    unit.type = doc === "guard" ? Brawler : doc === "raid" ? Blademaster : Gunslinger;
+    unit._doctrine = doc;
+    unit._protection = stats.protection;
+    unit._formation = stats.formation;
+    unit._traits = [...stats.traits];
+    unit._attackTags = [...stats.attackTags];
+    const baseWeapon = doc === "guard" ? weapons.boxingGloves : doc === "raid" ? weapons.sword : weapons.pistol;
+    if (baseWeapon) {
+      unit.weapon = {
+        ...baseWeapon,
+        baseDmg: stats.damage,
+        critDmg: Math.round(stats.damage * (doc === "raid" ? 1.5 : 1.45))
+      };
+    }
+    unit.action = doc === "fire" ? "gun1Idle" : "action";
+    if (doc === "raid") unit.slashFxKey = "blademaster_slash";
+    if (doc === "guard") unit.meleeFxKey = "brawler_boxing_glove_fx";
+    const prefix = stats.costumeRole;
+    if (unit.scene?.textures && unit._appliedCostumePrefix !== prefix) {
+      unit._appliedCostumePrefix = prefix;
+      attachDirectionalSix(unit, {
+        animPrefix: prefix,
+        defaultDirection: unit.directionalMove?.lastDirection || "down",
+        walkStateKey: "walk",
+        idleStateKey: "idle",
+        swimStateKey: "swim",
+        idleFrame: 1,
+        swimIdleFrame: 1,
+        frameRate: 7,
+        swimFrameRate: 8,
+        directions: {
+          down: `${prefix}_walk_down`,
+          down_left: `${prefix}_walk_down_left`,
+          down_right: `${prefix}_walk_down_right`,
+          up: `${prefix}_walk_up`,
+          up_left: `${prefix}_walk_up_left`,
+          up_right: `${prefix}_walk_up_right`
+        },
+        swimDirections: {
+          up: `${prefix}_swim_up`,
+          down: `${prefix}_swim_down`,
+          side: `${prefix}_swim_sidewards`
+        }
+      });
+    }
+    return true;
+  }
+  syncCompanyCostumes() {
+    if (!this.isV10()) return 0;
+    const counts = this.getCompanyMemberCounts();
+    let updated = 0;
+    for (const u of getLivingTeam1Crew().filter(isCombatTroop)) {
+      if (this.applyDoctrineToSoldier(u, u._companyId)) updated++;
+    }
+    return updated;
+  }
+  onSoldierCasualty(companyId) {
+    if (!this.isV10() || !companyId) return false;
+    const ok = this.armory.recordSoldierCasualty(companyId);
+    if (ok) this.emitUpdate();
+    return ok;
+  }
+  onCompanyKill(companyId, xp = 1) {
+    if (!this.isV10() || !companyId) return false;
+    const promoted = this.armory.recordCompanyKill(companyId, xp);
+    if (promoted) {
+      this.syncCompanyCostumes();
+      const co = this.armory.getCompany(companyId);
+      showAlert?.(this.scene, `${co?.label || "Company"} promoted to Veteran! (+15% HP & damage)`, "#ffe599", 2800);
+    }
+    this.emitUpdate();
+    return promoted;
+  }
+  recruitSoldier(preferredCompanyId = null) {
+    const s = this.scene;
+    const crew = getLivingTeam1Crew();
+    const cap = getCrewCap();
+    if (crew.length >= cap) {
+      return { ok: false, reason: "No free housing \u2014 build a House first (+2 beds)." };
+    }
+    const counts = this.getCompanyMemberCounts();
+    const livingSoldiers = counts.co1 + counts.co2;
+    const maxSoldiers = this.armory.getMaxSoldiers();
+    if (livingSoldiers >= maxSoldiers) {
+      return {
+        ok: false,
+        reason: this.armory.armoryLevel < 2 ? `Armory Lv. 1 cap reached (${livingSoldiers}/${maxSoldiers}) \u2014 upgrade to Harbour Town (Lv. 2) for 6 soldiers.` : `Armory Lv. 2 cap reached (${livingSoldiers}/${maxSoldiers}).`
+      };
+    }
+    const companyId = this.armory.chooseCompanyForRecruit(counts, preferredCompanyId);
+    const hasCredit = (this.armory.companies[companyId]?.replacementCredits || 0) > 0;
+    const cost = getV10SoldierCost(crew.length, { hasReplacementCredit: hasCredit });
+    const money = Math.max(0, Number(s?.money || 0));
+    if (money < cost) {
+      return { ok: false, reason: `Need $${cost} to recruit a Soldier (have $${money}).`, cost };
+    }
+    const center = getTownCenterWorld(s);
+    const tx = Math.floor(center.x / (SQUARESIZE || SQUARESIZE_FALLBACK));
+    const ty = Math.floor(center.y / (SQUARESIZE || SQUARESIZE_FALLBACK));
+    if (typeof s.updateMoney === "function") s.updateMoney(-cost);
+    else s.money = money - cost;
+    if (hasCredit) this.armory.consumeReplacementCredit(companyId);
+    const doc = this.armory.companies[companyId]?.doctrine || "guard";
+    const UnitClass = doc === "raid" ? Blademaster : doc === "fire" ? Gunslinger : Brawler;
+    const unit = new UnitClass(tx, ty, 1);
+    unit._companyId = companyId;
+    this.applyDoctrineToSoldier(unit, companyId);
+    Teams.assignHomelessPlayersToHouses?.(1);
+    this.emitUpdate();
+    return {
+      ok: true,
+      unitId: unit.id,
+      name: unit.name,
+      companyId,
+      doctrine: doc,
+      cost,
+      usedReplacementRate: hasCredit
+    };
+  }
+  setCompanyDoctrine(companyId, doctrineId) {
+    const res = this.armory.setCompanyDoctrine(companyId, doctrineId, { inCombat: this.isInActiveCombat() });
+    if (res.ok && res.changed) {
+      this.syncCompanyCostumes();
+      this.emitUpdate();
+    }
+    return res;
+  }
+  applyCombatPreset(presetId) {
+    const res = this.armory.applyPreset(presetId, { inCombat: this.isInActiveCombat() });
+    if (res.ok) {
+      this.syncCompanyCostumes();
+      this.emitUpdate();
+    }
+    return res;
+  }
+  upgradeArmory() {
+    const stock = {
+      wood: getStorageCount(UI_ITEM_TYPES.wood),
+      stone: getStorageCount(UI_ITEM_TYPES.stone),
+      money: Math.max(0, Number(this.scene?.money || 0)),
+      deedsCount: this.getQualifyingDeedCount()
+    };
+    const res = this.armory.upgradeArmory(stock);
+    if (!res.ok) return res;
+    if (res.cost.wood > 0) StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.wood, res.cost.wood);
+    if (res.cost.stone > 0) StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.stone, res.cost.stone);
+    if (res.cost.money > 0) this.scene.updateMoney?.(-res.cost.money);
+    this.campaign.recordDeed("Chartered Harbour Town (Armory Lv. 2)", this.scene?.clock?.day);
+    showAlert?.(this.scene, "Harbour Town era reached! Armory Lv. 2 \xB7 6 Soldier cap & duplicate crate unlocked.", "#ffe599", 3600);
+    this.emitUpdate();
+    return res;
+  }
+  craftDuplicateCrate(doctrineId) {
+    const stock = {
+      wood: getStorageCount(UI_ITEM_TYPES.wood),
+      stone: getStorageCount(UI_ITEM_TYPES.stone),
+      money: Math.max(0, Number(this.scene?.money || 0))
+    };
+    const res = this.armory.craftDuplicateCrate(doctrineId, stock);
+    if (!res.ok) return res;
+    if (res.cost.wood > 0) StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.wood, res.cost.wood);
+    if (res.cost.stone > 0) StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.stone, res.cost.stone);
+    if (res.cost.money > 0) this.scene.updateMoney?.(-res.cost.money);
+    this.emitUpdate();
+    return res;
+  }
+  buyMarketFireCrate(side) {
+    const cell = this.scene?.overworldBoard?.getCardinalNeighbors?.()?.[side];
+    if (!cell || cell.terrain !== "MARKET") {
+      return { ok: false, reason: "Dock beside a Market first." };
+    }
+    if ((this.armory.ownedCrates.fire || 0) >= 1) {
+      return { ok: false, reason: "Firearms Crate already owned." };
+    }
+    const cost = ARMORY_COSTS.marketFireCrate;
+    const money = Math.max(0, Number(this.scene?.money || 0));
+    const wood = getStorageCount(UI_ITEM_TYPES.wood);
+    if (money < cost.money || wood < cost.wood) {
+      return { ok: false, reason: `Needs $${cost.money} and ${cost.wood} wood.` };
+    }
+    this.scene.updateMoney?.(-cost.money);
+    StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.wood, cost.wood);
+    const res = this.armory.grantWeaponCrate("fire", { fromMapCache: false });
+    this.campaign.recordDeed(`Purchased Firearms Crate at (${cell.row},${cell.col})`, this.scene?.clock?.day);
+    showAlert?.(this.scene, "Firearms Crate bought! Equip Fire doctrine in Armory.", "#ffe599", 2800);
+    this.emitUpdate();
+    return res;
+  }
+  buyMarketWaterCask(side) {
+    const cell = this.scene?.overworldBoard?.getCardinalNeighbors?.()?.[side];
+    if (!cell || cell.terrain !== "MARKET") {
+      return { ok: false, reason: "Dock beside a Market first." };
+    }
+    if (this.survival.getCisternFreeSpace() <= 0) {
+      return { ok: false, reason: "Town Well is already full." };
+    }
+    const cost = ARMORY_COSTS.marketWaterCask;
+    const money = Math.max(0, Number(this.scene?.money || 0));
+    if (money < cost.money) {
+      return { ok: false, reason: `Needs $${cost.money} for an Emergency Water Cask.` };
+    }
+    this.scene.updateMoney?.(-cost.money);
+    const added = this.survival.buyEmergencyWaterCask(cost.drinks);
+    showAlert?.(this.scene, `Emergency Water Cask delivered (+${added.added} drinks).`, "#7ad7ff", 2400);
+    this.emitUpdate();
+    return { ok: true, ...added, cost: cost.money };
+  }
+  commissionStormCoil() {
+    const stock = {
+      wood: getStorageCount(UI_ITEM_TYPES.wood),
+      stone: getStorageCount(UI_ITEM_TYPES.stone),
+      money: Math.max(0, Number(this.scene?.money || 0))
+    };
+    const res = this.armory.commissionTrophy("port", stock);
+    if (!res.ok) return res;
+    if (res.cost.wood > 0) StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.wood, res.cost.wood);
+    if (res.cost.stone > 0) StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.stone, res.cost.stone);
+    if (res.cost.money > 0) this.scene.updateMoney?.(-res.cost.money);
+    this.campaign.recordDeed("Commissioned Storm Coil on Town Tower (Port)", this.scene?.clock?.day);
+    showAlert?.(this.scene, "Storm Coil mounted on Town Tower! Chain-lightning strikes every 12s.", "#7ae7ff", 3200);
+    this.emitUpdate();
+    return res;
+  }
+  setStormCoilSide(side) {
+    const ok = this.armory.setTrophyTargetSide("port", side);
+    if (ok) this.emitUpdate();
+    return { ok, side };
+  }
+  _collectStormCoilTargets() {
+    const battle = this.scene?.overworldParcels?.battle;
+    if (!battle) return [];
+    const townCenter = getTownCenterWorld(this.scene);
+    const side = this.armory.trophySockets.port.targetSide || "N";
+    const flank = getFlankRallyTile(this.scene, side);
+    const tileSize = SQUARESIZE || SQUARESIZE_FALLBACK;
+    const flankX = (flank.x + 0.5) * tileSize;
+    const flankY = (flank.y + 0.5) * tileSize;
+    const rangePx = 18 * tileSize;
+    const pool = [];
+    for (const r of battle.raiders?.values?.() || []) {
+      if (r?.active && Number(r.health || 0) > 0) pool.push(r);
+    }
+    const mounted = battle.rules?.mountedForts?.get?.(side);
+    if (mounted) {
+      for (const g of mounted.handles?.garrison || []) {
+        if (g?.active && Number(g.health || 0) > 0) pool.push(g);
+      }
+      if (mounted.handles?.shockerBoss?.active && Number(mounted.handles.shockerBoss.health || 0) > 0) {
+        pool.push(mounted.handles.shockerBoss);
+      }
+    }
+    return pool.map((u) => ({
+      u,
+      dFlank: Math.hypot(u.x - flankX, u.y - flankY),
+      dTown: Math.hypot(u.x - townCenter.x, u.y - townCenter.y)
+    })).filter((e) => Math.min(e.dFlank, e.dTown) <= rangePx).sort((a, b) => a.dFlank - b.dFlank).slice(0, TROPHY_CATALOG.storm_coil.chainTargets).map((e) => e.u);
+  }
+  _maybeAutoFireStormCoil() {
+    const targets = this._collectStormCoilTargets();
+    if (!targets.length) return false;
+    return this.fireStormCoil(targets).ok;
+  }
+  fireStormCoil(explicitTargets = null) {
+    if (!this.armory.isStormCoilReady()) {
+      return { ok: false, reason: "Storm Coil is recharging." };
+    }
+    const targets = Array.isArray(explicitTargets) ? explicitTargets : this._collectStormCoilTargets();
+    if (!targets.length) {
+      return { ok: false, reason: "No enemies in range on the chosen flank." };
+    }
+    this.armory.consumeStormCoilCharge();
+    const spec = TROPHY_CATALOG.storm_coil;
+    const townCenter = getTownCenterWorld(this.scene);
+    const originPt = { x: townCenter.x - 26, y: townCenter.y - 10 };
+    const chainPts = [originPt];
+    let totalDamage = 0;
+    for (const enemy of targets) {
+      const phys = computePhysicalDamageMultiplier({
+        attackTags: ["blast", "shock"],
+        defenderProtection: enemy._protection || (enemy.isFortGrunt || enemy.isShocker ? "armored" : "light"),
+        defenderFormation: enemy._formation || (enemy.isFortGrunt || enemy.isRaider ? "packed" : "spread"),
+        defenderTraits: enemy._traits || []
+      });
+      const dmg = Math.max(1, Math.round(spec.damage * phys.multiplier));
+      enemy.health = Math.max(0, Number(enemy.health || 0) - dmg);
+      totalDamage += dmg;
+      chainPts.push({ x: enemy.x, y: enemy.y });
+      showGhostText?.(this.scene, enemy.x, enemy.y - 16, `\u26A1-${dmg}`, 1, false, false, "#7ae7ff");
+      if (enemy.health <= 0 && enemy.body) {
+        const bounty = getOverworldEnemyKillReward(enemy);
+        if (bounty > 0) this.scene?.updateMoney?.(bounty, { sourceWorldX: Number(enemy.x), sourceWorldY: Number(enemy.y) });
+        Player.destroyPlayer?.(enemy);
+      }
+      if (phys.groundsChain) break;
+    }
+    this.scene?.harbourFX?.lightningChain?.(chainPts, 6485247);
+    this.emitUpdate();
+    return { ok: true, hits: chainPts.length - 1, totalDamage };
+  }
+  applyCivilianPreset(presetId) {
+    this._syncCrewAssignment();
+    const res = this.crewAssignment.applyCivilianPreset(presetId, this._buildAssignmentContext());
+    if (res.ok) {
+      this._syncCrewAssignment();
+      this._stepSustainedShoreHarvests();
+      this.emitUpdate();
+    }
+    return res;
   }
   previewAttack(side) {
     const board = this.scene?.overworldBoard;
@@ -186348,14 +189184,16 @@ var HarbourBridge = class {
   }
   getMarketCommissionForSide(side) {
     const cell = this.scene?.overworldBoard?.getCardinalNeighbors?.()?.[side];
+    const rv = this.isV10() ? 10 : 0;
     if (!cell || cell.terrain !== "MARKET") {
-      return this.campaign.getMarketCommissionOffer("", 0);
+      return this.campaign.getMarketCommissionOffer("", 0, { rulesVersion: rv });
     }
     const rawGrain = getStorageCount(UI_ITEM_TYPES.crop);
     const crew = getLivingTeam1Crew();
     return this.campaign.getMarketCommissionOffer(`${cell.row},${cell.col}`, rawGrain, {
       localMeals: this.survival.getLocalMeals(),
-      nextDawnReserve: crew.length
+      nextDawnReserve: crew.length,
+      rulesVersion: rv
     });
   }
   completeMarketCommission(side) {
@@ -186368,16 +189206,21 @@ var HarbourBridge = class {
     const crew = getLivingTeam1Crew();
     const res = this.campaign.completeMarketCommission(coord, rawGrain, {
       localMeals: this.survival.getLocalMeals(),
-      nextDawnReserve: crew.length
+      nextDawnReserve: crew.length,
+      rulesVersion: this.isV10() ? 10 : 0
     });
     if (!res.ok) return res;
-    StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.crop, res.grainConsumed);
+    if (res.usesMeals) {
+      this.survival.consumeLocalMeals(res.mealsConsumed);
+    } else {
+      StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.crop, res.grainConsumed);
+    }
     if (coord === this._voucher) {
       this._voucher = null;
       this.campaign.activeDayEffects.rainCheckReady = false;
     }
     this.scene.updateMoney?.(res.payout);
-    showAlert?.(this.scene, `Grain charter filled! +$${res.payout}`, "#a7f3d0", 2600);
+    showAlert?.(this.scene, `${res.usesMeals ? "Provisions" : "Grain"} charter filled! +$${res.payout}`, "#a7f3d0", 2600);
     this.emitUpdate();
     return res;
   }
@@ -186663,7 +189506,7 @@ var HarbourBridge = class {
     } else if (unit.state === CONTROL_STATES.FLEE_MODE) {
       intent = "Evading danger";
       destination = "Safe ground";
-    } else if (unit.isFireman) {
+    } else if (!this.isV10() && unit.isFireman) {
       const activeJob = [...this.survival.activeJobs.values()][0];
       if (activeJob) {
         intent = activeJob.kind === "spring_hose" ? `Drawing ${activeJob.expectedYield} water from Spring trough` : activeJob.kind === "boil_water" ? `Boiling ${activeJob.expectedYield} water (1 wood)` : `Baking ${activeJob.expectedYield} local meals`;
@@ -186800,7 +189643,7 @@ var HarbourBridge = class {
         payload: { drawer: "build" }
       });
     }
-    if ((manifest.dawnForecast.waterShort || manifest.dawnForecast.foodShort) && aliveStokers === 0 && crew.length > 0) {
+    if ((manifest.dawnForecast.waterShort || manifest.dawnForecast.foodShort) && !this.isV10() && aliveStokers === 0 && crew.length > 0) {
       candidates.push({
         id: "assign_cook",
         control: "Crew",
@@ -186862,7 +189705,8 @@ var HarbourBridge = class {
       legacyCleanWater: legacyWater
     });
     const aliveStokers = crew.filter((u) => u.isFireman).length;
-    const missingSpecialistAlert = aliveStokers === 0 && crew.length > 0 ? { title: "No Cook in crew", detail: "Idle worker covering water/cooking at 50% speed \xB7 Assign a Cook in Crew" } : null;
+    const isV10 = this.isV10();
+    const missingSpecialistAlert = !isV10 && aliveStokers === 0 && crew.length > 0 ? { title: "No Cook in crew", detail: "Idle worker covering water/cooking at 50% speed \xB7 Assign a Cook in Crew" } : null;
     const blockedJobAlert = this._lastStokerPlan?.action === "blocked" ? { title: this._lastStokerPlan.blocker, detail: this._lastStokerPlan.remedy } : null;
     const origin = s?.parcelManager?.mainIslandOrigin;
     let breachAlert = null, depth = -1;
@@ -186964,9 +189808,23 @@ var HarbourBridge = class {
       remainingSec: Number((Math.max(0, this._activeFortWarning.remainingMs) / 1e3).toFixed(1)),
       totalSec: Number((Math.max(1, this._activeFortWarning.totalMs) / 1e3).toFixed(1))
     } : null;
+    const woodStock = getStorageCount(UI_ITEM_TYPES.wood);
+    const stoneStock = getStorageCount(UI_ITEM_TYPES.stone);
+    const moneyStock = Math.max(0, Number(s?.money || 0));
+    const armoryState = this.armory.getState({
+      inCombat: this.isInActiveCombat(),
+      livingPermanentCrew: crew.length,
+      deedsCount: this.getQualifyingDeedCount(),
+      stock: { wood: woodStock, stone: stoneStock, money: moneyStock },
+      memberCounts: this.getCompanyMemberCounts()
+    });
+    const nearestUnclaimedSpringCrossings = s?.overworldBoard?.getNearestUnclaimedSpringDistance?.(
+      this.survival.claimedSpringIds
+    ) ?? null;
     return {
       day,
       phase,
+      rulesVersion: isV10 ? 10 : 0,
       townName: this.campaign.townName,
       food: manifest.pantry.totalFood,
       localMeals: manifest.pantry.localMeals,
@@ -186978,9 +189836,12 @@ var HarbourBridge = class {
       crewCap: getCrewCap(),
       seeds: manifest.seedPouch.seeds,
       seedHarvestRemainder: manifest.seedPouch.harvestRemainder,
-      wood: getStorageCount(UI_ITEM_TYPES.wood),
-      stone: getStorageCount(UI_ITEM_TYPES.stone),
-      money: Math.max(0, Number(s?.money || 0)),
+      wood: woodStock,
+      stone: stoneStock,
+      money: moneyStock,
+      armory: armoryState,
+      nearestUnclaimedSpringCrossings,
+      claimedSpringIds: [...this.survival.claimedSpringIds],
       inFlightWater: manifest.cistern.enRoute,
       inFlightMeals: manifest.pantry.enRoute,
       reservedWood: getReservedBuildWood() + this.survival.getCommittedInTransit().woodReserved + this._getBeaconReservedWood(),
@@ -187030,7 +189891,7 @@ var HarbourBridge = class {
       beaconAura,
       beaconWork,
       beaconsBySide,
-      villagerRecruitCost: getCrewScaledRecruitCost("villager", crew.length),
+      villagerRecruitCost: isV10 ? getV10VillagerCost(crew.length) : getCrewScaledRecruitCost("villager", crew.length),
       farmBeds: listFarmBeds(s),
       fieldDressings: this._fieldDressings,
       activeBridgeSides: [...this._activeBridgeSides],
@@ -187042,9 +189903,11 @@ var HarbourBridge = class {
   // ---------------------------------------------------------------------------
   toSnapshot() {
     return {
+      rulesVersion: this.isV10() ? 10 : 0,
       survival: this.survival.toSnapshot(),
       campaign: this.campaign.toSnapshot(),
       crewAssignment: this.crewAssignment.toSnapshot(),
+      armory: this.armory.toSnapshot(),
       townWell: this._townWell ? { ...this._townWell } : null,
       quietNightOptedOutDay: this._quietNight.optedOutDay,
       allies: this._temporaryVolunteers.filter((u) => u.active && u.health > 0).map((u) => ({ side: u._siegeSide, x: u.x, y: u.y, hp: u.health, name: u.name })),
@@ -187076,6 +189939,17 @@ var HarbourBridge = class {
     }
     if (snapshot.crewAssignment) {
       this.crewAssignment = CrewAssignment.fromSnapshot(snapshot.crewAssignment);
+    }
+    if (snapshot.armory) {
+      this.armory = ArmorySystem.fromSnapshot(snapshot.armory);
+    } else {
+      this.armory = new ArmorySystem();
+    }
+    const snapRv = Math.max(0, Math.floor(Number(snapshot.rulesVersion ?? 0)));
+    if (snapRv >= 10) {
+      this.survival.rulesVersion = snapRv;
+      this.crewAssignment.rulesVersion = snapRv;
+      this.crewAssignment.pinnedPromises.cover_water = false;
     }
     this._townWell = snapshot.townWell && Number.isFinite(snapshot.townWell.localX) ? { localX: Math.floor(snapshot.townWell.localX), localY: Math.floor(snapshot.townWell.localY) } : null;
     this._quietNight = {
@@ -187142,7 +190016,7 @@ var zoomOutWaterTxt1_default = "./assets/zoomOutWaterTxt1-PT3KKJZY.png";
 var zoomOutWaterTxt2_default = "./assets/zoomOutWaterTxt2-NP34VN3E.png";
 
 // itemTab.js
-var import_phaser14 = __toESM(require_phaser());
+var import_phaser15 = __toESM(require_phaser());
 
 // asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\sand.png
 var sand_default = "./assets/sand-FSMTJQVK.png";
@@ -187427,7 +190301,7 @@ var turret_bullet_default = "./assets/turret_bullet-7P5MHOOO.png";
 var hit_effect_tintable_default = "./assets/hit_effect_tintable-IKO6TG2N.png";
 
 // itemTab.js
-var _itemTab = class _itemTab extends import_phaser14.default.Scene {
+var _itemTab = class _itemTab extends import_phaser15.default.Scene {
   constructor() {
     super("itemTab");
     this.numItems = 10;
@@ -187571,7 +190445,7 @@ var _itemTab = class _itemTab extends import_phaser14.default.Scene {
     const mask = maskShape.createGeometryMask();
     contentContainer.setMask(mask);
     this.input.on("wheel", (pointer, gameObjects, deltaX, deltaY) => {
-      const newY = import_phaser14.default.Math.Clamp(contentContainer.y - deltaY, -(contentContainer.height - dialogHeight), 0);
+      const newY = import_phaser15.default.Math.Clamp(contentContainer.y - deltaY, -(contentContainer.height - dialogHeight), 0);
       contentContainer.setY(newY);
     });
     this.sceneButtons();
@@ -187613,774 +190487,6 @@ var _itemTab = class _itemTab extends import_phaser14.default.Scene {
 };
 __publicField(_itemTab, "mapRef");
 var itemTab = _itemTab;
-
-// players/Shocker.js
-var import_phaser15 = __toESM(require_phaser());
-
-// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_down.png
-var shocker_walk_down_default = "./assets/shocker_walk_down-FPLQ56FQ.png";
-
-// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_down_left.png
-var shocker_walk_down_left_default = "./assets/shocker_walk_down_left-G4NPP76G.png";
-
-// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_down_right.png
-var shocker_walk_down_right_default = "./assets/shocker_walk_down_right-REIJJTA5.png";
-
-// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_up.png
-var shocker_walk_up_default = "./assets/shocker_walk_up-KRKS2RYJ.png";
-
-// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_up_left.png
-var shocker_walk_up_left_default = "./assets/shocker_walk_up_left-SKEBS3F4.png";
-
-// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\shocker\shocker_walk_up_right.png
-var shocker_walk_up_right_default = "./assets/shocker_walk_up_right-ZG7LZY2J.png";
-
-// players/Shocker.js
-var SHOCK_RANGE = SQUARESIZE * 4.8;
-var WALL_SHOCK_RANGE = SQUARESIZE * 5.25;
-var CHARGE_MS = 170;
-var COOLDOWN_MS = 900;
-var WALL_DAMAGE_PRIMARY = 72;
-var WALL_DAMAGE_CHAIN = 34;
-var BUILDING_DAMAGE2 = 40;
-var PLAYER_DAMAGE2 = 26;
-var SHOCK_DAMAGE_SCALE_BY_TARGET_COUNT = [0, 1.25, 0.9, 0.75];
-var SHOCK_DAMAGE_SPREAD_FALLOFF = 0.1;
-var SHOCK_DAMAGE_MIN_SPREAD_SCALE = 0.5;
-var _Shocker = class _Shocker {
-  static preload(scene) {
-    scene.load.spritesheet("shocker_walk_down", shocker_walk_down_default, { frameWidth: 32, frameHeight: 32 });
-    scene.load.spritesheet("shocker_walk_down_left", shocker_walk_down_left_default, { frameWidth: 32, frameHeight: 32 });
-    scene.load.spritesheet("shocker_walk_down_right", shocker_walk_down_right_default, { frameWidth: 32, frameHeight: 32 });
-    scene.load.spritesheet("shocker_walk_up", shocker_walk_up_default, { frameWidth: 32, frameHeight: 32 });
-    scene.load.spritesheet("shocker_walk_up_left", shocker_walk_up_left_default, { frameWidth: 32, frameHeight: 32 });
-    scene.load.spritesheet("shocker_walk_up_right", shocker_walk_up_right_default, { frameWidth: 32, frameHeight: 32 });
-    scene.load.spritesheet("shocker_swim_up", raider_swim_up_default, { frameWidth: 32, frameHeight: 32 });
-    scene.load.spritesheet("shocker_swim_down", raider_swim_down_default, { frameWidth: 32, frameHeight: 32 });
-    scene.load.spritesheet("shocker_swim_sidewards", raider_swim_sidewards_default, { frameWidth: 32, frameHeight: 32 });
-  }
-  constructor(x, y, teamNumber = 0) {
-    const shocker = Player.addPlayer(
-      x,
-      y,
-      teamNumber,
-      "shocker_walk_down",
-      "walk",
-      "idle",
-      "action",
-      {
-        name: "Shocker Arc",
-        baseDmg: PLAYER_DAMAGE2,
-        range: SHOCK_RANGE,
-        duration: COOLDOWN_MS,
-        projectile: false
-      }
-    );
-    shocker.name = "The Shocker";
-    shocker.unitTint = _Shocker.tint;
-    shocker.type = _Shocker;
-    shocker.isRaider = true;
-    shocker.isShocker = true;
-    shocker.isBoss = true;
-    shocker.roam = false;
-    shocker.maxHealth = 2200;
-    shocker.health = shocker.maxHealth;
-    shocker.killReward = 0;
-    shocker.maxStamina = shocker.maxStamina ?? 100;
-    shocker.stamina = shocker.stamina ?? shocker.maxStamina;
-    shocker.customDoAction = () => _Shocker.handleAction(shocker);
-    shocker.destroySelf = (opts = {}) => _Shocker.destroy(shocker, opts);
-    shocker._bobPhase = Math.random() * Math.PI * 2;
-    shocker._bobAppliedOffset = 0;
-    shocker._shockerChargeFx = null;
-    shocker._shockerChargeTween = null;
-    shocker._shockerChargeEvent = null;
-    shocker._shockerLightningSerial = 0;
-    attachDirectionalSix(shocker, {
-      animPrefix: "shocker",
-      defaultDirection: "down",
-      walkStateKey: "walk",
-      idleStateKey: "idle",
-      swimStateKey: "swim",
-      idleFrame: 0,
-      swimIdleFrame: 1,
-      frameRate: 4,
-      swimFrameRate: 8,
-      frameEnd: 0,
-      swimFrameEnd: 2,
-      directions: {
-        down: "shocker_walk_down",
-        down_left: "shocker_walk_down_left",
-        down_right: "shocker_walk_down_right",
-        up: "shocker_walk_up",
-        up_left: "shocker_walk_up_left",
-        up_right: "shocker_walk_up_right"
-      },
-      swimDirections: {
-        up: "shocker_swim_up",
-        down: "shocker_swim_down",
-        side: "shocker_swim_sidewards"
-      }
-    });
-    ZoomMixer.createPlayerMoniker(shocker);
-    return shocker;
-  }
-  static update(troop) {
-    const recoveringFromWater = !!(troop && (troop._enemyWaterRecovery || Player._isOnWater?.(troop)));
-    if (recoveringFromWater) {
-      _Shocker._clearShockCycle(troop);
-    }
-    const hadPlayerTarget = _Shocker._hasActivePlayerTarget(troop) || !!troop?._raiderPlayerChase;
-    const result = Raider.update(troop);
-    const finishedWaterRecovery = recoveringFromWater && troop?.active && !troop._enemyWaterRecovery && !Player._isOnWater?.(troop);
-    if (hadPlayerTarget && !_Shocker._hasActivePlayerTarget(troop) && !troop?._raiderPlayerChase) {
-      _Shocker._clearShockCycle(troop);
-    }
-    if (finishedWaterRecovery || _Shocker._needsMissionBreachTask(troop)) {
-      _Shocker._ensureMissionBreachTask(troop, { preferDirectZap: true });
-    }
-    return result;
-  }
-  static postUpdate(troop) {
-    if (!troop?.active) return;
-    const now = troop.scene?.getSimulationNow?.() ?? troop.scene?.simNowMs ?? troop.scene?.time?.now ?? 0;
-    const baseY = troop.y - Number(troop._bobAppliedOffset || 0);
-    const moving = (troop.body?.velocity?.lengthSq?.() ?? 0) > 36;
-    const amplitude = moving ? 3.2 : 2.1;
-    const bob = Math.sin(now * 8e-3 + Number(troop._bobPhase || 0)) * amplitude;
-    troop.y = baseY + bob;
-    troop._bobAppliedOffset = bob;
-  }
-  static handleAction(troop) {
-    if (!troop?.active || !troop.isShocker) return false;
-    const state = troop.state;
-    const intercept = state === CONTROL_STATES.ATTACK_MODE || state === CONTROL_STATES.DESTROY_MODE || state === CONTROL_STATES.DESTROY_MODE_T || state === CONTROL_STATES.SIEGE_MODE;
-    if (!intercept) return false;
-    if (troop.timer) return true;
-    const plan = _Shocker._resolveShockPlan(troop);
-    if (!plan) {
-      if (state === CONTROL_STATES.ATTACK_MODE) {
-        Teams.movePlayerState(troop, CONTROL_STATES.TRACK_TARGET);
-        return true;
-      }
-      return false;
-    }
-    troop.body?.setVelocity?.(0, 0);
-    troop.currentPath?.splice?.(0);
-    Player.setAnimState?.(troop, troop.idle);
-    _Shocker._startShockCycle(troop, plan);
-    return true;
-  }
-  static destroy(troop, opts = {}) {
-    if (!troop) return;
-    _Shocker._clearShockCycle(troop);
-    if (!opts?.silentStageCleanup && troop.scene?._activeShockerBoss === troop && !troop._shockerDefeatHandled) {
-      troop._shockerDefeatHandled = true;
-      troop.scene.handleShockerBossDefeated?.(troop);
-    }
-    return Raider.destroy(troop, opts);
-  }
-  static _dropPlayerChase(troop) {
-    if (!troop?.active) return false;
-    _Shocker._clearShockCycle(troop);
-    _Shocker._clearCombatTaskClaim(troop);
-    return Raider._dropPlayerChase(troop);
-  }
-  static _releaseSiegeTasks(troop) {
-    return Raider._releaseSiegeTasks?.(troop);
-  }
-  static _clearCombatTaskClaim(troop) {
-    if (troop?.taskMeta?.state !== CONTROL_STATES.TRACK_TARGET) return;
-    if (typeof troop.task?.assigned === "number" && troop.task.assigned > 0) {
-      troop.task.assigned -= 1;
-    }
-    troop.task = null;
-    troop.taskMeta = null;
-  }
-  static _startShockCycle(troop, plan) {
-    const scene = troop.scene;
-    const cycleDelay = _Shocker._currentCooldownMs(troop);
-    troop._shockerChargeEvent?.remove?.(false);
-    troop._shockerChargeEvent = null;
-    troop._shockerChargeTween?.remove?.();
-    troop._shockerChargeTween = null;
-    troop?._shockerChargeFx?.destroy?.();
-    troop._shockerChargeFx = null;
-    const chargeFx = scene.add.circle(troop.x, troop.y, 10, 10344447, 0.12).setStrokeStyle(2, 15137791, 0.8).setDepth((troop.depth ?? UIDEPTH) + 1);
-    troop._shockerChargeFx = chargeFx;
-    troop._shockerChargeTween = scene.tweens.add({
-      targets: chargeFx,
-      radius: plan.primary?.kind === "wall" ? 34 : 26,
-      alpha: 0,
-      duration: CHARGE_MS,
-      ease: "Cubic.easeOut",
-      onComplete: () => {
-        if (troop._shockerChargeTween?.targets?.includes?.(chargeFx)) {
-          troop._shockerChargeTween = null;
-        }
-        if (chargeFx.active) chargeFx.destroy();
-        if (troop._shockerChargeFx === chargeFx) troop._shockerChargeFx = null;
-      }
-    });
-    troop.setTint?.(14677759);
-    troop._shockerChargeEvent = scene.time.delayedCall(CHARGE_MS, () => {
-      troop._shockerChargeEvent = null;
-      if (!troop?.active) return;
-      troop.clearTint?.();
-      _Shocker._executeShock(troop, plan);
-    });
-    troop.timer = scene.time.delayedCall(cycleDelay, () => {
-      troop.timer = null;
-      if (!troop?.active) return;
-      troop.clearTint?.();
-      const nextPlan = _Shocker._resolveShockPlan(troop);
-      if (!nextPlan) {
-        if (troop.state === CONTROL_STATES.ATTACK_MODE) {
-          Teams.movePlayerState(troop, CONTROL_STATES.TRACK_TARGET);
-        }
-        return;
-      }
-      _Shocker._startShockCycle(troop, nextPlan);
-    });
-  }
-  static _clearShockCycle(troop) {
-    troop?.timer?.remove?.(false);
-    troop.timer = null;
-    troop?._shockerChargeEvent?.remove?.(false);
-    troop._shockerChargeEvent = null;
-    troop?._shockerChargeTween?.remove?.();
-    troop._shockerChargeTween = null;
-    troop?._shockerChargeFx?.destroy?.();
-    troop._shockerChargeFx = null;
-    troop?.clearTint?.();
-  }
-  static _resolveShockPlan(troop) {
-    const intensity = _Shocker._getIntensity(troop);
-    const sameRegionTargets = _Shocker._collectSameRegionTargets(troop);
-    const contextualPrimary = _Shocker._resolveContextualPrimary(troop);
-    let primary = contextualPrimary;
-    if (!primary && sameRegionTargets.length) {
-      primary = sameRegionTargets.shift();
-    }
-    const primaryId = _Shocker._descriptorId(primary);
-    const chains = sameRegionTargets.filter((entry) => _Shocker._descriptorId(entry) !== primaryId).slice(0, intensity.chainCount);
-    const sideWalls = _Shocker._collectNearbyWalls(troop, WALL_SHOCK_RANGE).filter((entry) => _Shocker._descriptorId(entry) !== primaryId).slice(0, intensity.sideWallCount);
-    if (!primary && sideWalls.length) {
-      primary = sideWalls.shift();
-    }
-    if (!primary) return null;
-    return {
-      primary,
-      chains,
-      sideWalls
-    };
-  }
-  static _resolveContextualPrimary(troop) {
-    const playerTargets = [
-      troop.forcedTarget,
-      troop.track?.[0]?.gameObject
-    ];
-    for (const target of playerTargets) {
-      if (_Shocker._canShockSameRegionTarget(troop, target, SHOCK_RANGE)) {
-        return _Shocker._describeTarget("player", target, troop);
-      }
-    }
-    const wallTask = _Shocker._getTaskWall(troop);
-    if (wallTask?.wall && _Shocker._distanceToWall(troop, wallTask.wall) <= WALL_SHOCK_RANGE) {
-      return wallTask;
-    }
-    const buildingTarget = troop.task?.value?.buildingRef || troop.task?.value || null;
-    if (buildingTarget && _Shocker._isBuildingActive(buildingTarget) && _Shocker._canShockSameRegionTarget(troop, buildingTarget, SHOCK_RANGE)) {
-      return _Shocker._describeTarget("building", buildingTarget, troop);
-    }
-    return null;
-  }
-  static _collectSameRegionTargets(troop) {
-    const out2 = [];
-    const pushIfValid = (kind, target) => {
-      if (!_Shocker._canShockSameRegionTarget(troop, target, SHOCK_RANGE)) return;
-      out2.push(_Shocker._describeTarget(kind, target, troop));
-    };
-    for (const target of Teams.teamLists?.["1"]?.playerList || []) {
-      pushIfValid("player", target);
-    }
-    for (const entry of Teams.teamLists?.["1"]?.buildings || []) {
-      const building = entry?.[3]?.buildingRef || entry?.[3] || null;
-      if (!building || !_Shocker._isBuildingActive(building)) continue;
-      pushIfValid("building", building);
-    }
-    out2.sort((a, b) => {
-      const pa = _Shocker._priorityForDescriptor(a);
-      const pb = _Shocker._priorityForDescriptor(b);
-      if (pa !== pb) return pa - pb;
-      return a.distance - b.distance;
-    });
-    return out2;
-  }
-  static _collectNearbyWalls(troop, range) {
-    const walls = [];
-    for (const wall of Wall.byCell.values()) {
-      if (!wall?.active) continue;
-      const dist = _Shocker._distanceToWall(troop, wall);
-      if (dist > range) continue;
-      walls.push({
-        kind: "wall",
-        target: wall,
-        wall,
-        x: wall.sprite?.x ?? wall.x * SQUARESIZE + SQUARESIZE / 2,
-        y: wall.sprite?.y ?? wall.y * SQUARESIZE + SQUARESIZE / 2,
-        distance: dist,
-        task: _Shocker._makeWallTask(wall)
-      });
-    }
-    walls.sort((a, b) => a.distance - b.distance);
-    return walls;
-  }
-  static _executeShock(troop, plan) {
-    if (!troop?.active || !plan?.primary) return;
-    const targets = [plan.primary, ...plan.chains || [], ...plan.sideWalls || []];
-    const unique = [];
-    const seen = /* @__PURE__ */ new Set();
-    targets.forEach((entry) => {
-      const id = _Shocker._descriptorId(entry);
-      if (!id || seen.has(id)) return;
-      seen.add(id);
-      unique.push(entry);
-    });
-    const from = { x: troop.x, y: troop.y - 8 };
-    unique.forEach((entry, index) => {
-      const to = _Shocker._targetPoint(entry);
-      const primaryArc = index === 0;
-      AudioManager.playShockerZap(index, {
-        volume: primaryArc ? 0.29 + Math.random() * 0.05 : 0.16 + Math.random() * 0.07,
-        rate: 0.94 + Math.random() * 0.12
-      });
-      _Shocker._drawElectricArc(troop.scene, from, to, index);
-      _Shocker._applyShockDamage(troop, entry, index === 0, unique.length);
-    });
-  }
-  static _damageScaleForTargetCount(targetCount = 1) {
-    const count = Math.max(1, Math.floor(Number(targetCount) || 1));
-    if (count < SHOCK_DAMAGE_SCALE_BY_TARGET_COUNT.length) {
-      return SHOCK_DAMAGE_SCALE_BY_TARGET_COUNT[count];
-    }
-    return Math.max(
-      SHOCK_DAMAGE_MIN_SPREAD_SCALE,
-      SHOCK_DAMAGE_SCALE_BY_TARGET_COUNT[3] - (count - 3) * SHOCK_DAMAGE_SPREAD_FALLOFF
-    );
-  }
-  static _scaleShockDamage(baseDamage, targetCount = 1) {
-    const raw = Number(baseDamage || 0) * _Shocker._damageScaleForTargetCount(targetCount);
-    return Math.max(1, Math.round(raw));
-  }
-  static _applyShockDamage(troop, entry, isPrimary, targetCount = 1) {
-    if (!entry) return false;
-    if (entry.kind === "player") {
-      const target = entry.target;
-      if (!target?.active) return false;
-      const wasFocusedTarget = _Shocker._isFocusedPlayerTarget(troop, target);
-      target.health = Math.max(0, Number(target.health || 0) - _Shocker._scaleShockDamage(PLAYER_DAMAGE2, targetCount));
-      fightManager.applyHitReaction(target, troop, troop.weapon);
-      if (target.health <= 0) {
-        Player._cleanupCombatTicketForTarget?.(troop.body?.team, target);
-        Player.destroyPlayer(target);
-        if (wasFocusedTarget && _Shocker._isFocusedPlayerTarget(troop, target)) {
-          _Shocker._dropPlayerChase(troop);
-        }
-      }
-      return true;
-    }
-    if (entry.kind === "building") {
-      const target = entry.target;
-      if (!_Shocker._isBuildingActive(target)) return false;
-      const tempTask = { value: target, duration: Number(target.health ?? target.hp ?? target.maxHealth ?? target.maxHp ?? 1) };
-      const result = buildingManager.applyDestroyDamage(tempTask, _Shocker._scaleShockDamage(BUILDING_DAMAGE2, targetCount));
-      if (result?.destroyed) {
-        target.destroy?.();
-      }
-      return true;
-    }
-    if (entry.kind === "wall") {
-      const wall = entry.wall || entry.target;
-      if (!wall?.active) return false;
-      const missionTask = _Shocker._getMissionTask(troop);
-      const countsSiegeProgress = _Shocker._isActiveBreachWall(troop, entry, wall);
-      const completionTask = countsSiegeProgress ? troop.task : entry.task || _Shocker._makeWallTask(wall);
-      const baseDamage = isPrimary ? WALL_DAMAGE_PRIMARY : WALL_DAMAGE_CHAIN;
-      const destroyed = wall.damage(_Shocker._scaleShockDamage(baseDamage, targetCount));
-      if (destroyed) {
-        buildingManager._completeDestroyTile(troop, completionTask, wall.x, wall.y, {
-          countRaiderSiegeProgress: countsSiegeProgress,
-          preserveSpriteTimer: !countsSiegeProgress,
-          preserveTroopState: !countsSiegeProgress
-        });
-        if (!countsSiegeProgress) {
-          _Shocker._removeDestroyedWallFromPendingSiege(troop, wall.x, wall.y);
-        }
-        _Shocker._tryResumeReachableMission(troop, missionTask);
-      }
-      return true;
-    }
-    return false;
-  }
-  static _hasActivePlayerTarget(troop) {
-    const forced = troop?.forcedTarget;
-    if (forced?.active && forced.body?.team === 1) return true;
-    const tracked = troop?.track?.[0]?.gameObject;
-    return !!(tracked?.active && tracked.body?.team === 1);
-  }
-  static _isFocusedPlayerTarget(troop, target) {
-    if (!target?.body || target.body.team !== 1) return false;
-    return troop?.forcedTarget === target || troop?.track?.[0]?.gameObject === target;
-  }
-  static _wallTaskMatches(task, wallOrX, y = null) {
-    if (!task?.siege) return false;
-    const tx = Number(task.tx ?? task.x);
-    const ty = Number(task.ty ?? task.y);
-    const wx = typeof wallOrX === "object" ? Number(wallOrX?.x) : Number(wallOrX);
-    const wy = typeof wallOrX === "object" ? Number(wallOrX?.y) : Number(y);
-    return Number.isFinite(tx) && Number.isFinite(ty) && tx === wx && ty === wy;
-  }
-  static _isActiveBreachWall(troop, entry, wall) {
-    return !!(troop?.task?.siege && _Shocker._wallTaskMatches(troop.task, wall) && (!entry?.task || _Shocker._wallTaskMatches(entry.task, wall)));
-  }
-  static _getMissionTask(troop, preferredTask = null) {
-    const candidates = [
-      preferredTask,
-      troop?._postSiegeTask,
-      troop?._raidMissionTask,
-      troop?.task
-    ];
-    for (const task of candidates) {
-      if (!task || task.siege) continue;
-      if (Raider._isBuildingTaskValid(task)) return task;
-    }
-    return null;
-  }
-  static _findMissionApproach(troop, task) {
-    const building = Raider._buildingFromTask(task);
-    const type2 = task?.type || building?.tileType || building?.buildType || building?.type;
-    const x = Number(task?.x ?? building?.x ?? building?.gridX);
-    const y = Number(task?.y ?? building?.y ?? building?.gridY);
-    if (!troop?.active || !type2 || !Number.isFinite(x) || !Number.isFinite(y)) return null;
-    return buildingManager.findApproachAnyPerimeter(x, y, type2, troop, null, null, task);
-  }
-  static _removeDestroyedWallFromPendingSiege(troop, tx, ty) {
-    const key4 = `${tx},${ty}`;
-    const matches = (task) => _Shocker._wallTaskMatches(task, tx, ty);
-    const team0 = Teams.teamLists?.["0"];
-    if (Array.isArray(troop?._siegeQueue)) {
-      troop._siegeQueue = troop._siegeQueue.filter((task) => {
-        if (!matches(task)) return true;
-        team0?._siegeSeen?.delete?.(key4);
-        if (Array.isArray(team0?.siegeTileStates)) {
-          Teams.removeFromStateArray("0", "siegeTileStates", task);
-        }
-        return false;
-      });
-    }
-    if (Array.isArray(team0?.siegeTileStates)) {
-      for (let i = team0.siegeTileStates.length - 1; i >= 0; i--) {
-        const task = team0.siegeTileStates[i];
-        if (matches(task)) team0.siegeTileStates.splice(i, 1);
-      }
-    }
-    team0?._siegeSeen?.delete?.(key4);
-  }
-  static _tryResumeReachableMission(troop, preferredTask = null) {
-    if (!troop?.active || _Shocker._hasActivePlayerTarget(troop)) return false;
-    const task = _Shocker._getMissionTask(troop, preferredTask);
-    if (!task) return false;
-    if (troop.task === task && !task.siege) {
-      Raider._rememberMission(troop, task);
-      return true;
-    }
-    const approach = _Shocker._findMissionApproach(troop, task);
-    if (!approach?.path?.length) return false;
-    _Shocker._clearShockCycle(troop);
-    Raider._releaseSiegeTasks?.(troop);
-    troop._postSiegeTask = null;
-    troop._siegeQueue = [];
-    troop.task = null;
-    troop.taskMeta = null;
-    troop.roam = false;
-    troop.currentPath?.splice?.(0);
-    troop.finalPos = null;
-    troop.body?.setVelocity?.(0, 0);
-    Raider._rememberMission(troop, task);
-    task.assigned = Math.max(0, Number(task.assigned || 0));
-    Teams.movePlayerState(troop, CONTROL_STATES.DESTROY_MODE);
-    troop.task = task;
-    troop.task.assigned += 1;
-    troop.destX = approach.tx;
-    troop.destY = approach.ty;
-    Manager._setTaskMeta?.(troop, task, CONTROL_STATES.DESTROY_MODE, null);
-    if (approach.polyIds?.length) troop.__pendingPolyIds = approach.polyIds;
-    Player.moveTo(troop, approach.path);
-    return true;
-  }
-  static _needsMissionBreachTask(troop) {
-    if (!troop?.active || troop._enemyWaterRecovery || Player._isOnWater?.(troop)) return false;
-    if (_Shocker._hasActivePlayerTarget(troop) || troop._raiderPlayerChase) return false;
-    if (troop.task || troop.timer || troop.currentPath?.length) return false;
-    if (troop.state !== CONTROL_STATES.TRACK_MODE) return false;
-    return !!_Shocker._getMissionTask(troop);
-  }
-  static _ensureMissionBreachTask(troop, opts = {}) {
-    if (!troop?.active || _Shocker._hasActivePlayerTarget(troop) || troop._raiderPlayerChase) return false;
-    const missionTask = _Shocker._getMissionTask(troop);
-    if (!missionTask) return false;
-    const reachableApproach = _Shocker._findMissionApproach(troop, missionTask);
-    if (reachableApproach?.path?.length) return false;
-    const breachTasks = _Shocker._buildMissionBreachTasks(troop, missionTask);
-    if (!breachTasks.length) return false;
-    const firstTask = breachTasks[0];
-    const firstWall = Wall.getAt(firstTask.x, firstTask.y);
-    if (!firstWall?.active) return false;
-    const preferDirectZap = opts?.preferDirectZap !== false;
-    if (preferDirectZap && _Shocker._distanceToWall(troop, firstWall) <= WALL_SHOCK_RANGE) {
-      return _Shocker._assignDirectBreachTask(troop, missionTask, breachTasks);
-    }
-    return Raider.beginSiegeForTask?.(troop, missionTask) || false;
-  }
-  static _buildMissionBreachTasks(troop, missionTask) {
-    if (!troop?.active || !missionTask) return [];
-    const fp = Raider._taskToFootprint?.(missionTask) || {
-      x: missionTask.x,
-      y: missionTask.y,
-      w: missionTask.type?.lenX ?? 1,
-      h: missionTask.type?.lenY ?? 1
-    };
-    const gridH = Map2.enemyNavGrid?.length ?? 0;
-    const gridW = gridH ? Map2.enemyNavGrid[0]?.length ?? 0 : 0;
-    if (!gridW || !gridH) return [];
-    Map2.enemyRegionSystem?.ensureUpToDate?.();
-    const targets = SiegePlanner.buildPerimeterTargets(fp.x, fp.y, fp.w, fp.h, gridW, gridH);
-    const planner = Raider._ensureSiegePlanner?.();
-    let breachTiles = planner?.planBreach?.(troop.x, troop.y, targets);
-    if (!breachTiles?.length) {
-      breachTiles = Raider._fallbackAdjacentBreachTiles?.(troop) || [];
-    }
-    if (!breachTiles?.length) return [];
-    const now = troop.scene?.getSimulationNow?.() ?? troop.scene?.simNowMs ?? troop.scene?.time?.now ?? Date.now();
-    const breachPlanId = `shocker-siege-${troop.id ?? "boss"}-${Math.round(now)}`;
-    const tasks = [];
-    for (let i = 0; i < breachTiles.length; i++) {
-      const tile = breachTiles[i];
-      const wall = Wall.getAt(tile.x, tile.y);
-      if (!wall?.active) continue;
-      tasks.push({
-        ..._Shocker._makeWallTask(wall),
-        duration: 500,
-        breachPlanId,
-        breachOrder: i,
-        breachChainLength: breachTiles.length,
-        eligibleTroopIds: [troop.id],
-        shockerDirectSiege: true
-      });
-    }
-    return tasks;
-  }
-  static _assignDirectBreachTask(troop, missionTask, breachTasks = []) {
-    if (!troop?.active || !breachTasks.length) return false;
-    const team0 = Teams.teamLists?.["0"];
-    if (!team0) return false;
-    if (!Array.isArray(team0.siegeTileStates)) team0.siegeTileStates = [];
-    if (!team0._siegeSeen) team0._siegeSeen = /* @__PURE__ */ new Set();
-    Raider._releaseSiegeTasks?.(troop);
-    _Shocker._clearShockCycle(troop);
-    const queued = [];
-    for (const task of breachTasks) {
-      const key4 = `${task.x},${task.y}`;
-      if (!team0.siegeTileStates.includes(task)) {
-        team0.siegeTileStates.push(task);
-      }
-      team0._siegeSeen.add(key4);
-      queued.push(task);
-    }
-    if (!queued.length) return false;
-    const first = queued[0];
-    troop._postSiegeTask = missionTask;
-    troop._siegeQueue = queued.slice(1);
-    troop.task = first;
-    first.assigned = Math.max(0, Number(first.assigned || 0)) + 1;
-    troop.roam = false;
-    troop.destX = first.x;
-    troop.destY = first.y;
-    troop.currentPath?.splice?.(0);
-    troop.finalPos = null;
-    troop.body?.setVelocity?.(0, 0);
-    Raider._rememberMission?.(troop, missionTask);
-    Manager._setTaskMeta?.(troop, first, CONTROL_STATES.DESTROY_MODE_T, "siegeTileStates");
-    Teams.movePlayerState(troop, CONTROL_STATES.DESTROY_MODE_T);
-    Player.setAnimState?.(troop, troop.idle);
-    const plan = _Shocker._resolveShockPlan(troop);
-    if (plan) {
-      _Shocker._startShockCycle(troop, plan);
-    }
-    return true;
-  }
-  static _describeTarget(kind, target, troop = null) {
-    const point = _Shocker._worldPointForTarget(target);
-    return {
-      kind,
-      target,
-      x: point.x,
-      y: point.y,
-      distance: troop ? import_phaser15.default.Math.Distance.Between(troop.x, troop.y, point.x, point.y) : 0
-    };
-  }
-  static _liveTargetVisual(target) {
-    return target?.sprite || target?.baseSprite || target;
-  }
-  static _worldPointForTarget(target) {
-    const sprite2 = _Shocker._liveTargetVisual(target);
-    return {
-      x: Number(sprite2?.x ?? target?.x ?? 0),
-      y: Number(sprite2?.y ?? target?.y ?? 0)
-    };
-  }
-  static _priorityForDescriptor(entry) {
-    if (!entry) return 99;
-    if (entry.kind === "player") return 0;
-    const target = entry.target;
-    const tileName2 = target?.tileType?.name ?? target?.type?.name ?? null;
-    if (tileName2 === "tower") return 1;
-    if (entry.kind === "building") return 2;
-    return 4;
-  }
-  static _canShockSameRegionTarget(troop, target, range = SHOCK_RANGE) {
-    if (!troop?.active || !_Shocker._isShockTargetActive(target)) return false;
-    const point = _Shocker._worldPointForTarget(target);
-    const dist = import_phaser15.default.Math.Distance.Between(troop.x, troop.y, point.x, point.y);
-    if (dist > range) return false;
-    if (!Map2.enemyRegionSystem?.canReachWorldToWorld) return true;
-    Map2.enemyRegionSystem.ensureUpToDate?.();
-    const from = Player._regionCheckPointForTroop?.(troop, troop.x, troop.y);
-    if (!from) return false;
-    return !!Map2.enemyRegionSystem.canReachWorldToWorld(from.x, from.y, point.x, point.y);
-  }
-  static _descriptorId(entry) {
-    if (!entry) return null;
-    if (entry.kind === "wall") return `wall:${entry.wall?.x},${entry.wall?.y}`;
-    return `${entry.kind}:${entry.target?.id ?? entry.target?.x ?? 0}:${entry.target?.y ?? 0}`;
-  }
-  static _targetPoint(entry) {
-    return {
-      x: Number(entry?.x ?? 0),
-      y: Number(entry?.y ?? 0)
-    };
-  }
-  static _distanceToWall(troop, wall) {
-    const x = wall?.sprite?.x ?? wall?.x * SQUARESIZE + SQUARESIZE / 2;
-    const y = wall?.sprite?.y ?? wall?.y * SQUARESIZE + SQUARESIZE / 2;
-    return import_phaser15.default.Math.Distance.Between(troop.x, troop.y, x, y);
-  }
-  static _isShockTargetActive(target) {
-    if (!target || target._destroyed || target._isDestroyed) return false;
-    const visual = _Shocker._liveTargetVisual(target);
-    if (visual?._destroyed || visual?._isDestroyed) return false;
-    if (target.active === false || visual?.active === false) return false;
-    const health = Number(target.health ?? target.hp ?? visual?.health ?? visual?.hp ?? 1);
-    return !Number.isFinite(health) || health > 0;
-  }
-  static _isBuildingActive(target) {
-    if (!_Shocker._isShockTargetActive(target)) return false;
-    const health = Number(target.health ?? target.hp ?? target.maxHealth ?? target.maxHp ?? 1);
-    return !Number.isFinite(health) || health > 0;
-  }
-  static _getTaskWall(troop) {
-    const task = troop?.task;
-    if (!task) return null;
-    const tx = Number(task.tx ?? task.x);
-    const ty = Number(task.ty ?? task.y);
-    if (!Number.isFinite(tx) || !Number.isFinite(ty)) return null;
-    const wall = Wall.getAt(tx, ty);
-    if (!wall?.active) return null;
-    return {
-      kind: "wall",
-      target: wall,
-      wall,
-      x: wall.sprite?.x ?? tx * SQUARESIZE + SQUARESIZE / 2,
-      y: wall.sprite?.y ?? ty * SQUARESIZE + SQUARESIZE / 2,
-      distance: _Shocker._distanceToWall(troop, wall),
-      task: _Shocker._makeWallTask(wall)
-    };
-  }
-  static _makeWallTask(wall) {
-    const gridCell = Map2.grid?.[wall.y]?.[wall.x];
-    const top = Array.isArray(gridCell) ? gridCell[1] : gridCell;
-    const typeName = TILE_MAP(top) || (wall.isDoor ? wall.material === "wood" ? "woodWall_door" : "wall_door" : wall.material === "wood" ? "woodWall" : "wall");
-    return {
-      x: wall.x,
-      y: wall.y,
-      tx: wall.x,
-      ty: wall.y,
-      type: TILE_TYPES[typeName] || { name: typeName },
-      assigned: 0,
-      siege: true
-    };
-  }
-  static _drawElectricArc(scene, from, to, arcIndex = 0) {
-    const g = scene.add.graphics().setDepth((UIDEPTH ?? 2e3) + 180);
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const length = Math.max(12, Math.hypot(dx, dy));
-    const norm = { x: dx / length, y: dy / length };
-    const perp = { x: -norm.y, y: norm.x };
-    const segments = Math.max(5, Math.round(length / 18));
-    const jitter = 10 + Math.min(14, length * 0.05) + arcIndex * 1.8;
-    const drawLayer = (width, color, alpha, variance) => {
-      g.lineStyle(width, color, alpha);
-      g.beginPath();
-      g.moveTo(from.x, from.y);
-      for (let i = 1; i < segments; i++) {
-        const t = i / segments;
-        const alongX = import_phaser15.default.Math.Linear(from.x, to.x, t);
-        const alongY = import_phaser15.default.Math.Linear(from.y, to.y, t);
-        const offset = (Math.random() * 2 - 1) * variance;
-        g.lineTo(
-          alongX + perp.x * offset,
-          alongY + perp.y * offset
-        );
-      }
-      g.lineTo(to.x, to.y);
-      g.strokePath();
-    };
-    drawLayer(5, 4923279, 0.34, jitter + 6);
-    drawLayer(3, 8246268, 0.92, jitter);
-    drawLayer(1.6, 16777215, 0.96, Math.max(4, jitter * 0.45));
-    scene.tweens.add({
-      targets: g,
-      alpha: 0,
-      duration: 180,
-      ease: "Quad.easeOut",
-      onComplete: () => g.destroy()
-    });
-  }
-  static _getIntensity(troop) {
-    const ratio = Math.max(0, Math.min(1, Number(troop?.health || 0) / Math.max(1, Number(troop?.maxHealth || 1))));
-    if (ratio <= 0.25) {
-      return { chainCount: 3, sideWallCount: 3, cooldownScale: 0.68 };
-    }
-    if (ratio <= 0.5) {
-      return { chainCount: 2, sideWallCount: 2, cooldownScale: 0.78 };
-    }
-    if (ratio <= 0.75) {
-      return { chainCount: 2, sideWallCount: 1, cooldownScale: 0.88 };
-    }
-    return { chainCount: 1, sideWallCount: 1, cooldownScale: 1 };
-  }
-  static _currentCooldownMs(troop) {
-    const intensity = _Shocker._getIntensity(troop);
-    return Math.max(540, Math.round(COOLDOWN_MS * intensity.cooldownScale));
-  }
-};
-__publicField(_Shocker, "speed", 66);
-__publicField(_Shocker, "stamina", 0);
-__publicField(_Shocker, "awareness", SQUARESIZE * 5.2);
-__publicField(_Shocker, "tint", 10259711);
-var Shocker = _Shocker;
 
 // asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\Players\player.png
 var player_default = "./assets/player-S7QWNT3E.png";
@@ -190141,9 +192247,10 @@ var GameStart = class {
       if (typeof p === "object" && p) return { x: p.x, y: p.y };
       return null;
     };
+    const cutFireman = Boolean(startCfg?.crew && Number(startCfg.crew.fireman || 0) === 0);
     for (const sp of spawnPoints2) {
       if (!sp) continue;
-      const key4 = sp.type;
+      const key4 = cutFireman && sp.type === "fireman" ? "forager" : sp.type;
       const Cls = PLAYER_CLASS_BY_KEY[key4];
       if (!Cls) {
         console.warn("Unknown crew type in spawnPoints:", key4, sp);
@@ -265939,12 +268046,14 @@ var BuildTab = class {
     this._cardRefs = [];
   }
   _makeBuildDefs() {
-    const sea2 = this._getWorldScene()?.overworldParcels?.chartEnabled || this._getWorldScene()?.overworldBoard;
+    const world = this._getWorldScene();
+    const sea2 = world?.overworldParcels?.chartEnabled || world?.overworldBoard;
+    const isV10 = Number(world?.overworldBoard?.rulesVersion || world?.harbourBridge?.survival?.rulesVersion || 0) >= 10;
     const defs = [
       { key: "tower", name: "Town Tower", desc: sea2 ? "Pays $60 at dawn \xB7 watch fire." : "Pays income and expansion permits at dawn.", rarity: "rare", iconKey: "icon_town_tower", tileTypeName: "tower" },
       { key: "house", name: "House", desc: sea2 ? "+2 crew beds \xB7 raid shelter." : "Adds housing capacity.", rarity: "common", iconKey: "icon_house", tileTypeName: "house1" },
       { key: "storage", name: sea2 ? "Warehouse" : "Storage", desc: sea2 ? "+8 cargo slots." : "More inventory space.", rarity: "common", iconKey: "icon_storage", tileTypeName: "storage" },
-      { key: "clayOven", name: "Clay Oven", desc: sea2 ? "Bakes meals & boils water." : "Cook food over time.", rarity: "common", iconKey: "icon_clay_oven", tileTypeName: "clayOven" },
+      ...isV10 ? [] : [{ key: "clayOven", name: "Clay Oven", desc: sea2 ? "Bakes meals & boils water." : "Cook food over time.", rarity: "common", iconKey: "icon_clay_oven", tileTypeName: "clayOven" }],
       // Walls live here now
       { key: "woodWall", name: "Wood Wall", desc: sea2 ? "Light flank barricade." : "Cheap defense.", rarity: "common", iconKey: "icon_wood_wall", wallTypeName: "woodWall", isWall: true }
     ];
@@ -270614,6 +272723,8 @@ function snapshotTroop(troop) {
     pressureEnemyType: troop.pressureEnemyType ?? null,
     hordeModifierKey: troop.hordeModifierKey ?? null,
     hordeModifierLabel: troop.hordeModifierLabel ?? null,
+    companyId: troop._companyId ?? null,
+    isVillager: Boolean(troop._isVillager),
     spawnerPos: troop.spawner ? { x: Number(troop.spawner.tilePos?.tileX ?? 0), y: Number(troop.spawner.tilePos?.tileY ?? 0) } : null
   };
 }
@@ -271343,6 +273454,8 @@ function restorePlayers(scene, snapshot, buildingRegistry) {
     troop.pressureEnemyType = saved.pressureEnemyType ?? null;
     troop.hordeModifierKey = saved.hordeModifierKey ?? null;
     troop.hordeModifierLabel = saved.hordeModifierLabel ?? null;
+    if (saved.companyId) troop._companyId = saved.companyId;
+    if (saved.isVillager) troop._isVillager = true;
     troop.currentPath = [];
     troop.destX = null;
     troop.destY = null;
@@ -271447,6 +273560,7 @@ function restoreRunSnapshotIntoScene(scene, snapshot) {
     restorePlayers(scene, snapshot, buildingRegistry);
     if (hasBoard) {
       scene.harbourBridge?._syncCrewAssignment?.();
+      scene.harbourBridge?.syncCompanyCostumes?.();
       scene.overworldParcels?.mount(scene.overworldBoard, snapshot.world.overworldCombat);
       scene.overworldParcels?.restoreQueue(Teams.teamLists["1"]);
       scene.overworldParcels?.refreshAfterRecall();
@@ -289768,12 +291882,29 @@ var _Map = class _Map {
   static _shouldSkipManagedTopRender(typeName) {
     return typeName === "house1" || typeName === "house2" || typeName === "storage" || typeName === "clayOven" || typeName === "tower" || typeName === "turret" || typeName === "catapult" || typeName === "spawn" || typeName === "prison" || typeName === "bank";
   }
+  // v1.0 3x3 Well courtyard no-build check (walking on outer 8 plaza tiles stays open).
+  static _overlapsWellCourtyard(posX, posY, lenX, lenY) {
+    const scene = this.scene;
+    const rulesVer = Number(scene?.overworldBoard?.rulesVersion || scene?.harbourBridge?.survival?.rulesVersion || 0);
+    if (rulesVer < 10) return false;
+    const well = scene?.harbourBridge?._townWell;
+    const origin = scene?.parcelManager?.mainIslandOrigin;
+    if (!well || !origin || !Number.isFinite(well.localX) || !Number.isFinite(well.localY)) return false;
+    const wx = Math.floor(origin.x) + Math.floor(well.localX);
+    const wy = Math.floor(origin.y) + Math.floor(well.localY);
+    const x1 = Math.floor(Number(posX));
+    const y1 = Math.floor(Number(posY));
+    const x2 = x1 + Math.max(1, Math.floor(Number(lenX || 1))) - 1;
+    const y2 = y1 + Math.max(1, Math.floor(Number(lenY || 1))) - 1;
+    return x1 <= wx + 1 && x2 >= wx - 1 && y1 <= wy + 1 && y2 >= wy - 1;
+  }
   // New array-aware placement check (used for building previews)
   static checkBlockPosition(posX, posY, lenX, lenY, previewItem = this.placingItem, options = {}) {
     const tooCloseToShore = this.isPlacementTooCloseToShore(posX, posY, lenX, lenY, options, previewItem?._placementItem);
-    const blocked = tooCloseToShore || this._placementIsBlocked(posX, posY, lenX, lenY, options);
+    const inWellCourtyard = this._overlapsWellCourtyard(posX, posY, lenX, lenY);
+    const blocked = tooCloseToShore || inWellCourtyard || this._placementIsBlocked(posX, posY, lenX, lenY, options);
     if (previewItem) previewItem.blocked = blocked;
-    this._setPlacementBlockReason(previewItem, tooCloseToShore ? "shore" : blocked ? "blocked" : null);
+    this._setPlacementBlockReason(previewItem, tooCloseToShore ? "shore" : inWellCourtyard ? "well_plaza" : blocked ? "blocked" : null);
     this._updatePlacementAutoClearPreview(posX, posY, lenX, lenY, previewItem, options, blocked);
     if (blocked) {
       return import_phaser36.default.Display.Color.GetColor(200, 49, 19);
@@ -295714,17 +297845,20 @@ var DraftStartPreviewController = class {
     for (let i = buildingArray.length - 1; i >= 0; i--) {
       if (buildingArray[i]?.[4] === "draftPreview") buildingArray.splice(i, 1);
     }
-    const housesNeeded = state.minHousesNeeded();
+    const isV10Voyage = Boolean(this.worldScene?._voyageStart);
+    const housesNeeded = state.minHousesNeeded() + (isV10Voyage ? 1 : 0);
     state.extras.house = Math.max(state.extras.house, housesNeeded);
-    state.extras.storage = Math.max(state.extras.storage, 1);
-    state.extras.oven = Math.max(state.extras.oven, 1);
+    state.extras.storage = Math.max(1, state.extras.storage);
+    state.extras.oven = isV10Voyage ? 0 : Math.max(state.extras.oven, 1);
     const buildings = [];
     buildings.push(TILE_TYPES.tower);
     for (let i = 0; i < state.extras.house; i++) {
       buildings.push(i % 2 === 0 ? TILE_TYPES.house1 : TILE_TYPES.house2);
     }
     buildings.push(TILE_TYPES.storage);
-    buildings.push(TILE_TYPES.clayOven);
+    if (!isV10Voyage) {
+      buildings.push(TILE_TYPES.clayOven);
+    }
     const res = generateTown(
       this.gridData,
       // grid
@@ -303300,7 +305434,7 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
       const rolled = chartId === "archipelago", next = chartId + seedCode;
       if (next !== stamp) {
         stamp = next;
-        preview = new OverworldBoard({ chartId, v08: true, startId: coast2, seedCode: rolled ? seedCode : void 0 });
+        preview = new OverworldBoard({ chartId, v08: true, rulesVersion: 10, startId: coast2, seedCode: rolled ? seedCode : void 0 });
         el("seedTools").hidden = !rolled;
         el("description").textContent = rolled ? "Reach the Citadel \xB7 Whirlpools share 1 ride/day \xB7 Lighthouse halves nearby night raids." : chartId === "m0" ? "Home Waters (11\xD711) \xB7 Compact island run." : "The Narrows (25\xD713) \xB7 Fortified Cut or southern Merchant Lock.";
         for (const b of r.querySelectorAll("[data-coast]")) b.querySelector("span").textContent = preview.starts[b.dataset.coast].label;
@@ -305267,6 +307401,15 @@ var _MainMenu = class _MainMenu {
     if (voyage && scene._voyageStart) {
       const cfg = scene._voyageStart;
       draftMenu.state.selectStarterDeck(cfg.key);
+      if (draftMenu.state?.crew?.fireman > 0) {
+        draftMenu.state.crew.forager = (draftMenu.state.crew.forager || 0) + draftMenu.state.crew.fireman;
+        draftMenu.state.crew.fireman = 0;
+      }
+      if (Array.isArray(draftMenu.preview?.spawnPoints)) {
+        for (const sp of draftMenu.preview.spawnPoints) {
+          if (sp && sp.type === "fireman") sp.type = "forager";
+        }
+      }
       draftMenu.state.setTeamName(cfg.name);
       const field = draftMenu.teamNameInput?.getInputElement?.();
       if (field) field.value = cfg.name;

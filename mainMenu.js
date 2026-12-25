@@ -175394,7 +175394,10 @@ function islandPose(g, viewport, level, focus = null) {
   const { width, height, header, footer } = viewport;
   const h = Math.max(1, height - header - footer);
   const fit = Math.min(width / g.width, h / g.height);
-  const near = PARCEL_SIZE * Math.floor(Math.min(width / 3.05, h / 3.04, 300) / PARCEL_SIZE) / g.pitch;
+  const compact = width < 480 || h < 340;
+  const targetPitch = compact ? Math.min(width / 2.85, h / 2.55, 300) : Math.min(width / 3.05, h / 3.04, 300);
+  const snapped = Math.max(PARCEL_SIZE * 4, PARCEL_SIZE * Math.floor(targetPitch / PARCEL_SIZE));
+  const near = Math.min(snapped, Math.min(width / 2.2, h / 2)) / g.pitch;
   const zoom = level === "full" ? fit : Math.max(near, fit);
   const cx = axis(focus?.x ?? g.townX, g.left, g.width, width / zoom);
   const cy = axis(focus?.y ?? g.townY, g.top, g.height, h / zoom);
@@ -176265,8 +176268,8 @@ function createIslandSurface(scene, board) {
       ctx.restore();
     }
   }
-  function place(board2, g, near, dx = 0, dy = 0) {
-    composite(board2, g.pitch * scene.cameras.main.zoom >= 126);
+  function place(board2, g, near, dx = 0, dy = 0, nearArt = null) {
+    composite(board2, nearArt ?? (near || g.pitch * scene.cameras.main.zoom >= 92));
     const col = board2.town.col - dx / g.pitch, row = board2.town.row - dy / g.pitch;
     const next = [col, row, near].join("/");
     if (next === windowKey) return;
@@ -176314,15 +176317,17 @@ var overviewStyle = guideCSS + crestStyle + `
   #survey:not(.small) #chart[data-layer=world] button:enabled:not(.here,[data-shore]):not(:hover,:focus-visible,.selected){
     background:repeating-linear-gradient(125deg,#76b9c51a 0 1px,transparent 1px 7px),#abd6dd40}
   #survey:not(.small) #chart button[data-shore]:enabled{outline:2px solid #17374580;outline-offset:-1px}
-  #survey #chart button:not(:disabled):is(:hover,:focus-visible,.selected){
+  #survey #chart button:not(:disabled):is(:focus-visible,.selected){
     background:#fff4a831;outline:2px solid #fff4bb;outline-offset:-2px;z-index:3}
+  @media(hover:hover){#survey #chart button:not(:disabled):hover{
+    background:#fff4a831;outline:2px solid #fff4bb;outline-offset:-2px;z-index:3}}
   #survey #chart button.move{box-shadow:inset 0 0 0 3px #fffdef,inset 0 0 0 4px #2c634d}
   #survey #chart button.swap{box-shadow:inset 0 0 0 3px #ffbf36,inset 0 0 0 4px #75401b}
   #survey #chart button.here{outline:3px solid #173b49;outline-offset:0;z-index:2;
     box-shadow:inset 0 0 0 4px #ffdd80,inset 0 0 0 6px #163849,0 3px 7px #0a283c66}
   #survey #chart [data-caption]::after{content:attr(data-caption);position:absolute;top:6%;left:50%;
-    transform:translateX(-50%);font:700 clamp(10px,calc(var(--pitch) * .068),16px)/1.1 "Source Sans 3","Segoe UI",sans-serif;
-    padding:4px 9px 5px;max-width:87%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transform:translateX(-50%);font:700 clamp(9.5px,calc(var(--pitch) * .088),16px)/1.1 "Source Sans 3","Segoe UI",sans-serif;
+    padding:3px 7px 4px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     background:#123747ed;border:1px solid #aec6a9;border-radius:5px;box-shadow:0 2px 0 #092a3640;color:#fff9db}
   #survey #chart button.here:after{background:#123747;border:1px solid #ffda76;
     color:#ffde7c;font-weight:850;letter-spacing:.4px}
@@ -176361,7 +176366,9 @@ var overviewStyle = guideCSS + crestStyle + `
   dialog.boardOrder #stamp{font-size:12px}
   dialog.boardOrder aside{width:100%}
   @media(max-width:650px){#survey nav{padding-left:6px;font-size:11px;gap:4px}#survey nav button{padding:7px}
-    #survey nav strong{font-size:11px}#survey nav span{min-width:0;max-width:26vw;overflow:hidden;text-overflow:ellipsis}}
+    #survey nav strong{font-size:11px}#survey nav span{min-width:0;max-width:26vw;overflow:hidden;text-overflow:ellipsis}
+    #survey.small #chart button.here[data-caption]::after{font-size:10px;line-height:13px;top:-11px;left:-6px;padding:1px 3px}
+    #survey.small #chart [data-shore]:is(.move,.swap)::after{font-size:9.5px;padding:1px 3px;left:1px;top:1px}}
   @media(max-width:460px){#survey nav span{display:none}}
 `;
 function createIslandOverview(scene, root, chart, inspect, townName) {
@@ -176385,12 +176392,29 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   const tip = survey.querySelector(".tip"), zoomButton = get("scopeZoom");
   const edges = Object.values(CARDINAL_DIRS);
   const uiState = /* @__PURE__ */ new Map();
-  let surface, geometry, current, groundKey, gridKey2, screenKey, foot, animation, drag;
+  let surface, geometry, current, groundKey, gridKey2, screenKey, foot, animation, drag, pinch;
+  const activePointers = /* @__PURE__ */ new Map();
   let nearLive = false, nextRoofCheck = 0, nextTideCheck = 0;
   let level = "town", transition2 = 0, hover = null, suppressClick = false, roundPixels;
   const active = () => level !== "town";
   const measure = () => islandGeometry(scene.overworldBoard, scene.parcelManager.mainIslandOrigin, scene.overworldParcels.squareSize);
-  const getTop = () => voyage && window.innerWidth <= 760 ? 94 : voyage ? 70 : 46;
+  const getTop = () => {
+    if (!voyage) return 46;
+    const header = document.querySelector("harbour-hud")?.shadowRoot?.querySelector("header");
+    const bottom = header?.getBoundingClientRect?.().bottom;
+    if (Number.isFinite(bottom) && bottom > 24) return Math.ceil(bottom) + 4;
+    return window.innerWidth <= 760 ? 110 : 70;
+  };
+  const canvasMetrics = () => {
+    const rect = scene.game?.canvas?.getBoundingClientRect?.();
+    const cw = Math.max(1, cam.width || 1), ch = Math.max(1, cam.height || 1);
+    return {
+      ox: rect ? rect.left : 0,
+      oy: rect ? rect.top : 0,
+      sx: rect && rect.width > 0 ? rect.width / cw : 1,
+      sy: rect && rect.height > 0 ? rect.height / ch : 1
+    };
+  };
   let top = getTop();
   survey.style.top = top + "px";
   const bounds = () => ({ width: cam.width, height: cam.height, header: top, footer: foot + 62 });
@@ -176508,14 +176532,21 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   }
   function project(dx = 0, dy = 0) {
     scene.harbourFX?.project(dx, dy);
-    const pitch = geometry.pitch * cam.zoom;
-    if (pitch > 148) nearLive = true;
-    else if (pitch < 126) nearLive = false;
-    surface.place(current, geometry, nearLive && !dx && !dy, dx, dy);
-    const pos = projectBoard(geometry, cam);
-    pos.left += dx * cam.zoom;
-    pos.top += dy * cam.zoom;
-    const next = [pos.left, pos.top, pos.width, foot, dx, dy].join("/");
+    const m = canvasMetrics();
+    const pitch = geometry.pitch * cam.zoom * m.sx;
+    if (level === "full") nearLive = false;
+    else if (pitch > 92) nearLive = true;
+    else if (pitch < 78) nearLive = false;
+    surface.place(current, geometry, nearLive && !dx && !dy, dx, dy, nearLive);
+    const raw = projectBoard(geometry, cam);
+    const pos = {
+      left: m.ox + (raw.left + dx * cam.zoom) * m.sx,
+      top: m.oy + (raw.top + dy * cam.zoom) * m.sy,
+      width: raw.width * m.sx,
+      height: raw.height * m.sy,
+      pitch: raw.pitch * m.sx
+    };
+    const next = [pos.left, pos.top, pos.width, pos.height, top, foot, dx, dy, level].join("/");
     if (next === screenKey) return;
     screenKey = next;
     chart.style.top = -top + "px";
@@ -176523,11 +176554,11 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     chart.style.width = pos.width + "px";
     chart.style.height = pos.height + "px";
     guide.project();
-    chart.style.setProperty("--slide-x", -dx * cam.zoom + "px");
-    chart.style.setProperty("--slide-y", -dy * cam.zoom + "px");
+    chart.style.setProperty("--slide-x", -dx * cam.zoom * m.sx + "px");
+    chart.style.setProperty("--slide-y", -dy * cam.zoom * m.sy + "px");
     survey.style.setProperty("--pitch", pos.pitch + "px");
     survey.style.setProperty("--foot", foot + "px");
-    survey.classList.toggle("small", pos.pitch < 115);
+    survey.classList.toggle("small", level === "full" || pos.pitch < 72);
   }
   function detach() {
     scene.harbourFX?.project(null);
@@ -176622,8 +176653,13 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   function show(name2, focus = null, ms = 460) {
     if (!scene.overworldBoard || !scene.zoomMixer || scene.stageCompleteLock) return false;
     if (name2 === "town" && !active()) return false;
+    scene.tweens?.killTweensOf?.(cam);
+    scene.zoomMixer?._killManagedTweensOf?.(cam);
+    scene._resetMobileTouch?.();
     const entering = !active();
     level = name2;
+    top = getTop();
+    survey.style.top = top + "px";
     if (entering) {
       foot = footerSize();
       scene.zoomMixer.mode = "island";
@@ -176641,8 +176677,6 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       project();
     }
     setText(zoomButton, name2 === "full" ? "Around town" : "World map");
-    top = getTop();
-    survey.style.top = top + "px";
     const savedTown = !active() && !focus ? scene._savedTownCam : null;
     if (!active()) scene._savedTownCam = null;
     const idealZoom = scene.getIdealTownZoom?.() ?? scene.zoomMixer.detailedZoom;
@@ -176657,9 +176691,11 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   }
   function pan(dx, dy) {
     if (!active() || animation) return;
+    const m = canvasMetrics();
+    const scaleX = cam.zoom * m.sx, scaleY = cam.zoom * m.sy;
     setView(pose(level, {
-      x: centre().x - dx / cam.zoom,
-      y: centre().y - (dy + (bounds().footer - top) / 2) / cam.zoom
+      x: centre().x - dx / scaleX,
+      y: centre().y - (dy / m.sy + (bounds().footer - top) / 2) / cam.zoom
     }));
     project();
   }
@@ -176675,11 +176711,16 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     if (survey.hidden || animation) return;
     const old = geometry;
     refresh();
+    const nextTop = getTop();
     const bottom = footerSize();
-    if (bottom !== foot && old.left === geometry.left && old.top === geometry.top) {
+    if ((bottom !== foot || Math.abs(nextTop - top) > 1) && old.left === geometry.left && old.top === geometry.top) {
+      top = nextTop;
+      survey.style.top = top + "px";
       foot = bottom;
       setView(pose(level));
     } else if (old.left !== geometry.left || old.top !== geometry.top) {
+      top = nextTop;
+      survey.style.top = top + "px";
       foot = bottom;
       const ms = scene.harbourBridge?.crossingRemainingMs || 690;
       fly(pose(level), ms / Math.max(1, scene.getSimulationSpeed?.() || 1), old.left - geometry.left, old.top - geometry.top);
@@ -176688,10 +176729,22 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     project();
   }
   function resize() {
-    if (!active()) return;
+    if (!active()) {
+      if (animation && geometry) {
+        ++transition2;
+        animation.stop();
+        const idealZoom = scene.getIdealTownZoom?.() ?? scene.zoomMixer?.detailedZoom ?? 1;
+        if (scene.zoomMixer) scene.zoomMixer.detailedZoom = idealZoom;
+        setView({ x: geometry.townX, y: geometry.townY, zoom: idealZoom });
+        finish2();
+      }
+      return;
+    }
+    if (survey.classList.contains("sailing")) scene.harbourFX?.skipCrossing?.();
     top = getTop();
     survey.style.top = top + "px";
     foot = footerSize();
+    screenKey = null;
     fly(pose(level), 0);
   }
   function select(coord) {
@@ -176722,10 +176775,33 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     const raid = night ? " \xB7 " + (night.totalEnemies ? night.totalEnemies + " tonight" + (night.pursuingEnemies ? " (" + night.pursuingEnemies + " pursuing from " + night.pursuingFromSides.join("/") + ")" : "") : "Quiet tonight") : "";
     setText(tip, home ? "Enter town" : (mark ? mark.label + " \xB7 " : "") + (fortName(cell.fort) || labels[cell.terrain]) + amount + (findName(cell.find) ? " \xB7 " + findName(cell.find) : "") + action + raid);
   }
+  function pinchDistance() {
+    if (activePointers.size < 2) return 0;
+    const pts = [...activePointers.values()];
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
   function move(event) {
-    if (drag) {
+    if (activePointers.has(event.pointerId)) {
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    }
+    if (pinch && activePointers.size >= 2) {
+      const dist = pinchDistance();
+      if (!pinch.triggered && pinch.startDist > 20 && dist > 10 && !animation) {
+        const ratio = dist / pinch.startDist;
+        if (ratio < 0.72 && level !== "full") {
+          pinch.triggered = true;
+          show("full");
+        } else if (ratio > 1.38 && active()) {
+          pinch.triggered = true;
+          show(level === "full" ? "near" : "town");
+        }
+      }
+      return;
+    }
+    if (drag && drag.pointerId === event.pointerId) {
       const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-      if (!suppressClick && Math.hypot(dx, dy) < 6) return;
+      const slop = event.pointerType === "touch" ? 12 : 6;
+      if (!suppressClick && Math.hypot(dx, dy) < slop) return;
       if (!suppressClick && drag.pointerId != null) {
         try {
           survey.setPointerCapture?.(drag.pointerId);
@@ -176755,20 +176831,41 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     tip.style.top = Math.max(4, event.clientY - top - 42) + "px";
   }
   survey.addEventListener("pointerdown", (event) => {
-    suppressClick = false;
     if (!active() || event.target.closest("nav") || animation) return;
+    activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (activePointers.size >= 2) {
+      drag = null;
+      suppressClick = true;
+      survey.classList.remove("dragging");
+      tip.hidden = true;
+      pinch = { startDist: pinchDistance(), triggered: false };
+      return;
+    }
+    suppressClick = false;
+    pinch = null;
     drag = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
   });
   const resetTouches = () => {
+    activePointers.clear();
     drag = null;
+    pinch = null;
     survey.classList.remove("dragging");
   };
-  const stop = () => {
-    drag = null;
-    survey.classList.remove("dragging");
+  const stop = (event) => {
+    if (event?.pointerId != null) activePointers.delete(event.pointerId);
+    if (activePointers.size < 2) pinch = null;
+    if (!event || !drag || drag.pointerId === event.pointerId) {
+      drag = null;
+      survey.classList.remove("dragging");
+    }
   };
   const onSurveyVis = () => {
     if (document.hidden) resetTouches();
+  };
+  const onVisualResize = () => {
+    const w = Math.max(1, Math.round(window.innerWidth || 0)), h = Math.max(1, Math.round(window.innerHeight || 0));
+    if (scene.scale && (scene.scale.width !== w || scene.scale.height !== h)) scene.scale.resize(w, h);
+    else if (active() || animation) resize();
   };
   survey.addEventListener("pointermove", move);
   survey.addEventListener("pointercancel", stop);
@@ -176780,6 +176877,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   });
   window.addEventListener("blur", resetTouches);
   document.addEventListener("visibilitychange", onSurveyVis);
+  window.visualViewport?.addEventListener?.("resize", onVisualResize);
   zoomButton.onclick = () => {
     if (!animation) show(level === "full" ? "near" : "full");
   };
@@ -176813,6 +176911,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     surface?.destroy();
     window.removeEventListener("blur", resetTouches);
     document.removeEventListener("visibilitychange", onSurveyVis);
+    window.visualViewport?.removeEventListener?.("resize", onVisualResize);
     scene.islandView = null;
   }
   return {
@@ -177985,7 +178084,7 @@ function createTideFX(scene) {
   const danger = scene.add.graphics().setDepth(9.74);
   let warningKey = "";
   function markLane(w, o, t, now) {
-    danger.setVisible(!!w && (!view || cam.zoom > 0.15));
+    danger.setVisible(!!w && (!view || cam.zoom > 0.11));
     if (!w) {
       warningKey = "";
       return;
@@ -178022,7 +178121,7 @@ function createTideFX(scene) {
     const visible = !view && cam.zoom > 0.44;
     gauge.setVisible(visible);
     const tap = scene.harbourHUD?.well;
-    well.setVisible(!!tap && (!view || cam.zoom > 0.155));
+    well.setVisible(!!tap && (!view || cam.zoom > 0.11));
     if (tap) well.setPosition((o.x + tap.localX + (tap.width || 1) / 2) * t, (o.y + tap.localY + (tap.height || 1) / 2 - 0.12) * t).setDisplaySize(t * Math.max(1.34, tap.width || 1), t * Math.max(1.34, tap.height || 1));
     if (!visible || now < nextGauge) return;
     nextGauge = now + 90;
@@ -178422,6 +178521,8 @@ dialog p:empty{display:none}dialog p{margin:.3em 0}dialog .split{display:flex;ga
   #unit{max-width:calc(100vw - 12px)}
 }
 #mobileCam{display:none;position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(var(--nav) + 12px);flex-direction:column;gap:6px;z-index:2;pointer-events:auto}
+#mobileCam.above-cue{bottom:calc(var(--nav) + 74px)}
+@media(max-width:760px){#mobileCam.above-cue{bottom:calc(var(--nav) + max(72px,calc(env(safe-area-inset-bottom) + 66px)))}}
 #mobileCam button{min-height:40px;padding:6px 12px;border-radius:18px;background:#14475aeb;color:var(--paper);border:2px solid #ebc786;box-shadow:0 3px #0a283580;font:780 13px/1 "Source Sans 3",sans-serif;white-space:nowrap}
 #mobileCam button:active{transform:scale(.95)}
 #miniWrap{display:none;position:absolute;top:calc(var(--bar) + 14px);right:max(8px,env(safe-area-inset-right));width:112px;height:112px;border-radius:12px;border:2px solid #ebc786;outline:2px solid #103b49;box-shadow:0 4px 10px #08233088;background:#145f73;overflow:hidden;z-index:2;pointer-events:auto;touch-action:none}
@@ -179440,7 +179541,7 @@ function createHarbourHUD(s, saves, open, overview) {
     const passage = q("#passage");
     passage.hidden = !underway || board;
     if (!passage.hidden) text("#passage", "Under way \xB7 " + Math.ceil(s.harbourBridge.crossingRemainingMs / 1e3) + "s");
-    pickup.hidden = !!page || !!layoutMode || !!ui.buildTab?.pendingDef || underway || !find || find.claimed || find.kind === "patrol";
+    pickup.hidden = board || !!page || !!layoutMode || !!ui.buildTab?.pendingDef || underway || !find || find.claimed || find.kind === "patrol";
     if (!pickup.hidden) {
       pickup.disabled = !!find.inProgress;
       pickup.classList.toggle("below", !!warning);
@@ -179449,7 +179550,7 @@ function createHarbourHUD(s, saves, open, overview) {
       setHTML(pickup, `${tally(sym)}<span>${esc(findName(find))}<b>${esc(job)}</b></span>`);
     }
     const quiet = d.quietNight;
-    night.hidden = !quiet?.eligible || quiet.optedOut;
+    night.hidden = board || !quiet?.eligible || quiet.optedOut;
     if (!night.hidden) setHTML(night, (quiet.active ? "<b>Sailing to dawn\u2026</b>" : button("skipnight", "Sail to dawn \xB7 " + Math.ceil(quiet.countdownSec) + "s", "dawn", "go")) + button("stay", "Keep working"));
     instruction.hidden = !layoutMode || !night.hidden;
     if (!instruction.hidden) text("#instruction", layoutMode.problem || (layoutMode.item ? "Place " + layoutMode.item.label + " \xB7 Esc to cancel" : d.seeds ? "Drag to plant \xB7 " + d.seeds + " seeds \xB7 free well water" : "No seeds \xB7 gather at a forest or buy at a market"));
@@ -179542,6 +179643,7 @@ function createHarbourHUD(s, saves, open, overview) {
     if (!go || cue._tag !== dismissed) dismissed = "";
     cue.hidden = board || !night.hidden || !!page || !!layoutMode || !!placing || !go || !!u || !!d.activeFortWarning || !!dismissed;
     cue.classList.toggle("danger", threat);
+    q("#mobileCam").classList.toggle("above-cue", !cue.hidden && !threat);
     if (!cue.hidden) setHTML(cue, `<button data-do="${go}">${icon(symbol)}<div><b>${esc(cueText)}</b><span>${esc(detail2)}</span></div></button><button data-do="dismiss" aria-label="Dismiss">${icon("close")}</button>`);
     const side = raid?.baseline?.totalEnemies ? raid.baseline.side : raid?.fortReinforcements?.[0]?.side;
     edge3.hidden = board || !!page || !!layoutMode || !side || !raid.totalEnemies;
@@ -179551,7 +179653,7 @@ function createHarbourHUD(s, saves, open, overview) {
       edge3.className = side;
       setHTML(edge3, icon("shield") + Object.entries(from).map(([k, v]) => sides[k] + " " + v).join(" \xB7 "));
     }
-    if (warning && !underway) {
+    if (warning && !underway && !board) {
       edge3.dataset.do = "shore:" + warning.side;
       edge3.className = "day-threat";
       edge3.hidden = false;
@@ -287848,6 +287950,21 @@ ${String(info.statusText || "").toUpperCase()}`);
       }
       this.zoomMixer?.handleResize?.();
     });
+    const syncViewportScale = () => {
+      const w = Math.max(1, Math.round(window.innerWidth || 0));
+      const h = Math.max(1, Math.round(window.innerHeight || 0));
+      if (this.scale && (this.scale.width !== w || this.scale.height !== h)) {
+        this.scale.resize(w, h);
+      }
+    };
+    window.addEventListener("resize", syncViewportScale);
+    window.addEventListener("orientationchange", syncViewportScale);
+    window.visualViewport?.addEventListener?.("resize", syncViewportScale);
+    this.events.once("shutdown", () => {
+      window.removeEventListener("resize", syncViewportScale);
+      window.removeEventListener("orientationchange", syncViewportScale);
+      window.visualViewport?.removeEventListener?.("resize", syncViewportScale);
+    });
     if (this.uiScene?.sys?.isActive?.() && !this.menu?.active) {
       MainMenu.startMenuPhase();
     }
@@ -288249,7 +288366,7 @@ ${String(info.statusText || "").toUpperCase()}`);
   }
   toggleTownZoomMode() {
     const cam = this.cameras?.main;
-    if (!cam || this.islandView?.active) return null;
+    if (!cam || this.islandView?.active || this.islandView?.moving) return null;
     const wideZoom = Math.min(0.82, this.getIdealTownZoom?.() ?? 0.72);
     const nextMode = this.getTownZoomMode() === "close" ? "wide" : "close";
     const targetZoom = nextMode === "close" ? 1.05 : wideZoom;
@@ -288307,6 +288424,7 @@ ${String(info.statusText || "").toUpperCase()}`);
       st.velX = 0;
       st.velY = 0;
     };
+    this._resetMobileTouch = resetAll;
     const onDown = (e) => {
       if (e.pointerType !== "touch") return;
       if (this.islandView?.active || this.isSimulationPaused() || this._menuModeActive || this.isMainMenuPreview) return;
@@ -288395,6 +288513,7 @@ ${String(info.statusText || "").toUpperCase()}`);
       canvas.removeEventListener("lostpointercapture", onEnd);
       window.removeEventListener("blur", resetAll);
       document.removeEventListener("visibilitychange", onVis);
+      if (this._resetMobileTouch === resetAll) this._resetMobileTouch = null;
       this._mobileTouchCleanup = null;
     };
     this.events.once("shutdown", () => this._mobileTouchCleanup?.());

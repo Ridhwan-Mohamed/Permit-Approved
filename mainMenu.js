@@ -151081,6 +151081,7 @@ var _ZoomMixer = class _ZoomMixer {
   swapMode(mode, duration = 350) {
     if (this.mode === mode) return;
     const scene = _ZoomMixer.scene;
+    if (mode === "overview" && scene?.overworldBoard) return;
     if (mode === "overview") {
       this.mode = "overview";
       scene.events?.emit?.("zoom:mode-changed", "overview", duration);
@@ -151388,6 +151389,7 @@ var _ZoomMixer = class _ZoomMixer {
       dt,
       5e3
     );
+    if (scene?.overworldBoard) return;
     if (cam.zoom <= this.OUT_THRESHOLD && this.mode !== "overview") {
       this.swapMode("overview");
     } else if (cam.zoom >= this.IN_THRESHOLD && this.mode !== "detailed") {
@@ -152737,7 +152739,8 @@ function playDirectionalWalk(troop, dirKey) {
   troop.setFlipX(false);
   const currentAnimKey = troop.anims?.currentAnim?.key;
   if (currentAnimKey !== entry.animKey || !troop.anims?.isPlaying) {
-    troop.play(entry.animKey, true);
+    if (typeof troop._originalPlay === "function") troop._originalPlay(entry.animKey, true);
+    else troop.play(entry.animKey, true);
   }
   return true;
 }
@@ -152750,7 +152753,7 @@ function showDirectionalSwimIdle(troop, dirKey) {
   troop.rotation = 0;
   troop.setFlipX(dirKey === "side" && profile.lastSwimFlipX === true);
   troop.anims.stop();
-  troop.setTexture(entry.textureKey, profile.swimIdleFrame);
+  troop.setTexture(entry.textureKey, entry.idle ?? profile.swimIdleFrame);
   return true;
 }
 function playDirectionalSwim(troop, dirKey) {
@@ -152763,7 +152766,8 @@ function playDirectionalSwim(troop, dirKey) {
   troop.setFlipX(dirKey === "side" && profile.lastSwimFlipX === true);
   const currentAnimKey = troop.anims?.currentAnim?.key;
   if (currentAnimKey !== entry.animKey || !troop.anims?.isPlaying) {
-    troop.play(entry.animKey, true);
+    if (typeof troop._originalPlay === "function") troop._originalPlay(entry.animKey, true);
+    else troop.play(entry.animKey, true);
   }
   return true;
 }
@@ -152817,12 +152821,18 @@ function attachDirectionalSix(troop, config2) {
     lastDirection: config2.defaultDirection || "down",
     lastSwimDirection: "down",
     lastSwimFlipX: false,
+    dressed: false,
+    harbourSheet: null,
     directions: {},
     swimDirections: {}
   };
+  const sheet = "harbour_" + (config2.animPrefix === "fortgrunt" ? "raider" : config2.animPrefix);
+  const dressed = troop.scene.textures.exists(sheet);
+  if (dressed) {
+    profile.dressed = true;
+    profile.harbourSheet = sheet;
+  }
   SIX_DIRECTION_KEYS.forEach((dirKey) => {
-    const sheet = "harbour_" + (config2.animPrefix === "fortgrunt" ? "raider" : config2.animPrefix);
-    const dressed = troop.scene.textures.exists(sheet);
     const start = dressed ? ["down", "down_right", "up_right", "up", "up_left", "down_left"].indexOf(dirKey) * 8 : 0;
     const textureKey = dressed ? sheet : config2.directions?.[dirKey];
     if (!textureKey) return;
@@ -152835,11 +152845,13 @@ function attachDirectionalSix(troop, config2) {
     };
   });
   SWIM_DIRECTION_KEYS.forEach((dirKey) => {
-    const textureKey = config2.swimDirections?.[dirKey];
+    const swimStart = dressed ? { down: 0, side: 8, up: 24 }[dirKey] ?? 0 : 0;
+    const textureKey = dressed ? sheet : config2.swimDirections?.[dirKey];
     if (!textureKey) return;
     const animKey = `${config2.animPrefix || "unit"}_${dirKey}_swim`;
-    if (!createDirectionalAnim(troop.scene, animKey, textureKey, profile.swimFrameRate, profile.swimFrameEnd)) return;
+    if (!createDirectionalAnim(troop.scene, animKey, textureKey, dressed ? 9 : profile.swimFrameRate, dressed ? 7 : profile.swimFrameEnd, swimStart)) return;
     profile.swimDirections[dirKey] = {
+      idle: dressed ? swimStart : profile.swimIdleFrame,
       textureKey,
       animKey
     };
@@ -152853,6 +152865,11 @@ function attachDirectionalSix(troop, config2) {
       if (moveProfile && (key4 === moveProfile.walkStateKey || key4 === moveProfile.idleStateKey || key4 === moveProfile.swimStateKey)) {
         this.animState = key4;
         syncDirectionalAnimationState(this, key4);
+        return this;
+      }
+      if (moveProfile?.dressed) {
+        this.animState = key4;
+        playDirectionalWalk(this, moveProfile.lastDirection);
         return this;
       }
       return originalPlay(key4, ignoreIfPlaying);
@@ -170059,6 +170076,21 @@ var _Player = class _Player {
   static _playDeathAnimation(player) {
     const scene = player?.scene || this.scene;
     if (!scene || player?._deathAnimationPlayed) return;
+    if (IS_OVERWORLD && player?.directionalMove?.dressed) {
+      player._deathAnimationPlayed = true;
+      const tint2 = player?.isShocker ? 11898111 : player?.body?.team === 1 ? 5759881 : 16739179;
+      const depth = Math.max(BLOCKDEPTH + 3, (player.depth ?? BLOCKDEPTH) + 2);
+      const ring = scene.add.circle(Number(player.x) || 0, Number(player.y) || 0, 8, tint2, 0.45).setStrokeStyle(3, 1063753, 0.9).setDepth(depth);
+      scene.tweens?.add?.({
+        targets: ring,
+        scale: 2.3,
+        alpha: 0,
+        duration: 420,
+        ease: "Cubic.Out",
+        onComplete: () => ring.destroy()
+      });
+      return;
+    }
     if (!scene.textures?.exists?.("player_death")) return;
     player._deathAnimationPlayed = true;
     if (!scene.anims?.exists?.("player_death_anim")) {
@@ -171074,6 +171106,16 @@ var _Player = class _Player {
   }
   static setPoseLock(troop, textureKey, frame = null) {
     if (!troop || !textureKey) return;
+    const moveProfile = troop.directionalMove;
+    if (moveProfile?.dressed && textureKey !== moveProfile.harbourSheet) {
+      const entry = moveProfile.directions?.[moveProfile.lastDirection] || moveProfile.directions?.down;
+      const workFrame = (entry?.idle ?? 0) + 2;
+      troop.poseLock = { textureKey: moveProfile.harbourSheet, frame: workFrame };
+      troop.rotation = 0;
+      troop.anims?.stop?.();
+      troop.setTexture(moveProfile.harbourSheet, workFrame);
+      return;
+    }
     troop.poseLock = { textureKey, frame };
     troop.rotation = 0;
     troop.anims?.stop?.();
@@ -175469,7 +175511,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   let level = "town", transition2 = 0, hover = null, suppressClick = false, roundPixels;
   const active = () => level !== "town";
   const measure = () => islandGeometry(scene.overworldBoard, scene.parcelManager.mainIslandOrigin, scene.overworldParcels.squareSize);
-  const top = voyage ? 70 : 46;
+  const getTop = () => voyage && window.innerWidth <= 760 ? 94 : voyage ? 70 : 46;
+  let top = getTop();
   survey.style.top = top + "px";
   const bounds = () => ({ width: cam.width, height: cam.height, header: top, footer: foot + 62 });
   const pose = (name2, focus) => islandPose(geometry, bounds(), name2, focus);
@@ -175719,16 +175762,22 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       project();
     }
     setText(zoomButton, name2 === "full" ? "Around town" : "World map");
-    const target = active() ? pose(name2) : {
+    top = getTop();
+    survey.style.top = top + "px";
+    const savedTown = !active() && !focus ? scene._savedTownCam : null;
+    if (!active()) scene._savedTownCam = null;
+    const idealZoom = scene.getIdealTownZoom?.() ?? scene.zoomMixer.detailedZoom;
+    if (scene.zoomMixer) scene.zoomMixer.detailedZoom = idealZoom;
+    const target = active() ? pose(name2) : savedTown || {
       x: focus?.x ?? geometry.townX,
       y: focus?.y ?? geometry.townY,
-      zoom: scene.zoomMixer.detailedZoom
+      zoom: idealZoom
     };
     fly(target, ms);
     return true;
   }
   function pan(dx, dy) {
-    if (level !== "near" || animation) return;
+    if (!active() || animation) return;
     setView(pose(level, {
       x: centre().x - dx / cam.zoom,
       y: centre().y - (dy + (bounds().footer - top) / 2) / cam.zoom
@@ -175761,6 +175810,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   }
   function resize() {
     if (!active()) return;
+    top = getTop();
+    survey.style.top = top + "px";
     foot = footerSize();
     fly(pose(level), 0);
   }
@@ -175846,6 +175897,10 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   survey.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "touch") {
       activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      try {
+        survey.setPointerCapture?.(event.pointerId);
+      } catch {
+      }
       if (activeTouches.size >= 2) {
         drag = null;
         pinchHandled = false;
@@ -175856,10 +175911,17 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       }
     }
     suppressClick = false;
-    if (level !== "near" || event.target.closest("nav") || animation) return;
+    if (!active() || event.target.closest("nav") || animation) return;
     drag = { x: event.clientX, y: event.clientY };
-    event.target.setPointerCapture?.(event.pointerId);
+    if (event.pointerType !== "touch") event.target.setPointerCapture?.(event.pointerId);
   });
+  const resetTouches = () => {
+    activeTouches.clear();
+    pinchStartDist = 0;
+    pinchHandled = false;
+    drag = null;
+    survey.classList.remove("dragging");
+  };
   const stop = (event) => {
     if (event?.pointerType === "touch") {
       activeTouches.delete(event.pointerId);
@@ -175871,13 +175933,19 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     drag = null;
     survey.classList.remove("dragging");
   };
+  const onSurveyVis = () => {
+    if (document.hidden) resetTouches();
+  };
   survey.addEventListener("pointermove", move);
   survey.addEventListener("pointercancel", stop);
+  survey.addEventListener("lostpointercapture", stop);
   survey.addEventListener("pointerup", stop);
   survey.addEventListener("pointerleave", () => {
     hover = null;
     tip.hidden = true;
   });
+  window.addEventListener("blur", resetTouches);
+  document.addEventListener("visibilitychange", onSurveyVis);
   zoomButton.onclick = () => {
     if (!animation) show(level === "full" ? "near" : "full");
   };
@@ -175909,6 +175977,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     ++transition2;
     animation?.stop();
     surface?.destroy();
+    window.removeEventListener("blur", resetTouches);
+    document.removeEventListener("visibilitychange", onSurveyVis);
     scene.islandView = null;
   }
   return {
@@ -177352,10 +177422,10 @@ dialog p:empty{display:none}dialog p{margin:.3em 0}dialog .split{display:flex;ga
   #edge.day-threat{top:calc(var(--bar) + 10px)}
   #unit{max-width:calc(100vw - 12px)}
 }
-#touchCam{display:none;position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(var(--nav) + 14px);flex-direction:column;gap:6px;z-index:2;pointer-events:auto}
-#touchCam button{width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;background:#14475ae6;color:var(--paper);border:2px solid #ebc786;box-shadow:0 3px #0a283580;font:800 20px/1 "Source Sans 3",sans-serif}
-#touchCam button:active{transform:scale(.94)}
-@media(pointer:coarse){#touchCam:not([hidden]){display:flex}}
+#recenterBtn{display:none;position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(var(--nav) + 12px);min-height:42px;padding:6px 12px;border-radius:20px;background:#14475aeb;color:var(--paper);border:2px solid #ebc786;box-shadow:0 3px #0a283580;font:780 14px/1 "Source Sans 3",sans-serif;z-index:2;pointer-events:auto}
+#recenterBtn:active{transform:scale(.95)}
+@media(pointer:coarse){#recenterBtn:not([hidden]){display:inline-flex}}
+#pinchCue{position:absolute;left:50%;bottom:calc(var(--nav) + 18px);transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#123d4bf5;color:#ffe69e;border:2px solid #ebc786;box-shadow:0 4px #08233099;font:800 15px/1.1 "Source Sans 3",sans-serif;z-index:4;pointer-events:none;white-space:nowrap}
 .promises{display:flex;gap:6px;align-items:center;margin:.55em 0 .2em;padding-top:.5em;border-top:1px dashed #b18d56}
 .promises small{color:#5e4928;margin-right:auto}
 .promises button{min-height:36px;padding:4px 10px;border-radius:8px;border:1.5px solid #9c7946;font-size:.88em}
@@ -177389,7 +177459,8 @@ function createHarbourHUD(s, saves, open, overview) {
  <button id="wellTap" aria-label="Well" data-do="water" hidden><span role="tooltip"></span></button>
  <div id="tray"><div id="notice" role="status" hidden></div><div class="paper flex" id="unit" hidden></div><nav aria-label="Town orders"></nav></div>
  <div id="instruction" class="paper" hidden></div><div id="sail-night" class="paper" hidden></div>
- <div id="touchCam" aria-label="Camera controls" hidden><button data-do="zoom:in" aria-label="Zoom in">+</button><button data-do="zoom:out" aria-label="Zoom out">\u2212</button><button data-do="zoom:home" aria-label="Center town">\u2316</button></div>
+ <button id="recenterBtn" data-do="zoom:home" aria-label="Center on town" hidden>\u2316 Center</button>
+ <div id="pinchCue" role="status" hidden>Release for Island Map</div>
  <div id="cue" class="flex paper" hidden></div><button data-do="defend" id="edge" hidden></button><aside class="paper" hidden></aside>`;
   const q = (sel) => root.querySelector(sel), tray = q("nav"), panel = q("aside"), cue = q("#cue"), edge3 = q("#edge"), unit = q("#unit");
   const updateStock = watchStock(root), night = q("#sail-night"), instruction = q("#instruction");
@@ -177703,6 +177774,10 @@ function createHarbourHUD(s, saves, open, overview) {
     }
     if (a === "close") {
       change();
+      return;
+    }
+    if (a === "confirmPlace") {
+      if (ui.buildTab?.confirmTouchPlacement?.()) next = 0;
       return;
     }
     if (a === "cancel") {
@@ -178070,12 +178145,16 @@ function createHarbourHUD(s, saves, open, overview) {
     }
     const placing = ui.buildTab?.pendingDef;
     tray.parentNode.hidden = board;
-    q("#touchCam").hidden = board || !!page || !!layoutMode || !!placing;
+    const displaced = (s.getTownDisplacementPx?.() || 0) > 140 || Math.abs((s.cameras?.main?.zoom || 1) - (s.getIdealTownZoom?.() || 1)) > 0.26;
+    q("#recenterBtn").hidden = board || !!page || !!layoutMode || !!placing || !displaced;
+    q("#pinchCue").hidden = board || !s._pinchChartReady;
     let nav = "";
     unit.hidden = board || !!page || !u || !!placing || !!layoutMode;
     if (layoutMode) nav = layoutMode.item ? button("cancel", "Cancel move", "close") : button("crew", "Farmers \xB7 " + (d.crewAssignment?.buckets.farm || 0), "crew") + button("cancel", "Done", "seed");
-    else if (placing) nav = button("cancel", "Cancel " + placing.name, "close");
-    else if (!page && u) {
+    else if (placing) {
+      const touchReady = ui.buildTab?.hasTouchPreview?.();
+      nav = (touchReady ? button("confirmPlace", "Place " + placing.name, "build", "go") : "") + button("cancel", "Cancel " + placing.name, "close");
+    } else if (!page && u) {
       const m = s.getUnitIntent(u), urgent = m.blocker ? [m.blocker, m.remedy] : [m.intent, m.destination];
       setHTML(unit, `<img alt="" src="${portrait(u)}"><span><b>${esc(u.name)} \xB7 ${Math.ceil(u.health)} HP</b>${esc(urgent.filter(Boolean).join(" \u2192 "))}</span>` + button("unit", "Details"));
       nav = (u.isBrawler || u.isGunslinger || u.isBlademaster ? button("defend", "Rally", "shield") : button("crew", "Crew", "crew")) + button("trip", "Map", "chart") + button("cancel", "Back", "close");
@@ -181157,9 +181236,17 @@ var LiveParcels = class {
       scene.islandView.show("town", { x: cx * SQUARESIZE, y: cy * SQUARESIZE });
       return;
     }
+    const idealZoom = scene.getIdealTownZoom?.() ?? 1;
+    if (!side && scene.cameras?.main) {
+      scene.cameras.main.setZoom(idealZoom);
+      if (scene.zoomMixer) {
+        scene.zoomMixer.detailedZoom = idealZoom;
+        scene.zoomMixer.targetZoom = idealZoom;
+      }
+    }
     scene.cameras.main.centerOn(cx * SQUARESIZE, cy * SQUARESIZE);
     if (layout && scene.zoomMixer?.mode === "overview") {
-      scene.zoomMixer.requestCenterZoomTo(scene.zoomMixer.detailedZoom, 250);
+      scene.zoomMixer.requestCenterZoomTo(idealZoom, 250);
     }
   }
   restoreQueue(team3) {
@@ -265677,6 +265764,7 @@ var BuildTab = class {
     this.height = height;
     this.activeKey = null;
     this.pendingDef = null;
+    this._touchPreview = null;
     this._placeClickBound = false;
     this.mode = "buildings";
     this._quickSellState = null;
@@ -265739,10 +265827,15 @@ var BuildTab = class {
     if (this._placementInputScene?.input && this._onPlacePointerDown) {
       this._placementInputScene.input.off("pointerdown", this._onPlacePointerDown);
     }
+    if (this._placementInputScene?.input && this._onPlacePointerMove) {
+      this._placementInputScene.input.off("pointermove", this._onPlacePointerMove);
+    }
     if (this._placementInputScene?.input?.keyboard && this._onPlaceEsc) {
       this._placementInputScene.input.keyboard.off("keydown-ESC", this._onPlaceEsc);
     }
     this._onPlacePointerDown = null;
+    this._onPlacePointerMove = null;
+    this._touchPreview = null;
     this._onPlaceEsc = null;
     this._placementInputScene = null;
     this.view?.removeAll?.(true);
@@ -266556,6 +266649,7 @@ var BuildTab = class {
     this._closeQuickSell();
     this.activeKey = null;
     this.pendingDef = null;
+    this._touchPreview = null;
     this._cardRefs.forEach((ref) => {
       this._applyCardVisual(ref, false);
     });
@@ -266569,6 +266663,83 @@ var BuildTab = class {
       Map2.placingItem = null;
     }
     if (!silent) showAlert(this.scene, "Cancelled placement", "#ffaaaa");
+  }
+  hasTouchPreview() {
+    return !!this._touchPreview && !!this.pendingDef && !this.pendingDef.isWall;
+  }
+  confirmTouchPlacement() {
+    const preview = this._touchPreview;
+    if (!preview || !this.pendingDef || this.pendingDef.isWall) return false;
+    const { tile, gridX, gridY, specialPlacer } = preview;
+    const placementSprite = specialPlacer ? specialPlacer.placementState?.topSprite : Map2.placingItem;
+    Map2.checkBlockPosition(
+      gridX,
+      gridY,
+      tile.lenX,
+      tile.lenY,
+      placementSprite,
+      tile.block ? {
+        padding: 1,
+        protectFarmSpots: true,
+        paddingAllowWalls: true,
+        paddingProtectFarmSpots: false,
+        allowAutoClearSite: true,
+        placementType: tile
+      } : { placementType: tile }
+    );
+    if (placementSprite?.blocked) {
+      const message = Map2.getPlacementBlockMessage?.(placementSprite);
+      if (message) {
+        showAlert(this.scene, message, "#ff5555");
+        AudioManager.playError?.({ volume: 0.2 });
+      }
+      return false;
+    }
+    const costObj = getDefCost(this.pendingDef, this.scene);
+    const tutorial = this._getTutorialManager();
+    if (tutorial && !tutorial.canPerformAction?.("build.placed", {
+      key: this.pendingDef.key,
+      tileTypeName: this.pendingDef.tileTypeName
+    })) {
+      return false;
+    }
+    if (!hasResources(this.scene, costObj)) {
+      showAlert(this.scene, formatMissingCostMessage2(costObj), "#ff5555");
+      return false;
+    }
+    const isBlockBuild = !!tile.block || !!tile.stayBlocked || (tile.lenX ?? 1) > 1 || (tile.lenY ?? 1) > 1;
+    const placedDef = this.pendingDef;
+    spendResources(this.scene, costObj);
+    if (isBlockBuild) {
+      const queuedTask = buildingManager.queueBlockBuildTask({
+        type: tile,
+        x: gridX,
+        y: gridY,
+        teamNumber: 1,
+        duration: 100,
+        assigned: 0,
+        refundCost: { ...costObj },
+        prepaid: Object.keys(costObj).length > 0
+      }, 1);
+      if (!queuedTask) {
+        showAlert(this.scene, buildingManager.getLastBlockBuildQueueFailureMessage?.() || "Cannot build there", "#ff5555");
+        return false;
+      }
+      this._clearSelection(true);
+      showAlert(this.scene, "Construction started!", "#aaffaa");
+    } else {
+      Map2.placeItem(gridX * SQUARESIZE, gridY * SQUARESIZE, tile);
+      this._clearSelection(true);
+      showAlert(this.scene, "Built!", "#aaffaa");
+    }
+    tutorial?.notifyAction?.("build.placed", {
+      key: placedDef?.key,
+      tileTypeName: placedDef?.tileTypeName,
+      gridX,
+      gridY,
+      tile
+    });
+    return true;
   }
   _ensurePlacementHooks() {
     if (this._placeClickBound) return;
@@ -266589,6 +266760,7 @@ var BuildTab = class {
         if (!genericPlacementActive) return;
       }
       if (pointer.y > inputScene.scale.height - 180 && this.scene.uiBottomBar?.expanded) return;
+      const isTouch = Boolean(pointer?.wasTouch || pointer?.event?.pointerType === "touch");
       const lenX = tile.lenX, lenY = tile.lenY;
       let gridX;
       let gridY;
@@ -266606,6 +266778,9 @@ var BuildTab = class {
         gridY = Math.floor(y / SQUARESIZE) - Math.floor(lenY / 2);
       }
       const placementSprite = specialPlacer ? specialPlacer.placementState?.topSprite : Map2.placingItem;
+      if (placementSprite && !specialPlacer) {
+        placementSprite.setPosition((gridX + lenX * 0.5) * SQUARESIZE, (gridY + lenY * 0.5) * SQUARESIZE);
+      }
       Map2.checkBlockPosition(
         gridX,
         gridY,
@@ -266621,6 +266796,14 @@ var BuildTab = class {
           placementType: tile
         } : { placementType: tile }
       );
+      if (isTouch) {
+        this._touchPreview = { tile, gridX, gridY, specialPlacer, blocked: !!placementSprite?.blocked };
+        if (placementSprite?.blocked) {
+          const message = Map2.getPlacementBlockMessage?.(placementSprite);
+          if (message) showAlert(this.scene, message, "#ff5555");
+        }
+        return;
+      }
       if (placementSprite?.blocked) {
         const message = Map2.getPlacementBlockMessage?.(placementSprite);
         if (message) {
@@ -266684,6 +266867,42 @@ var BuildTab = class {
       });
     };
     inputScene.input.on("pointerdown", this._onPlacePointerDown);
+    this._onPlacePointerMove = (pointer) => {
+      if (!this.pendingDef || this.pendingDef.isWall || !pointer?.isDown) return;
+      if (!(pointer?.wasTouch || pointer?.event?.pointerType === "touch")) return;
+      if (inputScene._mobileTouch?.pointers?.size >= 2) return;
+      const tile = TILE_TYPES[this.pendingDef.tileTypeName];
+      if (!tile) return;
+      const specialPlacer = getSpecialBuildPlacer(tile);
+      const placementSprite = specialPlacer ? specialPlacer.placementState?.topSprite : Map2.placingItem;
+      if (!placementSprite) return;
+      const lenX = tile.lenX, lenY = tile.lenY;
+      let gridX, gridY;
+      if (specialPlacer) {
+        const placement = specialPlacer.resolvePlacement(pointer, tile);
+        if (!placement) return;
+        gridX = placement.gridX;
+        gridY = placement.gridY;
+      } else {
+        let x = Math.floor(pointer.worldX - pointer.worldX % SQUARESIZE);
+        let y = Math.floor(pointer.worldY - pointer.worldY % SQUARESIZE);
+        if (lenX % 2 !== 0) x += SQUARESIZE / 2;
+        if (lenY % 2 !== 0) y += SQUARESIZE / 2;
+        gridX = Math.floor(x / SQUARESIZE) - Math.floor(lenX / 2);
+        gridY = Math.floor(y / SQUARESIZE) - Math.floor(lenY / 2);
+        placementSprite.setPosition((gridX + lenX * 0.5) * SQUARESIZE, (gridY + lenY * 0.5) * SQUARESIZE);
+      }
+      Map2.checkBlockPosition(
+        gridX,
+        gridY,
+        lenX,
+        lenY,
+        placementSprite,
+        tile.block ? { padding: 1, protectFarmSpots: true, paddingAllowWalls: true, paddingProtectFarmSpots: false, allowAutoClearSite: true, placementType: tile } : { placementType: tile }
+      );
+      this._touchPreview = { tile, gridX, gridY, specialPlacer, blocked: !!placementSprite?.blocked };
+    };
+    inputScene.input.on("pointermove", this._onPlacePointerMove);
     this._onPlaceEsc = () => {
       if (!this.pendingDef) return;
       if (this.pendingDef.isWall && this.scene.wallPlacer?.active) return;
@@ -285519,57 +285738,9 @@ ${String(info.statusText || "").toUpperCase()}`);
     this.ensureFarmInstructionUI();
     this.wallPlacer = new WallPlacementController(this);
     this.input.addPointer(1);
-    this._touchState = { pointers: new globalThis.Map(), pan: null, pinchDist: 0, pinchZoom: 1, pinchTriggeredChart: false };
-    const isTouchPointer = (ptr) => Boolean(ptr?.wasTouch || ptr?.event?.pointerType === "touch");
-    this.input.on("pointerup", (pointer) => {
-      if (!this._touchState) return;
-      if (isTouchPointer(pointer)) {
-        this._touchState.pointers.delete(pointer.id);
-        if (this._touchState.pointers.size < 2) {
-          this._touchState.pinchDist = 0;
-          this._touchState.pinchTriggeredChart = false;
-        }
-        if (this._touchState.pan?.id === pointer.id) {
-          this._touchState.pan = null;
-        }
-      }
-    });
+    this._installMobileTouchController();
     this.input.on("pointermove", (pointer) => {
-      if (isTouchPointer(pointer) && this._touchState?.pointers?.has(pointer.id)) {
-        this._touchState.pointers.set(pointer.id, { x: pointer.x, y: pointer.y });
-        const cam = this.cameras?.main;
-        if (this._touchState.pointers.size >= 2 && cam && !this.islandView?.active) {
-          const pts = [...this._touchState.pointers.values()];
-          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-          if (!this._touchState.pinchDist) {
-            this._touchState.pinchDist = dist;
-            this._touchState.pinchZoom = cam.zoom;
-          } else if (this._touchState.pinchDist > 16) {
-            const nextZoom = import_phaser35.default.Math.Clamp(this._touchState.pinchZoom * (dist / this._touchState.pinchDist), 0.52, 1.65);
-            cam.setZoom(nextZoom);
-            if (this.zoomMixer) this.zoomMixer.targetZoom = nextZoom;
-            if (nextZoom <= 0.56 && !this._touchState.pinchTriggeredChart && this.islandView && !this.isSimulationPaused()) {
-              this._touchState.pinchTriggeredChart = true;
-              this.islandView.show("near");
-            }
-          }
-          this._touchState.pan = null;
-          return;
-        }
-        if (this._touchState.pan?.id === pointer.id && cam && !this.islandView?.active && !this.isSimulationPaused()) {
-          const dx = pointer.x - this._touchState.pan.lastX;
-          const dy = pointer.y - this._touchState.pan.lastY;
-          const total = Math.hypot(pointer.x - this._touchState.pan.startX, pointer.y - this._touchState.pan.startY);
-          if (this._touchState.pan.dragging || total > 10) {
-            this._touchState.pan.dragging = true;
-            cam.scrollX -= dx / Math.max(0.35, cam.zoom);
-            cam.scrollY -= dy / Math.max(0.35, cam.zoom);
-            this._touchState.pan.lastX = pointer.x;
-            this._touchState.pan.lastY = pointer.y;
-            return;
-          }
-        }
-      }
+      if (this._isMobileTouchGestureBlocking()) return;
       this._updateForagerRouteHoverCardPosition(pointer);
       this._updateOverviewForagerRouteHover(pointer);
       this._updateOverviewPlacementPreview(pointer);
@@ -285599,21 +285770,7 @@ ${String(info.statusText || "").toUpperCase()}`);
       const clickedOnPlayer = this.input.manager.hitTest(pointer, Player.characters.getChildren(), cam);
       const clickedInteractiveWorldObject = this.input.manager.hitTest(pointer, this.children.list, cam).some((obj) => obj?.input?.enabled && obj !== this._selectionDragZone && !obj?.isHoverOnlyWorldObject);
       if (this.isSimulationPaused()) return;
-      if (isTouchPointer(pointer) && this._touchState) {
-        this._touchState.pointers.set(pointer.id, { x: pointer.x, y: pointer.y });
-        if (this._touchState.pointers.size >= 2) {
-          this._touchState.pan = null;
-          this._touchState.pinchDist = 0;
-          this._touchState.pinchZoom = cam.zoom;
-          return;
-        }
-        const busyPlacement = Boolean(
-          this.gridPlace || this.harvestMode || this.seedGridMode || this.farmMode || this.isBrushMode || this.wallPlacer?.active || this.wallDestroyer?.active || this.marketCardUseController?.active || this.uiScene?.buildTab?.pendingDef
-        );
-        if (!busyPlacement && !clickedInteractiveWorldObject && !clickedOnPlayer.length) {
-          this._touchState.pan = { id: pointer.id, startX: pointer.x, startY: pointer.y, lastX: pointer.x, lastY: pointer.y, dragging: false };
-        }
-      }
+      if (this._isMobileTouchGestureBlocking()) return;
       if (this._trackpadTapDragActive && pointer.button === 0) {
         if (this._trackpadTapDragMoved) {
           this._finalizeTrackpadTapDrag();
@@ -285825,11 +285982,292 @@ ${String(info.statusText || "").toUpperCase()}`);
         if (issuedMoveOrder && Player.selected.length) Player.clearSelection();
       }
     });
-    this.input.on("pointermove", (pointer) => this.onPointerMove(pointer, SQUARESIZE));
+    this.input.on("pointermove", (pointer) => {
+      if (this._isMobileTouchGestureBlocking()) return;
+      this.onPointerMove(pointer, SQUARESIZE);
+    });
     this.input.on("pointerup", (pointer) => this.onPointerUp(pointer));
+  }
+  getIdealTownZoom() {
+    const w = window.innerWidth || this.scale?.width || 1280;
+    const h = window.innerHeight || this.scale?.height || 720;
+    const coarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches;
+    if (w >= 760 && h >= 520 && !coarse) return 1;
+    if (w >= 900 && h >= 600) return 1;
+    const safeW = Math.max(260, w - 16);
+    const safeH = Math.max(220, h - (w <= 760 ? 172 : 120));
+    return import_phaser35.default.Math.Clamp(Math.round(Math.min(safeW, safeH) / 510 * 100) / 100, 0.58, 0.88);
+  }
+  getTownCenterWorld() {
+    const origin = this.parcelManager?.mainIslandOrigin || PARCEL.MAIN_ORIGIN;
+    return {
+      x: (origin.x + PARCEL.SIZE * 0.5) * SQUARESIZE,
+      y: (origin.y + PARCEL.SIZE * 0.5) * SQUARESIZE
+    };
+  }
+  getTownDisplacementPx() {
+    const cam = this.cameras?.main;
+    if (!cam) return 0;
+    const center = this.getTownCenterWorld();
+    const camX = cam.scrollX + cam.width * 0.5;
+    const camY = cam.scrollY + cam.height * 0.5;
+    return Math.hypot(camX - center.x, camY - center.y);
+  }
+  _clampTownCameraScroll(cam, scrollX, scrollY) {
+    if (!cam) return { x: scrollX, y: scrollY };
+    const maxW = WORLD_DIMENSIONX * SQUARESIZE;
+    const maxH = WORLD_DIMENSIONY * SQUARESIZE;
+    const pad = SQUARESIZE * 6;
+    const minX = -pad;
+    const minY = -pad;
+    const maxX = Math.max(minX, maxW - cam.width + pad);
+    const maxY = Math.max(minY, maxH - cam.height + pad);
+    return {
+      x: import_phaser35.default.Math.Clamp(scrollX, minX, maxX),
+      y: import_phaser35.default.Math.Clamp(scrollY, minY, maxY)
+    };
+  }
+  _cancelMobileSelectionDrag() {
+    this._selectionDragPending = false;
+    this._selectionDragActive = false;
+    this._selectionDragPointerId = null;
+    this._clearTrackpadWorldSelection?.();
+    this.graphics?.clear?.();
+  }
+  _isMobileTouchGestureBlocking() {
+    const mt = this._mobileTouch;
+    if (!mt) return false;
+    return mt.mode === "pan" || mt.mode === "pinch" || performance.now() < (mt.suppressUntil || 0);
+  }
+  _installMobileTouchController() {
+    const canvas = this.game?.canvas;
+    if (!canvas) return;
+    this._mobileTouchCleanup?.();
+    const st = {
+      pointers: new globalThis.Map(),
+      mode: "idle",
+      panId: null,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      velX: 0,
+      velY: 0,
+      pinchStartDist: 0,
+      pinchStartZoom: 1,
+      prePinchZoom: 1,
+      anchorWorldX: 0,
+      anchorWorldY: 0,
+      pinchChartReady: false,
+      suppressUntil: 0
+    };
+    this._mobileTouch = st;
+    const toCam = (e) => {
+      const r = canvas.getBoundingClientRect();
+      const cam = this.cameras?.main;
+      const w = Math.max(1, r.width), h = Math.max(1, r.height);
+      return {
+        x: (e.clientX - r.left) * ((cam?.width || w) / w),
+        y: (e.clientY - r.top) * ((cam?.height || h) / h),
+        cx: e.clientX,
+        cy: e.clientY
+      };
+    };
+    const isPlacementBusy = () => Boolean(
+      this.gridPlace || this.harvestMode || this.seedGridMode || this.farmMode || this.isBrushMode || this.wallPlacer?.active || this.wallDestroyer?.active || this.marketCardUseController?.active || this.uiScene?.buildTab?.pendingDef
+    );
+    const startPinch = () => {
+      const cam = this.cameras?.main;
+      if (!cam || st.pointers.size < 2) return;
+      const pts = [...st.pointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const midX = (pts[0].x + pts[1].x) * 0.5;
+      const midY = (pts[0].y + pts[1].y) * 0.5;
+      st.mode = "pinch";
+      st.panId = null;
+      st.velX = 0;
+      st.velY = 0;
+      st.pinchStartDist = Math.max(16, dist);
+      st.pinchStartZoom = cam.zoom;
+      st.prePinchZoom = cam.zoom;
+      st.pinchChartReady = false;
+      this._pinchChartReady = false;
+      const wp = cam.getWorldPoint(midX, midY);
+      st.anchorWorldX = wp.x;
+      st.anchorWorldY = wp.y;
+      this._cancelMobileSelectionDrag();
+    };
+    const resetAll = () => {
+      st.pointers.clear();
+      st.mode = "idle";
+      st.panId = null;
+      st.velX = 0;
+      st.velY = 0;
+      st.pinchStartDist = 0;
+      st.pinchChartReady = false;
+      this._pinchChartReady = false;
+    };
+    const onDown = (e) => {
+      if (e.pointerType !== "touch") return;
+      if (this.islandView?.active || this.isSimulationPaused() || this._menuModeActive || this.isMainMenuPreview) return;
+      this._hideForagerRouteHoverCard?.();
+      this.hideCropHoverCard?.();
+      this.hideWallHoverCard?.();
+      const pt = toCam(e);
+      st.pointers.set(e.pointerId, pt);
+      st.velX = 0;
+      st.velY = 0;
+      if (st.pointers.size >= 2) {
+        e.preventDefault();
+        startPinch();
+        return;
+      }
+      st.panId = e.pointerId;
+      st.startX = st.lastX = pt.x;
+      st.startY = st.lastY = pt.y;
+      st.mode = isPlacementBusy() ? "idle" : "pending";
+    };
+    const onMove = (e) => {
+      if (e.pointerType !== "touch" || !st.pointers.has(e.pointerId)) return;
+      const cam = this.cameras?.main;
+      if (!cam || this.islandView?.active || this.isSimulationPaused()) return;
+      const pt = toCam(e);
+      st.pointers.set(e.pointerId, pt);
+      if (st.pointers.size >= 2) {
+        e.preventDefault();
+        if (st.mode !== "pinch") startPinch();
+        const pts = [...st.pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        const rawZoom = st.pinchStartZoom * (dist / Math.max(16, st.pinchStartDist));
+        let nextZoom;
+        if (rawZoom < 0.56 && this.islandView && !this.isSimulationPaused()) {
+          nextZoom = import_phaser35.default.Math.Clamp(0.56 - (0.56 - rawZoom) * 0.38, 0.46, 0.56);
+          st.pinchChartReady = rawZoom < 0.5;
+        } else {
+          nextZoom = import_phaser35.default.Math.Clamp(rawZoom, 0.56, 1.85);
+          st.pinchChartReady = false;
+        }
+        this._pinchChartReady = st.pinchChartReady;
+        cam.setZoom(nextZoom);
+        if (this.zoomMixer) this.zoomMixer.targetZoom = nextZoom;
+        const desiredScrollX = st.anchorWorldX - cam.width * 0.5 - (midX - cam.width * 0.5) / nextZoom;
+        const desiredScrollY = st.anchorWorldY - cam.height * 0.5 - (midY - cam.height * 0.5) / nextZoom;
+        const clamped = this._clampTownCameraScroll(cam, desiredScrollX, desiredScrollY);
+        cam.setScroll(clamped.x, clamped.y);
+        return;
+      }
+      if (st.panId === e.pointerId && (st.mode === "pending" || st.mode === "pan")) {
+        const total = Math.hypot(pt.x - st.startX, pt.y - st.startY);
+        if (st.mode === "pending") {
+          if (total < 10) return;
+          st.mode = "pan";
+          this._cancelMobileSelectionDrag();
+          try {
+            canvas.setPointerCapture?.(e.pointerId);
+          } catch {
+          }
+        }
+        e.preventDefault();
+        const dx = pt.x - st.lastX;
+        const dy = pt.y - st.lastY;
+        const invZoom = 1 / Math.max(0.35, cam.zoom);
+        const stepX = -dx * invZoom;
+        const stepY = -dy * invZoom;
+        const clamped = this._clampTownCameraScroll(cam, cam.scrollX + stepX, cam.scrollY + stepY);
+        cam.setScroll(clamped.x, clamped.y);
+        st.velX = import_phaser35.default.Math.Clamp(st.velX * 0.45 + stepX * 0.55, -42, 42);
+        st.velY = import_phaser35.default.Math.Clamp(st.velY * 0.45 + stepY * 0.55, -42, 42);
+        st.lastX = pt.x;
+        st.lastY = pt.y;
+      }
+    };
+    const onEnd = (e) => {
+      if (e.pointerType !== "touch") return;
+      st.pointers.delete(e.pointerId);
+      const cam = this.cameras?.main;
+      if (st.mode === "pinch") {
+        const openChart = st.pinchChartReady && this.islandView && !this.isSimulationPaused();
+        st.pinchChartReady = false;
+        this._pinchChartReady = false;
+        st.suppressUntil = performance.now() + 200;
+        if (openChart && cam) {
+          const restoreZoom = import_phaser35.default.Math.Clamp(st.prePinchZoom || this.getIdealTownZoom(), 0.6, 1.5);
+          this._savedTownCam = { x: cam.scrollX + cam.width * 0.5, y: cam.scrollY + cam.height * 0.5, zoom: restoreZoom };
+          st.pointers.clear();
+          st.mode = "idle";
+          st.panId = null;
+          this.islandView.show("near");
+          return;
+        }
+        if (cam && cam.zoom < 0.56) {
+          cam.setZoom(0.56);
+          if (this.zoomMixer) this.zoomMixer.targetZoom = 0.56;
+        }
+        if (st.pointers.size === 1) {
+          const [remId, remPt] = [...st.pointers.entries()][0];
+          st.panId = remId;
+          st.startX = st.lastX = remPt.x;
+          st.startY = st.lastY = remPt.y;
+          st.mode = "pan";
+          st.velX = st.velY = 0;
+          return;
+        }
+        st.mode = "idle";
+        st.panId = null;
+        return;
+      }
+      if (st.mode === "pan" && st.panId === e.pointerId) {
+        st.suppressUntil = performance.now() + 160;
+        st.mode = "idle";
+        st.panId = null;
+        if (isPlacementBusy()) {
+          st.velX = st.velY = 0;
+        }
+        return;
+      }
+      if (st.pointers.size === 0) {
+        st.mode = "idle";
+        st.panId = null;
+      }
+    };
+    const onVis = () => {
+      if (document.hidden) resetAll();
+    };
+    canvas.addEventListener("pointerdown", onDown, { passive: false });
+    canvas.addEventListener("pointermove", onMove, { passive: false });
+    canvas.addEventListener("pointerup", onEnd);
+    canvas.addEventListener("pointercancel", onEnd);
+    canvas.addEventListener("lostpointercapture", onEnd);
+    window.addEventListener("blur", resetAll);
+    document.addEventListener("visibilitychange", onVis);
+    this._mobileTouchCleanup = () => {
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onEnd);
+      canvas.removeEventListener("pointercancel", onEnd);
+      canvas.removeEventListener("lostpointercapture", onEnd);
+      window.removeEventListener("blur", resetAll);
+      document.removeEventListener("visibilitychange", onVis);
+      this._mobileTouchCleanup = null;
+    };
+    this.events.once("shutdown", () => this._mobileTouchCleanup?.());
   }
   handleKeyboardCameraMovement() {
     if (this.stageCompleteLock || this._movementLocked || this.islandView?.moving || this.islandView?.level === "full") return;
+    const mt = this._mobileTouch;
+    if (mt && mt.mode === "idle" && !this.islandView?.active && !this.isSimulationPaused()) {
+      if (Math.abs(mt.velX) > 0.2 || Math.abs(mt.velY) > 0.2) {
+        const cam = this.cameras.main;
+        const clamped = this._clampTownCameraScroll(cam, cam.scrollX + mt.velX, cam.scrollY + mt.velY);
+        cam.setScroll(clamped.x, clamped.y);
+        mt.velX *= 0.85;
+        mt.velY *= 0.85;
+        if (Math.abs(mt.velX) <= 0.2) mt.velX = 0;
+        if (Math.abs(mt.velY) <= 0.2) mt.velY = 0;
+      }
+    }
     const camera = this.cameras.main;
     const dt = (this.game?.loop?.delta || 16.67) / 850;
     if (!this._camPanState) {
@@ -286085,6 +286523,7 @@ ${String(info.statusText || "").toUpperCase()}`);
     return !!(pointer?.button === 0 && this.selectMode && !this.gridPlace && !this.harvestMode && !this.seedGridMode && !this.farmMode && !this.isBrushMode && !clickedInteractiveWorldObject && !(clickedOnPlayer?.length > 0) && (this.breakItems?.text ?? "") !== "Place");
   }
   _armSelectionDrag(pointer) {
+    if (voyage && (pointer?.wasTouch || pointer?.event?.pointerType === "touch")) return;
     this._selectionDragPending = true;
     this._selectionDragActive = false;
     this._selectionDragPointerId = pointer?.id ?? null;
@@ -286904,6 +287343,7 @@ grid: ${Map2.grid[posY][posX]}`,
     ]);
   }
   _showForagerRouteHoverCard(node, resourceType, pointer = null) {
+    if (voyage && (pointer?.wasTouch || pointer?.event?.pointerType === "touch" || window.matchMedia?.("(pointer: coarse)")?.matches)) return;
     const cfg = FORAGER_ROUTE_RESOURCE_UI[resourceType];
     if (!cfg) return;
     this._ensureForagerRouteHoverCard();
@@ -287057,6 +287497,7 @@ Watered today: ${watered ? "Yes" : "No"}`
     };
   }
   showCropHoverCard(target, pointer = null) {
+    if (voyage && (pointer?.wasTouch || pointer?.event?.pointerType === "touch" || window.matchMedia?.("(pointer: coarse)")?.matches)) return;
     const crop = this._resolveCropHoverState(target);
     if (!crop) return;
     this._ensureCropHoverCard();
@@ -287215,6 +287656,7 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
     };
   }
   showWallHoverCard(target, pointer = null) {
+    if (voyage && (pointer?.wasTouch || pointer?.event?.pointerType === "touch" || window.matchMedia?.("(pointer: coarse)")?.matches)) return;
     const wall = this._resolveWallHoverState(target);
     if (!wall) return;
     this._ensureWallHoverCard();
@@ -288281,8 +288723,10 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
     this.parcelManager?.stopTowerPressureForStageEnd?.();
     this._sendFortPlayersBackToTown(meta);
     if (this.zoomMixer) {
-      this.zoomMixer.targetZoom = 1;
-      this.zoomMixer.smoothCenterZoomTo(1, 250);
+      const idealZoom = this.getIdealTownZoom?.() ?? 1;
+      this.zoomMixer.detailedZoom = idealZoom;
+      this.zoomMixer.targetZoom = idealZoom;
+      this.zoomMixer.smoothCenterZoomTo(idealZoom, 250);
     }
     this.zoomMixer?.setZoomOutLocked?.(true);
     this.tweens.add({
@@ -305019,8 +305463,10 @@ var _MainMenu = class _MainMenu {
             y: focusPose?.centerY
           }
         ) ?? currentCenter;
-        const targetZoom = zoomMixer?.detailedZoom ?? 1;
+        const idealZoom = scene.getIdealTownZoom?.() ?? (zoomMixer?.detailedZoom ?? 1);
+        const targetZoom = idealZoom;
         if (zoomMixer) {
+          zoomMixer.detailedZoom = targetZoom;
           zoomMixer.targetZoom = targetZoom;
           zoomMixer.anchorWorld = launchCenter;
           zoomMixer.anchorScreen = { x: cam.width * 0.5, y: cam.height * 0.5 };
@@ -305042,6 +305488,11 @@ var _MainMenu = class _MainMenu {
           },
           onComplete: () => {
             scene._applyStartupCameraPose?.();
+            if (voyage && scene.getTownCenterWorld) {
+              const townCenter = scene.getTownCenterWorld();
+              cam.setZoom(targetZoom);
+              cam.centerOn(townCenter.x, townCenter.y);
+            }
             if (!detailedRevealPlayed) {
               _MainMenu._restoreDetailedPresentation(scene, zoomMixer);
             }

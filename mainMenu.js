@@ -144339,7 +144339,7 @@ var TILE_TYPES = {
     depth: BLOCKDEPTH,
     maxHealth: 420
   },
-  // ── Dirt (complex, numbered + island; draw uses assets, not TILE_ARR) ──
+  // â”€â”€ Dirt (complex, numbered + island; draw uses assets, not TILE_ARR) â”€â”€
   dirt: {
     name: "dirt",
     spread: true,
@@ -144374,7 +144374,7 @@ var TILE_TYPES = {
       diagJoin: { key: "dirt_diag_join", sheet: false }
     }
   },
-  // ── Water (complex, numbered + island; draw uses assets, not TILE_ARR) ──
+  // â”€â”€ Water (complex, numbered + island; draw uses assets, not TILE_ARR) â”€â”€
   water: {
     name: "water",
     spriteSheet: true,
@@ -144433,7 +144433,7 @@ var TILE_TYPES = {
     lenX: 4,
     lenY: 4
   },
-  // ── Road (NEW: complex, interior/edge/corner/island; interior kept at 37) ──
+  // â”€â”€ Road (NEW: complex, interior/edge/corner/island; interior kept at 37) â”€â”€
   road: {
     name: "road",
     spread: true,
@@ -144610,7 +144610,7 @@ var TILE_TYPES = {
     spread: true,
     block: true,
     grid: 57,
-    // IMPORTANT: used in MapFromImage “blocked” check if you add it
+    // IMPORTANT: used in MapFromImage â€œblockedâ€ check if you add it
     depth: BLOCKDEPTH,
     cost: { wood: 1 },
     // for your UI counters
@@ -144706,7 +144706,7 @@ var TILE_TYPES = {
     maxHealth: 600,
     cost: { money: 300, wood: 4, stone: 4 }
   },
-  // ── Fort enemy buildings (64x64 sheets, 2 frames) ──
+  // â”€â”€ Fort enemy buildings (64x64 sheets, 2 frames) â”€â”€
   prison: {
     name: "prison",
     value: "prison_closed",
@@ -144769,7 +144769,7 @@ var TILE_ARR = [
   // 12 pine
   ["image7", "image7a"],
   // 13 turret
-  // dirt (14..23) — compatibility only (draw uses assets)
+  // dirt (14..23) â€” compatibility only (draw uses assets)
   "Dirt",
   // 14
   "iDirt",
@@ -144790,7 +144790,7 @@ var TILE_ARR = [
   // 22
   "brcDirt",
   // 23
-  // water (24..33) — compatibility only (draw uses assets)
+  // water (24..33) â€” compatibility only (draw uses assets)
   "water",
   // 24
   "iwater",
@@ -144840,7 +144840,7 @@ var TILE_ARR = [
   // 46
   "construction",
   // 47
-  // road (48..56) — compatibility only (draw uses assets + rotation)
+  // road (48..56) â€” compatibility only (draw uses assets + rotation)
   "road_island",
   // 48
   "road_edge",
@@ -145247,7 +145247,7 @@ function createBubbleText({
 }
 var PARCEL = {
   SIZE: 25,
-  // Main island top-left (world is 100x100; main parcel at 37,37 → 25 down/right)
+  // Main island top-left (world is 100x100; main parcel at 37,37 â†’ 25 down/right)
   MAIN_ORIGIN: { x: 37, y: 37 },
   // Contract parcels sit one parcel away from main island; add a gap so UI isn't touching
   GAP_TILES: 0,
@@ -146889,7 +146889,7 @@ var VisibilitySystem = class {
     this.viewRect = this._applyShellPadding(this.requestedViewRect);
     this._ensureViewRT();
   }
-  // Ambient change → rebuild full mask
+  // Ambient change â†’ rebuild full mask
   static setAmbient(value01, tintColor = null) {
     const v = import_phaser.default.Math.Clamp(value01, 0, 1);
     const nextTint = tintColor != null && Number.isFinite(Number(tintColor)) ? Number(tintColor) : this.ambientTintColor;
@@ -147068,7 +147068,7 @@ var VisibilitySystem = class {
       this.addVisionBubble({ x: gxNew, y: gyNew, r, boost: 0.1 });
     }
   }
-  // Occluder (e.g., pine/rock) edits → recompute occlusion near change, then full repaint
+  // Occluder (e.g., pine/rock) edits â†’ recompute occlusion near change, then full repaint
   static onOccluderChangedRect(gx, gy, wTiles, hTiles, isBlock) {
     this._ensureLogicGrids();
     const mapW = this._mapW;
@@ -147435,7 +147435,7 @@ __publicField(VisibilitySystem, "requestedViewRect", null);
 __publicField(VisibilitySystem, "_resizeHandler", null);
 // --- map-scale logic grids ---
 __publicField(VisibilitySystem, "blockerGrid");
-// Uint8Array (0/1) — pines/rocks
+// Uint8Array (0/1) â€” pines/rocks
 __publicField(VisibilitySystem, "occlusionGrid");
 // Float32Array (0..1)
 // --- inputs ---
@@ -147459,7 +147459,7 @@ __publicField(VisibilitySystem, "uiCam", null);
 __publicField(VisibilitySystem, "useOcclusion", false);
 __publicField(VisibilitySystem, "dayCutoff", 1);
 // >= this = daytime (everything visible)
-// Discrete occlusion rings; >=4 → black
+// Discrete occlusion rings; >=4 â†’ black
 __publicField(VisibilitySystem, "occlusionMinShade", 0);
 // final shade = 1 - O; O=1 => black
 __publicField(VisibilitySystem, "occFirstRing", 0.15);
@@ -147474,7 +147474,7 @@ __publicField(VisibilitySystem, "_light", new Float32Array(0));
 __publicField(VisibilitySystem, "_cap", 0);
 // === Fog of War helpers (world-space, chunk-accelerated) ===
 __publicField(VisibilitySystem, "playerTeam", 1);
-// local player’s team id
+// local playerâ€™s team id
 __publicField(VisibilitySystem, "pendingRebuild", false);
 // micro-batch full rebuilds within a frame
 // --- Light spatial index (by CHUNK_SIZE tiles) ---
@@ -150341,7 +150341,7 @@ function paintOverviewTexture(ctx, grid, colorForType, bounds = null, overlayMar
       const base2 = colorForType(cell);
       const type2 = tileName(cell);
       const rgb = stylizeColor(base2, type2, x, y, w, h);
-      ctx.fillStyle = rgbToHex(rgb);
+      ctx.fillStyle = tideChartGround(x,y) || rgbToHex(rgb);
       ctx.fillRect(x, y, 1, 1);
     }
   }
@@ -150359,7 +150359,7 @@ function paintOverviewTexture(ctx, grid, colorForType, bounds = null, overlayMar
       let rgb = stylizeColor(base2, type2, x, y, w, h);
       if (waterUp || waterLeft) rgb = blend(rgb, { r: 255, g: 255, b: 255 }, 0.22);
       if (waterDown || waterRight) rgb = shade(rgb, 0.8);
-      ctx.fillStyle = rgbToHex(rgb);
+      ctx.fillStyle = tideChartGround(x,y) || rgbToHex(rgb);
       ctx.fillRect(x, y, 1, 1);
     }
   }
@@ -158307,7 +158307,7 @@ var _fightManager = class _fightManager {
     Player.setAnimState(sprite2, sprite2.idle);
     return true;
   }
-  // 🔴 Common on-hit effects: flash red, cancel target timer, knockback team 0
+  // ðŸ”´ Common on-hit effects: flash red, cancel target timer, knockback team 0
   static applyHitReaction(target, attacker, weapon = attacker?.weapon) {
     if (!target || !target.scene || !target.active) return;
     const scene = target.scene;
@@ -159325,7 +159325,7 @@ var PathRegistry = class {
     this.init(navMesh);
     return this._byMesh.get(navMesh);
   }
-  // ✅ register a path for a unit on a specific mesh
+  // âœ… register a path for a unit on a specific mesh
   static registerUnitPath(navMesh, unit, pathPolyIds, pathPoints) {
     const st = this._state(navMesh);
     this.unregisterUnit(navMesh, unit);
@@ -159351,7 +159351,7 @@ var PathRegistry = class {
     }
     st.unitToPath.delete(unit);
   }
-  // ✅ called after navmesh edits
+  // âœ… called after navmesh edits
   static handlePolysRemoved(navMesh, removedPolyIds = [], addedPolyIds = []) {
     const st = this._state(navMesh);
     const impacted = /* @__PURE__ */ new Set();
@@ -159362,7 +159362,7 @@ var PathRegistry = class {
     }
     return impacted;
   }
-  // ✅ update progress so you don't “repair behind the unit”
+  // âœ… update progress so you don't â€œrepair behind the unitâ€
   static updateUnitProgress(navMesh, unit, currentWorldPosVec2) {
     const st = this._state(navMesh);
     const rec = st.unitToPath.get(unit);
@@ -160273,9 +160273,9 @@ var _TowerBuilding = class _TowerBuilding {
       "#ff5555"
     );
   }
-  // ──────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Hover UI (Prison-style panel)
-  // ──────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   _panelPos() {
     if (!this.sprite) return { cx: 0, y: 0 };
     const b = this.sprite.getBounds();
@@ -161502,7 +161502,7 @@ var WallPlacementController = class _WallPlacementController {
   }
   /**
    * Optional: call this if you ever need to hard-reset all structure sources.
-   * DO NOT call every frame; only when you know you’re rebuilding everything.
+   * DO NOT call every frame; only when you know youâ€™re rebuilding everything.
    */
   static clearAllStructureSources(scene) {
     if (!scene) return;
@@ -163845,7 +163845,7 @@ var _Raider = class _Raider {
     Player.doAction?.(troop);
     return true;
   }
-  // task → footprint for POI buildings
+  // task â†’ footprint for POI buildings
   static _taskToFootprint(task) {
     if (!task) return null;
     if (task.type && Number.isFinite(task.type.lenX) && Number.isFinite(task.type.lenY)) {
@@ -163985,7 +163985,7 @@ var _Raider = class _Raider {
     return {
       x: tx,
       y: ty,
-      // ✅ actual tile type object (not a fake wallTile)
+      // âœ… actual tile type object (not a fake wallTile)
       // fallback keeps your code safe if something weird is on that tile
       type: tileType ?? { lenX: 1, lenY: 1, name: "wallTile" },
       duration: 6,
@@ -166797,9 +166797,9 @@ var _buildingManager = class _buildingManager {
         linkedBuildTaskId: t.linkedBuildTaskId ?? null,
         siteClearForBuild: !!t.siteClearForBuild,
         queueKey: "destroyTileStates",
-        // ✅ store what the tile WAS so Builder.js can refund correctly
+        // âœ… store what the tile WAS so Builder.js can refund correctly
         originalGridVal: t.originalGridVal,
-        // ✅ drive wall HP / time pacing (beginDestroyingTile already uses wall.hp)
+        // âœ… drive wall HP / time pacing (beginDestroyingTile already uses wall.hp)
         duration: 9999
         // any >0; beginDestroyingTile re-ticks off wall.hp anyway
       });
@@ -168591,9 +168591,7 @@ var _Farmer = class _Farmer {
       walkStateKey: "walk",
       idleStateKey: "idle",
       swimStateKey: "swim",
-      idleFrame: 1,
-      swimIdleFrame: 1,
-      frameRate: 7,
+      idleFrame: 0, swimIdleFrame: 1, frameRate: 12, frameEnd: 7,
       swimFrameRate: 8,
       directions: {
         down: "farmer_walk_down",
@@ -170437,7 +170435,7 @@ var _Player = class _Player {
     };
   }
   // static handleReMap(sprite){
-  // // Attempt to re‐path from the sprite’s current world‐position to its final destination
+  // // Attempt to reâ€path from the spriteâ€™s current worldâ€position to its final destination
   //     const start = { x: sprite.x, y: sprite.y };
   //     const end   = sprite.finalPos; // assigned earlier in Player.moveTo()
   //     const newPath = Map.navMesh.findPath(start, end);
@@ -170445,14 +170443,14 @@ var _Player = class _Player {
   //         console.log("New path found")
   //         this.moveTo(sprite, newPath)
   //     } else {
-  //         // No valid path found → abort movement
+  //         // No valid path found â†’ abort movement
   //         console.warn("No valid path found, now in trackMode")
   //         sprite.currentPath = [];
   //         this.setAnimState(sprite, 'idle');
   //         Teams.movePlayerState(sprite, CONTROL_STATES.TRACK_MODE);
   //         return false;
   //     }
-  //     return true; // skip the rest of this frame so we don’t walk into a blocked tile
+  //     return true; // skip the rest of this frame so we donâ€™t walk into a blocked tile
   // }
   static followPath(sprite2) {
     Manager.handleDurationCheck(sprite2);
@@ -175843,32 +175841,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     const raid = night ? " \xB7 " + (night.totalEnemies ? night.totalEnemies + " tonight" + (night.pursuingEnemies ? " (" + night.pursuingEnemies + " pursuing from " + night.pursuingFromSides.join("/") + ")" : "") : "Quiet tonight") : "";
     setText(tip, home ? "Enter town" : (mark ? mark.label + " \xB7 " : "") + (fortName(cell.fort) || labels[cell.terrain]) + amount + (findName(cell.find) ? " \xB7 " + findName(cell.find) : "") + action + raid);
   }
-  const activeTouches = /* @__PURE__ */ new Map();
-  let pinchStartDist = 0, pinchHandled = false;
   function move(event) {
-    if (event.pointerType === "touch" && activeTouches.has(event.pointerId)) {
-      activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      if (activeTouches.size >= 2) {
-        const pts = [...activeTouches.values()];
-        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        if (!pinchStartDist) pinchStartDist = dist;
-        if (!pinchHandled && !animation && pinchStartDist > 20) {
-          const ratio = dist / pinchStartDist;
-          if (ratio < 0.78 && level !== "full") {
-            pinchHandled = true;
-            suppressClick = true;
-            drag = null;
-            show("full");
-          } else if (ratio > 1.28) {
-            pinchHandled = true;
-            suppressClick = true;
-            drag = null;
-            show(level === "full" ? "near" : "town");
-          }
-        }
-        return;
-      }
-    }
     if (drag) {
       const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
       if (!suppressClick && Math.hypot(dx, dy) < 6) return;
@@ -175895,41 +175868,19 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     tip.style.top = Math.max(4, event.clientY - top - 42) + "px";
   }
   survey.addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "touch") {
-      activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      try {
-        survey.setPointerCapture?.(event.pointerId);
-      } catch {
-      }
-      if (activeTouches.size >= 2) {
-        drag = null;
-        pinchHandled = false;
-        const pts = [...activeTouches.values()];
-        pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        suppressClick = true;
-        return;
-      }
-    }
     suppressClick = false;
     if (!active() || event.target.closest("nav") || animation) return;
     drag = { x: event.clientX, y: event.clientY };
-    if (event.pointerType !== "touch") event.target.setPointerCapture?.(event.pointerId);
+    try {
+      survey.setPointerCapture?.(event.pointerId);
+    } catch {
+    }
   });
   const resetTouches = () => {
-    activeTouches.clear();
-    pinchStartDist = 0;
-    pinchHandled = false;
     drag = null;
     survey.classList.remove("dragging");
   };
-  const stop = (event) => {
-    if (event?.pointerType === "touch") {
-      activeTouches.delete(event.pointerId);
-      if (activeTouches.size < 2) {
-        pinchStartDist = 0;
-        pinchHandled = false;
-      }
-    }
+  const stop = () => {
     drag = null;
     survey.classList.remove("dragging");
   };
@@ -177422,10 +177373,18 @@ dialog p:empty{display:none}dialog p{margin:.3em 0}dialog .split{display:flex;ga
   #edge.day-threat{top:calc(var(--bar) + 10px)}
   #unit{max-width:calc(100vw - 12px)}
 }
-#recenterBtn{display:none;position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(var(--nav) + 12px);min-height:42px;padding:6px 12px;border-radius:20px;background:#14475aeb;color:var(--paper);border:2px solid #ebc786;box-shadow:0 3px #0a283580;font:780 14px/1 "Source Sans 3",sans-serif;z-index:2;pointer-events:auto}
-#recenterBtn:active{transform:scale(.95)}
-@media(pointer:coarse){#recenterBtn:not([hidden]){display:inline-flex}}
-#pinchCue{position:absolute;left:50%;bottom:calc(var(--nav) + 18px);transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#123d4bf5;color:#ffe69e;border:2px solid #ebc786;box-shadow:0 4px #08233099;font:800 15px/1.1 "Source Sans 3",sans-serif;z-index:4;pointer-events:none;white-space:nowrap}
+#mobileCam{display:none;position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(var(--nav) + 12px);flex-direction:column;gap:6px;z-index:2;pointer-events:auto}
+#mobileCam button{min-height:40px;padding:6px 12px;border-radius:18px;background:#14475aeb;color:var(--paper);border:2px solid #ebc786;box-shadow:0 3px #0a283580;font:780 13px/1 "Source Sans 3",sans-serif;white-space:nowrap}
+#mobileCam button:active{transform:scale(.95)}
+#miniWrap{display:none;position:absolute;top:calc(var(--bar) + 14px);right:max(8px,env(safe-area-inset-right));width:112px;height:112px;border-radius:12px;border:2px solid #ebc786;outline:2px solid #103b49;box-shadow:0 4px 10px #08233088;background:#145f73;overflow:hidden;z-index:2;pointer-events:auto;touch-action:none}
+#miniMap{display:block;width:108px;height:108px;cursor:pointer;touch-action:none}
+#miniHide{position:absolute;top:2px;right:2px;width:24px;height:24px;min-height:24px;padding:0;border-radius:7px;background:#103b49cc;color:#ffe69e;border:1px solid #ebc78688;font:800 14px/1 "Source Sans 3",sans-serif}
+#miniShow{display:none;position:absolute;top:calc(var(--bar) + 14px);right:max(8px,env(safe-area-inset-right));min-height:36px;padding:5px 10px;border-radius:16px;background:#14475aeb;color:#ffe69e;border:2px solid #ebc786;box-shadow:0 3px #0a283580;font:780 12px/1 "Source Sans 3",sans-serif;z-index:2;pointer-events:auto}
+@media(pointer:coarse),(max-width:760px){
+  #mobileCam:not([hidden]){display:flex}
+  #miniWrap:not([hidden]){display:block}
+  #miniShow:not([hidden]){display:inline-flex}
+}
 .promises{display:flex;gap:6px;align-items:center;margin:.55em 0 .2em;padding-top:.5em;border-top:1px dashed #b18d56}
 .promises small{color:#5e4928;margin-right:auto}
 .promises button{min-height:36px;padding:4px 10px;border-radius:8px;border:1.5px solid #9c7946;font-size:.88em}
@@ -177459,15 +177418,142 @@ function createHarbourHUD(s, saves, open, overview) {
  <button id="wellTap" aria-label="Well" data-do="water" hidden><span role="tooltip"></span></button>
  <div id="tray"><div id="notice" role="status" hidden></div><div class="paper flex" id="unit" hidden></div><nav aria-label="Town orders"></nav></div>
  <div id="instruction" class="paper" hidden></div><div id="sail-night" class="paper" hidden></div>
- <button id="recenterBtn" data-do="zoom:home" aria-label="Center on town" hidden>\u2316 Center</button>
- <div id="pinchCue" role="status" hidden>Release for Island Map</div>
+ <div id="mobileCam" aria-label="Camera controls" hidden>
+   <button id="zoomToggle" data-do="zoom:toggle" aria-label="Switch zoom mode">Close view</button>
+   <button id="recenterBtn" data-do="zoom:home" aria-label="Center on town" hidden>\u2316 Center</button>
+ </div>
+ <div id="miniWrap" aria-label="Nearby regions radar" hidden>
+   <canvas id="miniMap" width="108" height="108"></canvas>
+   <button id="miniHide" data-do="mini:toggle" aria-label="Hide minimap" title="Hide minimap">\u2212</button>
+ </div>
+ <button id="miniShow" data-do="mini:toggle" aria-label="Show minimap" hidden>Radar</button>
  <div id="cue" class="flex paper" hidden></div><button data-do="defend" id="edge" hidden></button><aside class="paper" hidden></aside>`;
   const q = (sel) => root.querySelector(sel), tray = q("nav"), panel = q("aside"), cue = q("#cue"), edge3 = q("#edge"), unit = q("#unit");
   const updateStock = watchStock(root), night = q("#sail-night"), instruction = q("#instruction");
   const hide = () => host.hidden = true;
   hide();
   document.body.append(host);
-  let dismissed = "";
+  let dismissed = "", miniCollapsed = false, nextMiniPaint = 0;
+  const miniCanvas = q("#miniMap"), miniCtx = miniCanvas?.getContext?.("2d");
+  const terrainTint = { PLAIN: "#b5d980", FOREST: "#4b8958", ROCK: "#b4a286", SPRING: "#5ac6bb", MARKET: "#f2c35f", FORT: "#c84b36", CITADEL: "#a72f22" };
+  function jumpFromMini(e) {
+    const rect = miniCanvas.getBoundingClientRect();
+    const o = s.parcelManager?.mainIslandOrigin, t = s.overworldParcels?.squareSize || 32;
+    if (!o || !rect.width || !rect.height) return;
+    const fx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const fy = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const wx = (o.x - 25 + fx * 75) * t, wy = (o.y - 25 + fy * 75) * t;
+    if (s._mobileTouch) {
+      s._mobileTouch.velX = 0;
+      s._mobileTouch.velY = 0;
+    }
+    s.cameras?.main?.centerOn?.(wx, wy);
+  }
+  let miniDragging = false;
+  miniCanvas?.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    miniDragging = true;
+    try {
+      miniCanvas.setPointerCapture?.(e.pointerId);
+    } catch {
+    }
+    jumpFromMini(e);
+  });
+  miniCanvas?.addEventListener("pointermove", (e) => {
+    if (!miniDragging) return;
+    e.stopPropagation();
+    e.preventDefault();
+    jumpFromMini(e);
+  });
+  const endMini = () => {
+    miniDragging = false;
+  };
+  miniCanvas?.addEventListener("pointerup", endMini);
+  miniCanvas?.addEventListener("pointercancel", endMini);
+  miniCanvas?.addEventListener("lostpointercapture", endMini);
+  function paintMinimap() {
+    if (!miniCtx || q("#miniWrap").hidden) return;
+    const b = s.overworldBoard, o = s.parcelManager?.mainIslandOrigin, t = s.overworldParcels?.squareSize || 32;
+    if (!b || !o) return;
+    const W = 108, cellPx = W / 3, tilePx = W / 75, ox = o.x - 25, oy = o.y - 25;
+    miniCtx.fillStyle = "#145f73";
+    miniCtx.fillRect(0, 0, W, W);
+    const nbrs = b.getCardinalNeighbors();
+    const slots = { N: [1, 0], E: [2, 1], S: [1, 2], W: [0, 1] };
+    for (const [dir, [gx, gy]] of Object.entries(slots)) {
+      const c = nbrs[dir];
+      if (!c || c.terrain === "WATER_BORDER") continue;
+      miniCtx.fillStyle = terrainTint[c.terrain] || "#9dc868";
+      miniCtx.fillRect(gx * cellPx + 1, gy * cellPx + 1, cellPx - 2, cellPx - 2);
+      miniCtx.fillStyle = "#103b49cc";
+      miniCtx.font = '800 9px "Source Sans 3",sans-serif';
+      miniCtx.textAlign = "center";
+      miniCtx.fillText(dir, gx * cellPx + cellPx / 2, gy * cellPx + (dir === "N" ? 11 : dir === "S" ? cellPx - 4 : cellPx / 2 + 3));
+    }
+    miniCtx.fillStyle = "#96c462";
+    miniCtx.fillRect(cellPx + 1, cellPx + 1, cellPx - 2, cellPx - 2);
+    miniCtx.strokeStyle = "#ffd370";
+    miniCtx.lineWidth = 1.5;
+    miniCtx.strokeRect(cellPx + 1, cellPx + 1, cellPx - 2, cellPx - 2);
+    miniCtx.fillStyle = "#5c452d";
+    for (const row of Teams.teamLists?.[1]?.buildings || []) {
+      const bld = row?.[3]?.buildingRef || row?.[3];
+      if (!bld || bld._destroyed) continue;
+      const bx = (Number(bld.x) - ox) * tilePx, by = (Number(bld.y) - oy) * tilePx;
+      const bw = Math.max(2.5, (bld.tileType?.lenX || 2) * tilePx), bh = Math.max(2.5, (bld.tileType?.lenY || 2) * tilePx);
+      miniCtx.fillRect(bx, by, bw, bh);
+    }
+    miniCtx.fillStyle = "#dfd0aa";
+    for (const w of Wall.byCell.values()) {
+      if (!w?.active || Number(w.team) !== 1) continue;
+      miniCtx.fillRect((w.gridX - ox) * tilePx, (w.gridY - oy) * tilePx, Math.max(1.5, tilePx), Math.max(1.5, tilePx));
+    }
+    for (const u of Teams.teamLists?.[1]?.playerList || []) {
+      if (!u?.active || u.health <= 0) continue;
+      const ux = (u.x / t - ox) * tilePx, uy = (u.y / t - oy) * tilePx;
+      if (ux < -2 || ux > W + 2 || uy < -2 || uy > W + 2) continue;
+      const fighter2 = !!(u.isBrawler || u.isBlademaster || u.isGunslinger);
+      miniCtx.beginPath();
+      miniCtx.arc(ux, uy, fighter2 ? 2.8 : 2.3, 0, Math.PI * 2);
+      miniCtx.fillStyle = fighter2 ? "#4ff09c" : "#ffe57f";
+      miniCtx.fill();
+      miniCtx.lineWidth = 1;
+      miniCtx.strokeStyle = "#103b49";
+      miniCtx.stroke();
+    }
+    const seenEnemies = /* @__PURE__ */ new Set();
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
+    const drawEnemy = (e) => {
+      if (!e?.active || e.health != null && e.health <= 0 || seenEnemies.has(e)) return;
+      seenEnemies.add(e);
+      const ex = (e.x / t - ox) * tilePx, ey = (e.y / t - oy) * tilePx;
+      if (ex < -3 || ex > W + 3 || ey < -3 || ey > W + 3) return;
+      miniCtx.beginPath();
+      miniCtx.arc(ex, ey, 3.8 + pulse * 1.8, 0, Math.PI * 2);
+      miniCtx.fillStyle = "rgba(255,59,48,0.38)";
+      miniCtx.fill();
+      miniCtx.beginPath();
+      miniCtx.arc(ex, ey, 2.7, 0, Math.PI * 2);
+      miniCtx.fillStyle = "#ff3b30";
+      miniCtx.fill();
+      miniCtx.lineWidth = 1;
+      miniCtx.strokeStyle = "#fff5ee";
+      miniCtx.stroke();
+    };
+    for (const e of Teams.teamLists?.[0]?.playerList || []) drawEnemy(e);
+    for (const e of s.overworldParcels?.battle?.raiders?.values?.() || []) drawEnemy(e);
+    const cam = s.cameras?.main;
+    if (cam) {
+      const z = Math.max(0.25, cam.zoom || 1);
+      const viewW = cam.width / z, viewH = cam.height / z;
+      const cx = cam.scrollX + cam.width * 0.5, cy = cam.scrollY + cam.height * 0.5;
+      const vx = ((cx - viewW * 0.5) / t - ox) * tilePx, vy = ((cy - viewH * 0.5) / t - oy) * tilePx;
+      miniCtx.strokeStyle = "#ffffffdd";
+      miniCtx.lineWidth = 1.4;
+      miniCtx.strokeRect(vx, vy, viewW / t * tilePx, viewH / t * tilePx);
+    }
+  }
   let page = "", selected = null, noticeTimer, next = 0, data, raid, layoutMode = null;
   const api = () => s.harbourCommands;
   const notice = (t) => {
@@ -177730,21 +177816,21 @@ function createHarbourHUD(s, saves, open, overview) {
       togglePause();
       return;
     }
+    if (a === "mini") {
+      miniCollapsed = !miniCollapsed;
+      next = 0;
+      return;
+    }
     if (a === "zoom") {
-      const cam = s.cameras?.main;
       if (k === "home") {
         s.overworldParcels?.lookAt?.();
         return;
       }
-      if (!cam) return;
-      if (k === "out" && cam.zoom <= 0.62) {
-        change();
-        overview.show("near");
+      if (k === "toggle") {
+        const mode = s.toggleTownZoomMode?.();
+        if (mode) text("#zoomToggle", mode === "close" ? "Wide view" : "Close view");
         return;
       }
-      const nextZoom = Math.max(0.55, Math.min(1.6, cam.zoom * (k === "in" ? 1.25 : 0.8)));
-      cam.setZoom(nextZoom);
-      if (s.zoomMixer) s.zoomMixer.targetZoom = nextZoom;
       return;
     }
     if (a === "speed") {
@@ -178145,9 +178231,17 @@ function createHarbourHUD(s, saves, open, overview) {
     }
     const placing = ui.buildTab?.pendingDef;
     tray.parentNode.hidden = board;
-    const displaced = (s.getTownDisplacementPx?.() || 0) > 140 || Math.abs((s.cameras?.main?.zoom || 1) - (s.getIdealTownZoom?.() || 1)) > 0.26;
-    q("#recenterBtn").hidden = board || !!page || !!layoutMode || !!placing || !displaced;
-    q("#pinchCue").hidden = board || !s._pinchChartReady;
+    const hideOverlay = board || !!page || !!layoutMode || !!placing;
+    const displaced = (s.getTownDisplacementPx?.() || 0) > 140;
+    q("#mobileCam").hidden = hideOverlay;
+    q("#recenterBtn").hidden = !displaced;
+    text("#zoomToggle", s.getTownZoomMode?.() === "close" ? "Wide view" : "Close view");
+    q("#miniWrap").hidden = hideOverlay || miniCollapsed;
+    q("#miniShow").hidden = hideOverlay || !miniCollapsed;
+    if (!q("#miniWrap").hidden && now >= nextMiniPaint) {
+      nextMiniPaint = now + 160;
+      paintMinimap();
+    }
     let nav = "";
     unit.hidden = board || !!page || !u || !!placing || !!layoutMode;
     if (layoutMode) nav = layoutMode.item ? button("cancel", "Cancel move", "close") : button("crew", "Farmers \xB7 " + (d.crewAssignment?.buckets.farm || 0), "crew") + button("cancel", "Done", "seed");
@@ -180209,7 +180303,7 @@ var OverworldCombat = class {
   /**
    * Record a breached wall OR door tile on a mounted fort.
    * Accepts either:
-   *   - `(side, lx, ly)` (local 0..parcelSize-1 OR world grid coords — auto-converted to local), or
+   *   - `(side, lx, ly)` (local 0..parcelSize-1 OR world grid coords â€” auto-converted to local), or
    *   - `(side, sectionKey)` (e.g. `"door:0"`, `"wall:front:3"`).
    * Persists by rotation-invariant `sectionKey` so breaches stay tied to the same
    * ring section (including doors) even if the fort is later approached from another side.
@@ -181352,7 +181446,7 @@ var LiveParcels = class {
     for (const slot of old) this.refresh({ ...slot.layout, terrain: "WATER_BORDER" });
     this.scene.parcelSpawnUI?.setVisible(true);
   }
-  // The whirlpool is walkable. The Beacon has a 3×3 masonry base. Their
+  // The whirlpool is walkable. The Beacon has a 3Ã—3 masonry base. Their
   // images are shared across berths, with only the sprite attached to a slot.
   addLandmark(slot, cell) {
     const key4 = cell.portal ? "atlas-current" : "atlas-lamp-" + Number(cell.beacon.lit);
@@ -181966,7 +182060,7 @@ var SurvivalSystem = class _SurvivalSystem {
     return { ok: false, reason: "unsupported_kind", delivered: 0 };
   }
   /**
-   * One-shot prepaid warm-boiler batch for the guided West v0.7 opening ("6 stored · 4 boiling").
+   * One-shot prepaid warm-boiler batch for the guided West v0.7 opening ("6 stored Â· 4 boiling").
    * Deterministic jobId guarantees it is preserved across Continue/travel and NEVER granted twice.
    */
   seedPrepaidWarmBoilerBatch({ drinks = 4, initialProgress = 0.2 } = {}) {
@@ -182742,7 +182836,7 @@ var CrewAssignment = class _CrewAssignment {
     };
   }
   /**
-   * Primary worksite control: Assign / + / −.
+   * Primary worksite control: Assign / + / âˆ’.
    * Respects safe cargo handoff (finish delivery before switching), pinned promises,
    * LIFO newest-click priority, and trip-ETA dusk deferral.
    */
@@ -257512,9 +257606,9 @@ var _Bank = class _Bank {
       if (this.sprite?.active) this.sprite.clearTint();
     });
   }
-  // ──────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Hover UI (House-style panel)
-  // ──────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   _panelPos() {
     if (!this.sprite) return { cx: 0, y: 0 };
     const b = this.sprite.getBounds();
@@ -257556,9 +257650,9 @@ var _Bank = class _Bank {
     this.panelText1.setText(hp);
     this.panelText2.setText(loot);
   }
-  // ──────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Health bar (Tower-style)
-  // ──────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   ensureHealthBar() {
     if (!this.sprite || !this.scene) return;
     ensureStructuralHealthBar(this, this.scene, { fillColor: 16014664 });
@@ -257863,9 +257957,9 @@ var _Prison = class _Prison {
     this._applyRoleFlagsForTint(icon2, this.lockedType);
     Player.applyRoleTint(icon2);
   }
-  // ──────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Hover UI (House-style panel)
-  // ──────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   _panelPos() {
     if (!this.sprite) return { cx: 0, y: 0 };
     const b = this.sprite.getBounds();
@@ -257937,9 +258031,9 @@ var _Prison = class _Prison {
     this.panelText1.setVisible(false);
     this.panelText2.setVisible(false);
   }
-  // ──────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Health bar (Tower-style)
-  // ──────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   ensureHealthBar() {
     if (!this.sprite || !this.scene) return;
     ensureStructuralHealthBar(this, this.scene, { fillColor: 16014664 });
@@ -258252,7 +258346,7 @@ var TowerPressureController = class {
       this._showCountdownUI(st.currentSlotId, st);
     }
   }
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   _cancelTimers(st) {
     st.countdownEvent?.remove(false);
     st.uiTickEvent?.remove(false);
@@ -286034,10 +286128,34 @@ ${String(info.statusText || "").toUpperCase()}`);
     this._clearTrackpadWorldSelection?.();
     this.graphics?.clear?.();
   }
+  getTownZoomMode() {
+    const cam = this.cameras?.main;
+    const wideZoom = Math.min(0.82, this.getIdealTownZoom?.() ?? 0.72);
+    return (cam?.zoom ?? wideZoom) > wideZoom + 0.14 ? "close" : "wide";
+  }
+  toggleTownZoomMode() {
+    const cam = this.cameras?.main;
+    if (!cam || this.islandView?.active) return null;
+    const wideZoom = Math.min(0.82, this.getIdealTownZoom?.() ?? 0.72);
+    const nextMode = this.getTownZoomMode() === "close" ? "wide" : "close";
+    const targetZoom = nextMode === "close" ? 1.05 : wideZoom;
+    this.tweens?.killTweensOf?.(cam);
+    if (this.zoomMixer) {
+      this.zoomMixer.detailedZoom = targetZoom;
+      this.zoomMixer.targetZoom = targetZoom;
+    }
+    this.tweens?.add?.({
+      targets: cam,
+      zoom: targetZoom,
+      duration: 180,
+      ease: "Quad.Out"
+    });
+    return nextMode;
+  }
   _isMobileTouchGestureBlocking() {
     const mt = this._mobileTouch;
     if (!mt) return false;
-    return mt.mode === "pan" || mt.mode === "pinch" || performance.now() < (mt.suppressUntil || 0);
+    return mt.mode === "pan" || performance.now() < (mt.suppressUntil || 0);
   }
   _installMobileTouchController() {
     const canvas = this.game?.canvas;
@@ -286053,12 +286171,6 @@ ${String(info.statusText || "").toUpperCase()}`);
       lastY: 0,
       velX: 0,
       velY: 0,
-      pinchStartDist: 0,
-      pinchStartZoom: 1,
-      prePinchZoom: 1,
-      anchorWorldX: 0,
-      anchorWorldY: 0,
-      pinchChartReady: false,
       suppressUntil: 0
     };
     this._mobileTouch = st;
@@ -286068,44 +286180,18 @@ ${String(info.statusText || "").toUpperCase()}`);
       const w = Math.max(1, r.width), h = Math.max(1, r.height);
       return {
         x: (e.clientX - r.left) * ((cam?.width || w) / w),
-        y: (e.clientY - r.top) * ((cam?.height || h) / h),
-        cx: e.clientX,
-        cy: e.clientY
+        y: (e.clientY - r.top) * ((cam?.height || h) / h)
       };
     };
     const isPlacementBusy = () => Boolean(
       this.gridPlace || this.harvestMode || this.seedGridMode || this.farmMode || this.isBrushMode || this.wallPlacer?.active || this.wallDestroyer?.active || this.marketCardUseController?.active || this.uiScene?.buildTab?.pendingDef
     );
-    const startPinch = () => {
-      const cam = this.cameras?.main;
-      if (!cam || st.pointers.size < 2) return;
-      const pts = [...st.pointers.values()];
-      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      const midX = (pts[0].x + pts[1].x) * 0.5;
-      const midY = (pts[0].y + pts[1].y) * 0.5;
-      st.mode = "pinch";
-      st.panId = null;
-      st.velX = 0;
-      st.velY = 0;
-      st.pinchStartDist = Math.max(16, dist);
-      st.pinchStartZoom = cam.zoom;
-      st.prePinchZoom = cam.zoom;
-      st.pinchChartReady = false;
-      this._pinchChartReady = false;
-      const wp = cam.getWorldPoint(midX, midY);
-      st.anchorWorldX = wp.x;
-      st.anchorWorldY = wp.y;
-      this._cancelMobileSelectionDrag();
-    };
     const resetAll = () => {
       st.pointers.clear();
       st.mode = "idle";
       st.panId = null;
       st.velX = 0;
       st.velY = 0;
-      st.pinchStartDist = 0;
-      st.pinchChartReady = false;
-      this._pinchChartReady = false;
     };
     const onDown = (e) => {
       if (e.pointerType !== "touch") return;
@@ -286118,8 +286204,9 @@ ${String(info.statusText || "").toUpperCase()}`);
       st.velX = 0;
       st.velY = 0;
       if (st.pointers.size >= 2) {
-        e.preventDefault();
-        startPinch();
+        st.mode = "idle";
+        st.panId = null;
+        this._cancelMobileSelectionDrag();
         return;
       }
       st.panId = e.pointerId;
@@ -286133,31 +286220,7 @@ ${String(info.statusText || "").toUpperCase()}`);
       if (!cam || this.islandView?.active || this.isSimulationPaused()) return;
       const pt = toCam(e);
       st.pointers.set(e.pointerId, pt);
-      if (st.pointers.size >= 2) {
-        e.preventDefault();
-        if (st.mode !== "pinch") startPinch();
-        const pts = [...st.pointers.values()];
-        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        const midX = (pts[0].x + pts[1].x) * 0.5;
-        const midY = (pts[0].y + pts[1].y) * 0.5;
-        const rawZoom = st.pinchStartZoom * (dist / Math.max(16, st.pinchStartDist));
-        let nextZoom;
-        if (rawZoom < 0.56 && this.islandView && !this.isSimulationPaused()) {
-          nextZoom = import_phaser35.default.Math.Clamp(0.56 - (0.56 - rawZoom) * 0.38, 0.46, 0.56);
-          st.pinchChartReady = rawZoom < 0.5;
-        } else {
-          nextZoom = import_phaser35.default.Math.Clamp(rawZoom, 0.56, 1.85);
-          st.pinchChartReady = false;
-        }
-        this._pinchChartReady = st.pinchChartReady;
-        cam.setZoom(nextZoom);
-        if (this.zoomMixer) this.zoomMixer.targetZoom = nextZoom;
-        const desiredScrollX = st.anchorWorldX - cam.width * 0.5 - (midX - cam.width * 0.5) / nextZoom;
-        const desiredScrollY = st.anchorWorldY - cam.height * 0.5 - (midY - cam.height * 0.5) / nextZoom;
-        const clamped = this._clampTownCameraScroll(cam, desiredScrollX, desiredScrollY);
-        cam.setScroll(clamped.x, clamped.y);
-        return;
-      }
+      if (st.pointers.size >= 2) return;
       if (st.panId === e.pointerId && (st.mode === "pending" || st.mode === "pan")) {
         const total = Math.hypot(pt.x - st.startX, pt.y - st.startY);
         if (st.mode === "pending") {
@@ -286177,8 +286240,8 @@ ${String(info.statusText || "").toUpperCase()}`);
         const stepY = -dy * invZoom;
         const clamped = this._clampTownCameraScroll(cam, cam.scrollX + stepX, cam.scrollY + stepY);
         cam.setScroll(clamped.x, clamped.y);
-        st.velX = import_phaser35.default.Math.Clamp(st.velX * 0.45 + stepX * 0.55, -42, 42);
-        st.velY = import_phaser35.default.Math.Clamp(st.velY * 0.45 + stepY * 0.55, -42, 42);
+        st.velX = import_phaser35.default.Math.Clamp(st.velX * 0.45 + stepX * 0.55, -36, 36);
+        st.velY = import_phaser35.default.Math.Clamp(st.velY * 0.45 + stepY * 0.55, -36, 36);
         st.lastX = pt.x;
         st.lastY = pt.y;
       }
@@ -286186,38 +286249,6 @@ ${String(info.statusText || "").toUpperCase()}`);
     const onEnd = (e) => {
       if (e.pointerType !== "touch") return;
       st.pointers.delete(e.pointerId);
-      const cam = this.cameras?.main;
-      if (st.mode === "pinch") {
-        const openChart = st.pinchChartReady && this.islandView && !this.isSimulationPaused();
-        st.pinchChartReady = false;
-        this._pinchChartReady = false;
-        st.suppressUntil = performance.now() + 200;
-        if (openChart && cam) {
-          const restoreZoom = import_phaser35.default.Math.Clamp(st.prePinchZoom || this.getIdealTownZoom(), 0.6, 1.5);
-          this._savedTownCam = { x: cam.scrollX + cam.width * 0.5, y: cam.scrollY + cam.height * 0.5, zoom: restoreZoom };
-          st.pointers.clear();
-          st.mode = "idle";
-          st.panId = null;
-          this.islandView.show("near");
-          return;
-        }
-        if (cam && cam.zoom < 0.56) {
-          cam.setZoom(0.56);
-          if (this.zoomMixer) this.zoomMixer.targetZoom = 0.56;
-        }
-        if (st.pointers.size === 1) {
-          const [remId, remPt] = [...st.pointers.entries()][0];
-          st.panId = remId;
-          st.startX = st.lastX = remPt.x;
-          st.startY = st.lastY = remPt.y;
-          st.mode = "pan";
-          st.velX = st.velY = 0;
-          return;
-        }
-        st.mode = "idle";
-        st.panId = null;
-        return;
-      }
       if (st.mode === "pan" && st.panId === e.pointerId) {
         st.suppressUntil = performance.now() + 160;
         st.mode = "idle";
@@ -294375,7 +294406,7 @@ var RegionSystem = class {
     return this.polyToRegion.get(polyId) ?? -1;
   }
   // NOTE: uses navMesh.findClosestMeshPoint() which returns {polygon, point, distance}
-  // so we don’t need any grid floodfills for region IDs.
+  // so we donâ€™t need any grid floodfills for region IDs.
   getRegionIdForWorldPoint(worldX, worldY) {
     this.ensureUpToDate();
     const res = this.navMesh.findClosestMeshPoint(new Vector22(worldX, worldY));
@@ -295726,7 +295757,7 @@ var DraftStartPreviewController = class {
         originY: y,
         type: type2,
         typeKey: type2?.name,
-        // ✅ add this
+        // âœ… add this
         tag: "draftPreview"
       });
     }
@@ -295748,7 +295779,7 @@ var DraftStartPreviewController = class {
       x: p.x,
       y: p.y,
       typeKey: p.typeKey ?? p.type?.name,
-      // ✅ reliable
+      // âœ… reliable
       teamnum: 1
     }));
     state.setPlacedBuildings(list);
@@ -302389,9 +302420,9 @@ var ParcelManager = class {
       slotId,
       origin,
       scene: this.scene,
-      // ✅ use manager rng
+      // âœ… use manager rng
       rng: this.rng,
-      // ✅ pass Map class
+      // âœ… pass Map class
       map: this.map,
       parcelManager: this,
       slotFavor: purchase.favor,
@@ -305592,7 +305623,7 @@ var _MainMenu = class _MainMenu {
         islandTileY: 37,
         tileSize: SQUARESIZE,
         gapTiles: 1,
-        // tweak distance here (10–16 feels good)
+        // tweak distance here (10â€“16 feels good)
         panelW: 300,
         panelH: 220
       });
@@ -305600,7 +305631,7 @@ var _MainMenu = class _MainMenu {
         scene,
         opts: {
           mainIslandOrigin: continueSnapshot?.world?.mainIslandOrigin ?? PARCEL.MAIN_ORIGIN,
-          // ✅ give ParcelManager the real Map class
+          // âœ… give ParcelManager the real Map class
           map: Map2,
           // optional seeded rng later
           rng: Math.random
@@ -306188,3 +306219,483 @@ phaser3-rex-plugins/plugins/utils/object/Merge.js:
    * @license      {@link https://opensource.org/licenses/MIT|MIT License}
    *)
 */
+
+/* Ground renderer shared by the Phaser trial and the tile editor. A cell knows
+ * its material and its eight neighbours. Collision is never inferred from art. */
+const TideGround = (()=>{
+ const names=['water','grass','dark_grass','quarry','spring','dirt','market','fort_floor','road'];
+ const codes=Object.fromEntries(names.map((n,i)=>[n,i]));
+ const macro={WATER_BORDER:'water',PLAIN:'grass',FOREST:'dark_grass',ROCK:'quarry',SPRING:'spring',MARKET:'market',FORT:'fort_floor',CITADEL:'fort_floor'};
+ const colours=['#187c96','#9dc868','#589562','#b4a48a','#69beb1','#bc8852','#f1c67c','#697e89','#eaba76'];
+ const SIZE=32, D=64, sheet=512, TAU=2*Math.PI;
+ const rgb=v=>[(v>>16)&255,(v>>8)&255,v&255];
+ const newCanvas=(w,h=w)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+ const type=n=>codes[macro[n]||n]??1;
+ const cache=[];
+ function makePaint(id){
+   const span=id===1?1024:sheet,side=span/2;
+   const layer=newCanvas(span),g=layer.getContext('2d',{willReadFrequently:true});
+   const bg=colours[id];
+   let s=1355+id*8434;
+   const rand=()=>((s=Math.imul(16807,s)>>>0)/4294967296);
+   g.scale(2,2);g.fillStyle=bg;g.fillRect(0,0,side,side);
+   function spot(x,y,a,b,col){
+    g.fillStyle=col;g.beginPath();g.ellipse(x,y,a,b,0,0,TAU);g.fill();
+   }
+   function line(x,y,w,h,col){
+    g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,Math.min(w,h)*.42);g.fill()
+   }
+   // Repeat every brush stroke that crosses the bounds of the eight-tile patch.
+   function brush(count,width,fn){
+    for(let k=0;k<count*(side/256)**2;k++){
+     const x=rand()*side,y=rand()*side,z=rand();
+     for(const u of [x,x+side,x-side])for(const v of [y,y+side,y-side]){
+       if(u>=-width&&v>=-width&&u<side+width&&v<side+width)fn(u,v,z,k)
+     }
+    }
+   }
+   brush(28,60,(x,y,t,k)=>{
+    const col=k%2?'#1e513e0a':'#fff9bc0e';
+    const r=12+32*t;
+    g.fillStyle=col;g.beginPath();
+    for(let i=0;i<32;i++){
+      const a=i*TAU/32,b=r*(1+.15*Math.sin(3*a+t*19)+.11*Math.cos(a*5+t*13));
+      g.lineTo(x+Math.cos(a)*b,y+Math.sin(a)*b*(id===0?.18:.69))
+    }
+    g.closePath();g.fill()
+   });
+   if(id===0||id===4){
+    brush(97,35,(x,y,t,k)=>{
+      line(x,y,3+19*t,.8+t,k%3?'#baf6e546':'#03496c39');
+      if(k%4===0)line(x+5,y-3,4+8*t,1.2,'#cfedea51')
+    });
+    brush(4,5,(x,y,t)=>{
+      line(x-2-t,y-.55,4+2*t,1.1,'#e5fff3b0');line(x-.58,y-2-t,1.16,4+2*t,'#e5fff3bf')
+    });
+    if(id===4)brush(30,9,(x,y,t,k)=>{
+      spot(x,y+1,3+3*t,2+2*t,'#307b70');
+      spot(x,y,3+3*t,2+2*t,'#80b557');
+      if(k%3===0)spot(x-2,y-1,1.7,1.5,'#fff0b2')
+    })
+   }else if(id===1||id===2){
+    let deep=id===2;
+    function tuft(x,y,z){
+      g.fillStyle=deep?'#235e50a6':'#639941b6';g.beginPath();
+      g.moveTo(x-3*z,y);g.lineTo(x-5*z,y-3.6*z);g.lineTo(x-1.4*z,y-1.3*z);
+      g.lineTo(x-.4*z,y-5*z);g.lineTo(x+1.1*z,y-1.4*z);g.lineTo(x+3.6*z,y-3.4*z);
+      g.lineTo(x+2*z,y);g.closePath();g.fill();
+      line(x-.9*z,y-.3*z,3*z,.94,'#d3e882bf')
+    }
+    brush(deep?112:83,10,(x,y,t,k)=>{
+      tuft(x,y,.45+.53*t);
+      if(k%4===1)tuft(x+6,y+1.8,.525)
+    });
+    brush(deep?165:106,6,(x,y,t,k)=>{
+     line(x,y,1.2+t*2.25,1.22,k%3?'#fcf1a765':'#356e4259');
+     if(k%5===0)line(x+3,y-2,1.9,1.1,'#f8eca867')
+    });
+    brush(deep?10:5,10,(x,y,t,k)=>{
+     for(let j=0;j<3;j++){
+       const u=x+[0,4,-3][j],v=y+[1,-2,-4][j];spot(u,v+1.4,1.85,1.2,'#58924d');
+       spot(u,v,1.55,1.4,j===1?'#f3bf41':deep?'#ff9272':'#fff2b5');
+     }
+    })
+   }else if(id===5){
+    for(let y=0;y<256;y+=8){
+      line(0,y,256,3.1,'#83553666');line(0,y+4,256,.9,'#edb66491')
+    }
+    brush(240,8,(x,y,t,r)=>line(x,y,t*4+1,1.4,r%2?'#66392f55':'#ffcd7d56'))
+   }else if(id===3){
+    brush(96,13,(x,y,t,k)=>{
+     const w=3+6*t;g.fillStyle=k%3?'#897e76':'#7e7977';
+     g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x-w/4,y-w*.46);g.lineTo(x+w*.33,y-w*.56);
+     g.lineTo(x+w*.62,y);g.lineTo(x+1,y+w*.22);g.closePath();g.fill();
+     line(x-w*.27,y-w*.46,w*.6,1.52,'#dfcfac');
+    })
+   }else{
+    const fort=id===7,market=id===6;
+    if(fort||market){
+     for(let j=0;j<32;j++)for(let i=-1;i<16;i++){
+       const x=i*16+(j%2)*8,y=j*8;
+       line(x,y,15.4,7.6,rand()<.45?'#18313e18':'#fffae11c');
+       line(x+1,y,13,.71,'#fff9e437')
+     }
+    }
+    brush(fort?90:75,19,(x,y,t,k)=>{
+      const w=3+t*8,h=1.7+t*3.1;
+      line(x,y+1,w,h,fort?'#2b465c78':'#955f4268');
+      line(x,y,w,h,fort?'#93a6a9':k%4?'#f3cc87':'#dba569');
+      line(x+.84,y,w*.67,.84,fort?'#acc3c3':'#ffe0a1');
+    });
+    brush(150,6,(x,y,t,k)=>spot(x,y,.76+t*.74,.44+t*.42,k%3?'#693f2a48':'#fff9cc7a'))
+   }
+   const pixels=g.getImageData(0,0,span,span),data=pixels.data;
+   if(id===1||id===0){
+    for(let j=0;j<span;j++)for(let i=0;i<span;i++){
+      const u=i*TAU/span,v=j*TAU/span;
+      const q=Math.sin(3*u+1.42*Math.sin(5*v))+.8*Math.cos(3*v+.86*Math.cos(u*5))+Math.sin(7*u+5*v)*.38;
+      const delta=2.6*q+Math.round(q*.88)*1.75;
+      const ix=4*(span*j+i);
+      data[ix]+=delta;data[ix+1]+=delta*.68;data[ix+2]-=delta*.38
+    }
+    g.putImageData(pixels,0,0);
+   }
+   return {data,layer}
+ }
+ const paint=id=>cache[id]??(cache[id]=makePaint(id));
+ // Signed distance to each of the 16 arrangements at a four-cell intersection.
+ // Round the two lobes independently for diagonal-only contact.
+ const tab=new Float32Array(16*32*32);
+ for(let u=0;u<32;u++)for(let v=0;v<32;v++){
+   const x=(u+.5)/2,y=(v+.5)/2,r=8.25;
+   const corner=(a,b)=>a>=r||b>=r?Math.min(a,b):r-Math.hypot(r-a,r-b);
+   const a=corner(x,y),b=corner(-x,y),c=corner(x,-y),d=corner(-x,-y);
+   tab.set([-32,a,b,y,c,x,Math.max(b,c),-d,d,Math.max(a,d),-x,-c,-y,-b,-a,32],(v*32+u)*16);
+ }
+ // Precompute absolute, periodic wiggles so shorelines don't reset at a tile edge.
+ const chop=new Float32Array(sheet*sheet),breeze=new Float32Array(sheet*sheet);
+ for(let v=0;v<sheet;v++)for(let u=0;u<sheet;u++){
+   const x=u*TAU/sheet,y=v*TAU/sheet;
+   const j=v*sheet+u;
+   chop[j]=.86*Math.sin(6*x+5*y)+.46*Math.cos(12*y-8*x)+.49*Math.sin(15*x-11*y)+.48*Math.sin(19*x+13*y);
+   breeze[j]=.21*Math.sin(67*x+51*y)+.185*Math.sin(43*y-32*x);
+ }
+ function describe(x,y,read){
+   const ns=[];let bits=0;
+   for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
+     const id=type(read(x+u,y+v)??'water');
+     ns.push(id);bits|=1<<id;
+   }
+   const repeat=(bits&2)?(x&15)+16*(y&15):(x&7)+8*(y&7),single=(bits&(bits-1))===0;
+   return {x,y,ns,repeat,single,key:repeat+'/'+(single?ns[4]:ns.join(''))}
+ }
+ const modifiers=[
+   null,null,[0x357656,0x7cad56],[0x887263,0xd9c6a0],[0x41826e,0x95dbbb],
+   [0x814e35,0xe3ac60],[0xab7046,0xffdf8b],[0x374e62,0xb3c0bc],[0xa16b40,0xffdb94]
+ ].map(a=>a&&a.map(rgb));
+ const sea=[0x2395a6,0x41b9b8,0x77d7c5,0xd0f6dc,0x447c80,0xc38e4c,0xf7d894,0xcfa364,0x698947,0xc2da70].map(rgb);
+ function draw(g,dx,dy,desc){
+   const {ns,x,y,single}=desc,ox=(x&7)*D,oy=(y&7)*D;
+   const gx=(x&15)*D,gy=(y&15)*D;
+   if(single){const lawn=ns[4]===1;g.drawImage(paint(ns[4]).layer,lawn?gx:ox,lawn?gy:oy,D,D,dx,dy,D,D);return}
+   const tile=g.createImageData(D,D),out=tile.data;
+   const grass=paint(1).data,water=paint(0).data;
+   for(let sy=0;sy<2;sy++)for(let sx=0;sx<2;sx++){
+    const h=sx?1:-1,v=sy?3:-3;
+    const m=[ns[4],ns[4+h],ns[4+v],ns[4+h+v]];
+    let land=0;
+    const bits=new Uint8Array(9),layers=[];
+    m.forEach((id,i)=>{bits[id]|=1<<i;if(id!==0)land|=1<<i});
+    for(let id=2;id<=8;id++)if(bits[id])layers.push({id,mask:bits[id],paint:paint(id).data,border:modifiers[id]});
+    for(let j=0;j<32;j++)for(let i=0;i<32;i++){
+      const u=sx?63-i:i,w=sy?63-j:j,k=(w*64+u)*4,q=(oy+w)*sheet+ox+u,src=q*4;
+      const l=(j*32+i)*16,wind=chop[q],f=breeze[q],height=tab[l+land]+wind;
+      let tex=height<0?water:grass,col=null,a=0,lum=0;
+      if(height<-12.8){}else if(height<-8){col=sea[0];a=(height+12.8)*.196}
+      else if(height<-5.25){col=sea[1];a=.84}
+      else if(height<-3.64){col=sea[2];a=.85}
+      else if(height<-2.38+f){col=sea[3];a=.93}
+      else if(height<-.96){col=sea[4];a=.9}
+      else if(height<.12){col=sea[5];a=1}
+      else if(height<4.26+f){col=sea[6];a=.96}
+      else if(height<5.35+f){col=sea[7];a=.96}
+      else if(height<6.5+f){col=sea[8];a=.95}
+      else {
+        if(height<7.52+f){col=sea[9];a=.79}
+        for(const layer of layers){
+          const {id,mask,border}=layer;
+          const hard=id===7||id===6;
+          const d=tab[l+mask]+(hard?0:wind*.62+f);
+          if(d<-.72)continue;
+          tex=layer.paint;col=null;
+          if(d<.59){col=border[0];a=id===2?.52:.95}
+          else if(d<1.96){col=border[1];a=.88}
+          else if(d<3.28&&id!==2){lum=-13}
+        }
+      }
+      const idx=tex===grass?4*((gy+w)*1024+gx+u):src;
+      for(let z=0;z<3;z++)out[k+z]=col?tex[idx+z]*(1-a)+col[z]*a:tex[idx+z]+lum;
+      out[k+3]=255;
+    }
+   }
+   g.putImageData(tile,dx,dy)
+ }
+ function localCache(max=512){
+   const store=new Map();
+   return (x,y,read)=>{
+    const desc=describe(x,y,read);
+    if(!store.has(desc.key)){
+     if(store.size>=max)store.delete(store.keys().next().value);
+     const canvas=newCanvas(64);
+     draw(canvas.getContext('2d'),0,0,desc);
+     store.set(desc.key,canvas)
+    }
+    return store.get(desc.key)
+   }
+ }
+ return {names,macro,type,describe,draw,localCache,colours}
+})();
+
+// Only the private preview loads this adapter. Use the existing terrain grid,
+// including the floor under each building. An atlas reuses identical patches.
+function tideChartGround(x,y) {
+  const material=Map2.scene?.overworldParcels?.groundAt(x,y);
+  if(material)return TideGround.colours[TideGround.type(material)];
+  const type=Map2._terrainNameAt(x,y);
+  if(!['road','dirt','fort_floor','grass','dark_grass'].includes(type))return null;
+  return TideGround.colours[TideGround.type(type)];
+}
+const tideAdapter=(()=>{
+ const map=Map2, oldEntries=map._buildTerrainRenderEntries, spawn=map._spawnSpec;
+ const kinds=new Set(['water','road','grass','dark_grass','dirt','fort_floor']);
+ const initial=map._refreshRenderCacheAt;
+ let current, counter=0;
+ const keyOf=(x,y)=>y*10000+x;
+ // Town and shore use one 3x3 material lookup. Extend each real landing
+ // a few cells onto grass at the town rim, leaving buildings and paths alone.
+ const read=(x,y)=>{
+   const s=map.scene,p=s?.overworldParcels;
+   const original=p?.groundAt(x,y) ?? map._terrainNameAt(x,y);
+   const o=s?.parcelManager?.mainIslandOrigin;
+   if(!o||!s.overworldBoard||!['grass','dark_grass'].includes(original))return original;
+   const u=x-o.x,v=y-o.y;
+   if(u<0||u>24||v<0||v>24)return original;
+   // A painted footpath carries the gangway to the town square.
+   // Keep the actual navigability, farm plots and foundations unchanged.
+   const edge=Math.abs(u-12)>Math.abs(v-12)?(u<12?'W':'E'):(v<12?'N':'S');
+   const t=p?.slots?.get(edge)?.layout?.terrain;
+   if(!t||t==='WATER_BORDER')return original;
+   const ring=Math.min(u,v,24-u,24-v),cross=(edge==='N'||edge==='S'?u:v)-12;
+   if(cross===0||Math.abs(cross)===1&&ring<=2)return 'road';
+   if(t==='FOREST'&&ring<1.5+Math.sin(cross*.85)&&Math.abs(cross)>2)return 'dark_grass';
+   if(t==='ROCK'&&ring<.8+Math.cos(cross*.84)&&Math.abs(cross)>2)return 'quarry';
+   return original
+ };
+ // The full-size tree has three moving layers. In the top-down study, the
+ // baked canopy replaces those layers while retaining the original hit zone.
+ const setPine=PineTree.prototype.setLevel;
+ PineTree.prototype.setLevel=function(level){
+   setPine.call(this,level);
+   const key='pine'+(4-level);
+   if(!this.base.scene.textures.exists(key))return;
+   this.base.setTexture(key).setDisplaySize(72,72);
+   this.mid.setVisible(false);
+   this.top.setVisible(false);
+ };
+ const setRock=RockNode.prototype.setLevel;
+ RockNode.prototype.setLevel=function(level){
+   setRock.call(this,level);
+   if(this.resourceKind==='stone')this.sprite.setDisplaySize(74,74);
+ };
+ function manager(scene){
+  const atlas=new Map(),pages=[],cells=new Map(),dirty=new Set();
+  const token=++counter;
+  const batch=new URLSearchParams(location.search).get('chart')==='1';
+  const sheets=new Map(),touch=new Set(),N=12,px=32;
+  // Render twelve by twelve background squares as one quad. Keep the
+  // tile handles for terrain edits, decommissioned parcels and registration.
+  function stampSquare(x,y,node){
+    const a=Math.floor(x/N),b=Math.floor(y/N),id=a+','+b;
+    let pack=sheets.get(id);
+    if(!node&&!pack)return;
+    if(!pack){
+      const key='_tideBlock_'+token+'_'+id,tex=scene.textures.createCanvas(key,N*px,N*px);
+      const ctx=tex.getContext(),buffer=ctx.createImageData(N*px,N*px);
+      pack={tex,key,ctx,buffer,words:new Uint32Array(buffer.data.buffer),img:null};
+      sheets.set(id,pack);
+    }
+    if(!pack.img?.active&&node){
+      pack.img=scene.add.image(a*N*SQUARESIZE,b*N*SQUARESIZE,pack.key).setOrigin(0).setDepth(node.depth).setDisplaySize(N*SQUARESIZE,N*SQUARESIZE);
+      map._worldAdd(pack.img);
+    }
+    const dx=(x%N)*px,dy=(y%N)*px;
+    // Read the little CPU brush once per distinct material in fresh().
+    // Slicing thousands of GPU-backed 2048px atlases here stalls the move.
+    const pixels=node?.frame?.tidePixels;
+    for(let row=0,i=(dy*N*px+dx);row<px;row++,i+=N*px){
+      if(!pixels)pack.words.fill(0,i,i+px);
+      else pack.words.set(pixels.subarray(row*px,(row+1)*px),i);
+    }
+    touch.add(pack);
+  }
+  function reuseFloor(x,y,slot,value){
+    if(!slot?.[0]?.active||slot[1]||value==null||Array.isArray(value))return false;
+    const k=keyOf(x,y);
+    if(cells.get(k)!==slot[0])return false;
+    const name=TILE_MAP(value),def=TILE_TYPES[name];
+    if(!kinds.has(name)||!def||def.block||def.interactable||def.depth!==slot[0].depth)return false;
+    dirty.add(k);
+    return true;
+  }
+  if(batch){scene.harbourTerrain=cells;scene.reuseHarbourFloor=reuseFloor}
+  const stamp=document.createElement('canvas');stamp.width=stamp.height=64;
+  const brush=stamp.getContext('2d',{willReadFrequently:true});
+  const small=document.createElement('canvas');small.width=small.height=px;
+  const preview=small.getContext('2d',{willReadFrequently:true});
+  preview.globalCompositeOperation='copy';
+  // Warm the destination in short idle slices. Keep only one preview and
+  // validate every key again against the real material mask at commit.
+  const prepared=new Map();
+  let idle=0,releasePrepared=false;
+  function prepare(plan,material){
+    if(idle)window.cancelIdleCallback?.(idle);
+    idle=0;
+    releasePrepared=!plan;
+    if(plan||!dirty.size)prepared.clear();
+    if(!plan||!window.requestIdleCallback)return;
+    let cellsToPaint,at=0;
+    const floors=new Map();
+    const sample=(x,y)=>floors.get(keyOf(x,y))??read(x,y);
+    const slice=deadline=>{
+      idle=0;
+      if(!cellsToPaint){
+        cellsToPaint=[];
+        for(const slot of plan()){
+          for(const t of slot.cells){
+            floors.set(keyOf(t.x,t.y),material(slot,t));
+            cellsToPaint.push(t);
+          }
+        }
+      }
+      const stop=performance.now()+5;
+      do{
+        const t=cellsToPaint[at++],d=TideGround.describe(t.x,t.y,sample);
+        if(!atlas.has(d.key)&&!prepared.has(d.key)){
+          TideGround.draw(brush,0,0,d);
+          prepared.set(d.key,readStamp());
+        }
+      }while(at<cellsToPaint.length&&performance.now()<stop&&deadline.timeRemaining()>1);
+      // One preview is bounded by four 25 Ã— 25 parcels. A 900-entry limit
+      // left the last shore to rasterise synchronously on most first moves.
+      if(at<cellsToPaint.length)idle=requestIdleCallback(slice,{timeout:70});
+    };
+    idle=requestIdleCallback(slice,{timeout:60});
+  }
+  if(batch)scene.warmHarbourTerrain=prepare;
+  function readStamp(){
+    preview.drawImage(stamp,0,0,px,px);
+    return {full:brush.getImageData(0,0,64,64),
+      small:new Uint32Array(preview.getImageData(0,0,px,px).data.buffer)};
+  }
+  function fresh(desc){
+    const index=atlas.size%900;
+    if(!index){
+      const name='_tide_'+token+'_'+pages.length;
+      const texture=scene.textures.createCanvas(name,2048,2048);
+      pages.push({texture,name,ctx:texture.getContext(),pending:false})
+    }
+    const sheet=pages.at(-1),x=index%30*68+2,y=Math.floor(index/30)*68+2;
+    const ctx=sheet.ctx;
+    const name='ground'+index;
+    const frame=sheet.texture.add(name,0,x,y,64,64);sheet.pending=true;
+    if(batch){
+      // The live quads sample the small pixels directly. The full-size frame
+      // only supplies 2D registration art, so it needs no GPU atlas gutters.
+      let ready=prepared.get(desc.key);
+      if(ready)prepared.delete(desc.key);
+      if(!ready){TideGround.draw(brush,0,0,desc);ready=readStamp()}
+      ctx.putImageData(ready.full,x,y);
+      frame.tidePixels=ready.small;
+    }else{
+      TideGround.draw(brush,0,0,desc);
+      ctx.drawImage(stamp,x,y);
+      // The non-batched renderer filters the atlas. Pad its edges as before.
+      for(const [u,v] of [[0,-1],[63,64]]){
+        ctx.drawImage(stamp,u,0,1,64,x+v,y,1,64);ctx.drawImage(stamp,0,u,64,1,x,y+v,64,1);
+        for(const [r,t] of [[0,-1],[63,64]])ctx.drawImage(stamp,u,r,1,1,x+v,y+t,1,1);
+      }
+    }
+    const ref={key:sheet.name,frame:name};
+    atlas.set(desc.key,ref);return ref
+  }
+  function tileAt(x,y){
+   const desc=TideGround.describe(x,y,read);
+   return atlas.get(desc.key)||fresh(desc)
+  }
+  let lastEdges="";
+  function sync(){
+    const origin=scene.parcelManager?.mainIslandOrigin,slots=scene.overworldParcels?.slots;
+    if(batch&&origin&&scene.overworldBoard&&slots){
+      const next=['N','W','S','E'].map(side=>slots.get(side)?.layout?.terrain).join('/');
+      if(next!==lastEdges){
+        for(let y=-1;y<=25;y++)for(let x=-1;x<=25;x++){
+          if(Math.min(x,y,24-x,24-y)>4&&Math.abs(x-12)>1&&Math.abs(y-12)>1)continue;
+          const k=keyOf(x+origin.x,y+origin.y);
+          if(cells.has(k))dirty.add(k);
+        }
+        lastEdges=next;
+      }
+    }
+    // Only budget the paint while the moving chart covers the shore. Skips,
+    // reduced motion, edits and a camera return must show all pixels at once.
+    const sliced=batch && scene.islandView?.sailing && scene.harbourBridge?.crossingRemainingMs>280;
+    const deadline=sliced?performance.now()+5:Infinity;
+    let n=0;
+    for(const k of dirty){
+      if(sliced&&++n%12===0&&performance.now()>deadline)break;
+      dirty.delete(k);
+      const node=cells.get(k),x=k%10000,y=Math.floor(k/10000);
+      if(!node?.active){if(batch)stampSquare(x,y,null);continue}
+      const ref=tileAt(x,y);
+      if(node.texture.key!==ref.key||node.frame.name!==ref.frame)node.setTexture(ref.key,ref.frame);
+      if(batch)stampSquare(x,y,node);
+    }
+    if(!dirty.size&&!idle&&releasePrepared)prepared.clear();
+    if(batch){
+      for(const p of touch){p.ctx.putImageData(p.buffer,0,0);p.tex.refresh()}
+      touch.clear();return
+    }
+    for(const p of pages)if(p.pending){p.texture.refresh();p.pending=false}
+  }
+  scene.sys.events.on('prerender',sync);
+  scene.sys.events.once('shutdown',()=>{
+    scene.sys.events.off('prerender',sync);
+    if(scene.harbourTerrain===cells)scene.harbourTerrain=null;
+    if(scene.reuseHarbourFloor===reuseFloor)scene.reuseHarbourFloor=null;
+    if(scene.warmHarbourTerrain===prepare){prepare(null);scene.warmHarbourTerrain=null}
+    for(const p of sheets.values())if(scene.textures.exists(p.key))scene.textures.remove(p.key);
+    for(const p of pages)if(scene.textures.exists(p.name))scene.textures.remove(p.name);
+    if(current?.scene===scene)current=null;
+  });
+  return {scene,tileAt,atlas,pages,cells,dirty,sync,batch,sheets}
+ }
+ map._buildTerrainRenderEntries=function(x,y,val){
+   if(kinds.has(TILE_MAP(val)))return [this._makeRenderEntry({tide:true})];
+   return oldEntries.call(this,x,y,val)
+ };
+ map._refreshRenderCacheAt=function(x,y){
+   const result=initial.call(this,x,y);
+   if(current&&current.scene===this.scene){
+    for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++){
+      const key=keyOf(i,j);
+      if(current.cells.has(key))current.dirty.add(key);
+    }
+   }
+   return result
+ };
+ map._spawnSpec=function(cx,cy,depth,spec,...rest){
+  if(!spec?.tide)return spawn.call(this,cx,cy,depth,spec,...rest);
+  if(!current||current.scene!==this.scene)current=manager(this.scene);
+  const x=Math.floor(cx/SQUARESIZE),y=Math.floor(cy/SQUARESIZE);
+  const key=keyOf(x,y),group=current.cells,ref=current.tileAt(x,y);
+  const m=current;
+  const tile=this.scene.make.image({x:cx,y:cy,key:ref.key,frame:ref.frame,add:false}).setDepth(depth).setDisplaySize(SQUARESIZE,SQUARESIZE);
+  group.set(key,tile);
+  tile.once('destroy',()=>{if(group.get(key)===tile){group.delete(key);if(m.batch)m.dirty.add(key)}});
+  if(m.batch)m.dirty.add(key);
+  else this._worldAdd(tile);
+  return tile;
+ };
+ if(window.harbourQA){
+   window.harbourQA.ground=()=>({count:current?.cells.size,entries:current?.atlas.size,pages:current?.pages.length,read,board:map});
+   window.harbourQA.gather=blockResourceManager;
+   window.harbourQA.grantStock=(kind,n)=>StorageManager.grantItemToTeam(1,kind,n);
+   window.harbourQA.readStock=kind=>StorageManager.getStoredItemCountForTeam(1,kind);
+   window.harbourQA.team=()=>Teams.teamLists["1"];
+   window.harbourQA.reinforce=(x,y)=>new Brawler(x,y,1);
+   window.harbourQA.troops=()=>Player.troops;
+   window.harbourQA.shelter=(unit,threat,move=false)=>move?
+     Player._handleNonCombatFlee(unit,threat):Player._collectOverworldShelterCandidates(unit,threat);
+ }
+ return ()=>current?.atlas.size
+})();

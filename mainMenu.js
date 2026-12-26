@@ -142191,6 +142191,17 @@ var OverworldBoard = class _OverworldBoard {
     return false;
   }
   getTravelReadiness(targetRow, targetCol, clock = null) {
+    if (this.rulesVersion >= 20) {
+      return {
+        ready: true,
+        dockedSec: 99,
+        requiredDockedSec: 0,
+        waitSec: 0,
+        crossingSec: 0.7,
+        category: "quick",
+        label: "Sail now"
+      };
+    }
     const { day } = normalizeClock(clock);
     if (!this.v08) {
       return {
@@ -142290,6 +142301,28 @@ var OverworldBoard = class _OverworldBoard {
    */
   getMovementAvailability(clock, opts = {}) {
     const { day, phase } = normalizeClock(clock);
+    if (this.rulesVersion >= 20) {
+      return {
+        day,
+        phase: "day",
+        v08: true,
+        v20: true,
+        nightCleared: true,
+        canMove: true,
+        phaseAllowed: true,
+        alreadyMovedToday: false,
+        parkedToday: false,
+        movesUsedToday: 0,
+        movesPerDay: 99,
+        remainingMovesToday: 99,
+        quickMovesRemainingToday: 99,
+        dockedSec: 99,
+        relocationPermits: 0,
+        swapEnabled: false,
+        canSwap: false,
+        reason: null
+      };
+    }
     const nightCleared = Boolean(this.v08 && phase === "night" && opts?.nightCleared === true);
     const phaseAllowed = MOVABLE_PHASES.has(phase) || nightCleared;
     if (this.v08) {
@@ -142890,10 +142923,10 @@ var OverworldBoard = class _OverworldBoard {
     const gainedNeighbors = Object.values(neighborsAfter).filter((n) => n && n.terrain !== TERRAIN.PLAIN && n.terrain !== TERRAIN.WATER_BORDER && !currentIds.has(n.id));
     const travelReadiness = this.getTravelReadiness(targetRow, targetCol, clock);
     let blockedReason = availability.reason;
-    if (!blockedReason && portalUsedToday) {
+    if (!blockedReason && portalUsedToday && this.rulesVersion < 20) {
       blockedReason = "portal_used_today";
     }
-    if (!blockedReason && this.v08) {
+    if (!blockedReason && this.v08 && this.rulesVersion < 20) {
       if (!travelReadiness.ready) blockedReason = "docking_not_ready";
       else if (!availability.nightCleared && opts.secondsToDusk != null && Number.isFinite(Number(opts.secondsToDusk)) && Number(opts.secondsToDusk) < travelReadiness.crossingSec) {
         blockedReason = "not_enough_daylight";
@@ -151377,16 +151410,16 @@ var _ZoomMixer = class _ZoomMixer {
     };
   }
   _clampScrollToWorld(cam, scrollX, scrollY, zoom = cam?.zoom ?? 1) {
-    const clamp13 = this._getScrollClamp(cam, zoom);
-    if (!clamp13) {
+    const clamp14 = this._getScrollClamp(cam, zoom);
+    if (!clamp14) {
       return {
         x: Number(scrollX || 0),
         y: Number(scrollY || 0)
       };
     }
     return {
-      x: Phaser.Math.Clamp(Number(scrollX || 0), clamp13.minX, clamp13.maxX),
-      y: Phaser.Math.Clamp(Number(scrollY || 0), clamp13.minY, clamp13.maxY)
+      x: Phaser.Math.Clamp(Number(scrollX || 0), clamp14.minX, clamp14.maxX),
+      y: Phaser.Math.Clamp(Number(scrollY || 0), clamp14.minY, clamp14.maxY)
     };
   }
   _syncAnchorToCameraCenter(cam) {
@@ -174481,20 +174514,24 @@ function isNightCleared(scene) {
 function sailingBlock(scene) {
   const b = scene.overworldBoard;
   if (!b?.v08) return "";
+  const isV20 = Number(b.rulesVersion || 0) >= 20;
   if (scene.harbourBridge?.crossingRemainingMs > 0) return "crossing";
+  if (isV20 && scene.harbourBridge?.fortress?.pendingEncounter) return "pending_encounter";
+  if (isV20 && scene.harbourBridge?.fortress?.pendingDraft) return "pending_draft";
   const battle = scene.overworldParcels?.battle;
   if (battle?.raiders?.size) {
     for (const enemy of battle.raiders.values()) {
       if (enemy.active && enemy.health > 0) return "active_assault";
     }
   }
+  if (isV20 && scene.harbourBridge?.isV20ClashActive?.()) return "active_assault";
   const raid = battle?.rules?.activeNightRaid;
   if (raid && !raid.completed && !raid.cleared) {
     const unspawned = Array.isArray(raid.pendingSpawns) ? raid.pendingSpawns.some((p) => !p?.spawned) : false;
     const aliveIds = (raid.activeTroopIds?.size ?? raid.liveRaiderIds?.size ?? 0) > 0;
     if (unspawned || aliveIds) return "active_assault";
   }
-  if (b.parkedDay === scene.clock.day) return "barricades";
+  if (!isV20 && b.parkedDay === scene.clock.day) return "barricades";
   return "";
 }
 function sailNote(reason, r) {
@@ -174503,6 +174540,8 @@ function sailNote(reason, r) {
     not_on_portal: "Dock on the whirlpool first",
     crossing: "Crossing in progress",
     docking_not_ready: r?.label || "Still docking",
+    pending_encounter: "Resolve your maritime encounter first",
+    pending_draft: "Pick your 1-of-3 Draft reward first",
     locked_dusk: "Sail at dawn",
     locked_night: "Sail at dawn",
     not_enough_daylight: "Too close to dusk",
@@ -174597,7 +174636,12 @@ var art = {
   <path d="M7 22l1 -1m5 1 1 -1m4 -1 1 -1"/>`,
   bell: `<circle cx="19" cy="29" r="5" fill="#e67d38"/><circle cx="17" cy="6" r="4" fill="#ffbd32"/>
   <path fill="#ffca42" d="M8 18q-3 -10 8 -12q11 -2 13 11l4 6 -29 4Z"/><path fill="#ec9233" d="M4 24l27 -4 2 5 -28 4Z"/>
-  <path stroke="#fff4b5" stroke-width="3" d="M12 17l1 -5"/>`
+  <path stroke="#fff4b5" stroke-width="3" d="M12 17l1 -5"/>`,
+  shield: `<path fill="#2d9d8f" d="M18 3l13 5v10q0 10 -13 15Q5 28 5 18V8Z"/>
+  <path fill="#62d9c6" d="M18 3v30Q5 28 5 18V8Z"/>
+  <path fill="#ffdf75" d="M18 9l2.4 5.2 5.6.7-4.2 3.8 1.1 5.6-4.9-2.8-4.9 2.8 1.1-5.6-4.2-3.8 5.6-.7Z" stroke-width="1.5"/>`,
+  blade: `<path fill="#d4e3ec" d="M6 27L24 5l6 1-2 6L12 31Z"/><path fill="#a3bccb" d="M30 27L12 5l-6 1 2 6 16 19Z"/>
+  <path fill="#f5b841" d="M5 24l7 7-3 3-7-7Zm26 0l-7 7 3 3 7-7Z"/><path stroke="#fff7dc" stroke-width="2" d="M15 22l11-13"/>`
 };
 var tally = (k) => `<svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="#142f41" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">${art[k] || art.crew}</svg>`;
 
@@ -174769,6 +174813,25 @@ function paintIslandGrid(scene, grid, board, { fresh = false, target = null, wor
     else delete tile.dataset.shoal;
     const label = (here ? "Town" : shoal ? shoal.remaining > 0 ? "Fishing Coast \xB7 " + shoal.remaining + " hauls" : "Fished Coast" : cell.portal ? "Whirlpool \xB7 " + cell.portal.label : labels[terrain2]) + " (" + r + ", " + c + ")";
     if (board.v08) placeMarks(scene, grid, tile, cell, here, world);
+    if (world && here && Number(board.rulesVersion || 0) >= 20) {
+      const rims = scene.harbourBridge?.fortress?.getAllRims?.();
+      const rimStamp = rims ? ["N", "E", "S", "W"].map((sd) => rims[sd] ? sd + ":" + rims[sd].icon : "").join("|") : "";
+      if (tile._rimStamp !== rimStamp) {
+        tile._rimStamp = rimStamp;
+        for (const old of tile.querySelectorAll(".rim-edge-pip")) old.remove();
+        if (rims) for (const sd of ["N", "E", "S", "W"]) {
+          const rm = rims[sd];
+          if (!rm) continue;
+          const pip = document.createElement("i");
+          pip.className = "rim-edge-pip rim-" + sd;
+          pip.textContent = rm.icon;
+          tile.append(pip);
+        }
+      }
+    } else if (tile._rimStamp) {
+      tile._rimStamp = "";
+      for (const old of tile.querySelectorAll(".rim-edge-pip")) old.remove();
+    }
     const find = cell.find && !cell.find.claimed ? " \xB7 " + cell.find.label : "";
     tile.setAttribute("aria-label", label + find);
     if (!world) {
@@ -174807,6 +174870,12 @@ var guideCSS = `
 #survey.small #chart [data-current]:not(.here)::before{content:"";position:absolute;pointer-events:none;inset:4%;border:2px dashed #fff6ad;border-radius:50%}
 #survey.small #chart [data-lit]:before{content:"";position:absolute;pointer-events:none;inset:0;border-radius:50%;border:2px solid #ffe945;background:#ffec7528}
 #survey #chart .beacon{font-size:clamp(12px,calc(var(--pitch)*.36),24px)}
+#survey:not(.small) #chart .rim-edge-pip{position:absolute;z-index:3;pointer-events:none;font-style:normal;font-size:clamp(11px,calc(var(--pitch)*.13),16px);line-height:1;padding:2px 3px;border-radius:99px;background:#103847f0;border:1.5px solid #ffd875;color:#fff4cf}
+#survey.small #chart .rim-edge-pip{display:none}
+#survey #chart .rim-edge-pip.rim-N{top:25px;left:50%;transform:translateX(-50%)}
+#survey #chart .rim-edge-pip.rim-S{bottom:3px;left:50%;transform:translateX(-50%)}
+#survey #chart .rim-edge-pip.rim-W{left:3px;top:54%;transform:translateY(-50%)}
+#survey #chart .rim-edge-pip.rim-E{right:3px;top:54%;transform:translateY(-50%)}
 @media(max-width:960px){#survey .legend{bottom:auto;top:6px;font-size:12px}#survey nav:has(#jump:not([hidden])) #travel{display:none}}
 @media(max-width:570px){#survey nav:has(#jump:not([hidden])) strong{display:none}}
 @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
@@ -176816,7 +176885,9 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       const available = board.getMovementAvailability(now, { nightCleared: nightClear });
       const left = available.remainingMovesToday ?? 1;
       const count = board.relocationPermits;
-      setText(get("daylight"), "Day " + now.day + "  \xB7  " + phase[0].toUpperCase() + phase.slice(1));
+      const isV20Map = Number(board.rulesVersion || 0) >= 20;
+      const fState = isV20Map ? scene.harbourBridge?.fortress : null;
+      setText(get("daylight"), isV20Map ? `Turn ${fState?.turn || 1} \xB7 ${"\u{1F525}".repeat(fState?.heat || 0)}${"\u25CB".repeat(Math.max(0, 3 - (fState?.heat || 0)))}` : "Day " + now.day + "  \xB7  " + phase[0].toUpperCase() + phase.slice(1));
       if (!board.v08) setText(get("travel"), (available.canMove ? left + " move" + (left === 1 ? "" : "s") + " left" : "Sail at dawn") + (board.swapEnabled ? "  \xB7  " + count + " permit" + (count === 1 ? "" : "s") : ""));
     }
     if (board.v08 && performance.now() >= nextTideCheck) {
@@ -176842,7 +176913,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       }
       const partner = board.cells[row][col].portal?.partner;
       const ride = partner ? sailingPreview(scene, partner.row, partner.col) : null;
-      const travel = scene.harbourBridge?.crossingRemainingMs > 0 ? "Landing in " + Math.ceil(scene.harbourBridge.crossingRemainingMs / 1e3) + "s" : ride ? ride.allowed ? "Whirlpool \xB7 ready" : sailNote(ride.reason, ride.travelReadiness) : !available.canMove ? sailNote(available.reason) : !soonest ? "Clear a route" : soonest.seconds > 0 ? soonest.caption : available.remainingMovesToday ? available.remainingMovesToday + " quick crossing" + (available.remainingMovesToday === 1 ? "" : "s") : "Ready to sail";
+      const travel = scene.harbourBridge?.crossingRemainingMs > 0 ? "Landing in " + Math.ceil(scene.harbourBridge.crossingRemainingMs / 1e3) + "s" : ride ? ride.allowed ? "Whirlpool \xB7 ready" : sailNote(ride.reason, ride.travelReadiness) : !available.canMove ? sailNote(available.reason) : !soonest ? "Clear a route" : soonest.seconds > 0 ? soonest.caption : Number(board.rulesVersion || 0) >= 20 ? "Sail freely" : available.remainingMovesToday ? available.remainingMovesToday + " quick crossing" + (available.remainingMovesToday === 1 ? "" : "s") : "Ready to sail";
       setText(get("travel"), travel);
     }
   }
@@ -177479,6 +177550,38 @@ function workingShore({ info, scene, side, cell, render, look }, heading, view) 
     return;
   }
   if (cell.market) {
+    if (Number(state?.rulesVersion || 0) >= 20 && state?.fortress) {
+      const discPct = state.fortress.marketDiscountPct || 0;
+      const disc = 1 - discPct / 100;
+      const price2 = (base2) => Math.max(15, Math.round(base2 * disc));
+      const money = Number(scene.money || 0);
+      const fullHull = state.fortress.hullHp >= state.fortress.hullMaxHp;
+      const hasFire = (state?.armory?.ownedCrates?.fire || 0) >= 1;
+      const cRepair = price2(45), cSalvage = price2(60), cDraft = price2(125), cFire = price2(120);
+      info.innerHTML = heading + (discPct ? `<div class="stock">\u2693 Smuggler's Pier active \xB7 -${discPct}% off!</div>` : `<div class="stock">Floating Port \xB7 $${money} Gold</div>`) + `<div class="stall-grid">
+          <section class="stall"><div class="stall-head"><b>\u{1F527} Drydock Repair</b><small>+40 Hull</small></div>
+            <button id="mRepair" class="choose" ${fullHull || money < cRepair ? "disabled" : ""}>${fullHull ? "Hull Full" : "Repair \xB7 $" + cRepair}</button></section>
+          <section class="stall"><div class="stall-head"><b>\u2699 Salvage Crate</b><small>+6 Salvage</small></div>
+            <button id="mSalvage" class="choose" ${money < cSalvage ? "disabled" : ""}>Buy \xB7 $${cSalvage}</button></section>
+          <section class="stall wide"><div class="stall-head"><b>\u2728 Curio Relic Draft</b><small>Pick 1 of 3 Rare Relics / Rims</small></div>
+            <button id="mDraft" class="choose sail-go" ${money < cDraft ? "disabled" : ""}>Draft Relic \xB7 $${cDraft}</button></section>
+          ${!hasFire ? `<section class="stall wide"><div class="stall-head"><b>\u{1F3AF} Firearms Crate</b><small>Unlocks Piercing Fire Doctrine</small></div>
+            <button id="mFire" class="choose" ${money < cFire ? "disabled" : ""}>Unlock Fire \xB7 $${cFire}</button></section>` : ""}
+        </div>` + view;
+      find("viewShore").onclick = look;
+      if (find("mRepair")) find("mRepair").onclick = () => finish(api.marketActionV20(side, "repair"), scene, render, "Hull repaired!");
+      if (find("mSalvage")) find("mSalvage").onclick = () => finish(api.marketActionV20(side, "salvage"), scene, render, "+6 Salvage loaded!");
+      if (find("mDraft")) find("mDraft").onclick = () => {
+        const r = api.marketActionV20(side, "relic_draft");
+        if (r?.ok) {
+          look();
+          return;
+        }
+        finish(r, scene, render, "");
+      };
+      if (find("mFire")) find("mFire").onclick = () => finish(api.marketActionV20(side, "fire_crate"), scene, render, "Firearms unlocked!");
+      return;
+    }
     const { price, count, packs, error } = work.offer(side), m = api.getMarketCommission(side), cost = SIEGE_ROUTES.gunboat.moneyCost;
     const isV102 = Number(state?.rulesVersion || 0) >= 10;
     const hasFireCrate = (state?.armory?.ownedCrates?.fire || 0) >= 1;
@@ -177661,21 +177764,25 @@ function renderBeacon({ info, scene, cell, side, render, look }) {
 
 // UI/Harbour/Watch.js
 var cargo2 = [
-  ["wood", "wood", "Wood", "Warehouse"],
-  ["stone", "stone", "Stone", "Warehouse"],
-  ["seeds", "seed", "Seeds", "Seed pouch"],
-  ["rawGrain", "grain", "Grain", "Food and farming"],
-  ["localMeals", "food", "Meals", "Meals at dawn"],
-  ["water", "water", "Water", "Well"],
-  ["money", "coin", "Coins", "Trade at a market"],
-  ["crew", "crew", "Crew", "Housing and villagers"]
+  ["hullHp", "shield", "Hull", "Fortress Hull Integrity", "v20"],
+  ["salvage", "build", "Salvage", "Install & upgrade Rim Modules", "v20"],
+  ["wood", "wood", "Wood", "Warehouse", "legacy"],
+  ["stone", "stone", "Stone", "Warehouse", "legacy"],
+  ["seeds", "seed", "Seeds", "Seed pouch", "legacy"],
+  ["rawGrain", "grain", "Grain", "Food and farming", "legacy"],
+  ["localMeals", "food", "Meals", "Meals at dawn", "legacy"],
+  ["water", "water", "Water", "Well", "legacy"],
+  ["money", "coin", "Gold", "Trade, squads & rerolls", "both"],
+  ["squads", "recruit", "Squads", "Combat companies & Relics", "v20"],
+  ["crew", "crew", "Crew", "Housing and villagers", "legacy"]
 ];
-var opens = { wood: "cash", stone: "cash", seeds: "food", rawGrain: "food", localMeals: "food", water: "water", money: "cash", crew: "crew" };
-var crates = cargo2.map(([key4, art2, label, tip]) => `<button id="${key4 === "localMeals" ? "food" : key4 === "money" ? "cash" : key4}" class="crate" data-count="${key4}" data-do="${opens[key4]}" title="${label} \xB7 ${tip}">${tally(art2)}<span><b></b><small>${label}</small></span></button>`).join("");
+var opens = { hullHp: "rims", salvage: "rims", wood: "cash", stone: "cash", seeds: "food", rawGrain: "food", localMeals: "food", water: "water", money: "rims", squads: "hire", crew: "crew" };
+var crates = cargo2.map(([key4, art2, label, tip, scope]) => `<button id="${key4 === "localMeals" ? "food" : key4 === "money" ? "cash" : key4 === "hullHp" ? "hull" : key4}" class="crate" data-count="${key4}" data-scope="${scope}" data-do="${opens[key4]}" title="${label} \xB7 ${tip}">${tally(art2)}<span><b></b><small>${label}</small></span></button>`).join("");
 function watchStock(root) {
   const items = Array.from(root.querySelectorAll(".crate"), (el) => ({
     el,
     key: el.dataset.count,
+    scope: el.dataset.scope,
     count: el.querySelector("b"),
     caption: el.querySelector("small"),
     value: null
@@ -177690,13 +177797,38 @@ function watchStock(root) {
       el.querySelector("svg").animate([{ transform: "rotate(-8deg)" }, { transform: "translateY(-4px) rotate(10deg) scale(1.2)" }, { transform: "rotate(-8deg)" }], { duration: 340 });
   }
   return function update(d, notify) {
-    const isV10 = Number(d.rulesVersion || 0) >= 10;
-    root.querySelector("header")?.classList.toggle("v10-bar", isV10);
+    const rv = Number(d.rulesVersion || 0);
+    const isV20 = rv >= 20 && !!d.fortress;
+    const isV10 = rv >= 10;
+    const hdr = root.querySelector("header");
+    hdr?.classList.toggle("v10-bar", isV10 && !isV20);
+    hdr?.classList.toggle("v20-bar", isV20);
     for (const item of items) {
-      const { el, key: key4, count, caption, value } = item, n = Math.floor(d[key4] || 0);
+      const { el, key: key4, scope, count, caption, value } = item;
+      if (isV20) {
+        const keep = scope === "v20" || scope === "both";
+        el.hidden = !keep;
+        if (!keep) continue;
+        const f = d.fortress;
+        const n2 = key4 === "hullHp" ? Math.floor(f.hullHp) : key4 === "salvage" ? Math.floor(f.salvage) : key4 === "squads" ? Math.floor(f.livingSoldiers) : Math.floor(d.money || 0);
+        const text2 = key4 === "hullHp" ? `${n2}/${f.hullMaxHp}` : key4 === "money" ? `$${n2}` : key4 === "squads" ? `${n2}/${f.maxSoldiers}` : `${n2}`;
+        if (count.textContent !== text2) count.textContent = text2;
+        el.dataset.do = key4 === "money" ? "hire" : opens[key4];
+        el.classList.toggle("low", key4 === "hullHp" && f.hullHp < f.hullMaxHp * 0.4);
+        if (ready > 2 && value !== null && n2 > value) pop(el, n2 - value);
+        item.value = n2;
+        continue;
+      }
+      if (scope === "v20") {
+        el.hidden = true;
+        continue;
+      }
+      const n = Math.floor(d[key4] || 0);
       if (key4 === "rawGrain") {
         el.hidden = isV10;
         if (isV10) continue;
+      } else {
+        el.hidden = false;
       }
       const text = key4 === "crew" ? n + "/" + d.crewCap : key4 === "money" ? "$" + n : String(n);
       const full = key4 === "crew" && n >= d.crewCap;
@@ -177719,7 +177851,7 @@ function watchStock(root) {
       if (ready > 4 && value !== null && n > value) pop(el, n - value);
       item.value = n;
     }
-    if (ready > 4 && prior && (d.wood > prior.wood || d.stone > prior.stone)) {
+    if (!isV20 && ready > 4 && prior && (d.wood > prior.wood || d.stone > prior.stone)) {
       if (d.wood >= 6 && d.stone >= 2 && (prior.wood < 6 || prior.stone < 2)) notify("Breach Ram ready \xB7 use it beside a fort");
       else if (d.wood >= 4 && d.stone >= 4 && (prior.wood < 4 || prior.stone < 4)) notify("Enough for a house \xB7 room for two");
     }
@@ -177743,8 +177875,9 @@ button.crate svg{width:2em;height:2em;max-width:3vw;transform:rotate(-8deg);disp
 button.crate small{font-size:max(12px,.72em);font-weight:670;color:#654920;letter-spacing:.01em}
 button.crate b{font-size:1.18em;font-weight:875;line-height:1}
 button.crate.low{background:#ffd1a4}button.crate.low small{color:#97291e}
-#wood{border-radius:11px 0 0 8px}#crew{border-radius:0 9px 13px 0;border:0;margin-right:.26em}
-#water{flex:1.28}#cash,#crew{flex:1.21}
+#wood,#hull{border-radius:11px 0 0 8px}#crew,#squads{border-radius:0 9px 13px 0;border:0;margin-right:.26em}
+#water{flex:1.28}#cash,#crew,#hull,#squads{flex:1.21}
+header.v20-bar #militia{display:none!important}
 #speed{min-width:40px}#pause{min-width:40px}
 .crate i{position:absolute;top:95%;left:35%;font:900 1.1em "Source Sans 3",sans-serif;color:#fff4b9;background:#15574e;border:2px solid #fff0c1;border-radius:10px;box-shadow:1px 3px #103c4b;
  padding:2px 9px;pointer-events:none;animation:pay 1.18s forwards}
@@ -177802,6 +177935,14 @@ aside h2,dialog h2{font-family:var(--hand);line-height:1.34}
   :host{--bar:92px}
   header{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));height:auto;max-width:calc(100vw - 8px);margin:max(4px,env(safe-area-inset-top)) auto 0;padding:4px;gap:3px;border-radius:14px}
   header.v10-bar{grid-template-columns:repeat(7,minmax(0,1fr))}
+  header.v20-bar{grid-template-columns:repeat(4,minmax(0,1fr))}
+  header.v20-bar #clock{grid-column:1 / span 2;grid-row:1}
+  header.v20-bar #trip{grid-column:3;grid-row:1;display:none!important}
+  header.v20-bar #speed{grid-column:3;grid-row:1}
+  header.v20-bar #pause{grid-column:4;grid-row:1}
+  header.v20-bar button.crate{flex-direction:row;gap:4px;height:38px;padding:2px 6px}
+  header.v20-bar button.crate b{font-size:13px}
+  header.v20-bar button.crate svg{width:17px;height:17px}
   header #town{display:none}
   header #clock{grid-column:1 / span 3;grid-row:1;display:inline-flex!important;justify-content:flex-start;padding:2px 6px;height:36px;margin:0}
   header #clock svg{display:none}
@@ -178394,10 +178535,96 @@ function createTideFX(scene) {
     pierZones[side] = z;
   }
   const coilGfx = scene.add.graphics().setDepth(5.2);
+  const rimGfx = scene.add.graphics().setDepth(4.8);
   const boltGfx = scene.add.graphics().setDepth(9.86);
   const activeBolts = [];
   const activeTelegraphs = [];
-  let plazaKey = "", pierKey = "", nextCoilDraw = 0, nextFishDraw = 0;
+  const activeArcs = [];
+  const activeWaves = [];
+  const activeCoins = [];
+  const activeFlashes = [];
+  let plazaKey = "", pierKey = "", rimKey = "", nextCoilDraw = 0, nextFishDraw = 0;
+  function drawFortressRims(o, t) {
+    const isV20 = Number(scene.overworldBoard?.rulesVersion || 0) >= 20;
+    const rims = scene.harbourBridge?.fortress?.getAllRims?.();
+    const show = isV20 && !!rims && !view && cam.zoom > 0.22;
+    rimGfx.setVisible(show);
+    if (!show) return;
+    const key4 = ["N", "E", "S", "W"].map((sd) => rims[sd] ? rims[sd].id + ":" + rims[sd].level : "-").join("|") + "@" + o.x + "," + o.y;
+    if (key4 === rimKey) return;
+    rimKey = key4;
+    rimGfx.clear();
+    for (const side of ["N", "E", "S", "W"]) {
+      const r = rims[side];
+      const horiz = side === "N" || side === "S";
+      const ax = horiz ? (o.x + 12.5) * t : side === "W" ? (o.x + 0.7) * t : (o.x + 24.3) * t;
+      const ay = horiz ? side === "N" ? (o.y + 0.7) * t : (o.y + 24.3) * t : (o.y + 12.5) * t;
+      const dx = side === "E" ? 1 : side === "W" ? -1 : 0;
+      const dy = side === "S" ? 1 : side === "N" ? -1 : 0;
+      if (!r) {
+        rimGfx.lineStyle(2, 16770208, 0.38).strokeRoundedRect(ax - (horiz ? 26 : 12), ay - (horiz ? 12 : 26), horiz ? 52 : 24, horiz ? 24 : 52, 5);
+        continue;
+      }
+      const pw = horiz ? 78 : 32, ph = horiz ? 32 : 78;
+      rimGfx.fillStyle(994618, 0.42).fillRoundedRect(ax - pw / 2 + 3, ay - ph / 2 + 4, pw, ph, 7);
+      rimGfx.fillStyle(1588300, 1).fillRoundedRect(ax - pw / 2, ay - ph / 2, pw, ph, 7);
+      rimGfx.fillStyle(14267250, 1).fillRoundedRect(ax - pw / 2 + 3, ay - ph / 2 + 3, pw - 6, ph - 6, 5);
+      rimGfx.lineStyle(2.5, 1059382, 1).strokeRoundedRect(ax - pw / 2, ay - ph / 2, pw, ph, 7);
+      const col = parseInt((r.color || "#e6a640").replace("#", ""), 16);
+      if (r.id === "broadside") {
+        for (const off of [-16, 16]) {
+          const cx = ax + (horiz ? off : 0), cy = ay + (horiz ? 0 : off);
+          rimGfx.fillStyle(2239539, 1).fillRoundedRect(cx - 6, cy - 6, 12, 12, 3);
+          rimGfx.lineStyle(7, 1778731, 1).lineBetween(cx, cy, cx + dx * 22, cy + dy * 22);
+          rimGfx.lineStyle(3, 15053132, 1).lineBetween(cx + dx * 14, cy + dy * 14, cx + dx * 18, cy + dy * 18);
+        }
+      } else if (r.id === "ram") {
+        const tipX = ax + dx * 28, tipY = ay + dy * 28;
+        const leftX = ax + (horiz ? -22 : dx * 4), leftY = ay + (horiz ? dy * 4 : -22);
+        const rightX = ax + (horiz ? 22 : dx * 4), rightY = ay + (horiz ? dy * 4 : 22);
+        rimGfx.fillStyle(4937825, 1).fillTriangle(leftX, leftY, rightX, rightY, tipX, tipY);
+        rimGfx.lineStyle(2.5, 1189424, 1).strokeTriangle(leftX, leftY, rightX, rightY, tipX, tipY);
+        rimGfx.lineStyle(4, 15771195, 1).lineBetween(ax, ay, ax + dx * 16, ay + dy * 16);
+      } else if (r.id === "crane") {
+        rimGfx.fillStyle(9196840, 1).fillCircle(ax, ay, 11);
+        rimGfx.lineStyle(5, 1454397, 1).lineBetween(ax, ay, ax + dx * 26 + dy * 8, ay + dy * 26 - dx * 8);
+        rimGfx.lineStyle(3, 15907915, 1).lineBetween(ax, ay, ax + dx * 26 + dy * 8, ay + dy * 26 - dx * 8);
+        rimGfx.fillStyle(16768890, 1).fillCircle(ax + dx * 26 + dy * 8, ay + dy * 26 - dx * 8, 5);
+      } else if (r.id === "trawler") {
+        rimGfx.fillStyle(2072227, 0.55).fillRoundedRect(ax + dx * 14 - (horiz ? 26 : 10), ay + dy * 14 - (horiz ? 10 : 26), horiz ? 52 : 20, horiz ? 20 : 52, 6);
+        rimGfx.lineStyle(2, 9435119, 0.9).strokeRoundedRect(ax + dx * 14 - (horiz ? 26 : 10), ay + dy * 14 - (horiz ? 10 : 26), horiz ? 52 : 20, horiz ? 20 : 52, 6);
+        for (const off of [-18, 18]) {
+          rimGfx.lineStyle(3, 7225635, 1).lineBetween(ax + (horiz ? off : 0), ay + (horiz ? 0 : off), ax + (horiz ? off : 0) + dx * 24, ay + (horiz ? 0 : off) + dy * 24);
+        }
+      } else if (r.id === "flame_gate") {
+        for (const off of [-18, 0, 18]) {
+          const fx = ax + (horiz ? off : dx * 6), fy = ay + (horiz ? dy * 6 : off);
+          rimGfx.fillStyle(3024164, 1).fillCircle(fx, fy, 8);
+          rimGfx.fillStyle(16739115, 1).fillCircle(fx, fy, 5.5);
+          rimGfx.fillStyle(16770948, 1).fillCircle(fx, fy, 2.8);
+        }
+      } else if (r.id === "gangway") {
+        rimGfx.fillStyle(8145446, 1).fillRoundedRect(ax + dx * 12 - (horiz ? 20 : 14), ay + dy * 12 - (horiz ? 14 : 20), horiz ? 40 : 28, horiz ? 28 : 40, 4);
+        rimGfx.lineStyle(2, 1322040, 1).strokeRoundedRect(ax + dx * 12 - (horiz ? 20 : 14), ay + dy * 12 - (horiz ? 14 : 20), horiz ? 40 : 28, horiz ? 28 : 40, 4);
+        for (const off of [-22, 22]) {
+          const bx = ax + (horiz ? off : 0), by = ay + (horiz ? 0 : off);
+          rimGfx.fillStyle(11025376, 1).fillCircle(bx, by, 6);
+          rimGfx.fillStyle(16768617, 1).fillCircle(bx, by, 2.5);
+        }
+      } else {
+        rimGfx.fillStyle(16109419, 1).fillRoundedRect(ax - (horiz ? 28 : 11), ay - (horiz ? 11 : 28), horiz ? 56 : 22, horiz ? 22 : 56, 5);
+        rimGfx.fillStyle(13123115, 1).fillRect(ax - (horiz ? 14 : 9), ay - (horiz ? 9 : 14), horiz ? 10 : 18, horiz ? 18 : 10);
+        rimGfx.fillStyle(13123115, 1).fillRect(ax + (horiz ? 4 : -9), ay + (horiz ? -9 : 4), horiz ? 10 : 18, horiz ? 18 : 10);
+      }
+      for (let lv = 0; lv < r.level; lv++) {
+        const off = (lv - (r.level - 1) / 2) * 10;
+        const px = ax - dx * 8 + (horiz ? off : 0), py = ay - dy * 8 + (horiz ? 0 : off);
+        rimGfx.fillStyle(16770672, 1).fillCircle(px, py, 3.4);
+        rimGfx.lineStyle(1.4, 1059382, 1).strokeCircle(px, py, 3.4);
+      }
+      void col;
+    }
+  }
   function drawCoastalFishing(o, t, now) {
     const board = scene.overworldBoard;
     const bridge = scene.harbourBridge;
@@ -178533,8 +178760,58 @@ function createTideFX(scene) {
       coilGfx.lineStyle(2, ready ? 7009791 : 5799820, 1).strokeCircle(cx - 1, cy - 2, 7);
       coilGfx.fillStyle(ready ? 10418687 : 4943994, ready ? pulse : 0.65).fillCircle(cx - 1, cy - 2, 5);
     }
-    if (activeBolts.length || activeTelegraphs.length) {
+    if (activeBolts.length || activeTelegraphs.length || activeArcs.length || activeWaves.length || activeCoins.length || activeFlashes.length) {
       boltGfx.clear();
+      for (let i = activeWaves.length - 1; i >= 0; i--) {
+        const w = activeWaves[i], p = (now - w.at) / w.dur;
+        if (p >= 1) {
+          activeWaves.splice(i, 1);
+          continue;
+        }
+        const ease = 1 - (1 - p) * (1 - p);
+        const r = 14 + w.maxR * ease;
+        boltGfx.lineStyle(Math.max(1.5, 5 * (1 - p)), w.color, (1 - p) * 0.88).strokeCircle(w.x, w.y, r);
+        boltGfx.fillStyle(w.color, (1 - p) * 0.12).fillCircle(w.x, w.y, r * 0.92);
+      }
+      for (let i = activeFlashes.length - 1; i >= 0; i--) {
+        const fl = activeFlashes[i], p = (now - fl.at) / fl.dur;
+        if (p >= 1) {
+          activeFlashes.splice(i, 1);
+          continue;
+        }
+        const a = 1 - p;
+        if (fl.kind === "flame_gate") {
+          boltGfx.fillStyle(16739115, a * 0.5).fillCircle(fl.x + (fl.tx - fl.x) * 0.45, fl.y + (fl.ty - fl.y) * 0.45, 28 + p * 22);
+          boltGfx.fillStyle(16769658, a * 0.75).fillCircle(fl.x + (fl.tx - fl.x) * 0.28, fl.y + (fl.ty - fl.y) * 0.28, 15 + p * 10);
+        } else {
+          boltGfx.fillStyle(16770688, a * 0.85).fillCircle(fl.x, fl.y, 14 + p * 14);
+        }
+      }
+      for (let i = activeArcs.length - 1; i >= 0; i--) {
+        const ar = activeArcs[i], p = (now - ar.at) / ar.dur;
+        if (p >= 1) {
+          activeWaves.push({ x: ar.to.x, y: ar.to.y, color: ar.color, maxR: 44, dur: 260, at: now });
+          activeArcs.splice(i, 1);
+          continue;
+        }
+        const x = ar.from.x + (ar.to.x - ar.from.x) * p;
+        const y = ar.from.y + (ar.to.y - ar.from.y) * p - 95 * p * (1 - p);
+        const px = ar.from.x + (ar.to.x - ar.from.x) * Math.max(0, p - 0.12);
+        const py = ar.from.y + (ar.to.y - ar.from.y) * Math.max(0, p - 0.12) - 95 * Math.max(0, p - 0.12) * (1 - Math.max(0, p - 0.12));
+        boltGfx.lineStyle(4, ar.color, 0.65).lineBetween(px, py, x, y);
+        boltGfx.fillStyle(1844267, 1).fillCircle(x, y, 6.5);
+        boltGfx.fillStyle(ar.color, 1).fillCircle(x - 1, y - 1, 4.2);
+      }
+      for (let i = activeCoins.length - 1; i >= 0; i--) {
+        const cn = activeCoins[i], p = (now - cn.at) / cn.dur;
+        if (p >= 1) {
+          activeCoins.splice(i, 1);
+          continue;
+        }
+        const x = cn.x + cn.vx * p, y = cn.y + cn.vy * p + 70 * p * p;
+        boltGfx.fillStyle(cn.color, 1 - p * 0.4).fillCircle(x, y, 4.2);
+        boltGfx.lineStyle(1.4, 1322040, 1 - p * 0.4).strokeCircle(x, y, 4.2);
+      }
       for (let i = activeTelegraphs.length - 1; i >= 0; i--) {
         const tg = activeTelegraphs[i], p = (now - tg.at) / tg.dur;
         if (p >= 1) {
@@ -178625,7 +178902,8 @@ function createTideFX(scene) {
   }
   let gaugeKey = "", nextGauge = 0;
   function cistern(o, t, now) {
-    const visible = !view && cam.zoom > 0.44;
+    const isV20 = Number(scene.overworldBoard?.rulesVersion || 0) >= 20;
+    const visible = !isV20 && !view && cam.zoom > 0.44;
     gauge.setVisible(visible);
     const tap = scene.harbourHUD?.well;
     well.setVisible(!!tap && (!view || cam.zoom > 0.11));
@@ -178789,6 +179067,40 @@ function createTideFX(scene) {
     stormTelegraph(x, y, r = 64, dur = 2200) {
       activeTelegraphs.push({ x, y, r, dur, at: performance.now() });
     },
+    cannonArc(from, to, color = 16751426) {
+      if (!media()) activeArcs.push({ from, to, color, dur: 340, at: performance.now() });
+    },
+    shockwave(x, y, color = 16767334, maxR = 120) {
+      if (!media()) activeWaves.push({ x, y, color, maxR, dur: 380, at: performance.now() });
+    },
+    rimAttack(side, kind, from, to) {
+      if (media()) return;
+      activeFlashes.push({ side, kind, x: from.x, y: from.y, tx: to?.x ?? from.x, ty: to?.y ?? from.y, dur: 260, at: performance.now() });
+    },
+    burstLoot(x, y, hex = "#ffd966", label = "") {
+      const now = performance.now();
+      const col = typeof hex === "string" ? parseInt(hex.replace("#", ""), 16) : hex;
+      if (!media()) {
+        for (let k = 0; k < 5; k++) {
+          const ang = -Math.PI / 2 + (k - 2) * 0.45;
+          activeCoins.push({ x, y, vx: Math.cos(ang) * 55, vy: Math.sin(ang) * 75 - 18, color: Number.isFinite(col) ? col : 16767334, dur: 560, at: now });
+        }
+      }
+      if (label && scene?.add?.text) {
+        const txt = scene.add.text(x, y - 18, String(label), {
+          fontFamily: '"Source Sans 3",sans-serif',
+          fontSize: "15px",
+          fontStyle: "bold",
+          color: typeof hex === "string" ? hex : "#ffe484",
+          stroke: "#0e2833",
+          strokeThickness: 4
+        }).setOrigin(0.5).setDepth(9.9);
+        scene.tweens?.add?.({ targets: txt, y: y - 56, alpha: 0, duration: 950, ease: "Cubic.easeOut", onComplete: () => txt.destroy() });
+      }
+    },
+    punchCamera(duration = 130, intensity = 45e-4) {
+      if (!media() && !view && cam?.shake) cam.shake(duration, intensity);
+    },
     win() {
       win = performance.now();
       signal(true);
@@ -178822,12 +179134,14 @@ function createTideFX(scene) {
         showBundles(scene.harbourHUD?.bundles);
         cistern(o, t, now);
         drawV10TownAccents(o, t, now);
+        drawFortressRims(o, t);
         drawCoastalFishing(o, t, now);
         lights(o, t, dark, now);
       } else {
         if (cargo3.visible) cargo3.setVisible(false);
         if (gauge.visible) gauge.setVisible(false);
         if (plazaGfx.visible) plazaGfx.setVisible(false);
+        if (rimGfx.visible) rimGfx.setVisible(false);
         if (pierGfx.visible) pierGfx.setVisible(false);
         if (fishFxGfx.visible) fishFxGfx.setVisible(false);
         for (const sd of ["N", "E", "S", "W"]) if (pierZones[sd].visible) pierZones[sd].setVisible(false);
@@ -178840,7 +179154,7 @@ function createTideFX(scene) {
     destroy() {
       shores.destroy();
       for (const a of audio) a.pause();
-      for (const x of [shader, spray, flag, grade, ray, well, gauge, plazaGfx, pierGfx, fishFxGfx, coilGfx, boltGfx, cargo3, danger, ...Object.values(pierZones), ...lamps]) if (x?.scene) x.destroy();
+      for (const x of [shader, spray, flag, grade, ray, well, gauge, plazaGfx, rimGfx, pierGfx, fishFxGfx, coilGfx, boltGfx, cargo3, danger, ...Object.values(pierZones), ...lamps]) if (x?.scene) x.destroy();
       if (mask && scene.textures.exists(key2)) scene.textures.remove(key2);
       scene.harbourFX = null;
     }
@@ -179102,6 +179416,64 @@ aside{z-index:5}
 .slip.dim{opacity:.62}
 .slip.dim strong{color:#9a2f1d}
 nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 8px}
+/* v2.0 Floating Fortress Auto-Battler UI */
+#captainBar{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:calc(var(--nav) + 12px);display:flex;align-items:center;gap:5px;z-index:2;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 130px)}
+#captainBar.above-cue{bottom:calc(var(--nav) + 74px)}
+@media(max-width:760px){#captainBar.above-cue{bottom:calc(var(--nav) + max(72px,calc(env(safe-area-inset-bottom) + 66px)))}}
+#captainBar button{min-height:40px;padding:6px 10px;border-radius:18px;border:2px solid #efc267;background:#123c4ceb;color:#fff4cf;box-shadow:0 3px #08233088;font:820 12.5px/1 "Source Sans 3",sans-serif;white-space:nowrap}
+#captainBar button.ready{background:linear-gradient(180deg,#ffcf56,#e89b2d);color:#132e3b;border-color:#133240}
+#captainBar button.rally.ready{background:linear-gradient(180deg,#5ce0b0,#219b7a);color:#092c27;border-color:#0e3d35}
+#captainBar button.coil.ready{background:linear-gradient(180deg,#67e6f5,#1b9bb0);color:#092b36;border-color:#0c3b47}
+#captainBar button.aim{min-width:44px;background:#14495deb;color:#ffe694;border-color:#67c4d1}
+.rim-cross{display:grid;grid-template-columns:1fr 1.15fr 1fr;grid-template-rows:auto auto auto;gap:6px;margin:8px 0 10px;align-items:center}
+.rim-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:6px 4px;border-radius:11px;border:2px solid #9e7a45;background:#fae6b8;color:#143644;font:800 .83em/1.1 "Source Sans 3",sans-serif;margin:0;text-align:center}
+.rim-slot.mounted{background:#fff3cf;border-color:#174759}
+.rim-slot.sel{background:#154c5e;color:#fff4cf;border-color:#0b2833;box-shadow:inset 0 -3px #f4bd4f}
+.rim-slot small{font-size:.76em;opacity:.85;font-weight:700;text-transform:none;letter-spacing:0}
+.rim-slot.slot-N{grid-column:2;grid-row:1}.rim-slot.slot-W{grid-column:1;grid-row:2}.rim-slot.slot-E{grid-column:3;grid-row:2}.rim-slot.slot-S{grid-column:2;grid-row:3}
+.rim-hub{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:11px;background:#143c4a;color:#ffe69b;border:2px solid #efc267;text-align:center}
+.rim-hub button{min-height:32px;padding:4px 8px;border-radius:8px;background:#ffcf56;color:#133240;border:1.5px solid #102a36;font:820 .78em/1 "Source Sans 3",sans-serif;width:100%}
+.rim-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.rim-pick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 8px;border-radius:10px;border:1.5px solid #ad854b;background:#fff4d2;color:#143644;text-align:left;min-height:58px}
+.rim-pick b{font:800 .86em/1.15 "Source Sans 3",sans-serif}.rim-pick small{font-size:.76em;color:#4a6065;line-height:1.18;text-transform:none;letter-spacing:0;font-weight:620}
+.rim-pick strong{font-size:.76em;color:#8c4b14;margin-top:auto}
+.relic-shelf{display:grid;grid-template-columns:1fr;gap:5px;margin-top:6px}
+.relic-chip{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:#f8e2b2;border:1.5px solid #bd9350}
+.relic-chip .ri{font-size:1.35em;line-height:1}.relic-chip b{display:block;font-size:.88em}.relic-chip small{font-size:.77em;color:#3d595f;display:block;line-height:1.18}
+#v20Modal{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:12px;background:#072330bf;pointer-events:auto;overflow:auto}
+#v20Modal[hidden]{display:none}
+.v20-cardbox{width:min(760px,96vw);max-height:92dvh;overflow:auto;padding:16px 18px;border-radius:16px;background:linear-gradient(160deg,#fff3d1,#f3dba4);border:3px solid #133645;box-shadow:0 12px 42px #051c27a8;color:#133644}
+.v20-cardbox header{background:none;border:0;box-shadow:none;height:auto;padding:0 0 10px;margin:0;color:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2px solid #c59f5c}
+.v20-cardbox h2{font:820 clamp(19px,2.4vw,26px)/1.15 Bitter,Georgia,serif;margin:0}
+.draft-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:700px){.draft-grid{grid-template-columns:1fr}}
+.draft-opt{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:13px;border:2.5px solid #17495c;background:#fff8e1;text-align:left;color:#133644;box-shadow:0 4px #10324044;transition:transform .12s}
+.draft-opt:hover{transform:translateY(-3px);background:#ffefb8}
+.draft-opt.rare{border-color:#c9821e;background:linear-gradient(180deg,#fff9e4,#ffebb3)}
+.draft-opt.epic{border-color:#7838c9;background:linear-gradient(180deg,#faf4ff,#ead8ff)}
+.draft-opt .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.draft-opt .ico{font-size:1.8em;line-height:1}
+.draft-opt .tag{font:820 .72em/1 "Source Sans 3",sans-serif;padding:3px 8px;border-radius:99px;background:#164554;color:#ffe69b;letter-spacing:.04em}
+.draft-opt.rare .tag{background:#9b5712;color:#fff4d1}
+.draft-opt.epic .tag{background:#662bb3;color:#f5e8ff}
+.draft-opt b{font:820 1.04em/1.15 Bitter,Georgia,serif}
+.draft-opt p{margin:0;font-size:.86em;line-height:1.25;color:#2e4e54}
+.draft-opt .choose{margin-top:auto;width:100%;min-height:38px;padding:7px 10px;border-radius:9px;border:2px solid #143644;background:linear-gradient(180deg,#ffdb6e,#f2b838);color:#143644;font:850 .9em/1 "Source Sans 3",sans-serif;box-shadow:0 2px #9b6022}
+.draft-opt .choose:hover{background:#ffe791}
+.draft-opt .edge-picks{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:auto;padding-top:4px}
+.draft-opt .edge-picks button{min-height:30px;padding:3px;border-radius:7px;background:#174759;color:#ffe69b;font:800 .78em "Source Sans 3",sans-serif;border:1.5px solid #0e2e3a}
+.draft-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.draft-foot button{min-height:42px;padding:8px 14px;border-radius:10px;border:2px solid #143947;background:#ffcf56;color:#143644;font:820 .92em "Source Sans 3",sans-serif}
+.draft-foot button.ghost{background:transparent;border-color:#9e7b47}
+.enc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:640px){.enc-grid{grid-template-columns:1fr}}
+.enc-btn{display:flex;flex-direction:column;gap:5px;padding:13px;border-radius:13px;border:2.5px solid #1d6b56;background:#e5f7ee;color:#10382e;text-align:left;min-height:92px}
+.enc-btn.risky{border-color:#a82e1e;background:linear-gradient(180deg,#ffeadc,#ffd2bd);color:#5c1910}
+.enc-btn b{font:850 1.05em/1.15 Bitter,Georgia,serif}
+.enc-btn span{font:700 .88em/1.25 "Source Sans 3",sans-serif}
+#tray nav [data-do=draft],#tray nav [data-do=encounter],#tray nav [data-do^="storm:"]{background:linear-gradient(180deg,#ffd55c,#f29e2e)!important;color:#142f3c!important}
+#tray nav [data-do=wave]{background:#f7c08e!important}
+#tray nav [data-do=rims]{background:#abe1cd!important}
 @media(max-height:510px){#tray{bottom:5px}:host{--nav:3.6em}aside{bottom:calc(var(--nav) + 4px);max-height:calc(100% - var(--bar) - var(--nav) - 13px)}#unit{display:none}}
 `;
 var wellSummary = (d) => Number(d.rulesVersion || 0) >= 10 ? d.water + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (d.nearestUnclaimedSpringCrossings === 0 ? " \xB7 Spring beside town" : d.nearestUnclaimedSpringCrossings != null ? " \xB7 next Spring " + d.nearestUnclaimedSpringCrossings + " away" : " \xB7 route-driven Well") : d.water + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (d.warmBoiler?.active ? " \xB7 " + d.warmBoiler.drinks + " boiling" : d.inFlightWater ? " \xB7 Cook " + (d.wellStatus?.activeJobKind === "spring_hose" ? "fetching " : "boiling ") + d.inFlightWater : d.inFlightMeals ? " \xB7 Cook baking meals" : !d.crewAssignment?.buckets.stoke ? " \xB7 No Cook" : Object.values(d.springStatus || {}).some((v) => !v.reserved && v.remaining) ? " \xB7 Spring in reach" : " \xB7 Cook boils as needed");
@@ -179141,12 +179513,18 @@ function createHarbourHUD(s, saves, open, overview) {
    <button id="coilFireBtn" data-do="coil:fire">\u26A1 Storm Coil</button>
    <button id="coilSideBtn" class="side" data-do="coilside:next" title="Aim flank">N</button>
  </div>
+ <div id="captainBar" aria-label="Captain abilities" hidden>
+   <button id="capBarrage" data-do="cap:barrage">\u{1F4A3} Barrage</button>
+   <button id="capRally" class="rally" data-do="cap:rally">\u{1F4EF} Rally</button>
+   <button id="capCoil" class="coil" data-do="coil:fire" hidden>\u26A1 Coil</button>
+   <button id="capAim" class="aim" data-do="aim:next" title="Aim flank">Aim E</button>
+ </div>
  <div id="miniWrap" aria-label="Nearby regions radar" hidden>
    <canvas id="miniMap" width="108" height="108"></canvas>
    <button id="miniHide" data-do="mini:toggle" aria-label="Hide minimap" title="Hide minimap">\u2212</button>
  </div>
  <button id="miniShow" data-do="mini:toggle" aria-label="Show minimap" hidden>Radar</button>
- <div id="cue" class="flex paper" hidden></div><button data-do="defend" id="edge" hidden></button><div id="drawerScrim" data-do="scrim" hidden></div><aside class="paper" hidden></aside>`;
+ <div id="cue" class="flex paper" hidden></div><button data-do="defend" id="edge" hidden></button><div id="drawerScrim" data-do="scrim" hidden></div><aside class="paper" hidden></aside><div id="v20Modal" hidden></div>`;
   const q = (sel) => root.querySelector(sel), tray = q("nav"), panel = q("aside"), cue = q("#cue"), edge3 = q("#edge"), unit = q("#unit");
   const updateStock = watchStock(root), night = q("#sail-night"), instruction = q("#instruction");
   const hide = () => host.hidden = true;
@@ -179298,7 +179676,7 @@ function createHarbourHUD(s, saves, open, overview) {
       miniCtx.strokeRect(vx, vy, viewW / t * tilePx, viewH / t * tilePx);
     }
   }
-  let page = "", selected = null, noticeTimer, next = 0, data, raid, layoutMode = null, pressingPanel = false;
+  let page = "", selected = null, noticeTimer, next = 0, data, raid, layoutMode = null, pressingPanel = false, rimFocusSide = "E", modalDismissedId = "";
   panel.addEventListener("pointerdown", () => {
     pressingPanel = true;
   });
@@ -179312,6 +179690,7 @@ function createHarbourHUD(s, saves, open, overview) {
     const lift = !cue.hidden && !cue.classList.contains("danger") || !q("#notice").hidden;
     q("#mobileCam").classList.toggle("above-cue", lift);
     q("#coilQuick").classList.toggle("above-cue", lift);
+    q("#captainBar").classList.toggle("above-cue", lift);
   };
   const notice = (t) => {
     q("#notice").textContent = t;
@@ -179376,7 +179755,7 @@ function createHarbourHUD(s, saves, open, overview) {
     if (!page || !data) return;
     if (pressingPanel && !force) return;
     const c = api(), f = data.nextDawnForecast, b = s.overworldBoard;
-    const [mode, k] = page.split(":"), crew = data.crewAssignment, isV10 = Number(data.rulesVersion || 0) >= 10;
+    const [mode, k] = page.split(":"), crew = data.crewAssignment, isV20 = Number(data.rulesVersion || 0) >= 20 && !!data.fortress, isV10 = Number(data.rulesVersion || 0) >= 10;
     const job = (id) => jobControls(c, crew, id);
     const tasks = (kind) => '<div class="jobs">' + (crew?.sites || []).filter((site) => kind === "all" ? site.terrain !== "SPRING" : site.bucket === kind).map((site) => job(site.id)).join("") + "</div>";
     const roster = (u) => crew?.workers.find((w) => String(w.id) === String(u.id));
@@ -179388,7 +179767,66 @@ function createHarbourHUD(s, saves, open, overview) {
       return roster(u) ? roleName(roster(u)) : names[role(u)];
     };
     let title = "", body = "";
-    if (mode === "house") {
+    if (isV20 && mode === "rims") {
+      const f2 = data.fortress;
+      const selSide = ["N", "E", "S", "W"].includes(rimFocusSide) ? rimFocusSide : "E";
+      const selRim = f2.rims[selSide];
+      title = `Hull Rims \xB7 \u2665 ${f2.hullHp}/${f2.hullMaxHp}`;
+      const slotBtn = (sd) => {
+        const rm = f2.rims[sd];
+        return `<button class="rim-slot slot-${sd}${rm ? " mounted" : ""}${selSide === sd ? " sel" : ""}" data-do="rimsel:${sd}"><b>${sd} \xB7 ${rm ? rm.icon + " " + esc(rm.shortName) : "Open"}</b><small>${rm ? "Lv." + rm.level : "Tap to mount"}</small></button>`;
+      };
+      body += `<div class="rim-cross">${slotBtn("N")}${slotBtn("W")}<div class="rim-hub"><small>${esc(data.townName || "Town")}</small><button data-do="rimrot" ${f2.canRotate ? "" : "disabled"}>\u21BB Rotate 90\xB0 (${f2.rotationCost ? "$" + f2.rotationCost : "Free"})</button></div>${slotBtn("E")}${slotBtn("S")}</div>`;
+      if (selRim) {
+        const up = selRim.nextCost;
+        const canUp = up && data.money >= up.money && f2.salvage >= up.salvage;
+        body += `<div class="co-card"><div class="co-head"><b>${selRim.icon} ${sides[selSide]} \xB7 ${esc(selRim.name)} Lv.${selRim.level}</b><span class="co-badge">${esc(selRim.role)}</span></div>
+         <p class="note" style="margin:2px 0 6px">${esc(selRim.stats.desc)}</p>
+         ${up ? `<button class="choose" data-do="rimset:${selSide}:${selRim.id}" ${canUp ? "" : "disabled"}>\u2605 Upgrade Lv.${selRim.level + 1} \xB7 $${up.money} \xB7 ${up.salvage}\u2699</button>` : '<span class="co-badge vet">MAX LEVEL</span>'}</div>`;
+      } else {
+        body += `<p class="note">${sides[selSide]} edge is open. Bolt on a Rim Module below (have $${Math.floor(data.money)} \xB7 ${f2.salvage}\u2699):</p>`;
+      }
+      body += `<h3>${selRim ? "Swap " + sides[selSide] + " Module (+3\u2699 refund)" : "Install on " + sides[selSide] + " Edge"}</h3><div class="rim-grid">` + f2.moduleCatalog.filter((m) => m.id !== selRim?.id).map((m) => {
+        const ok = data.money >= m.installCost.money && f2.salvage >= m.installCost.salvage;
+        return `<button class="rim-pick" data-do="rimset:${selSide}:${m.id}" ${ok ? "" : "disabled"}><b>${m.icon} ${esc(m.shortName)}</b><small>${esc(m.levels[0].desc)}</small><strong>$${m.installCost.money} \xB7 ${m.installCost.salvage}\u2699</strong></button>`;
+      }).join("") + "</div>";
+    } else if (isV20 && mode === "hire" && data.armory) {
+      const f2 = data.fortress, arm = data.armory, port = arm.trophySockets?.port;
+      title = `Squads & Relics \xB7 Lv.${arm.armoryLevel}`;
+      body += `<div class="armory-top"><span class="era-pill">${f2.livingSoldiers}/${f2.maxSoldiers} Soldiers \xB7 ${f2.relics.length} Relics</span>${f2.clashActive ? '<span class="co-badge warn">In Clash</span>' : ""}</div>`;
+      if (port && (port.commissioned || port.blueprintId === "storm_coil")) {
+        body += port.commissioned ? `<div class="trophy-box"><div class="co-head"><b>\u26A1 Storm Coil Mounted</b><span class="co-badge">${port.ready ? "Ready" : "CD " + Math.ceil(port.cooldownRemainingSec) + "s"}</span></div>
+             ${port.ready ? button("coil:fire", "\u26A1 Fire Chain Lightning", "", "go") : ""}</div>` : `<div class="trophy-box"><b>\u26A1 Mount Salvaged Storm Coil</b><small>Chain lightning every 12s down aimed flank.</small>
+             <button class="go" data-do="coil:commission" ${data.money >= 90 && f2.salvage >= 8 ? "" : "disabled"}>Mount \xB7 $90 \xB7 8\u2699</button></div>`;
+      }
+      body += `<div class="armory-recruit">
+       <button class="go" data-do="soldier" ${f2.livingSoldiers >= f2.maxSoldiers || data.money < f2.soldierPrice ? "disabled" : ""}><b>+ Soldier \xB7 $${f2.soldierPrice}</b><small>No housing needed!</small></button>
+       ${arm.armoryLevel < 2 ? `<button data-do="armory:upgrade" ${data.money >= 130 && f2.salvage >= 10 ? "" : "disabled"}><b>\u2605 Fortress Lv.2</b><small>$130 \xB7 10\u2699 \xB7 8 Cap + Fire</small></button>` : `<button data-do="rims"><b>\u{1F3D7} Rim Loadout</b><small>Edit N/E/S/W hull</small></button>`}
+     </div>`;
+      const docInfo = { guard: ["\u{1F6E1} Guard", "Tank \xB7 Reflect"], raid: ["\u2694 Raid", "Flank \xB7 Drain"], fire: ["\u{1F3AF} Fire", "Range \xB7 Pierce"] };
+      for (const co of arm.companies) {
+        const members = arm.memberCounts[co.id] || 0;
+        body += `<div class="co-card"><div class="co-head"><b>${esc(co.label)} \xB7 ${members} Soldiers</b></div>
+         <div class="doc-row">${["guard", "raid", "fire"].map((doc) => {
+          const owned = arm.ownedCrates[doc] || 0, active = co.doctrine === doc;
+          const [lbl, tag] = docInfo[doc];
+          return `<button class="doc-btn${active ? " active" : ""}" data-do="doc:${co.id}:${doc}" ${f2.clashActive || owned === 0 ? "disabled" : ""}><span>${lbl}</span><small>${owned === 0 ? "Lv.2/Market" : tag}</small></button>`;
+        }).join("")}</div></div>`;
+      }
+      body += `<h3>Collected Relics (${f2.relics.length})</h3>`;
+      if (f2.relics.length) {
+        body += '<div class="relic-shelf">' + f2.relics.map((r) => `<div class="relic-chip"><span class="ri">${r.icon}</span><div><b>${esc(r.name)}${r.stacks > 1 ? " \xD7" + r.stacks : ""}</b><small>${esc(r.summary)}</small></div></div>`).join("") + "</div>";
+      } else {
+        body += '<p class="note">Capture Forts, clear Waves, or crack Maritime Encounters to draft Relics!</p>';
+      }
+    } else if (isV20 && (mode === "clock" || mode === "defend")) {
+      const f2 = data.fortress;
+      title = `Turn ${f2.turn} \xB7 Heat ${f2.heat}/${f2.maxHeat}`;
+      body += `<div class="stat-grid"><div class="stat-card"><small>Forts Captured</small><b>${f2.fortsCleared}</b></div><div class="stat-card"><small>Waves Cleared</small><b>${f2.wavesCleared}</b></div></div>
+       <p class="note">Sailing raises Heat. At 3/3 a Pirate Wave hits \u2014 or call one right now for bonus Gold + a 1-of-3 Relic Draft!</p>
+       ${!f2.clashActive ? button("wave", "\u2694 Call Pirate Wave (+$50 + Draft)", "blade", "go") : '<p class="alert">Clash underway! Fire Captain Abilities!</p>'}`;
+      for (const af of f2.adjacentForts || []) body += strip("storm:" + af.side, "\u2694 Storm " + af.label, `${af.hp}/${af.maxHp} HP \xB7 Drops 1-of-3 Draft`, "blade");
+    } else if (mode === "house") {
       title = "Room for two";
       const house = s.uiScene.buildTab.catalogue(false).find((o) => o.key === "house");
       body = stat("Crew", data.crew + " / " + data.crewCap, "crew") + '<p class="note">+2 crew beds &amp; raid shelter.</p>' + button("place:house", "Build house \xB7 " + fmt(house?.price), "house", "go") + strip("crew", "Manage crew", "Reassign jobs or recruit", "crew");
@@ -179800,6 +180238,90 @@ function createHarbourHUD(s, saves, open, overview) {
       }
       return;
     }
+    if (a === "rimsel") {
+      rimFocusSide = k;
+      snapshot();
+      render(true);
+      return;
+    }
+    if (a === "rimset") {
+      const [sd, modId] = k.split(":");
+      const res = c.installRim(sd, modId);
+      if (issue(res, res.upgraded ? `${res.rim.shortName} upgraded to Lv.${res.level}!` : `${res.rim.shortName} bolted to ${sides[sd]}!`)) {
+        snapshot();
+        render(true);
+      }
+      return;
+    }
+    if (a === "rimrot") {
+      const res = c.rotateRims();
+      if (issue(res, "Hull rotated 90\xB0 clockwise!")) {
+        snapshot();
+        render(true);
+      }
+      return;
+    }
+    if (a === "cap") {
+      const res = c.fireCaptainAbility(k);
+      issue(res, res.ok ? k === "rally" ? "\u{1F4EF} Rally Horn sounded!" : "\u{1F4A3} Broadside Barrage fired!" : "");
+      next = 0;
+      return;
+    }
+    if (a === "aim") {
+      const cur = data?.fortress?.aimSide || "E";
+      const nextSide = k === "next" ? sideOrder[(sideOrder.indexOf(cur) + 1) % 4] : k;
+      const res = c.setAimSide(nextSide);
+      issue(res, "Aiming " + sides[nextSide]);
+      next = 0;
+      return;
+    }
+    if (a === "storm") {
+      change();
+      const res = c.stormFort(k);
+      issue(res, res.ok ? "\u2694 Storming " + sides[k] + " fort!" : "");
+      next = 0;
+      return;
+    }
+    if (a === "wave") {
+      change();
+      const res = c.startWaveClash({ bonusGold: 50, source: "manual_wave" });
+      issue(res, res.ok ? "\u2694 Pirate Wave incoming!" : "");
+      next = 0;
+      return;
+    }
+    if (a === "draft" || a === "encounter") {
+      modalDismissedId = "";
+      next = 0;
+      return;
+    }
+    if (a === "v20closemodal") {
+      modalDismissedId = data?.fortress?.pendingDraft?.id || data?.fortress?.pendingEncounter?.coord || "";
+      next = 0;
+      return;
+    }
+    if (a === "v20pick") {
+      const [uid, sideArg] = k.split("|");
+      const res = c.pickDraft(uid, sideArg || null);
+      if (issue(res, res.ok ? `${res.choice.icon} ${res.choice.title}!` : "")) {
+        modalDismissedId = "";
+        next = 0;
+      }
+      return;
+    }
+    if (a === "v20reroll") {
+      const res = c.rerollDraft();
+      issue(res, res.ok ? "\u{1F3B2} Draft rerolled!" : "");
+      next = 0;
+      return;
+    }
+    if (a === "v20enc") {
+      const res = c.resolveEncounter(k);
+      if (issue(res, res.ok ? res.pick.label : "")) {
+        modalDismissedId = "";
+        next = 0;
+      }
+      return;
+    }
     if (a === "coil") {
       const res = k === "commission" ? c.commissionStormCoil() : c.fireStormCoil();
       if (issue(res, k === "commission" ? res.message || "Storm Coil commissioned!" : "Storm Coil discharged!")) {
@@ -180052,7 +180574,8 @@ function createHarbourHUD(s, saves, open, overview) {
   let tapPose = "";
   function trackWell() {
     const w = data?.well, cam = s.cameras.main;
-    const shown = w && !overview.active && !layoutMode && !s.uiScene?.buildTab?.pendingDef && cam.zoom > 0.44;
+    const isV20 = Number(data?.rulesVersion || 0) >= 20;
+    const shown = !isV20 && w && !overview.active && !layoutMode && !s.uiScene?.buildTab?.pendingDef && cam.zoom > 0.44;
     if (!shown) {
       tap.hidden = true;
       return;
@@ -180090,21 +180613,31 @@ function createHarbourHUD(s, saves, open, overview) {
     snapshot();
     if (!data) return;
     const d = data, f = d.nextDawnForecast, clock = s.clock, phase = clock.getPhaseKey(), board = overview.active;
+    const isV20 = Number(d.rulesVersion || 0) >= 20 && !!d.fortress;
+    const fortV20 = d.fortress;
     if (board && page) change();
     if (board && layoutMode) stopBrush();
     text("#town b", d.townName || "Tidewatch");
-    text("#clock b", "Day " + d.day + " \xB7 " + phase[0].toUpperCase() + phase.slice(1));
-    const nightCleared = Boolean(d.nightCleared);
-    const hour = clock.hours, minute = Math.floor(clock.minutes);
-    const mins = Math.max(0, 1104 - hour * 60 - minute);
-    text("#clock small", phase === "day" || phase === "dawn" ? Math.floor(mins / 60) + "h " + mins % 60 + "m to dusk" : nightCleared ? hour + ":" + String(minute).padStart(2, "0") + " \xB7 night clear" : hour + ":" + String(minute).padStart(2, "0") + " \xB7 sail at dawn");
-    const move = b.getMovementAvailability(clock, { nightCleared });
-    const remaining = Math.max(0, move.remainingMovesToday || 0);
+    if (isV20) {
+      const heatStr = "\u{1F525}".repeat(fortV20.heat) + "\u25CB".repeat(Math.max(0, fortV20.maxHeat - fortV20.heat));
+      text("#clock b", "Turn " + fortV20.turn);
+      text("#clock small", fortV20.clashActive ? "\u2694 CLASH!" : "Heat " + heatStr);
+      text("#trip b", board ? "Town" : "Map");
+      text("#trip small", fortV20.clashActive ? "In fight" : "Sail free");
+    } else {
+      text("#clock b", "Day " + d.day + " \xB7 " + phase[0].toUpperCase() + phase.slice(1));
+      const nightCleared = Boolean(d.nightCleared);
+      const hour = clock.hours, minute = Math.floor(clock.minutes);
+      const mins = Math.max(0, 1104 - hour * 60 - minute);
+      text("#clock small", phase === "day" || phase === "dawn" ? Math.floor(mins / 60) + "h " + mins % 60 + "m to dusk" : nightCleared ? hour + ":" + String(minute).padStart(2, "0") + " \xB7 night clear" : hour + ":" + String(minute).padStart(2, "0") + " \xB7 sail at dawn");
+      const move = b.getMovementAvailability(clock, { nightCleared });
+      const remaining = Math.max(0, move.remainingMovesToday || 0);
+      text("#trip b", board ? "Town" : "Map");
+      text("#trip small", phase === "day" || phase === "dawn" || nightCleared ? remaining ? remaining + " quick" : "Routes" : "At dawn");
+    }
     const scale = Number(host.style.getPropertyValue("--unit") || 1), room = innerWidth / scale;
     host.toggleAttribute("data-tight", room < 1250);
     host.toggleAttribute("data-compact", room < 1040);
-    text("#trip b", board ? "Town" : "Map");
-    text("#trip small", phase === "day" || phase === "dawn" || nightCleared ? remaining ? remaining + " quick" : "Routes" : "At dawn");
     const active = !!d.crewAssignment?.militiaActive;
     q("#militia").classList.toggle("alarm", active);
     q("#militia").setAttribute("aria-pressed", String(active));
@@ -180149,7 +180682,7 @@ function createHarbourHUD(s, saves, open, overview) {
     q("#recenterBtn").hidden = !displaced;
     text("#zoomToggle", s.getTownZoomMode?.() === "close" ? "Wide view" : "Close view");
     const portCoil = d.armory?.trophySockets?.port;
-    const showCoil = !hideOverlay && !unitVisible && !!portCoil?.commissioned;
+    const showCoil = !isV20 && !hideOverlay && !unitVisible && !!portCoil?.commissioned;
     q("#coilQuick").hidden = !showCoil;
     if (showCoil) {
       const fireBtn = q("#coilFireBtn");
@@ -180157,6 +180690,56 @@ function createHarbourHUD(s, saves, open, overview) {
       fireBtn.disabled = !portCoil.ready;
       text("#coilFireBtn", portCoil.ready ? "\u26A1 Fire Coil" : "\u26A1 " + Math.ceil(portCoil.cooldownRemainingSec) + "s");
       text("#coilSideBtn", portCoil.targetSide || "N");
+    }
+    const showCap = isV20 && !hideOverlay && !unitVisible;
+    q("#captainBar").hidden = !showCap;
+    if (showCap) {
+      const bar = fortV20.abilities.barrage, ral = fortV20.abilities.rally;
+      const bBtn = q("#capBarrage"), rBtn = q("#capRally"), cBtn = q("#capCoil");
+      bBtn.classList.toggle("ready", !!bar.ready);
+      bBtn.disabled = !bar.ready;
+      text("#capBarrage", bar.ready ? "\u{1F4A3} Barrage" : "\u{1F4A3} " + Math.ceil(bar.cooldownRemaining) + "s");
+      rBtn.classList.toggle("ready", !!ral.ready);
+      rBtn.disabled = !ral.ready;
+      text("#capRally", ral.ready ? "\u{1F4EF} Rally" : "\u{1F4EF} " + Math.ceil(ral.cooldownRemaining) + "s");
+      cBtn.hidden = !portCoil?.commissioned;
+      if (!cBtn.hidden) {
+        cBtn.classList.toggle("ready", !!portCoil.ready);
+        cBtn.disabled = !portCoil.ready;
+        text("#capCoil", portCoil.ready ? "\u26A1 Coil" : "\u26A1 " + Math.ceil(portCoil.cooldownRemainingSec) + "s");
+      }
+      text("#capAim", "Aim " + fortV20.aimSide);
+    }
+    const v20Modal = q("#v20Modal");
+    const pendingEnc = isV20 ? fortV20.pendingEncounter : null;
+    const pendingDr = isV20 && !pendingEnc ? fortV20.pendingDraft : null;
+    const activeModalId = pendingEnc ? pendingEnc.coord : pendingDr ? pendingDr.id : "";
+    const showV20Modal = Boolean(activeModalId && !board && !pause.open && activeModalId !== modalDismissedId);
+    v20Modal.hidden = !showV20Modal;
+    if (showV20Modal) {
+      let mHtml = "";
+      if (pendingEnc) {
+        mHtml = `<div class="v20-cardbox"><header><h2>${pendingEnc.icon} ${esc(pendingEnc.title)}</h2><button class="close" data-do="v20closemodal" aria-label="Minimize">${icon("close")}</button></header>
+         <p class="note" style="font-size:1em;margin:8px 0">${esc(pendingEnc.subtitle)}</p>
+         <div class="enc-grid">
+           <button class="enc-btn" data-do="v20enc:safe"><small>SAFE CHOICE</small><b>${esc(pendingEnc.safe.label)}</b><span>${esc(pendingEnc.safe.summary)}</span></button>
+           <button class="enc-btn risky" data-do="v20enc:risky"><small>PUSH YOUR LUCK</small><b>${esc(pendingEnc.risky.label)}</b><span>${esc(pendingEnc.risky.summary)}</span></button>
+         </div></div>`;
+      } else if (pendingDr) {
+        const rrCost = fortV20.freeRerolls > 0 ? "FREE (" + fortV20.freeRerolls + " left)" : "$" + pendingDr.rerollCost;
+        const canRR = fortV20.freeRerolls > 0 || d.money >= pendingDr.rerollCost;
+        mHtml = `<div class="v20-cardbox"><header><h2>\u2728 ${esc(pendingDr.source)} \xB7 Pick 1 of 3</h2><button class="close" data-do="v20closemodal" aria-label="Minimize">${icon("close")}</button></header>
+         <div class="draft-grid">${pendingDr.choices.map((ch) => {
+          const isRimMount = ch.kind === "rim_mount";
+          return `<div class="draft-opt ${esc(ch.rarity || "common")}" ${isRimMount ? "" : 'data-do="v20pick:' + esc(ch.uid) + '" style="cursor:pointer"'}>
+             <div class="top"><span class="ico">${ch.icon}</span><span class="tag">${esc(ch.badge)}</span></div>
+             <b>${esc(ch.title)}</b><p>${esc(ch.summary)}</p>
+             ${isRimMount ? `<div class="edge-picks">${sideOrder.map((sd) => `<button data-do="v20pick:${esc(ch.uid)}|${sd}">Mount ${sd}</button>`).join("")}</div>` : `<button class="choose" style="margin-top:auto" data-do="v20pick:${esc(ch.uid)}">Take Upgrade</button>`}
+           </div>`;
+        }).join("")}</div>
+         <div class="draft-foot"><button data-do="v20reroll" ${canRR ? "" : "disabled"}>\u{1F3B2} Reroll \xB7 ${rrCost}</button><button class="ghost" data-do="v20closemodal">Decide Later</button></div></div>`;
+      }
+      setHTML(v20Modal, mHtml);
     }
     q("#miniWrap").hidden = hideOverlay || miniCollapsed;
     q("#miniShow").hidden = hideOverlay || !miniCollapsed;
@@ -180174,6 +180757,10 @@ function createHarbourHUD(s, saves, open, overview) {
       const m = s.getUnitIntent(u), urgent = m.blocker ? [m.blocker, m.remedy] : [m.intent, m.destination];
       setHTML(unit, `<img alt="" src="${portrait(u)}"><span><b>${esc(u.name)} \xB7 ${Math.ceil(u.health)} HP</b>${esc(urgent.filter(Boolean).join(" \u2192 "))}</span>` + button("unit", "Details"));
       nav = (u.isBrawler || u.isGunslinger || u.isBlademaster ? button("defend", "Rally", "shield") : button("crew", "Crew", "crew")) + button("trip", "Map", "chart") + button("cancel", "Back", "close");
+    } else if (isV20) {
+      const firstFort = fortV20.adjacentForts?.[0];
+      const actionBtn = fortV20.pendingDraft ? ["draft", "cards", "Draft!"] : fortV20.pendingEncounter ? ["encounter", "cards", "Event!"] : firstFort && !fortV20.clashActive ? ["storm:" + firstFort.side, "blade", "Storm " + firstFort.side] : fortV20.clashActive ? ["cap:barrage", "blade", "Barrage"] : ["wave", "blade", "Wave"];
+      nav = [["rims", "build", "Hull"], ["hire", "recruit", "Squads"], actionBtn, ["trip", "chart", "Map"]].map(([a, k, title]) => `<button data-do="${a}" style="white-space:nowrap">${tally(k)}${title}</button>`).join("");
     } else {
       const cards2 = (d.pendingBylawChoices?.length || 0) + (d.heldBylaws?.length || 0);
       const isV10Nav = Number(d.rulesVersion || 0) >= 10;
@@ -180190,71 +180777,83 @@ function createHarbourHUD(s, saves, open, overview) {
       tray._scale = host.style.cssText;
     }
     for (const b2 of tray.children) b2.setAttribute("aria-pressed", b2.dataset.do === page);
-    const hint = b.startId === "west" ? "N" : "E", alert = d.pinnedAlert;
-    let cueText = "", detail2 = "", go = "", symbol = "bell";
-    const workers = d.crewAssignment, shortWater = f?.waterShortfall > 0, shortFood = f?.foodShortfall > 0;
-    const threat = alert?.kind === "breach";
-    function suggest(id, what, why, action, sym) {
-      if (go) return;
-      cue._tag = id;
-      cueText = what;
-      detail2 = why;
-      go = action;
-      symbol = sym;
-    }
-    if (threat) suggest("breach-" + alert.side + "-" + d.day, alert.title, alert.detail, "defend", "shield");
-    else if (workers?.militiaActive) suggest("militia", "Militia on duty", d.droppedBundles?.length ? "Stand down to recover cargo." : "Stand down to resume work.", "bell", "shield");
-    else {
-      if (d.beaconWork) {
-        const work = d.beaconWork;
-        suggest("beacon-" + work.side, "Signal Beacon", work.paused ? work.pausedReason : "Lighting in " + Math.ceil(work.remainingSec) + "s", "shore:" + work.side, "build");
+    if (isV20) {
+      cue.hidden = true;
+      edge3.hidden = true;
+      pickup.hidden = true;
+      night.hidden = true;
+      syncBottomLift();
+    } else {
+      let suggest = function(id, what, why, action, sym) {
+        if (go) return;
+        cue._tag = id;
+        cueText = what;
+        detail2 = why;
+        go = action;
+        symbol = sym;
+      };
+      const hint = b.startId === "west" ? "N" : "E", alert = d.pinnedAlert;
+      let cueText = "", detail2 = "", go = "", symbol = "bell";
+      const workers = d.crewAssignment, shortWater = f?.waterShortfall > 0, shortFood = f?.foodShortfall > 0;
+      const threat = alert?.kind === "breach";
+      if (threat) suggest("breach-" + alert.side + "-" + d.day, alert.title, alert.detail, "defend", "shield");
+      else if (workers?.militiaActive) suggest("militia", "Militia on duty", d.droppedBundles?.length ? "Stand down to recover cargo." : "Stand down to resume work.", "bell", "shield");
+      else {
+        if (d.beaconWork) {
+          const work = d.beaconWork;
+          suggest("beacon-" + work.side, "Signal Beacon", work.paused ? work.pausedReason : "Lighting in " + Math.ceil(work.remainingSec) + "s", "shore:" + work.side, "build");
+        }
+        if (Number(d.rulesVersion || 0) < 10 && !workers?.buckets?.stoke && (shortWater || shortFood))
+          suggest("cook", "Assign Cook", shortWater ? "Drinks needed by dawn" : "Meals needed by dawn", "assign:town:stoke", "water");
+        if (d.farmBeds?.length && !workers?.buckets?.farm)
+          suggest("farm", "Assign farmer", "Beds need tending", "assign:town:farm", "seed");
+        if (!workers?.buckets?.shore && d.activeHarvestSides.length)
+          suggest("forage", "Assign forager", "Harvest waiting", "assign:shore:" + d.activeHarvestSides[0], "pine");
+        if (alert && alert.kind !== "missing_specialist" && (shortWater || shortFood))
+          suggest("supply-" + shortWater + "-" + shortFood, alert.title, alert.detail, shortWater ? "water" : "food", shortWater ? "water" : "food");
+        if (d.activeDayEffects.luggagePackReady) suggest("unpack", "Unpack a building", "Move once before sailing", "layout", "house");
+        if (d.portalAtTown && !d.portalAtTown.usedToday)
+          suggest("current-" + d.day, "Ride current", d.portalAtTown.partnerLabel, "current", "sail");
+        if (d.day === 1 && !b.moveHistory.length && !d.activeHarvestSides.length) {
+          const edges = b.getCardinalNeighbors();
+          const type2 = b.startId === "west" ? "FOREST" : "SPRING";
+          const dir = edges[hint]?.terrain === type2 ? hint : Object.keys(edges).find((k) => edges[k]?.terrain === type2);
+          const compass2 = { N: "north", W: "west", S: "south", E: "east" };
+          if (dir) suggest("first", type2 === "FOREST" ? "Harvest " + compass2[dir] + " forest" : "Visit " + compass2[dir] + " spring", type2 === "FOREST" ? "Tap to send crew" : "Refills Well +2 cap", "shore:" + dir, type2 === "FOREST" ? "pine" : "water");
+        }
       }
-      if (Number(d.rulesVersion || 0) < 10 && !workers?.buckets?.stoke && (shortWater || shortFood))
-        suggest("cook", "Assign Cook", shortWater ? "Drinks needed by dawn" : "Meals needed by dawn", "assign:town:stoke", "water");
-      if (d.farmBeds?.length && !workers?.buckets?.farm)
-        suggest("farm", "Assign farmer", "Beds need tending", "assign:town:farm", "seed");
-      if (!workers?.buckets?.shore && d.activeHarvestSides.length)
-        suggest("forage", "Assign forager", "Harvest waiting", "assign:shore:" + d.activeHarvestSides[0], "pine");
-      if (alert && alert.kind !== "missing_specialist" && (shortWater || shortFood))
-        suggest("supply-" + shortWater + "-" + shortFood, alert.title, alert.detail, shortWater ? "water" : "food", shortWater ? "water" : "food");
-      if (d.activeDayEffects.luggagePackReady) suggest("unpack", "Unpack a building", "Move once before sailing", "layout", "house");
-      if (d.portalAtTown && !d.portalAtTown.usedToday)
-        suggest("current-" + d.day, "Ride current", d.portalAtTown.partnerLabel, "current", "sail");
-      if (d.day === 1 && !b.moveHistory.length && !d.activeHarvestSides.length) {
-        const edges = b.getCardinalNeighbors();
-        const type2 = b.startId === "west" ? "FOREST" : "SPRING";
-        const dir = edges[hint]?.terrain === type2 ? hint : Object.keys(edges).find((k) => edges[k]?.terrain === type2);
-        const compass2 = { N: "north", W: "west", S: "south", E: "east" };
-        if (dir) suggest("first", type2 === "FOREST" ? "Harvest " + compass2[dir] + " forest" : "Visit " + compass2[dir] + " spring", type2 === "FOREST" ? "Tap to send crew" : "Refills Well +2 cap", "shore:" + dir, type2 === "FOREST" ? "pine" : "water");
+      if (!go && d.quietSuggestion?.id === "storage_full" && d.storageInventory?.isFull && d.storageInventory.items?.some((i) => i.location === "Warehouse" && i.incoming > 0))
+        suggest("storage_full", "Storage full", "Build a Warehouse", "build", "box");
+      if (!go || cue._tag !== dismissed) dismissed = "";
+      cue.hidden = board || !night.hidden || !!page || !!layoutMode || !!placing || !go || !!u || !!d.activeFortWarning || !!dismissed;
+      cue.classList.toggle("danger", threat);
+      syncBottomLift();
+      if (!cue.hidden) setHTML(cue, `<button data-do="${go}">${icon(symbol)}<div><b>${esc(cueText)}</b><span>${esc(detail2)}</span></div></button><button data-do="dismiss" aria-label="Dismiss">${icon("close")}</button>`);
+      const side = raid?.baseline?.totalEnemies ? raid.baseline.side : raid?.fortReinforcements?.[0]?.side;
+      edge3.hidden = board || !!page || !!layoutMode || !side || !raid.totalEnemies;
+      if (!edge3.hidden && !warning) {
+        const from = { [side]: raid.baseline?.totalEnemies || 0 };
+        for (const wave of raid.fortReinforcements) from[wave.side] = (from[wave.side] || 0) + wave.totalEnemies;
+        edge3.className = side;
+        setHTML(edge3, icon("shield") + Object.entries(from).map(([k, v]) => sides[k] + " " + v).join(" \xB7 "));
       }
+      if (warning && !underway && !board) {
+        edge3.dataset.do = "shore:" + warning.side;
+        edge3.className = "day-threat";
+        edge3.hidden = false;
+        const siege = warning.archetype === "siege_fortress";
+        const label = sides[warning.side] + (siege ? " mortar" : " patrol") + " \xB7 " + Math.max(1, Math.ceil(warning.remainingSec)) + "s";
+        setHTML(edge3, icon(siege ? "shield" : "blade") + label + " \xB7 " + (siege ? "View lane" : d.truceOffersBySide?.[warning.side]?.available ? "Truce or defend" : "Defend"));
+      } else edge3.dataset.do = "defend";
     }
-    if (!go && d.quietSuggestion?.id === "storage_full" && d.storageInventory?.isFull && d.storageInventory.items?.some((i) => i.location === "Warehouse" && i.incoming > 0))
-      suggest("storage_full", "Storage full", "Build a Warehouse", "build", "box");
-    if (!go || cue._tag !== dismissed) dismissed = "";
-    cue.hidden = board || !night.hidden || !!page || !!layoutMode || !!placing || !go || !!u || !!d.activeFortWarning || !!dismissed;
-    cue.classList.toggle("danger", threat);
-    syncBottomLift();
-    if (!cue.hidden) setHTML(cue, `<button data-do="${go}">${icon(symbol)}<div><b>${esc(cueText)}</b><span>${esc(detail2)}</span></div></button><button data-do="dismiss" aria-label="Dismiss">${icon("close")}</button>`);
-    const side = raid?.baseline?.totalEnemies ? raid.baseline.side : raid?.fortReinforcements?.[0]?.side;
-    edge3.hidden = board || !!page || !!layoutMode || !side || !raid.totalEnemies;
-    if (!edge3.hidden && !warning) {
-      const from = { [side]: raid.baseline?.totalEnemies || 0 };
-      for (const wave of raid.fortReinforcements) from[wave.side] = (from[wave.side] || 0) + wave.totalEnemies;
-      edge3.className = side;
-      setHTML(edge3, icon("shield") + Object.entries(from).map(([k, v]) => sides[k] + " " + v).join(" \xB7 "));
-    }
-    if (warning && !underway && !board) {
-      edge3.dataset.do = "shore:" + warning.side;
-      edge3.className = "day-threat";
-      edge3.hidden = false;
-      const siege = warning.archetype === "siege_fortress";
-      const label = sides[warning.side] + (siege ? " mortar" : " patrol") + " \xB7 " + Math.max(1, Math.ceil(warning.remainingSec)) + "s";
-      setHTML(edge3, icon(siege ? "shield" : "blade") + label + " \xB7 " + (siege ? "View lane" : d.truceOffersBySide?.[warning.side]?.available ? "Truce or defend" : "Defend"));
-    } else edge3.dataset.do = "defend";
     if (page) render();
   }
   const detail = (p) => {
     if (page || pause.open || overview.active || layoutMode) return;
+    if (Number(data?.rulesVersion || 0) >= 20) {
+      change("rims");
+      return;
+    }
     const route = { storage: "cash", ovens: "water", houses: "crew", players: "crew", cards: "bylaws", build: "build" }[p];
     if (route) change(route);
   };
@@ -180382,6 +180981,16 @@ var routeSkin = `
   dialog .compass-grid .line{display:flex;width:100%;align-items:center;gap:6px;padding:6px 7px;border:1px solid #cbb17d;border-radius:7px;background:#fae7bc;font-size:.86em}
   dialog .compass-grid .line b{min-width:20px;padding:2px 4px;font-size:11px;flex:none}
   dialog .compass-grid .line span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  dialog .rim-preview{display:grid;gap:5px;margin:8px 0}
+  dialog .rim-row{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:8px;border:1.5px solid #c5a86f;background:#fae7bc;font-size:.86em}
+  dialog .rim-row.gold{background:#ffecb0;border-color:#d48c24;box-shadow:inset 3px 0 #d48c24}
+  dialog .rim-row.good{background:#dcf2e6;border-color:#2b7a62;box-shadow:inset 3px 0 #2b7a62}
+  dialog .rim-row.danger{background:#fad7cc;border-color:#b33a24;box-shadow:inset 3px 0 #b33a24}
+  dialog .rim-row b{min-width:22px;padding:2px 5px;border-radius:4px;background:#163d4b;color:#ffe69c;font-size:11px;text-align:center}
+  dialog .rim-row .edge-mod{font-weight:800;color:#143745;white-space:nowrap}
+  dialog .rim-row .edge-act{flex:1;text-align:right;font-weight:750;color:#274a52}
+  dialog .rim-row.danger .edge-act{color:#9a2617}
+  dialog .rim-row.gold .edge-act{color:#7a430c}
   dialog .row-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
   dialog .row-actions button{margin:0;min-height:40px;font-size:.9em;padding:7px 8px}
   dialog .stall-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
@@ -180457,6 +181066,8 @@ function attachRouteTrial(scene, saves, team3, townName) {
   const get = (id) => root.getElementById(id), dialog = root.querySelector("dialog");
   let start = "west", target = null, showedWin = false;
   const chartEnabled = new URLSearchParams(window.location.search).get("chart") === "1";
+  const urlRv = Number(new URLSearchParams(window.location.search).get("rv") || 0);
+  const defaultRv = urlRv === 10 ? 10 : 20;
   const swapEnabled = !voyage && new URLSearchParams(window.location.search).get("swap") !== "0";
   let choosing = false, presented = false;
   const live = () => (scene.overworldBoard || chartEnabled) && scene._simulationSpeedReady && !scene._menuModeActive && !scene._pendingMenuPhase && !scene._restoringFromSave;
@@ -180468,7 +181079,7 @@ function attachRouteTrial(scene, saves, team3, townName) {
       swapEnabled,
       chartId,
       v08: voyage,
-      rulesVersion: voyage ? 10 : 0,
+      rulesVersion: voyage ? defaultRv : 0,
       seedCode: scene._voyageStart?.seedCode,
       ...voyage && chartId === "m0" ? { terrainGrid: HOME_WATERS_V08, seedBushForests: M0_SEED_BUSH_FORESTS } : {}
     });
@@ -180479,7 +181090,10 @@ function attachRouteTrial(scene, saves, team3, townName) {
     const { row, col } = board.getTownPosition();
     const now = scene.clock;
     const can = board.getMovementAvailability(now, { nightCleared: isNightCleared(scene) });
-    get("stamp").textContent = "Day " + now.day + " \xB7 " + now.getPhaseKey() + (voyage ? " \xB7 Paused" : " \xB7 " + board.relocationPermits + " permits");
+    const isV20Board = Number(board.rulesVersion || 0) >= 20;
+    const fTurn = scene.harbourBridge?.fortress?.turn || 1;
+    const fHeat = scene.harbourBridge?.fortress?.heat || 0;
+    get("stamp").textContent = isV20Board ? `Turn ${fTurn} \xB7 Heat ${"\u{1F525}".repeat(fHeat)}${"\u25CB".repeat(Math.max(0, 3 - fHeat))}` : "Day " + now.day + " \xB7 " + now.getPhaseKey() + (voyage ? " \xB7 Paused" : " \xB7 " + board.relocationPermits + " permits");
     const inWorld = overview.active;
     get("leave").textContent = inWorld ? "Back to map" : "Back to town";
     const shoreOrder = voyage && !fresh && !board.victory && !!target;
@@ -180587,6 +181201,24 @@ function attachRouteTrial(scene, saves, team3, townName) {
     const fort = side && cell.fort && battle?.rules.getChartSideCombatSummary(side, now);
     if (voyage && cell?.beacon) {
       renderBeacon({ info, scene, cell, side, render, look });
+    } else if (voyage && onward && Number(board.rulesVersion || 0) >= 20) {
+      const fState = scene.getHarbourState?.()?.fortress;
+      const rimPreview = scene.harbourCommands?.previewDockV20?.(next) || {};
+      const rows = ["N", "E", "S", "W"].map((sd) => {
+        const e = rimPreview[sd];
+        if (!e) return "";
+        return `<div class="rim-row ${e.tone}"><b>${sd}</b><span class="edge-mod">${esc(e.rimLabel)}</span><span class="edge-act">${esc(e.action)}</span></div>`;
+      }).join("");
+      const nextHeat = Math.min(3, (fState?.heat || 0) + 1);
+      const hasEvent = cell?.find && !cell.find.claimed;
+      const heading = jump ? esc(cell.portal.label) : "Dock " + compass2[side];
+      const heatLabel = nextHeat >= 3 ? "\u{1F525}\u{1F525}\u{1F525} Pirate Wave on arrival!" : `Heat after sail: ${"\u{1F525}".repeat(nextHeat)}${"\u25CB".repeat(3 - nextHeat)}`;
+      info.innerHTML = `<small>TURN ${(fState?.turn || 1) + 1} \xB7 DOCKING PREVIEW \xB7 (${cell.row}, ${cell.col})</small><h2>${heading}</h2>
+            ${hasEvent ? '<div class="stock">\u2605 Push-Your-Luck Maritime Encounter on arrival!</div>' : ""}
+            <div class="rim-preview">${rows}</div>
+            <div class="meta-strip"><span>${esc(heatLabel)}</span><b class="ok">Auto-Harvest ON</b></div>
+            ${p.allowed ? '<button class="choose sail-go" id="commit">' + (jump ? "Ride Whirlpool" : "\u2693 Sail &amp; Dock") + "</button>" : '<p class="stock">' + esc(sailNote(p.reason, p.travelReadiness)) + '</p><button id="keep">Back</button>'}`;
+      if (get("keep")) get("keep").onclick = () => dialog.close();
     } else if (voyage && onward) {
       const r = p.travelReadiness;
       const find = findName(cell?.find);
@@ -180618,36 +181250,58 @@ function attachRouteTrial(scene, saves, team3, townName) {
             <p class="stock">${esc(detail)}</p>${discovery ? '<p class="reason">\u2605 ' + esc(discovery) + "</p>" : ""}
             <p class="note">${esc(approach)}</p>`;
     } else if (fort) {
-      const count = battle.squad().length;
-      const wave = fort.bonusEnemiesTonight;
-      const risk = scene.harbourCommands?.previewAttack?.(side);
-      const attacking = risk?.ok && fort.canAttack;
-      const response = wave + (attacking ? risk.addedEnemies : 0);
-      const totals = attacking ? risk.totalEnemies : raid.totalEnemies;
-      const directions = [
-        base2?.totalEnemies ? base2.totalEnemies + " from " + compass2[base2.side] : null,
-        ...waves.filter((w) => w.totalEnemies).map((w) => w.totalEnemies + (w.pursuing ? " pursuing from " : " from ") + compass2[w.side]),
-        attacking && risk.addedEnemies ? risk.addedEnemies + " from " + compass2[side] : null
-      ].filter(Boolean);
-      const detail = fort.duskCutoffPassed ? "Waves locked in." : response && attacking ? "Destroy by dusk or survivors pursue." : "";
-      const warning = '<div class="meta-strip"><span><b>' + (attacking ? "If attacked: " : "Tonight: ") + totals + "</b>" + (directions.length ? " \xB7 " + directions.join(" + ") : "") + "</span>" + (detail ? "<small>" + detail + "</small>" : "") + "</div>";
-      const isV10Fort = Number(board.rulesVersion || 0) >= 10;
-      const isShocker = cell.fort?.miniBoss === "shocker" || cell.fort?.archetype === "shocker_spire";
-      const hpPct = Math.max(0, Math.min(100, Math.round(fort.hp / Math.max(1, fort.maxHp) * 100)));
-      const pills = [
-        isShocker ? `<span class="bolt">\u26A1 ${cell.fort.conduitsRemaining ?? 3}/${cell.fort.conduitsTotal ?? 3} Conduits</span>` : "",
-        isV10Fort && cell.fort?.protection ? `<span>${esc(cell.fort.protection[0].toUpperCase() + cell.fort.protection.slice(1))}</span>` : "",
-        isV10Fort && cell.fort?.formation ? `<span>${esc(cell.fort.formation[0].toUpperCase() + cell.fort.formation.slice(1))}</span>` : "",
-        `<span class="loot">${fort.isCitadel ? "Win Voyage" : (isShocker ? "Storm Coil \xB7 " : "") + "$" + fort.clearReward.money}</span>`
-      ].filter(Boolean).join("");
-      const shockerTip = isShocker ? `<p class="note">Tip: Raid breaks Conduits \xB7 Guard blocks shock \xB7 Fire pierces armor.</p>` : "";
-      info.innerHTML = "<small>" + compass2[side].toUpperCase() + " \xB7 " + (isShocker ? "MINI-BOSS" : fort.tier.toUpperCase()) + "</small><h2>" + (voyage ? fortName(cell.fort) : labels[cell.terrain]) + `</h2><div class="stock">${fort.hp} / ${fort.maxHp} HP \xB7 ${fort.garrisonAlive} guards${fort.breachedWallCount ? " \xB7 " + fort.breachedWallCount + " breach" + (fort.breachedWallCount === 1 ? "" : "es") : ""}</div><div class="hp-track"><i style="width:${hpPct}%"></i></div><div class="trait-pills">${pills}</div>` + shockerTip + warning + '<div class="fortOrders"><button id="assault" class="choose danger-go" ' + (!count || !fort.canAttack ? "disabled" : "") + ">" + (!fort.canAttack ? "Attack at dawn" : !count ? "Need soldiers" : "\u2694 Attack (" + count + ")") + '</button><button class="line" data-side="' + side + '"><span>View</span></button></div>';
-      siegeChoices(info, scene, side, render, look);
-      get("assault").onclick = () => {
-        const error = battle.attack(side);
-        if (error) return render(error);
-        look();
-      };
+      const isV20Fort = Number(board.rulesVersion || 0) >= 20;
+      if (isV20Fort) {
+        const isShocker = cell.fort?.miniBoss === "shocker" || cell.fort?.archetype === "shocker_spire";
+        const hpPct = Math.max(0, Math.min(100, Math.round(fort.hp / Math.max(1, fort.maxHp) * 100)));
+        const rim = scene.harbourBridge?.fortress?.getRim?.(side);
+        info.innerHTML = `<small>${compass2[side].toUpperCase()} \xB7 ${isShocker ? "MINI-BOSS" : fort.tier.toUpperCase()}</small><h2>${esc(fortName(cell.fort))}</h2>
+              <div class="stock">${fort.hp} / ${fort.maxHp} HP \xB7 ${fort.garrisonAlive} guards</div>
+              <div class="hp-track"><i style="width:${hpPct}%"></i></div>
+              <div class="trait-pills">
+                ${isShocker ? `<span class="bolt">\u26A1 ${cell.fort.conduitsRemaining ?? 3}/3 Conduits</span>` : ""}
+                ${rim ? `<span class="loot">${rim.icon} ${esc(rim.shortName)} Lv.${rim.level} facing</span>` : "<span>Open Hull facing</span>"}
+                <span class="loot">\u2605 ${fort.isCitadel ? "Win Voyage!" : isShocker ? "Storm Coil + Epic Draft" : "1-of-3 Relic Draft + $" + fort.clearReward.money}</span>
+              </div>
+              <div class="fortOrders"><button id="assault" class="choose danger-go">\u2694 Storm ${compass2[side]} Fort</button>
+              <button class="line" data-side="${side}"><span>View</span></button></div>`;
+        get("assault").onclick = () => {
+          const r = scene.harbourCommands?.stormFort?.(side);
+          if (!r?.ok) return render(r?.reason || "Cannot attack right now.");
+          look();
+        };
+      } else {
+        const count = battle.squad().length;
+        const wave = fort.bonusEnemiesTonight;
+        const risk = scene.harbourCommands?.previewAttack?.(side);
+        const attacking = risk?.ok && fort.canAttack;
+        const response = wave + (attacking ? risk.addedEnemies : 0);
+        const totals = attacking ? risk.totalEnemies : raid.totalEnemies;
+        const directions = [
+          base2?.totalEnemies ? base2.totalEnemies + " from " + compass2[base2.side] : null,
+          ...waves.filter((w) => w.totalEnemies).map((w) => w.totalEnemies + (w.pursuing ? " pursuing from " : " from ") + compass2[w.side]),
+          attacking && risk.addedEnemies ? risk.addedEnemies + " from " + compass2[side] : null
+        ].filter(Boolean);
+        const detail = fort.duskCutoffPassed ? "Waves locked in." : response && attacking ? "Destroy by dusk or survivors pursue." : "";
+        const warning = '<div class="meta-strip"><span><b>' + (attacking ? "If attacked: " : "Tonight: ") + totals + "</b>" + (directions.length ? " \xB7 " + directions.join(" + ") : "") + "</span>" + (detail ? "<small>" + detail + "</small>" : "") + "</div>";
+        const isV10Fort = Number(board.rulesVersion || 0) >= 10;
+        const isShocker = cell.fort?.miniBoss === "shocker" || cell.fort?.archetype === "shocker_spire";
+        const hpPct = Math.max(0, Math.min(100, Math.round(fort.hp / Math.max(1, fort.maxHp) * 100)));
+        const pills = [
+          isShocker ? `<span class="bolt">\u26A1 ${cell.fort.conduitsRemaining ?? 3}/${cell.fort.conduitsTotal ?? 3} Conduits</span>` : "",
+          isV10Fort && cell.fort?.protection ? `<span>${esc(cell.fort.protection[0].toUpperCase() + cell.fort.protection.slice(1))}</span>` : "",
+          isV10Fort && cell.fort?.formation ? `<span>${esc(cell.fort.formation[0].toUpperCase() + cell.fort.formation.slice(1))}</span>` : "",
+          `<span class="loot">${fort.isCitadel ? "Win Voyage" : (isShocker ? "Storm Coil \xB7 " : "") + "$" + fort.clearReward.money}</span>`
+        ].filter(Boolean).join("");
+        const shockerTip = isShocker ? `<p class="note">Tip: Raid breaks Conduits \xB7 Guard blocks shock \xB7 Fire pierces armor.</p>` : "";
+        info.innerHTML = "<small>" + compass2[side].toUpperCase() + " \xB7 " + (isShocker ? "MINI-BOSS" : fort.tier.toUpperCase()) + "</small><h2>" + (voyage ? fortName(cell.fort) : labels[cell.terrain]) + `</h2><div class="stock">${fort.hp} / ${fort.maxHp} HP \xB7 ${fort.garrisonAlive} guards${fort.breachedWallCount ? " \xB7 " + fort.breachedWallCount + " breach" + (fort.breachedWallCount === 1 ? "" : "es") : ""}</div><div class="hp-track"><i style="width:${hpPct}%"></i></div><div class="trait-pills">${pills}</div>` + shockerTip + warning + '<div class="fortOrders"><button id="assault" class="choose danger-go" ' + (!count || !fort.canAttack ? "disabled" : "") + ">" + (!fort.canAttack ? "Attack at dawn" : !count ? "Need soldiers" : "\u2694 Attack (" + count + ")") + '</button><button class="line" data-side="' + side + '"><span>View</span></button></div>';
+        siegeChoices(info, scene, side, render, look);
+        get("assault").onclick = () => {
+          const error = battle.attack(side);
+          if (error) return render(error);
+          look();
+        };
+      }
     } else if (side && (cell.resource || cell.market || cell.terrain === "WATER_BORDER") && scene.overworldParcels?.work) {
       renderCoastControls({ info, scene, side, cell, label: cell.terrain === "WATER_BORDER" ? "Coastal Shoal" : labels[cell.terrain], render, look, swap: p?.allowed, summary, threat });
     } else info.innerHTML = "<small>" + (p?.allowed ? "AFTER TRAVEL" : "CURRENT NEIGHBOURS") + "</small><h2>" + (cell ? labels[cell.terrain] : "Town") + " (" + (target?.r ?? row) + ", " + (target?.c ?? col) + ")</h2>" + summary + "<p>Raid preview \xB7 " + threat + "</p><p>" + (p?.allowed ? "Costs one move \xB7 " + Math.max(0, (can.remainingMovesToday || 1) - 1) + " left after sailing" : help) + "</p>" + (p?.allowed ? dawnNote(scene) + '<button id="commit">' + (p.action === "swap" ? "Swap for 1 permit" : "Move town") + "</button>" : "");
@@ -186446,6 +187100,2108 @@ var CrewAssignment = class _CrewAssignment {
   }
 };
 
+// overworld/FortressSystem.js
+var V20_RULES_VERSION = 20;
+var FORTRESS_SCHEMA_VERSION = 1;
+var RIM_SIDES = Object.freeze(["N", "E", "S", "W"]);
+var SIDE_NAMES = Object.freeze({ N: "North", E: "East", S: "South", W: "West" });
+var RIM_MODULE_CATALOG = Object.freeze({
+  crane: Object.freeze({
+    id: "crane",
+    name: "Harvester Crane",
+    shortName: "Crane",
+    icon: "\u{1F3D7}",
+    color: "#e6a640",
+    role: "Economy",
+    maxLevel: 3,
+    installCost: Object.freeze({ money: 55, salvage: 5 }),
+    upgradeCosts: Object.freeze([
+      null,
+      Object.freeze({ money: 75, salvage: 7 }),
+      Object.freeze({ money: 120, salvage: 11 })
+    ]),
+    summary: "Auto-strips facing Forests & Quarries on dock for bonus Salvage + Gold.",
+    levels: Object.freeze([
+      { charges: 2, bonusSalvage: 3, bonusGold: 25, desc: "Strips 2 nodes on dock (+3 Salvage, +$25)" },
+      { charges: 3, bonusSalvage: 5, bonusGold: 50, desc: "Strips 3 nodes on dock (+5 Salvage, +$50)" },
+      { charges: 4, bonusSalvage: 8, bonusGold: 85, desc: "Clears entire shore on dock (+8 Salvage, +$85)" }
+    ])
+  }),
+  broadside: Object.freeze({
+    id: "broadside",
+    name: "Broadside Battery",
+    shortName: "Cannons",
+    icon: "\u{1F4A3}",
+    color: "#c94632",
+    role: "Combat",
+    maxLevel: 3,
+    installCost: Object.freeze({ money: 85, salvage: 5 }),
+    upgradeCosts: Object.freeze([
+      null,
+      Object.freeze({ money: 105, salvage: 7 }),
+      Object.freeze({ money: 155, salvage: 11 })
+    ]),
+    summary: "Auto-fires Blast cannon salvos at Forts & Raiders on this flank.",
+    levels: Object.freeze([
+      { damage: 38, cooldownSec: 2.6, splashTiles: 2, desc: "38 Blast dmg every 2.6s on this flank" },
+      { damage: 58, cooldownSec: 2, splashTiles: 2.4, desc: "58 Blast dmg every 2.0s on this flank" },
+      { damage: 84, cooldownSec: 1.45, splashTiles: 2.8, desc: "84 Blast dmg every 1.45s on this flank" }
+    ])
+  }),
+  ram: Object.freeze({
+    id: "ram",
+    name: "Breach Ram",
+    shortName: "Ram",
+    icon: "\u{1F40F}",
+    color: "#d97724",
+    role: "Siege",
+    maxLevel: 3,
+    installCost: Object.freeze({ money: 80, salvage: 6 }),
+    upgradeCosts: Object.freeze([
+      null,
+      Object.freeze({ money: 100, salvage: 8 }),
+      Object.freeze({ money: 150, salvage: 12 })
+    ]),
+    summary: "Docking against a Fort shatters its wall, slams its Tower & drops scrap gold.",
+    levels: Object.freeze([
+      { slamDamage: 140, bonusGold: 35, pulseDamage: 42, desc: "140 Dock Slam + Breaches wall + $35" },
+      { slamDamage: 230, bonusGold: 60, pulseDamage: 65, desc: "230 Dock Slam + Breaches wall + $60" },
+      { slamDamage: 340, bonusGold: 95, pulseDamage: 95, desc: "340 Dock Slam + Breaches wall + $95" }
+    ])
+  }),
+  trawler: Object.freeze({
+    id: "trawler",
+    name: "Trawler Net",
+    shortName: "Trawler",
+    icon: "\u{1F3A3}",
+    color: "#22a6a8",
+    role: "Coastal",
+    maxLevel: 3,
+    installCost: Object.freeze({ money: 65, salvage: 4 }),
+    upgradeCosts: Object.freeze([
+      null,
+      Object.freeze({ money: 85, salvage: 6 }),
+      Object.freeze({ money: 130, salvage: 9 })
+    ]),
+    summary: "Automatically hauls Coastal Shoals on dock for Gold, Salvage, Hull & Oddities.",
+    levels: Object.freeze([
+      { haulsOnDock: 1, bonusGold: 15, desc: "1 instant coastal haul on dock (+$15)" },
+      { haulsOnDock: 2, bonusGold: 30, desc: "2 instant coastal hauls on dock (+$30)" },
+      { haulsOnDock: 3, bonusGold: 55, desc: "3 instant hauls + guaranteed rare roll (+$55)" }
+    ])
+  }),
+  flame_gate: Object.freeze({
+    id: "flame_gate",
+    name: "Flame Gate",
+    shortName: "Flamer",
+    icon: "\u{1F525}",
+    color: "#e85d22",
+    role: "Defense",
+    maxLevel: 3,
+    installCost: Object.freeze({ money: 80, salvage: 5 }),
+    upgradeCosts: Object.freeze([
+      null,
+      Object.freeze({ money: 100, salvage: 7 }),
+      Object.freeze({ money: 145, salvage: 11 })
+    ]),
+    summary: "Torches nearby enemies on this edge & shields allies holding this flank.",
+    levels: Object.freeze([
+      { burnDamage: 26, cooldownSec: 2.2, drPct: 20, desc: "26 AoE burn / 2.2s \xB7 allies take -20% dmg" },
+      { burnDamage: 42, cooldownSec: 1.8, drPct: 30, desc: "42 AoE burn / 1.8s \xB7 allies take -30% dmg" },
+      { burnDamage: 62, cooldownSec: 1.4, drPct: 40, desc: "62 AoE burn / 1.4s \xB7 allies take -40% dmg" }
+    ])
+  }),
+  gangway: Object.freeze({
+    id: "gangway",
+    name: "Boarding Gangway",
+    shortName: "Boarders",
+    icon: "\u2694",
+    color: "#8f3ec4",
+    role: "Assault",
+    maxLevel: 3,
+    installCost: Object.freeze({ money: 90, salvage: 5 }),
+    upgradeCosts: Object.freeze([
+      null,
+      Object.freeze({ money: 115, salvage: 8 }),
+      Object.freeze({ money: 165, salvage: 12 })
+    ]),
+    summary: "Spawns Marine Boarders each Clash & supercharges allies assaulting this flank.",
+    levels: Object.freeze([
+      { marines: 1, speedBoostPct: 35, dmgBoostPct: 20, desc: "+1 Marine Boarder \xB7 +20% dmg on flank" },
+      { marines: 2, speedBoostPct: 50, dmgBoostPct: 32, desc: "+2 Marine Boarders \xB7 +32% dmg on flank" },
+      { marines: 3, speedBoostPct: 65, dmgBoostPct: 45, desc: "+3 Marine Boarders \xB7 +45% dmg on flank" }
+    ])
+  }),
+  trade_pier: Object.freeze({
+    id: "trade_pier",
+    name: "Smuggler's Pier",
+    shortName: "Trade Pier",
+    icon: "\u2693",
+    color: "#d4a72c",
+    role: "Trade",
+    maxLevel: 3,
+    installCost: Object.freeze({ money: 70, salvage: 4 }),
+    upgradeCosts: Object.freeze([
+      null,
+      Object.freeze({ money: 95, salvage: 6 }),
+      Object.freeze({ money: 140, salvage: 9 })
+    ]),
+    summary: "Slashes Market prices on this side & pays passive Gold toll on every move.",
+    levels: Object.freeze([
+      { discountPct: 25, dockToll: 20, desc: "-25% Market prices \xB7 +$20 every dock" },
+      { discountPct: 35, dockToll: 35, desc: "-35% Market prices \xB7 +$35 every dock" },
+      { discountPct: 50, dockToll: 55, desc: "-50% Market prices \xB7 +$55 + 1 Reroll on dock" }
+    ])
+  })
+});
+var RELIC_CATALOG = Object.freeze({
+  chain_shot: Object.freeze({
+    id: "chain_shot",
+    name: "Chain-Shot Rifling",
+    rarity: "rare",
+    icon: "\u{1F3AF}",
+    maxStacks: 2,
+    summary: "Fire squad shots bounce to +1 nearby enemy for 60% damage."
+  }),
+  powder_kegs: Object.freeze({
+    id: "powder_kegs",
+    name: "Powder Keg Detonator",
+    rarity: "rare",
+    icon: "\u{1F4A5}",
+    maxStacks: 3,
+    summary: "Slain enemies explode for 34 Blast damage (+22 per stack) in a 2.4-tile radius!"
+  }),
+  ramming_speed: Object.freeze({
+    id: "ramming_speed",
+    name: "Ramming Momentum",
+    rarity: "common",
+    icon: "\u{1F6A2}",
+    maxStacks: 3,
+    summary: "Docking next to ANY Fort deals +90 Hull-Slam damage (+70/stack) to its walls & tower."
+  }),
+  salvage_magnet: Object.freeze({
+    id: "salvage_magnet",
+    name: "Salvage Magnet",
+    rarity: "common",
+    icon: "\u{1F9F2}",
+    maxStacks: 3,
+    summary: "Every slain enemy drops +$10 bonus Gold and +1 Salvage every 3rd kill."
+  }),
+  tesla_capacitor: Object.freeze({
+    id: "tesla_capacitor",
+    name: "Tesla Capacitor",
+    rarity: "epic",
+    icon: "\u26A1",
+    maxStacks: 2,
+    summary: "Firing Broadside Barrage, Rally Horn, or Storm Coil gives all squads +45% DPS & +20 HP for 6s."
+  }),
+  ironclad_plating: Object.freeze({
+    id: "ironclad_plating",
+    name: "Ironclad Plating",
+    rarity: "common",
+    icon: "\u{1F6E1}",
+    maxStacks: 3,
+    summary: "+30 Max Hull HP immediately, and Guard squads reflect 35% of melee hits as Shock damage."
+  }),
+  bloodsail_blades: Object.freeze({
+    id: "bloodsail_blades",
+    name: "Bloodsail Cutlasses",
+    rarity: "rare",
+    icon: "\u{1FA78}",
+    maxStacks: 2,
+    summary: "Raid squad melee hits deal +25% damage and heal the fighter for 25% of damage dealt."
+  }),
+  double_broadside: Object.freeze({
+    id: "double_broadside",
+    name: "Double Broadside",
+    rarity: "epic",
+    icon: "\u{1F525}",
+    maxStacks: 2,
+    summary: "Broadside Batteries & Barrage fire +1 extra shell per volley!"
+  }),
+  gale_sails: Object.freeze({
+    id: "gale_sails",
+    name: "Gale Sails",
+    rarity: "common",
+    icon: "\u26F5",
+    maxStacks: 2,
+    summary: "Every sail restores +12 Hull HP and shaves 4s off all Captain Cooldowns."
+  }),
+  lucky_trawler: Object.freeze({
+    id: "lucky_trawler",
+    name: "Lucky Trawler",
+    rarity: "common",
+    icon: "\u{1F41F}",
+    maxStacks: 2,
+    summary: "Coastal catches pay +50% Gold/Salvage and grant +1 free Draft Reroll on coastal docks."
+  }),
+  harpoon_winch: Object.freeze({
+    id: "harpoon_winch",
+    name: "Harpoon Winch",
+    rarity: "rare",
+    icon: "\u{1FA9D}",
+    maxStacks: 2,
+    summary: "Opening volley of every Clash strikes up to 2 foes for 45 dmg and stuns them 2.5s."
+  }),
+  master_crane: Object.freeze({
+    id: "master_crane",
+    name: "Master Crane Rigging",
+    rarity: "common",
+    icon: "\u2699",
+    maxStacks: 2,
+    summary: "Auto-harvest on dock pulls +2 extra Salvage and +$20 from EVERY adjacent Forest or Quarry."
+  }),
+  brass_foundry: Object.freeze({
+    id: "brass_foundry",
+    name: "Clockwork Foundry",
+    rarity: "rare",
+    icon: "\u{1F916}",
+    maxStacks: 2,
+    summary: "Start every Clash with +2 Clockwork Marine allies charging the enemy flank."
+  }),
+  overclocked_coils: Object.freeze({
+    id: "overclocked_coils",
+    name: "Overclocked Coils",
+    rarity: "epic",
+    icon: "\u{1F50B}",
+    maxStacks: 2,
+    summary: "Captain Abilities (Barrage, Rally, Storm Coil) recharge 30% faster and hit 35% harder."
+  }),
+  corsair_bounty: Object.freeze({
+    id: "corsair_bounty",
+    name: "Corsair's Bounty",
+    rarity: "common",
+    icon: "\u{1F4B0}",
+    maxStacks: 3,
+    summary: "Defeating a Fort or Wave grants +55% Gold and +3 bonus Salvage."
+  }),
+  piercing_volley: Object.freeze({
+    id: "piercing_volley",
+    name: "Piercing Volley",
+    rarity: "rare",
+    icon: "\u{1F3F9}",
+    maxStacks: 2,
+    summary: "All Squad & Rim attacks gain +25% Crit Chance (2x dmg) and shred Armored forts (+35%)."
+  }),
+  self_mending_hull: Object.freeze({
+    id: "self_mending_hull",
+    name: "Self-Mending Planks",
+    rarity: "common",
+    icon: "\u{1FAB5}",
+    maxStacks: 3,
+    summary: "Autonomous carpenters repair +18 Hull HP and heal all squads to full after every Clash."
+  }),
+  compass_gyro: Object.freeze({
+    id: "compass_gyro",
+    name: "Compass Gyro",
+    rarity: "epic",
+    icon: "\u{1F9ED}",
+    maxStacks: 1,
+    summary: "90\xB0 Hull Rotation becomes FREE (once per turn) and all Rim Modules deal +25% damage!"
+  })
+});
+var STARTER_LOADOUTS = Object.freeze({
+  ironclad: Object.freeze({
+    id: "ironclad",
+    label: "Ironclad Charter",
+    money: 220,
+    salvage: 10,
+    hullMaxHp: 110,
+    rims: Object.freeze({ N: { id: "crane", level: 1 }, E: { id: "broadside", level: 1 }, S: null, W: null })
+  }),
+  corsair: Object.freeze({
+    id: "corsair",
+    label: "Corsair Charter",
+    money: 250,
+    salvage: 9,
+    hullMaxHp: 100,
+    rims: Object.freeze({ N: null, E: { id: "ram", level: 1 }, S: null, W: { id: "trawler", level: 1 } })
+  }),
+  merchant: Object.freeze({
+    id: "merchant",
+    label: "Merchant Charter",
+    money: 310,
+    salvage: 8,
+    hullMaxHp: 100,
+    rims: Object.freeze({ N: { id: "crane", level: 1 }, E: null, S: { id: "trade_pier", level: 1 }, W: null })
+  })
+});
+var ENCOUNTER_CATALOG = Object.freeze([
+  {
+    id: "sunken_dreadnought",
+    title: "Sunken Dreadnought",
+    subtitle: "A half-submerged ironclad hulk glistens in the shallows.",
+    icon: "\u2693",
+    safe: {
+      label: "Strip Outer Plates",
+      summary: "+6 Salvage \xB7 +$45",
+      rewards: { salvage: 6, money: 45 }
+    },
+    risky: {
+      label: "Breach Sealed Armory",
+      summary: "Relic Draft + $85 \xB7 Triggers Pirate Ambush!",
+      rewards: { money: 85, triggerDraft: "rare", triggerAmbush: 4 }
+    }
+  },
+  {
+    id: "smuggler_bargain",
+    title: "Smuggler's Signal",
+    subtitle: "A fog-draped cutter flashes lanterns from the reef.",
+    icon: "\u{1F3EE}",
+    safe: {
+      label: "Quick Contraband Trade",
+      summary: "+$90 \xB7 +1 Free Reroll",
+      rewards: { money: 90, rerolls: 1 }
+    },
+    risky: {
+      label: "Run the Razor Reef",
+      summary: "Epic Relic Draft + 4 Salvage \xB7 -20 Hull HP",
+      rewards: { salvage: 4, hullDelta: -20, triggerDraft: "epic" }
+    }
+  },
+  {
+    id: "powder_barge",
+    title: "Adrift Powder Barge",
+    subtitle: "Barrels of black powder bob lazily beside your hull.",
+    icon: "\u{1F4A3}",
+    safe: {
+      label: "Salvage Kegs & Timber",
+      summary: "+5 Salvage \xB7 +15 Hull HP",
+      rewards: { salvage: 5, hullDelta: 15 }
+    },
+    risky: {
+      label: "Launch Fire-Ship at Nearest Fort",
+      summary: "200 Blast dmg to nearest Fort + $60 \xB7 +2 Heat",
+      rewards: { money: 60, blastNearestFort: 200, heatDelta: 2 }
+    }
+  },
+  {
+    id: "castaway_engineers",
+    title: "Castaway Artificers",
+    subtitle: "Wrecked shipyard engineers wave wrenches from a sandbar.",
+    icon: "\u{1F527}",
+    safe: {
+      label: "Bring Aboard",
+      summary: "+20 Hull HP \xB7 +$65 \xB7 +3 Salvage",
+      rewards: { hullDelta: 20, money: 65, salvage: 3 }
+    },
+    risky: {
+      label: "Field-Overclock a Rim Module",
+      summary: "FREE +1 Level to a mounted Rim Module \xB7 +1 Heat",
+      rewards: { freeRimUpgrade: true, heatDelta: 1 }
+    }
+  },
+  {
+    id: "storm_buoy",
+    title: "Crackling Relic Buoy",
+    subtitle: "An electrified brass vault hums with trapped thunder.",
+    icon: "\u26A1",
+    safe: {
+      label: "Drain Outer Cells",
+      summary: "+$75 \xB7 Reset Captain Cooldowns",
+      rewards: { money: 75, resetCooldowns: true }
+    },
+    risky: {
+      label: "Crack the Vault Open",
+      summary: "Rim/Relic Draft + 5 Salvage \xB7 3 Shock Raiders attack!",
+      rewards: { salvage: 5, triggerDraft: "mixed", triggerAmbush: 3 }
+    }
+  }
+]);
+var CAPTAIN_ABILITIES = Object.freeze({
+  barrage: Object.freeze({
+    id: "barrage",
+    label: "Broadside Barrage",
+    shortLabel: "Barrage",
+    icon: "\u{1F4A3}",
+    cooldownSec: 13,
+    shells: 5,
+    damagePerShell: 34,
+    description: "Fires 5 Blast cannonballs from your Town Tower down your chosen flank."
+  }),
+  rally: Object.freeze({
+    id: "rally",
+    label: "Rally Horn",
+    shortLabel: "Rally",
+    icon: "\u{1F4EF}",
+    cooldownSec: 15,
+    healAmount: 35,
+    buffSec: 6,
+    description: "Heals all living soldiers (+35 HP) & grants +50% Attack Speed for 6s."
+  })
+});
+function hashSeed(str) {
+  let h = 2166136261;
+  const s = String(str ?? "fortress");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function nextRand(stateObj) {
+  let x = stateObj.rngState >>> 0 || 2654435769;
+  x ^= x << 13;
+  x ^= x >>> 17;
+  x ^= x << 5;
+  stateObj.rngState = x >>> 0;
+  return (x >>> 0) / 4294967296;
+}
+function clamp6(n, lo, hi) {
+  return Math.max(lo, Math.min(hi, n));
+}
+var FortressSystem = class _FortressSystem {
+  constructor(opts = {}) {
+    this.rulesVersion = V20_RULES_VERSION;
+    const starter = STARTER_LOADOUTS[opts.starterId] || STARTER_LOADOUTS.ironclad;
+    this.starterId = starter.id;
+    this.turn = Math.max(1, Math.floor(Number(opts.turn ?? 1)));
+    this.salvage = Math.max(0, Math.floor(Number(opts.salvage ?? starter.salvage)));
+    this.hullMaxHp = Math.max(40, Math.floor(Number(opts.hullMaxHp ?? starter.hullMaxHp)));
+    this.hullHp = clamp6(Math.floor(Number(opts.hullHp ?? this.hullMaxHp)), 0, this.hullMaxHp);
+    this.heat = clamp6(Math.floor(Number(opts.heat ?? 0)), 0, 3);
+    this.maxHeat = 3;
+    this.wavesCleared = Math.max(0, Math.floor(Number(opts.wavesCleared ?? 0)));
+    this.fortsCleared = Math.max(0, Math.floor(Number(opts.fortsCleared ?? 0)));
+    this.freeRerolls = Math.max(0, Math.floor(Number(opts.freeRerolls ?? 1)));
+    this.rotatedOnTurn = Math.floor(Number(opts.rotatedOnTurn ?? 0));
+    this.rngState = hashSeed(opts.seed || `${starter.id}-v20`);
+    if (Number.isFinite(opts.rngState) && opts.rngState > 0) this.rngState = opts.rngState >>> 0;
+    this.rims = { N: null, E: null, S: null, W: null };
+    const srcRims = opts.rims || starter.rims;
+    for (const side of RIM_SIDES) {
+      const m = srcRims?.[side];
+      if (m && RIM_MODULE_CATALOG[m.id]) {
+        this.rims[side] = { id: m.id, level: clamp6(Math.floor(Number(m.level || 1)), 1, 3) };
+      }
+    }
+    this.relics = {};
+    if (opts.relics && typeof opts.relics === "object") {
+      for (const [id, st] of Object.entries(opts.relics)) {
+        if (RELIC_CATALOG[id] && Number(st) > 0) {
+          this.relics[id] = clamp6(Math.floor(Number(st)), 1, RELIC_CATALOG[id].maxStacks);
+        }
+      }
+    }
+    this.visitedEncounterCoords = new Set(Array.isArray(opts.visitedEncounterCoords) ? opts.visitedEncounterCoords : []);
+    this.ramSlammedFortCoords = new Set(Array.isArray(opts.ramSlammedFortCoords) ? opts.ramSlammedFortCoords : []);
+    this.pendingDraft = opts.pendingDraft ? structuredClone(opts.pendingDraft) : null;
+    this.pendingEncounter = opts.pendingEncounter ? structuredClone(opts.pendingEncounter) : null;
+    this.lastDockSummary = Array.isArray(opts.lastDockSummary) ? structuredClone(opts.lastDockSummary) : [];
+    this.aimSide = RIM_SIDES.includes(opts.aimSide) ? opts.aimSide : "E";
+    this.cooldowns = {
+      barrage: Math.max(0, Number(opts.cooldowns?.barrage ?? 0)),
+      rally: Math.max(0, Number(opts.cooldowns?.rally ?? 0))
+    };
+    this.rallyBuffSec = Math.max(0, Number(opts.rallyBuffSec ?? 0));
+    this.capacitorBuffSec = Math.max(0, Number(opts.capacitorBuffSec ?? 0));
+    this.killCounter = Math.max(0, Math.floor(Number(opts.killCounter ?? 0)));
+  }
+  getRelicStacks(relicId) {
+    return Math.max(0, Math.floor(Number(this.relics[relicId] || 0)));
+  }
+  getRim(side) {
+    const m = this.rims[side];
+    if (!m || !RIM_MODULE_CATALOG[m.id]) return null;
+    const def = RIM_MODULE_CATALOG[m.id];
+    const lvl = clamp6(m.level, 1, def.maxLevel);
+    return {
+      side,
+      id: def.id,
+      name: def.name,
+      shortName: def.shortName,
+      icon: def.icon,
+      color: def.color,
+      role: def.role,
+      level: lvl,
+      maxLevel: def.maxLevel,
+      stats: def.levels[lvl - 1],
+      nextCost: lvl < def.maxLevel ? def.upgradeCosts[lvl] : null,
+      summary: def.summary
+    };
+  }
+  getAllRims() {
+    const out2 = {};
+    for (const s of RIM_SIDES) out2[s] = this.getRim(s);
+    return out2;
+  }
+  addSalvage(amount) {
+    const n = Math.floor(Number(amount || 0));
+    if (!n) return this.salvage;
+    this.salvage = Math.max(0, this.salvage + n);
+    return this.salvage;
+  }
+  spendSalvage(amount) {
+    const n = Math.max(0, Math.floor(Number(amount || 0)));
+    if (this.salvage < n) return false;
+    this.salvage -= n;
+    return true;
+  }
+  healHull(amount, { increaseMax = 0 } = {}) {
+    const inc = Math.max(0, Math.floor(Number(increaseMax || 0)));
+    if (inc > 0) this.hullMaxHp += inc;
+    const prev = this.hullHp;
+    this.hullHp = clamp6(this.hullHp + Math.floor(Number(amount || 0)), 0, this.hullMaxHp);
+    return this.hullHp - prev;
+  }
+  damageHull(amount) {
+    const dmg = Math.max(0, Math.floor(Number(amount || 0)));
+    this.hullHp = Math.max(0, this.hullHp - dmg);
+    return this.hullHp;
+  }
+  getMarketDiscountPct(neighbors = {}) {
+    let best = 0;
+    for (const side of RIM_SIDES) {
+      const n = neighbors?.[side];
+      const rim = this.getRim(side);
+      if (n?.terrain === TERRAIN.MARKET && rim?.id === "trade_pier") {
+        best = Math.max(best, rim.stats.discountPct || 0);
+      }
+    }
+    return best;
+  }
+  getRotationCost() {
+    if (this.getRelicStacks("compass_gyro") > 0 && this.rotatedOnTurn < this.turn) return 0;
+    return 45;
+  }
+  rotateRimsClockwise(stock = {}) {
+    const cost = this.getRotationCost();
+    const money = Math.max(0, Number(stock.money || 0));
+    if (cost > 0 && money < cost) return { ok: false, reason: `Need $${cost} to pivot hull.` };
+    const prev = { ...this.rims };
+    this.rims = { N: prev.W, E: prev.N, S: prev.E, W: prev.S };
+    this.rotatedOnTurn = this.turn;
+    return { ok: true, moneySpent: cost, rims: this.getAllRims() };
+  }
+  installOrUpgradeRim(side, moduleId, stock = {}, { free = false } = {}) {
+    if (!RIM_SIDES.includes(side)) return { ok: false, reason: "Invalid hull edge." };
+    const def = RIM_MODULE_CATALOG[moduleId];
+    if (!def) return { ok: false, reason: "Unknown module." };
+    const cur = this.rims[side];
+    const isUpgrade = cur && cur.id === moduleId;
+    if (isUpgrade) {
+      if (cur.level >= def.maxLevel) return { ok: false, reason: `${def.name} is already Lv. ${def.maxLevel}.` };
+      const cost2 = free ? { money: 0, salvage: 0 } : def.upgradeCosts[cur.level];
+      const money2 = Math.max(0, Number(stock.money || 0));
+      if (!free && (money2 < cost2.money || this.salvage < cost2.salvage)) {
+        return { ok: false, reason: `Need $${cost2.money} & ${cost2.salvage} Salvage.` };
+      }
+      if (!free) this.salvage -= cost2.salvage;
+      cur.level += 1;
+      return { ok: true, upgraded: true, side, level: cur.level, moneySpent: cost2.money, salvageSpent: cost2.salvage, rim: this.getRim(side) };
+    }
+    const cost = free ? { money: 0, salvage: 0 } : def.installCost;
+    const money = Math.max(0, Number(stock.money || 0));
+    if (!free && (money < cost.money || this.salvage < cost.salvage)) {
+      return { ok: false, reason: `Need $${cost.money} & ${cost.salvage} Salvage.` };
+    }
+    if (!free) this.salvage -= cost.salvage;
+    const refundSalvage = cur ? 3 : 0;
+    this.salvage += refundSalvage;
+    this.rims[side] = { id: moduleId, level: 1 };
+    return { ok: true, upgraded: false, side, level: 1, moneySpent: cost.money, salvageSpent: cost.salvage, refundSalvage, rim: this.getRim(side) };
+  }
+  addRelic(relicId) {
+    const def = RELIC_CATALOG[relicId];
+    if (!def) return { ok: false, reason: "Unknown relic." };
+    const cur = this.getRelicStacks(relicId);
+    if (cur >= def.maxStacks) return { ok: false, reason: "Max stacks reached." };
+    this.relics[relicId] = cur + 1;
+    if (relicId === "ironclad_plating") {
+      this.healHull(30, { increaseMax: 30 });
+    }
+    return { ok: true, id: relicId, stacks: this.relics[relicId], def };
+  }
+  /**
+   * Preview exactly what each of the 4 Hull Edges will trigger upon docking at `neighborsAfter`.
+   * Powers the directional Map Sail Preview so every move is a crisp spatial puzzle!
+   */
+  previewDockInteractions(neighborsAfter = {}, board = null) {
+    const out2 = {};
+    const ramMomentum = this.getRelicStacks("ramming_speed");
+    const masterCrane = this.getRelicStacks("master_crane");
+    for (const side of RIM_SIDES) {
+      const cell = neighborsAfter?.[side];
+      const rim = this.getRim(side);
+      const terrain2 = cell?.terrain || TERRAIN.WATER_BORDER;
+      let action = "";
+      let tone = "neutral";
+      if (cell?.fort && !cell.fort.defeated) {
+        if (rim?.id === "ram") {
+          const totalSlam = rim.stats.slamDamage + ramMomentum * 90;
+          action = `\u{1F40F} RAM SLAM (-${totalSlam} HP + Breach!)`;
+          tone = "gold";
+        } else if (rim?.id === "broadside") {
+          action = `\u{1F4A3} Cannons line up (${rim.stats.damage} Blast)`;
+          tone = "good";
+        } else if (rim?.id === "flame_gate") {
+          action = `\u{1F525} Flame Gate guards flank`;
+          tone = "good";
+        } else if (rim?.id === "gangway") {
+          action = `\u2694 Boarders surge (+${rim.stats.marines} Marines)`;
+          tone = "good";
+        } else if (ramMomentum > 0) {
+          action = `\u{1F6A2} Hull Slam (-${ramMomentum * 90} HP)`;
+          tone = "gold";
+        } else {
+          action = `\u26A0 Exposed edge vs Fort`;
+          tone = "danger";
+        }
+      } else if (terrain2 === TERRAIN.FOREST || terrain2 === TERRAIN.ROCK) {
+        const rem = cell?.resource?.remaining || 0;
+        if (rem > 0) {
+          if (rim?.id === "crane") {
+            action = `\u{1F3D7} Crane strips (+${rim.stats.bonusSalvage + masterCrane * 2}\u2699 +$${rim.stats.bonusGold + masterCrane * 20})`;
+            tone = "gold";
+          } else {
+            action = `\u2699 Auto-harvest (+${2 + masterCrane * 2}\u2699)`;
+            tone = "good";
+          }
+        }
+      } else if (terrain2 === TERRAIN.SPRING) {
+        action = `\u{1F4A7} Spring heals (+35 Hull +10 Max)`;
+        tone = "good";
+      } else if (terrain2 === TERRAIN.MARKET) {
+        if (rim?.id === "trade_pier") {
+          action = `\u2693 Trade Pier (-${rim.stats.discountPct}% Market!)`;
+          tone = "gold";
+        } else {
+          action = `\u{1FA99} Market in reach`;
+          tone = "good";
+        }
+      } else if (terrain2 === TERRAIN.WATER_BORDER) {
+        const shoal = board?.getFishingShoal?.(cell.row, cell.col);
+        if (shoal && shoal.remaining > 0) {
+          if (rim?.id === "trawler") {
+            action = `\u{1F3A3} Trawler hauls \xD7${rim.stats.haulsOnDock} (+$${rim.stats.bonusGold})`;
+            tone = "gold";
+          } else {
+            action = `\u{1F41F} Auto-fish shoal (${shoal.remaining})`;
+            tone = "good";
+          }
+        }
+      } else if (terrain2 === TERRAIN.BEACON && cell?.beacon && !cell.beacon.lit) {
+        action = `\u{1F5FC} Light Beacon (Cools Heat)`;
+        tone = "good";
+      }
+      out2[side] = {
+        side,
+        terrain: terrain2,
+        rimId: rim?.id || null,
+        rimLabel: rim ? `${rim.icon} ${rim.shortName} Lv.${rim.level}` : "Open Hull",
+        action: action || (rim ? `${rim.icon} ${rim.shortName} idle` : "Clear water / plain"),
+        tone
+      };
+    }
+    return out2;
+  }
+  /**
+   * Generate a punchy 1-of-3 Roguelike Draft (mix of Relics, Rim Modules, and Squad Upgrades).
+   */
+  generateDraft({ source = "victory", tier = "mixed", allowRim = true } = {}) {
+    const choices = [];
+    const usedIds = /* @__PURE__ */ new Set();
+    const eligibleRelics = Object.values(RELIC_CATALOG).filter(
+      (r) => this.getRelicStacks(r.id) < r.maxStacks
+    );
+    const pickRelic = (preferredRarity = null) => {
+      let pool = eligibleRelics.filter((r) => !usedIds.has("relic:" + r.id));
+      if (preferredRarity) {
+        const sub = pool.filter((r) => r.rarity === preferredRarity);
+        if (sub.length) pool = sub;
+      }
+      if (!pool.length) return null;
+      const picked = pool[Math.floor(nextRand(this) * pool.length)];
+      usedIds.add("relic:" + picked.id);
+      const curStacks = this.getRelicStacks(picked.id);
+      return {
+        uid: `relic:${picked.id}`,
+        kind: "relic",
+        id: picked.id,
+        rarity: picked.rarity,
+        icon: picked.icon,
+        title: picked.name,
+        badge: curStacks > 0 ? `Stack ${curStacks + 1}/${picked.maxStacks}` : picked.rarity.toUpperCase(),
+        summary: picked.summary
+      };
+    };
+    const pickRimOffer = () => {
+      const emptySides = RIM_SIDES.filter((s) => !this.rims[s]);
+      const upgradeable = RIM_SIDES.filter((s) => this.rims[s] && this.rims[s].level < 3);
+      if (upgradeable.length && (emptySides.length === 0 || nextRand(this) < 0.45)) {
+        const side = upgradeable[Math.floor(nextRand(this) * upgradeable.length)];
+        const rim = this.getRim(side);
+        const key4 = `rimup:${side}:${rim.id}`;
+        if (!usedIds.has(key4)) {
+          usedIds.add(key4);
+          const nextLvl = rim.level + 1;
+          const nextStats = RIM_MODULE_CATALOG[rim.id].levels[nextLvl - 1];
+          return {
+            uid: key4,
+            kind: "rim_upgrade",
+            id: rim.id,
+            side,
+            rarity: nextLvl === 3 ? "epic" : "rare",
+            icon: rim.icon,
+            title: `${rim.name} \u2192 Lv.${nextLvl}`,
+            badge: `${SIDE_NAMES[side].toUpperCase()} RIM`,
+            summary: nextStats.desc
+          };
+        }
+      }
+      const targetSide = emptySides.length ? emptySides[Math.floor(nextRand(this) * emptySides.length)] : RIM_SIDES[Math.floor(nextRand(this) * RIM_SIDES.length)];
+      const mods = Object.values(RIM_MODULE_CATALOG).filter((m) => !usedIds.has("rim:" + m.id));
+      if (!mods.length) return null;
+      const picked = mods[Math.floor(nextRand(this) * mods.length)];
+      usedIds.add("rim:" + picked.id);
+      return {
+        uid: `rim:${picked.id}:${targetSide}`,
+        kind: "rim_mount",
+        id: picked.id,
+        side: targetSide,
+        rarity: "rare",
+        icon: picked.icon,
+        title: `Mount ${picked.name}`,
+        badge: `${SIDE_NAMES[targetSide].toUpperCase()} EDGE`,
+        summary: picked.levels[0].desc
+      };
+    };
+    const r1 = pickRelic(tier === "epic" ? "epic" : tier === "rare" ? "rare" : null);
+    if (r1) choices.push(r1);
+    const r2 = allowRim ? pickRimOffer() : pickRelic();
+    if (r2) choices.push(r2);
+    const r3 = pickRelic() || {
+      uid: `boost:warchest:${this.turn}`,
+      kind: "boost",
+      id: "warchest",
+      rarity: "rare",
+      icon: "\u{1F3C6}",
+      title: "Admiral's Warchest",
+      badge: "INSTANT",
+      summary: "+$120 Gold, +8 Salvage, +25 Hull HP & full squad heal!"
+    };
+    choices.push(r3);
+    this.pendingDraft = {
+      id: `draft:${this.turn}:${Math.floor(nextRand(this) * 1e6)}`,
+      source,
+      tier,
+      allowRim,
+      rerollCount: 0,
+      rerollCost: 30,
+      choices
+    };
+    return this.pendingDraft;
+  }
+  rerollDraft(stock = {}) {
+    if (!this.pendingDraft) return { ok: false, reason: "No active draft." };
+    const useFree = this.freeRerolls > 0;
+    const cost = useFree ? 0 : this.pendingDraft.rerollCost || 30;
+    if (!useFree && Math.max(0, Number(stock.money || 0)) < cost) {
+      return { ok: false, reason: `Need $${cost} to reroll.` };
+    }
+    if (useFree) this.freeRerolls -= 1;
+    const { source, tier, allowRim, rerollCount } = this.pendingDraft;
+    this.generateDraft({ source, tier, allowRim });
+    this.pendingDraft.rerollCount = (rerollCount || 0) + 1;
+    return { ok: true, moneySpent: cost, usedFree: useFree, draft: this.pendingDraft };
+  }
+  pickDraftChoice(uid, overrideSide = null) {
+    if (!this.pendingDraft) return { ok: false, reason: "No active draft." };
+    const choice = this.pendingDraft.choices.find((c) => c.uid === uid);
+    if (!choice) return { ok: false, reason: "Choice not found." };
+    let result = null;
+    if (choice.kind === "relic") {
+      result = this.addRelic(choice.id);
+    } else if (choice.kind === "rim_upgrade") {
+      result = this.installOrUpgradeRim(choice.side, choice.id, {}, { free: true });
+    } else if (choice.kind === "rim_mount") {
+      const side = RIM_SIDES.includes(overrideSide) ? overrideSide : choice.side;
+      result = this.installOrUpgradeRim(side, choice.id, {}, { free: true });
+    } else if (choice.kind === "boost") {
+      this.addSalvage(8);
+      this.healHull(25);
+      result = { ok: true, grantMoney: 120, healSquads: true };
+    }
+    this.pendingDraft = null;
+    return { ok: true, choice, result };
+  }
+  rollEncounterForCoord(row, col) {
+    const key4 = coordKey(row, col);
+    if (this.visitedEncounterCoords.has(key4)) return null;
+    this.visitedEncounterCoords.add(key4);
+    const idx2 = hashSeed(`${this.rngState}:${key4}`) % ENCOUNTER_CATALOG.length;
+    const enc = structuredClone(ENCOUNTER_CATALOG[idx2]);
+    this.pendingEncounter = { ...enc, coord: key4, row, col };
+    return this.pendingEncounter;
+  }
+  resolveEncounter(branch = "safe") {
+    const enc = this.pendingEncounter;
+    if (!enc) return { ok: false, reason: "No active encounter." };
+    const pick = branch === "risky" ? enc.risky : enc.safe;
+    const rw = pick.rewards || {};
+    const effects = {
+      money: Number(rw.money || 0),
+      salvage: Number(rw.salvage || 0),
+      hullDelta: Number(rw.hullDelta || 0),
+      heatDelta: Number(rw.heatDelta || 0),
+      rerolls: Number(rw.rerolls || 0),
+      triggerDraft: rw.triggerDraft || null,
+      triggerAmbush: Number(rw.triggerAmbush || 0),
+      blastNearestFort: Number(rw.blastNearestFort || 0),
+      freeRimUpgrade: Boolean(rw.freeRimUpgrade),
+      resetCooldowns: Boolean(rw.resetCooldowns),
+      upgradedRim: null
+    };
+    if (effects.salvage) this.addSalvage(effects.salvage);
+    if (effects.hullDelta > 0) this.healHull(effects.hullDelta);
+    else if (effects.hullDelta < 0) this.damageHull(-effects.hullDelta);
+    if (effects.rerolls) this.freeRerolls += effects.rerolls;
+    if (effects.heatDelta) this.heat = clamp6(this.heat + effects.heatDelta, 0, this.maxHeat);
+    if (effects.resetCooldowns) {
+      this.cooldowns.barrage = 0;
+      this.cooldowns.rally = 0;
+    }
+    if (effects.freeRimUpgrade) {
+      const upSide = RIM_SIDES.find((s) => this.rims[s] && this.rims[s].level < 3);
+      if (upSide) {
+        const up = this.installOrUpgradeRim(upSide, this.rims[upSide].id, {}, { free: true });
+        if (up.ok) effects.upgradedRim = up.rim;
+      } else {
+        effects.salvage += 6;
+        this.addSalvage(6);
+      }
+    }
+    this.pendingEncounter = null;
+    if (effects.triggerDraft) {
+      this.generateDraft({
+        source: enc.title,
+        tier: effects.triggerDraft,
+        allowRim: effects.triggerDraft === "mixed"
+      });
+    }
+    return { ok: true, encounter: enc, branch, pick, effects };
+  }
+  getAbilityCooldownMax(id) {
+    const base2 = CAPTAIN_ABILITIES[id]?.cooldownSec ?? 14;
+    const oc = this.getRelicStacks("overclocked_coils");
+    return Math.max(4, Number((base2 * Math.pow(0.7, oc)).toFixed(1)));
+  }
+  getAbilityDamageMult() {
+    const oc = this.getRelicStacks("overclocked_coils");
+    return 1 + oc * 0.35;
+  }
+  getRimDamageMult() {
+    return 1 + (this.getRelicStacks("compass_gyro") > 0 ? 0.25 : 0);
+  }
+  tickCooldowns(dtSec) {
+    const dt = Math.max(0, Number(dtSec || 0));
+    if (!dt) return;
+    this.cooldowns.barrage = Math.max(0, this.cooldowns.barrage - dt);
+    this.cooldowns.rally = Math.max(0, this.cooldowns.rally - dt);
+    this.rallyBuffSec = Math.max(0, this.rallyBuffSec - dt);
+    this.capacitorBuffSec = Math.max(0, this.capacitorBuffSec - dt);
+  }
+  triggerAbility(id) {
+    if (!CAPTAIN_ABILITIES[id]) return { ok: false, reason: "Unknown ability." };
+    if ((this.cooldowns[id] || 0) > 0.05) {
+      return { ok: false, reason: `Recharging (${Math.ceil(this.cooldowns[id])}s)` };
+    }
+    this.cooldowns[id] = this.getAbilityCooldownMax(id);
+    if (id === "rally") {
+      this.rallyBuffSec = CAPTAIN_ABILITIES.rally.buffSec;
+    }
+    if (this.getRelicStacks("tesla_capacitor") > 0) {
+      this.capacitorBuffSec = 6;
+    }
+    return {
+      ok: true,
+      id,
+      aimSide: this.aimSide,
+      damageMult: this.getAbilityDamageMult(),
+      extraShells: this.getRelicStacks("double_broadside"),
+      capacitorTriggered: this.getRelicStacks("tesla_capacitor") > 0
+    };
+  }
+  getState(context = {}) {
+    const money = Math.max(0, Number(context.money || 0));
+    const neighbors = context.neighbors || {};
+    const discountPct = this.getMarketDiscountPct(neighbors);
+    const relicsList = Object.entries(this.relics).map(([id, stacks]) => ({
+      ...RELIC_CATALOG[id],
+      stacks
+    }));
+    const rotCost = this.getRotationCost();
+    return {
+      rulesVersion: V20_RULES_VERSION,
+      starterId: this.starterId,
+      turn: this.turn,
+      salvage: this.salvage,
+      hullHp: this.hullHp,
+      hullMaxHp: this.hullMaxHp,
+      heat: this.heat,
+      maxHeat: this.maxHeat,
+      wavesCleared: this.wavesCleared,
+      fortsCleared: this.fortsCleared,
+      freeRerolls: this.freeRerolls,
+      aimSide: this.aimSide,
+      marketDiscountPct: discountPct,
+      rotationCost: rotCost,
+      canRotate: money >= rotCost,
+      rims: this.getAllRims(),
+      relics: relicsList,
+      relicCounts: { ...this.relics },
+      pendingDraft: this.pendingDraft ? structuredClone(this.pendingDraft) : null,
+      pendingEncounter: this.pendingEncounter ? structuredClone(this.pendingEncounter) : null,
+      lastDockSummary: [...this.lastDockSummary],
+      rallyBuffSec: Number(this.rallyBuffSec.toFixed(1)),
+      capacitorBuffSec: Number(this.capacitorBuffSec.toFixed(1)),
+      abilities: {
+        barrage: {
+          ...CAPTAIN_ABILITIES.barrage,
+          cooldownRemaining: Number(this.cooldowns.barrage.toFixed(1)),
+          cooldownMax: this.getAbilityCooldownMax("barrage"),
+          ready: this.cooldowns.barrage <= 0.05
+        },
+        rally: {
+          ...CAPTAIN_ABILITIES.rally,
+          cooldownRemaining: Number(this.cooldowns.rally.toFixed(1)),
+          cooldownMax: this.getAbilityCooldownMax("rally"),
+          ready: this.cooldowns.rally <= 0.05
+        }
+      },
+      moduleCatalog: Object.values(RIM_MODULE_CATALOG)
+    };
+  }
+  toSnapshot() {
+    return {
+      schemaVersion: FORTRESS_SCHEMA_VERSION,
+      rulesVersion: this.rulesVersion,
+      starterId: this.starterId,
+      turn: this.turn,
+      salvage: this.salvage,
+      hullHp: this.hullHp,
+      hullMaxHp: this.hullMaxHp,
+      heat: this.heat,
+      wavesCleared: this.wavesCleared,
+      fortsCleared: this.fortsCleared,
+      freeRerolls: this.freeRerolls,
+      rotatedOnTurn: this.rotatedOnTurn,
+      rngState: this.rngState,
+      rims: structuredClone(this.rims),
+      relics: { ...this.relics },
+      visitedEncounterCoords: [...this.visitedEncounterCoords],
+      ramSlammedFortCoords: [...this.ramSlammedFortCoords],
+      pendingDraft: this.pendingDraft ? structuredClone(this.pendingDraft) : null,
+      pendingEncounter: this.pendingEncounter ? structuredClone(this.pendingEncounter) : null,
+      lastDockSummary: [...this.lastDockSummary],
+      aimSide: this.aimSide,
+      cooldowns: { ...this.cooldowns },
+      rallyBuffSec: this.rallyBuffSec,
+      capacitorBuffSec: this.capacitorBuffSec,
+      killCounter: this.killCounter
+    };
+  }
+  static fromSnapshot(snapshot) {
+    if (!snapshot || typeof snapshot !== "object") return new _FortressSystem();
+    return new _FortressSystem(snapshot);
+  }
+};
+
+// overworld/FortressController.js
+var TILE_FALLBACK = 32;
+var DIR_VEC = Object.freeze({ N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] });
+function getTeam1() {
+  return Teams.teamLists?.["1"] ?? Teams.teamLists?.[1] ?? null;
+}
+function getLivingSoldiers() {
+  const list = Array.isArray(getTeam1()?.playerList) ? getTeam1().playerList : [];
+  return list.filter((u) => u && u.active !== false && Number(u.health || 0) > 0 && (u.isBrawler || u.isBlademaster || u.isGunslinger));
+}
+function getLivingPermanentSoldiers() {
+  return getLivingSoldiers().filter((u) => !u._isTemporaryVolunteer && !u._isFortressMarine);
+}
+function getTownCenter(scene) {
+  const o = scene?.parcelManager?.mainIslandOrigin;
+  const t = SQUARESIZE || TILE_FALLBACK;
+  if (o && Number.isFinite(o.x) && Number.isFinite(o.y)) {
+    return { x: (o.x + 12.5) * t, y: (o.y + 12.5) * t, ox: o.x, oy: o.y, t };
+  }
+  return { x: 400, y: 400, ox: 0, oy: 0, t };
+}
+function getRimAnchorWorld(scene, side) {
+  const { ox, oy, t } = getTownCenter(scene);
+  if (side === "N") return { x: (ox + 12.5) * t, y: (oy + 0.8) * t };
+  if (side === "S") return { x: (ox + 12.5) * t, y: (oy + 24.2) * t };
+  if (side === "E") return { x: (ox + 24.2) * t, y: (oy + 12.5) * t };
+  return { x: (ox + 0.8) * t, y: (oy + 12.5) * t };
+}
+function mapDeckToStarterId(deckId = "") {
+  const id = String(deckId || "").toLowerCase();
+  if (id.includes("iron") || id.includes("bloom") || id.includes("homestead") || id.includes("farm")) return "ironclad";
+  if (id.includes("corsair") || id.includes("raider") || id.includes("war") || id.includes("military") || id.includes("brawler")) return "corsair";
+  if (id.includes("merchant") || id.includes("trade") || id.includes("builder") || id.includes("guild")) return "merchant";
+  return "ironclad";
+}
+var FortressController = class {
+  constructor(bridge, opts = {}) {
+    this.bridge = bridge;
+    this.fortress = opts.fortress instanceof FortressSystem ? opts.fortress : new FortressSystem(opts);
+    this._startupDone = Boolean(opts.startupDone);
+    this._rimTimers = { N: 0, E: 0, S: 0, W: 0 };
+    this._activeClash = null;
+    this._tempMarines = [];
+    this._claimedSpringsV20 = new Set(Array.isArray(opts.claimedSpringsV20) ? opts.claimedSpringsV20 : []);
+    this._lastAutoWorkMs = 0;
+    this._lastRepairMs = 0;
+    this._waveDelayTimerMs = 0;
+    this._pendingAutoWave = null;
+    this._unitHooked = /* @__PURE__ */ new WeakSet();
+  }
+  get scene() {
+    return this.bridge?.scene;
+  }
+  get isActive() {
+    return Number(this.scene?.overworldBoard?.rulesVersion || 0) >= V20_RULES_VERSION;
+  }
+  get isClashActive() {
+    if (this._activeClash) return true;
+    const battle = this.scene?.overworldParcels?.battle;
+    if (battle?.raiders?.size) {
+      for (const e of battle.raiders.values()) {
+        if (e?.active && Number(e.health || 0) > 0) return true;
+      }
+    }
+    return false;
+  }
+  ensureStartup() {
+    if (!this.isActive || this._startupDone) return false;
+    const s = this.scene;
+    const board = s?.overworldBoard;
+    if (!board || !s?.parcelManager?.mainIslandOrigin) return false;
+    this._startupDone = true;
+    const deckKey = s._voyageStart?.starterId || s._voyageStart?.key || "";
+    const starterId = mapDeckToStarterId(deckKey);
+    const starter = STARTER_LOADOUTS[starterId] || STARTER_LOADOUTS.ironclad;
+    if (this.fortress.turn <= 1 && Object.keys(this.fortress.relics).length === 0 && !this._restoredFromSnap) {
+      this.fortress = new FortressSystem({
+        starterId,
+        seed: board.seedCode || `${board.chartId}-${starterId}`
+      });
+      if (typeof s.money === "number") {
+        const delta = starter.money - s.money;
+        if (delta !== 0 && typeof s.updateMoney === "function") s.updateMoney(delta);
+        else s.money = starter.money;
+      }
+      const initWood = Math.max(0, Math.floor(Number(StorageManager.getStoredItemCountForTeam?.(1, UI_ITEM_TYPES.wood) || 0)));
+      const initStone = Math.max(0, Math.floor(Number(StorageManager.getStoredItemCountForTeam?.(1, UI_ITEM_TYPES.stone) || 0)));
+      if (initWood > 0) StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.wood, initWood);
+      if (initStone > 0) StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.stone, initStone);
+    }
+    this._ensureMinimumStartingSoldiers(4);
+    this.bridge.armory.armoryLevel = Math.max(1, this.bridge.armory.armoryLevel);
+    this._keepSurvivalNeutral();
+    this.triggerDockEffects({ isInitial: true });
+    this.bridge.emitUpdate();
+    return true;
+  }
+  _keepSurvivalNeutral() {
+    const surv = this.bridge?.survival;
+    if (!surv) return;
+    surv.cistern.capacity = 99;
+    surv.cistern.potable = 99;
+    surv.pantry.localMeals = 99;
+    surv.seedPouch.seeds = 0;
+  }
+  _ensureMinimumStartingSoldiers(target = 4) {
+    const existing = getLivingPermanentSoldiers();
+    if (existing.length >= target) {
+      existing.forEach((u, i) => {
+        if (!u._companyId) {
+          u._companyId = i % 2 === 0 ? "co1" : "co2";
+          this.bridge.applyDoctrineToSoldier(u, u._companyId);
+        }
+      });
+      return;
+    }
+    const { ox, oy } = getTownCenter(this.scene);
+    const offsets = [[11, 10], [13, 10], [11, 14], [13, 14]];
+    for (let i = existing.length; i < target; i++) {
+      const companyId = i % 2 === 0 ? "co1" : "co2";
+      const doc = this.bridge.armory.companies[companyId]?.doctrine || (companyId === "co1" ? "guard" : "raid");
+      const UnitClass = doc === "raid" ? Blademaster : doc === "fire" ? Gunslinger : Brawler;
+      const [dx, dy] = offsets[i % offsets.length];
+      const unit = new UnitClass(ox + dx, oy + dy, 1);
+      unit._companyId = companyId;
+      this.bridge.applyDoctrineToSoldier(unit, companyId);
+    }
+    Teams.assignHomelessPlayersToHouses?.(1);
+  }
+  getMaxSoldiersV20() {
+    return this.bridge.armory.armoryLevel >= 2 ? 8 : 6;
+  }
+  recruitSoldierV20(preferredCompanyId = null) {
+    const s = this.scene;
+    const living2 = getLivingPermanentSoldiers().length;
+    const maxSoldiers = this.getMaxSoldiersV20();
+    if (living2 >= maxSoldiers) {
+      return {
+        ok: false,
+        reason: this.bridge.armory.armoryLevel < 2 ? `Squad cap (${living2}/${maxSoldiers}) \u2014 Upgrade Fortress to Lv. 2 for 8 Soldiers!` : `Max squad cap reached (${living2}/${maxSoldiers}).`
+      };
+    }
+    const counts = this.bridge.getCompanyMemberCounts();
+    const companyId = this.bridge.armory.chooseCompanyForRecruit(counts, preferredCompanyId);
+    const baseCost = 85 + Math.max(0, living2 - 4) * 20;
+    const money = Math.max(0, Number(s?.money || 0));
+    if (money < baseCost) {
+      return { ok: false, reason: `Need $${baseCost} to enlist a Soldier.`, cost: baseCost };
+    }
+    if (typeof s.updateMoney === "function") s.updateMoney(-baseCost);
+    else s.money = money - baseCost;
+    const { ox, oy } = getTownCenter(s);
+    const doc = this.bridge.armory.companies[companyId]?.doctrine || "guard";
+    const UnitClass = doc === "raid" ? Blademaster : doc === "fire" ? Gunslinger : Brawler;
+    const unit = new UnitClass(ox + 12, oy + 12, 1);
+    unit._companyId = companyId;
+    this.bridge.applyDoctrineToSoldier(unit, companyId);
+    this._syncSoldierBuffStats();
+    s.harbourFX?.burstLoot?.(unit.x, unit.y, "#7ae7ff", "+1 Soldier!");
+    this.bridge.emitUpdate();
+    return { ok: true, unitId: unit.id, companyId, doctrine: doc, cost: baseCost };
+  }
+  upgradeFortressEra() {
+    if (this.bridge.armory.armoryLevel >= 2) return { ok: false, reason: "Already Fortress Era Lv. 2." };
+    const moneyCost = 130;
+    const salvageCost = 10;
+    const money = Math.max(0, Number(this.scene?.money || 0));
+    if (money < moneyCost || this.fortress.salvage < salvageCost) {
+      return { ok: false, reason: `Need $${moneyCost} & ${salvageCost} Salvage.` };
+    }
+    this.scene.updateMoney?.(-moneyCost);
+    this.fortress.spendSalvage(salvageCost);
+    this.bridge.armory.armoryLevel = 2;
+    this.bridge.armory.townEra = "harbour_town";
+    this.bridge.armory.grantWeaponCrate("fire", { fromMapCache: false });
+    this.fortress.healHull(25, { increaseMax: 25 });
+    const c = getTownCenter(this.scene);
+    this.scene.harbourFX?.shockwave?.(c.x, c.y, 16766556, 200);
+    this.scene.harbourFX?.punchCamera?.(140, 4e-3);
+    showAlert?.(this.scene, "FORTRESS LV. 2! 8 Soldier Cap \xB7 Firearms Unlocked \xB7 +25 Max Hull!", "#ffe599", 3600);
+    this.bridge.emitUpdate();
+    return { ok: true, message: "Fortress Lv. 2 \xB7 Firearms + 8 Soldiers unlocked!" };
+  }
+  commissionStormCoilV20() {
+    const port = this.bridge.armory.trophySockets?.port;
+    if (!port || port.blueprintId !== "storm_coil") return { ok: false, reason: "Defeat The Shocker to salvage Storm Coil." };
+    if (port.commissioned) return { ok: false, reason: "Storm Coil already mounted." };
+    const moneyCost = 90, salvageCost = 8;
+    if (Number(this.scene?.money || 0) < moneyCost || this.fortress.salvage < salvageCost) {
+      return { ok: false, reason: `Need $${moneyCost} & ${salvageCost} Salvage.` };
+    }
+    this.scene.updateMoney?.(-moneyCost);
+    this.fortress.spendSalvage(salvageCost);
+    port.commissioned = true;
+    port.cooldownRemainingSec = 0;
+    const c = getTownCenter(this.scene);
+    this.scene.harbourFX?.shockwave?.(c.x, c.y, 6485247, 180);
+    showAlert?.(this.scene, "\u26A1 STORM COIL MOUNTED! Chain-lightning strikes ready!", "#7ae7ff", 3200);
+    this.bridge.emitUpdate();
+    return { ok: true, message: "Storm Coil mounted!" };
+  }
+  onRelocationCommitted() {
+    if (!this.isActive) return;
+    this._keepSurvivalNeutral();
+    this._despawnTempMarines();
+    this._activeClash = null;
+    this._pendingAutoWave = null;
+    this._waveDelayTimerMs = 0;
+    this.fortress.turn += 1;
+    const board = this.scene?.overworldBoard;
+    const neighbors = board?.getCardinalNeighbors?.() || {};
+    const c = getTownCenter(this.scene);
+    const gale = this.fortress.getRelicStacks("gale_sails");
+    if (gale > 0) {
+      const healed = this.fortress.healHull(12 * gale);
+      this.fortress.tickCooldowns(4 * gale);
+      if (healed > 0) showGhostText?.(this.scene, c.x, c.y - 34, `\u26F5 +${healed} Hull`, 1, false, false, "#7df5c7");
+    }
+    for (const side of RIM_SIDES) {
+      const rim = this.fortress.getRim(side);
+      if (rim?.id === "trade_pier") {
+        const toll = rim.stats.dockToll || 20;
+        this.scene?.updateMoney?.(toll);
+        if (rim.level >= 3) this.fortress.freeRerolls += 1;
+        const a = getRimAnchorWorld(this.scene, side);
+        this.scene.harbourFX?.burstLoot?.(a.x, a.y, "#ffd966", `+$${toll} Toll`);
+      }
+    }
+    for (const u of getLivingPermanentSoldiers()) {
+      u.health = Math.min(u.maxHealth, Number(u.health || 0) + Math.round(u.maxHealth * 0.25));
+    }
+    const nearMarket = Object.values(neighbors).some((n) => n?.terrain === "MARKET");
+    const beaconAura = board?.getLitBeaconAura?.()?.active;
+    if (!nearMarket && !beaconAura) {
+      this.fortress.heat = Math.min(this.fortress.maxHeat, this.fortress.heat + 1);
+    }
+    this.triggerDockEffects({ isInitial: false });
+    const townCell = board?.getCell?.(board.town.row, board.town.col);
+    if (townCell?.find && !townCell.find.claimed && townCell.find.kind !== "weapon_crate") {
+      board.claimPlainFind(board.town.row, board.town.col);
+      this.fortress.rollEncounterForCoord(board.town.row, board.town.col);
+    } else if (townCell?.find && !townCell.find.claimed && townCell.find.kind === "weapon_crate") {
+      board.claimPlainFind(board.town.row, board.town.col);
+      this.bridge.armory.grantWeaponCrate("fire", { fromMapCache: true });
+      showAlert?.(this.scene, "\u{1F3AF} FIREARMS CRATE SALVAGED! Equip Fire doctrine in Squads!", "#ffe599", 3400);
+      this.scene.harbourFX?.burstLoot?.(c.x, c.y, "#ffe599", "Firearms Unlocked!");
+    }
+    if (this.fortress.heat >= this.fortress.maxHeat && !this.fortress.pendingEncounter && !this.fortress.pendingDraft) {
+      this._pendingAutoWave = { source: "heat_wave", count: Math.min(8, 3 + Math.floor(this.fortress.turn / 2)), bonusGold: 45 };
+      this._waveDelayTimerMs = 1400;
+      showAlert?.(this.scene, "\u{1F525} HIGH HEAT! Pirate Hunters closing in \u2014 brace your rims!", "#ff9f70", 2400);
+    }
+    this.bridge.emitUpdate();
+  }
+  /**
+   * Instant edge triggers + zero-click auto-harvest on docking!
+   */
+  triggerDockEffects({ isInitial = false } = {}) {
+    const s = this.scene;
+    const board = s?.overworldBoard;
+    const parcels = s?.overworldParcels;
+    if (!board) return [];
+    const neighbors = board.getCardinalNeighbors();
+    const summary = [];
+    const ramMomentum = this.fortress.getRelicStacks("ramming_speed");
+    const masterCrane = this.fortress.getRelicStacks("master_crane");
+    const luckyTrawler = this.fortress.getRelicStacks("lucky_trawler");
+    for (const side of RIM_SIDES) {
+      const cell = neighbors[side];
+      if (!cell) continue;
+      const rim = this.fortress.getRim(side);
+      const anchor = getRimAnchorWorld(s, side);
+      if (cell.fort && !cell.fort.defeated && !isInitial) {
+        const fortKey = `${cell.row},${cell.col}:${this.fortress.turn}`;
+        const hasRam = rim?.id === "ram";
+        const slamDmg = (hasRam ? rim.stats.slamDamage : 0) + ramMomentum * 90;
+        if (slamDmg > 0 && !this.fortress.ramSlammedFortCoords.has(fortKey)) {
+          this.fortress.ramSlammedFortCoords.add(fortKey);
+          const dmgMult = this.fortress.getRimDamageMult();
+          const finalSlam = Math.round(slamDmg * dmgMult);
+          const goldDrop = hasRam ? rim.stats.bonusGold || 35 : 20;
+          s.updateMoney?.(goldDrop);
+          const mounted = parcels?.battle?.rules?.getMountedFort?.(side);
+          if (mounted) {
+            const frontTarget = (mounted.handles?.doors || []).find((w) => w?.active) || (mounted.handles?.walls || []).find((w) => w?.active);
+            if (frontTarget) {
+              Wall.destroyAt?.(frontTarget.x, frontTarget.y);
+            }
+            const t = mounted.handles?.tower;
+            if (t && !t._destroyed) {
+              t.health = Math.max(0, Number(t.health || 0) - finalSlam);
+              showGhostText?.(s, t.sprite?.x || anchor.x, (t.sprite?.y || anchor.y) - 24, `\u{1F40F} RAM SLAM -${finalSlam}!`, 1, false, false, "#ffad42");
+              s.harbourFX?.rimAttack?.(side, "ram", anchor, { x: t.sprite?.x || anchor.x, y: t.sprite?.y || anchor.y });
+              s.harbourFX?.shockwave?.(t.sprite?.x || anchor.x, t.sprite?.y || anchor.y, 16749622, 130);
+              s.harbourFX?.punchCamera?.(160, 6e-3);
+              if (t.health <= 0) {
+                t.destroy?.();
+              }
+            }
+          }
+          const fortRes = board.damageFort(cell.row, cell.col, { damage: finalSlam, requireAdjacent: false }, s.clock);
+          s.harbourFX?.burstLoot?.(anchor.x, anchor.y, "#ffd966", `+$${goldDrop} Scrap!`);
+          summary.push(`${side}: \u{1F40F} Ram Slam -${finalSlam} HP (+$${goldDrop})`);
+          if (fortRes?.defeated) {
+            this.onFortDefeatedV20(cell, cell.fort.tier || "outer");
+          }
+          this.fortress.aimSide = side;
+        } else if (cell.fort && !cell.fort.defeated) {
+          this.fortress.aimSide = side;
+        }
+      }
+      if ((cell.terrain === "FOREST" || cell.terrain === "ROCK") && (cell.resource?.remaining || 0) > 0) {
+        const isCrane = rim?.id === "crane";
+        const pulls = isCrane ? Math.min(cell.resource.remaining, rim.stats.charges || 2) : 1;
+        const res = board.harvestResource(cell.row, cell.col, { primary: pulls, requireAdjacent: false });
+        if (res?.ok && res.harvestedPrimary > 0) {
+          const baseSalvage = res.harvestedPrimary * 2 + (isCrane ? rim.stats.bonusSalvage : 0) + masterCrane * 2;
+          const baseGold = res.harvestedPrimary * (cell.terrain === "ROCK" ? 22 : 12) + (isCrane ? rim.stats.bonusGold : 0) + masterCrane * 20;
+          this.fortress.addSalvage(baseSalvage);
+          s.updateMoney?.(baseGold);
+          const slot = parcels?.slots?.get?.(side);
+          if (slot) queueMicrotask(() => parcels.repaint(slot, board));
+          s.harbourFX?.rimAttack?.(side, isCrane ? "crane" : "harvest", anchor, anchor);
+          s.harbourFX?.burstLoot?.(anchor.x, anchor.y, "#ffdf78", `+${baseSalvage}\u2699 +$${baseGold}`);
+          summary.push(`${side}: ${isCrane ? "\u{1F3D7} Crane" : "\u2699 Strip"} +${baseSalvage}\u2699 +$${baseGold}`);
+        }
+        if ((board.getCell(cell.row, cell.col)?.resource?.remaining || 0) > 0) {
+          this.bridge._activeHarvestSides.add(side);
+        }
+      }
+      if (cell.terrain === "WATER_BORDER") {
+        const shoal = board.getFishingShoal?.(cell.row, cell.col);
+        if (shoal && shoal.remaining > 0) {
+          const isTrawler = rim?.id === "trawler";
+          if (isTrawler) {
+            const hauls = Math.min(shoal.remaining, rim.stats.haulsOnDock || 1);
+            let totalGold = rim.stats.bonusGold || 15;
+            let totalSalvage = 0;
+            let totalHull = 0;
+            for (let k = 0; k < hauls; k++) {
+              const caught = board.consumeFishingHaul(cell.row, cell.col);
+              if (caught?.ok && caught.catchItem) {
+                const v20Loot = this._translateCatchToV20(caught.catchItem);
+                totalGold += v20Loot.money;
+                totalSalvage += v20Loot.salvage;
+                totalHull += v20Loot.hull;
+              }
+            }
+            if (luckyTrawler > 0) {
+              totalGold = Math.round(totalGold * (1 + 0.5 * luckyTrawler));
+              totalSalvage = Math.round(totalSalvage * (1 + 0.5 * luckyTrawler));
+              if (!isInitial) this.fortress.freeRerolls += luckyTrawler;
+            }
+            if (totalGold) s.updateMoney?.(totalGold);
+            if (totalSalvage) this.fortress.addSalvage(totalSalvage);
+            if (totalHull) this.fortress.healHull(totalHull);
+            s.harbourFX?.burstLoot?.(anchor.x, anchor.y, "#7df5e9", `\u{1F3A3} +$${totalGold}${totalSalvage ? ` +${totalSalvage}\u2699` : ""}`);
+            summary.push(`${side}: \u{1F3A3} Trawler +$${totalGold}${totalSalvage ? ` +${totalSalvage}\u2699` : ""}`);
+          } else if (luckyTrawler > 0 && !isInitial) {
+            this.fortress.freeRerolls += luckyTrawler;
+          }
+          if ((board.getFishingShoal?.(cell.row, cell.col)?.remaining || 0) > 0) {
+            this.bridge.orderCoastalFishing(side);
+          }
+        }
+      }
+      if (cell.terrain === "SPRING") {
+        const key4 = `${cell.row},${cell.col}`;
+        if (!this._claimedSpringsV20.has(key4)) {
+          this._claimedSpringsV20.add(key4);
+          const healed = this.fortress.healHull(35, { increaseMax: 10 });
+          s.harbourFX?.shockwave?.(anchor.x, anchor.y, 7598824, 120);
+          s.harbourFX?.burstLoot?.(anchor.x, anchor.y, "#8ff7ef", `+${healed} Hull \xB7 +10 Max!`);
+          summary.push(`${side}: \u{1F4A7} Spring +${healed} Hull (+10 Max)`);
+        }
+      }
+      if (cell.terrain === "BEACON" && cell.beacon?.lit) {
+        this.fortress.heat = 0;
+        summary.push(`${side}: \u{1F5FC} Lit Beacon cooled Heat`);
+      }
+    }
+    this.fortress.lastDockSummary = summary;
+    return summary;
+  }
+  _translateCatchToV20(catchItem) {
+    const kind = catchItem?.kind || "meals";
+    if (kind === "meals") return { money: 20, salvage: 0, hull: 10, label: "+$20 \xB7 +10 Hull" };
+    if (kind === "driftwood") return { money: 10, salvage: 3, hull: 0, label: "+3\u2699 Salvage \xB7 +$10" };
+    if (kind === "coins") return { money: 45, salvage: 0, hull: 0, label: "+$45 Tollbox" };
+    if (kind === "seeds") return { money: 25, salvage: 2, hull: 0, label: "+2\u2699 \xB7 +$25" };
+    if (kind === "bylaw") {
+      this.fortress.freeRerolls += 1;
+      return { money: 35, salvage: 0, hull: 0, label: "+$35 \xB7 +1 Reroll!" };
+    }
+    if (kind === "oddity_castaway") return { money: 75, salvage: 3, hull: 10, label: "Castaway +$75 \xB7 +3\u2699" };
+    if (kind === "oddity_gunboat") {
+      this.fortress.cooldowns.barrage = 0;
+      return { money: 55, salvage: 4, hull: 0, label: "Powder Keg! Barrage Ready +$55" };
+    }
+    return { money: 65, salvage: 5, hull: 10, label: "Reef Chest! +$65 \xB7 +5\u2699" };
+  }
+  grantAutonomousFishingCatchV20(catchItem, side, x, y) {
+    const lucky = this.fortress.getRelicStacks("lucky_trawler");
+    const loot = this._translateCatchToV20(catchItem);
+    const mult = 1 + lucky * 0.5;
+    const gold = Math.round(loot.money * mult);
+    const salvage = Math.round(loot.salvage * mult);
+    if (gold) this.scene?.updateMoney?.(gold);
+    if (salvage) this.fortress.addSalvage(salvage);
+    if (loot.hull) this.fortress.healHull(loot.hull);
+    this.scene?.harbourFX?.burstLoot?.(x, y, "#8ff7ef", loot.label);
+    this.bridge.emitUpdate();
+    return loot;
+  }
+  // ---------------------------------------------------------------------------
+  // Action-Driven Clash & Wave Orchestration
+  // ---------------------------------------------------------------------------
+  stormFort(side) {
+    const s = this.scene;
+    const battle = s?.overworldParcels?.battle;
+    const board = s?.overworldBoard;
+    if (!battle || !board) return { ok: false, reason: "Combat unavailable." };
+    const n = board.getCardinalNeighbors()?.[side];
+    if (!n?.fort || n.fort.defeated) return { ok: false, reason: "No active fort on that edge." };
+    this.fortress.aimSide = side;
+    const err = battle.attack(side);
+    if (err) return { ok: false, reason: err };
+    this._beginClash({ kind: "fort", side, bonusGold: 0 });
+    showAlert?.(s, `\u2694 STORMING ${SIDE_NAMES[side].toUpperCase()} FORT! Rim weapons hot!`, "#ffcf70", 2400);
+    this.bridge.emitUpdate();
+    return { ok: true, side };
+  }
+  startWaveClash({ count = null, side = null, bonusGold = 50, source = "manual_wave" } = {}) {
+    const s = this.scene;
+    const battle = s?.overworldParcels?.battle;
+    const board = s?.overworldBoard;
+    if (!battle || !board) return { ok: false, reason: "Battle system unavailable." };
+    if (this.isClashActive) return { ok: false, reason: "Clash already underway!" };
+    const waveNum = this.fortress.wavesCleared + 1;
+    const enemyCount = Math.max(3, Math.min(10, Number(count ?? 3 + Math.floor(waveNum * 0.8))));
+    const targetSide = side && RIM_SIDES.includes(side) ? side : this._pickWaveSide(board);
+    this.fortress.heat = 0;
+    this.fortress.aimSide = targetSide;
+    const spawnedIds = /* @__PURE__ */ new Set();
+    const firstBatch = Math.min(4, enemyCount);
+    const extraBatch = enemyCount - firstBatch;
+    const spawned1 = battle.spawnDaytimePatrol(targetSide, firstBatch, { source });
+    for (const e of spawned1) spawnedIds.add(e.id);
+    if (extraBatch > 0) {
+      const oppSide = RIM_SIDES[(RIM_SIDES.indexOf(targetSide) + 2) % 4];
+      const spawned2 = battle.spawnDaytimePatrol(oppSide, Math.min(4, extraBatch), { source });
+      for (const e of spawned2) spawnedIds.add(e.id);
+    }
+    this._beginClash({ kind: source === "ambush" ? "ambush" : "wave", side: targetSide, waveNum, bonusGold, spawnedIds });
+    this.bridge.rallyDefenders(targetSide);
+    const a = getRimAnchorWorld(s, targetSide);
+    s.harbourFX?.shockwave?.(a.x, a.y, 16734781, 150);
+    showAlert?.(s, `\u2694 PIRATE WAVE ${waveNum} (${spawnedIds.size} foes) hitting ${SIDE_NAMES[targetSide]}!`, "#ff9878", 2800);
+    this.bridge.emitUpdate();
+    return { ok: true, side: targetSide, count: spawnedIds.size, waveNum };
+  }
+  _pickWaveSide(board) {
+    const nbrs = board?.getCardinalNeighbors?.() || {};
+    const order = [
+      RIM_SIDES[(this.fortress.turn + this.fortress.wavesCleared) % 4],
+      ...RIM_SIDES
+    ];
+    return order.find((sd) => nbrs[sd] && !nbrs[sd].fort) || "E";
+  }
+  _beginClash({ kind, side, waveNum = 0, bonusGold = 0, spawnedIds = /* @__PURE__ */ new Set() }) {
+    const now = this.scene?.getSimulationNow?.() || 0;
+    this._activeClash = {
+      kind,
+      side,
+      waveNum,
+      bonusGold,
+      startedAt: now,
+      harpoonFired: false,
+      marinesSpawned: false,
+      spawnedIds
+    };
+    this._spawnClashMarines(side);
+    this._syncSoldierBuffStats();
+  }
+  _spawnClashMarines(focusSide) {
+    if (!this._activeClash || this._activeClash.marinesSpawned) return;
+    this._activeClash.marinesSpawned = true;
+    const s = this.scene;
+    const foundryStacks = this.fortress.getRelicStacks("brass_foundry");
+    let totalMarines = foundryStacks * 2;
+    let spawnSide = focusSide || this.fortress.aimSide || "E";
+    for (const sd of RIM_SIDES) {
+      const rim = this.fortress.getRim(sd);
+      if (rim?.id === "gangway") {
+        totalMarines += rim.stats.marines || 1;
+        if (sd === focusSide) spawnSide = sd;
+      }
+    }
+    if (totalMarines <= 0) return;
+    const anchor = getRimAnchorWorld(s, spawnSide);
+    const t = SQUARESIZE || TILE_FALLBACK;
+    const tx = Math.floor(anchor.x / t);
+    const ty = Math.floor(anchor.y / t);
+    const mounted = s.overworldParcels?.battle?.rules?.getMountedFort?.(focusSide);
+    const spawned = [];
+    for (let i = 0; i < Math.min(6, totalMarines); i++) {
+      const m = new Blademaster(tx + i % 2, ty + Math.floor(i / 2) - 1, 1);
+      m._isFortressMarine = true;
+      m._isTemporaryVolunteer = true;
+      m.overworldCombat = true;
+      m.name = foundryStacks > 0 && i < foundryStacks * 2 ? "Clockwork Marine" : "Boarder Marine";
+      m.maxHealth = 125;
+      m.health = 125;
+      m.sprite?.setTint?.(16769149);
+      this._tempMarines.push(m);
+      spawned.push(m);
+    }
+    if (mounted && spawned.length) {
+      s.overworldParcels.battle.orderTroopsAttackFort({ side: focusSide, troops: spawned, mountedFort: mounted });
+    }
+    showGhostText?.(s, anchor.x, anchor.y - 20, `\u2694 +${spawned.length} MARINES!`, 1, false, false, "#ffe680");
+  }
+  _despawnTempMarines() {
+    for (const m of this._tempMarines) {
+      if (m?.active) m.destroySelf?.({ silentStageCleanup: true });
+    }
+    this._tempMarines = [];
+  }
+  onFortDefeatedV20(cell, tier = "outer") {
+    if (!this.isActive) return;
+    const s = this.scene;
+    this.fortress.fortsCleared += 1;
+    const bountyStacks = this.fortress.getRelicStacks("corsair_bounty");
+    const baseGold = tier === "gate" ? 210 : 145;
+    const bonusGold = Math.round(baseGold * (0.55 * bountyStacks));
+    const salvageGain = (tier === "gate" ? 9 : 6) + bountyStacks * 3;
+    if (bonusGold > 0) s.updateMoney?.(bonusGold);
+    this.fortress.addSalvage(salvageGain);
+    this._finishClashRewards({
+      label: cell?.fort?.miniBoss === "shocker" ? "\u26A1 THE SHOCKER DEFEATED!" : "\u{1F3F4} FORT CAPTURED!",
+      tier: cell?.fort?.miniBoss === "shocker" || tier === "gate" ? "epic" : "mixed",
+      extraSalvage: salvageGain
+    });
+  }
+  _finishClashRewards({ label = "VICTORY!", tier = "mixed", extraGold = 0, extraSalvage = 0 } = {}) {
+    const s = this.scene;
+    const c = getTownCenter(s);
+    if (extraGold > 0) s.updateMoney?.(extraGold);
+    if (extraSalvage > 0) this.fortress.addSalvage(extraSalvage);
+    const mend = this.fortress.getRelicStacks("self_mending_hull");
+    if (mend > 0) {
+      const healed = this.fortress.healHull(18 * mend);
+      if (healed > 0) showGhostText?.(s, c.x, c.y - 44, `\u{1FAB5} +${healed} Hull`, 1, false, false, "#7df5c7");
+    }
+    for (const u of getLivingPermanentSoldiers()) {
+      u.health = mend > 0 ? u.maxHealth : Math.min(u.maxHealth, Number(u.health || 0) + Math.round(u.maxHealth * 0.45));
+    }
+    this._despawnTempMarines();
+    this._activeClash = null;
+    s.harbourFX?.shockwave?.(c.x, c.y, 16767334, 220);
+    s.harbourFX?.burstLoot?.(c.x, c.y, "#ffd966", label);
+    s.harbourFX?.punchCamera?.(150, 5e-3);
+    s.harbourFX?.signal?.(true);
+    if (!s.overworldBoard?.victory && !this.fortress.pendingDraft) {
+      this.fortress.generateDraft({ source: label, tier, allowRim: true });
+    }
+    this.bridge.emitUpdate();
+  }
+  // ---------------------------------------------------------------------------
+  // Captain Active Cooldowns (Broadside Barrage + Rally Horn)
+  // ---------------------------------------------------------------------------
+  setAimSide(side) {
+    if (!RIM_SIDES.includes(side)) return { ok: false, reason: "Invalid side." };
+    this.fortress.aimSide = side;
+    this.bridge.armory?.setTrophyTargetSide?.("port", side);
+    this.bridge.emitUpdate();
+    return { ok: true, side };
+  }
+  fireCaptainAbility(id) {
+    const s = this.scene;
+    const trig = this.fortress.triggerAbility(id);
+    if (!trig.ok) return trig;
+    const c = getTownCenter(s);
+    if (id === "rally") {
+      const spec = CAPTAIN_ABILITIES.rally;
+      const healAmt = Math.round(spec.healAmount * trig.damageMult);
+      const soldiers = getLivingSoldiers();
+      for (const u of soldiers) {
+        u.health = Math.min(u.maxHealth, Number(u.health || 0) + healAmt);
+        showGhostText?.(s, u.x, u.y - 18, `\u{1F4EF} +${healAmt} HP`, 1, false, false, "#9ef7b2");
+      }
+      this._syncSoldierBuffStats();
+      s.harbourFX?.shockwave?.(c.x, c.y, 16770168, 260);
+      s.harbourFX?.signal?.(true);
+      showAlert?.(s, `\u{1F4EF} RALLY HORN! Squads healed +${healAmt} & +50% Attack Speed!`, "#ffe680", 2200);
+    } else if (id === "barrage") {
+      const spec = CAPTAIN_ABILITIES.barrage;
+      const side = trig.aimSide || "E";
+      const totalShells = spec.shells + (trig.extraShells || 0);
+      const dmgPerShell = Math.round(spec.damagePerShell * trig.damageMult);
+      const targets = this._collectEnemiesOnFlank(side, 22);
+      const mounted = s.overworldParcels?.battle?.rules?.getMountedFort?.(side);
+      const fortTower = mounted?.handles?.tower && !mounted.handles.tower._destroyed ? mounted.handles.tower : null;
+      const anchor = getRimAnchorWorld(s, side);
+      const dir = DIR_VEC[side];
+      let totalHitDmg = 0;
+      for (let i = 0; i < totalShells; i++) {
+        const enemy = targets.length ? targets[i % targets.length] : null;
+        const tx = enemy ? enemy.x : fortTower?.sprite?.x ?? anchor.x + dir[0] * (120 + i * 32);
+        const ty = enemy ? enemy.y : fortTower?.sprite?.y ?? anchor.y + dir[1] * (120 + i * 32);
+        s.harbourFX?.cannonArc?.({ x: c.x, y: c.y - 14 }, { x: tx, y: ty }, 16757575);
+        if (enemy && enemy.active && enemy.health > 0) {
+          totalHitDmg += this._dealJuicyDamage(enemy, dmgPerShell, { tags: ["blast", "piercing"], color: "#ffba52", tag: "\u{1F4A3}" });
+        } else if (fortTower && !fortTower._destroyed) {
+          fortTower.health = Math.max(0, Number(fortTower.health || 0) - dmgPerShell);
+          totalHitDmg += dmgPerShell;
+          showGhostText?.(s, tx, ty - 18, `\u{1F4A3} -${dmgPerShell}`, 1, false, false, "#ffba52");
+          if (fortTower.health <= 0) fortTower.destroy?.();
+          const fCell = s.overworldBoard?.getCardinalNeighbors?.()?.[side];
+          if (fCell?.fort && !fCell.fort.defeated) {
+            const res = s.overworldBoard.damageFort(fCell.row, fCell.col, { damage: dmgPerShell, requireAdjacent: false }, s.clock);
+            if (res?.defeated) this.onFortDefeatedV20(fCell, fCell.fort.tier || "outer");
+          }
+        }
+      }
+      s.harbourFX?.punchCamera?.(170, 6e-3);
+      s.harbourFX?.shockwave?.(anchor.x + dir[0] * 70, anchor.y + dir[1] * 70, 16747069, 145);
+      showAlert?.(s, `\u{1F4A3} BROADSIDE BARRAGE ${SIDE_NAMES[side].toUpperCase()}! (${totalShells} shells \xB7 ${totalHitDmg} dmg)`, "#ffcf70", 2e3);
+    }
+    if (trig.capacitorTriggered) {
+      for (const u of getLivingSoldiers()) {
+        u.health = Math.min(u.maxHealth, Number(u.health || 0) + 20);
+      }
+      this._syncSoldierBuffStats();
+      showGhostText?.(s, c.x, c.y - 40, "\u26A1 CAPACITOR SURGE!", 1, false, false, "#7ae7ff");
+    }
+    this.bridge.emitUpdate();
+    return { ok: true, id };
+  }
+  // ---------------------------------------------------------------------------
+  // Combat Simulation Tick (Rim Auto-Weapons, Relics, Autonomous Town & Wave End)
+  // ---------------------------------------------------------------------------
+  step(simNowMs, dtMs) {
+    if (!this.isActive) return;
+    const s = this.scene;
+    if (!s || s.isSimulationPaused?.()) return;
+    this._keepSurvivalNeutral();
+    const dtSec = Math.max(0, Number(dtMs || 0)) / 1e3;
+    if (dtSec > 0) {
+      this.fortress.tickCooldowns(dtSec);
+    }
+    if (this._pendingAutoWave && this._waveDelayTimerMs > 0) {
+      this._waveDelayTimerMs -= dtMs;
+      if (this._waveDelayTimerMs <= 0 && !this.fortress.pendingEncounter && !this.fortress.pendingDraft) {
+        const w = this._pendingAutoWave;
+        this._pendingAutoWave = null;
+        this.startWaveClash(w);
+      }
+    }
+    this._syncSoldierBuffStats();
+    if (this._activeClash && !this._activeClash.harpoonFired && this.fortress.getRelicStacks("harpoon_winch") > 0) {
+      const foes = this._collectAllActiveEnemies();
+      if (foes.length) {
+        this._activeClash.harpoonFired = true;
+        const stacks = this.fortress.getRelicStacks("harpoon_winch");
+        const count = Math.min(foes.length, 2 * stacks);
+        const c = getTownCenter(s);
+        for (let i = 0; i < count; i++) {
+          const foe = foes[i];
+          const dmg = 45 * stacks;
+          this._dealJuicyDamage(foe, dmg, { tags: ["piercing"], color: "#8ff7ef", tag: "\u{1FA9D} YANK" });
+          if (foe.active && foe.body) {
+            const dx = c.x - foe.x, dy = c.y - foe.y;
+            foe.body.reset(foe.x + dx * 0.35, foe.y + dy * 0.35);
+            foe._stunUntilMs = simNowMs + 2500;
+          }
+          s.harbourFX?.lightningChain?.([c, { x: foe.x, y: foe.y }], 16770180);
+        }
+      }
+    }
+    this._stepRimWeapons(simNowMs, dtSec);
+    if (this._activeClash && (this._activeClash.kind === "wave" || this._activeClash.kind === "ambush")) {
+      const aliveEnemies = this._collectAllActiveEnemies();
+      if (aliveEnemies.length === 0 && simNowMs - this._activeClash.startedAt > 1200) {
+        this.fortress.wavesCleared += 1;
+        const bounty = this.fortress.getRelicStacks("corsair_bounty");
+        const baseGold = (this._activeClash.bonusGold || 50) + this.fortress.wavesCleared * 18;
+        const totalGold = Math.round(baseGold * (1 + bounty * 0.55));
+        const totalSalvage = 4 + bounty * 3;
+        this._finishClashRewards({
+          label: `\u{1F3C6} WAVE ${this.fortress.wavesCleared} CLEARED! +$${totalGold} \xB7 +${totalSalvage}\u2699`,
+          tier: this.fortress.wavesCleared % 2 === 0 ? "rare" : "mixed",
+          extraGold: totalGold,
+          extraSalvage: totalSalvage
+        });
+      }
+    }
+    if (simNowMs - this._lastAutoWorkMs >= 1100) {
+      this._lastAutoWorkMs = simNowMs;
+      this._convertDeliveredStorageToSalvage();
+      this._stepAutonomousLivingTown();
+    }
+  }
+  _convertDeliveredStorageToSalvage() {
+    const s = this.scene;
+    if (!s || !StorageManager?.getStoredItemCountForTeam) return;
+    let wood = Math.max(0, Math.floor(Number(StorageManager.getStoredItemCountForTeam(1, UI_ITEM_TYPES.wood) || 0)));
+    let stone = Math.max(0, Math.floor(Number(StorageManager.getStoredItemCountForTeam(1, UI_ITEM_TYPES.stone) || 0)));
+    if (wood <= 0 && stone <= 0) return;
+    if (wood > 0) StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.wood, wood);
+    if (stone > 0) StorageManager.consumeItemFromStorage?.(1, UI_ITEM_TYPES.stone, stone);
+    const salvageGain = wood * 2 + stone * 3;
+    const goldGain = wood * 10 + stone * 18;
+    this.fortress.addSalvage(salvageGain);
+    if (goldGain > 0) s.updateMoney?.(goldGain);
+    const c = getTownCenter(s);
+    s.harbourFX?.burstLoot?.(c.x, c.y - 16, "#ffe484", `+${salvageGain}\u2699 +$${goldGain}`);
+    this.bridge.emitUpdate();
+  }
+  _stepRimWeapons(simNowMs, dtSec) {
+    const s = this.scene;
+    const dmgMult = this.fortress.getRimDamageMult();
+    const doubleShot = this.fortress.getRelicStacks("double_broadside");
+    for (const side of RIM_SIDES) {
+      const rim = this.fortress.getRim(side);
+      if (!rim) continue;
+      if (!["broadside", "flame_gate", "ram"].includes(rim.id)) continue;
+      this._rimTimers[side] = Math.max(0, (this._rimTimers[side] || 0) - dtSec);
+      if (this._rimTimers[side] > 0) continue;
+      const anchor = getRimAnchorWorld(s, side);
+      const foes = this._collectEnemiesOnFlank(side, rim.id === "flame_gate" ? 9 : 19);
+      const mounted = s.overworldParcels?.battle?.rules?.getMountedFort?.(side);
+      const fortTower = mounted?.handles?.tower && !mounted.handles.tower._destroyed ? mounted.handles.tower : null;
+      const fortEngaged = this._activeClash?.side === side || foes.length > 0;
+      if (rim.id === "broadside") {
+        if (!foes.length && !(fortTower && fortEngaged)) continue;
+        this._rimTimers[side] = rim.stats.cooldownSec || 2.4;
+        const shells = 1 + doubleShot;
+        const shellDmg = Math.round((rim.stats.damage || 38) * dmgMult * (doubleShot > 0 ? 0.82 : 1));
+        for (let k = 0; k < shells; k++) {
+          const target = foes[k % foes.length] || null;
+          const tx = target ? target.x : fortTower.sprite.x;
+          const ty = target ? target.y : fortTower.sprite.y;
+          s.harbourFX?.cannonArc?.(anchor, { x: tx, y: ty }, 16743234);
+          s.harbourFX?.rimAttack?.(side, "broadside", anchor, { x: tx, y: ty });
+          if (target) {
+            this._dealSplashDamage(tx, ty, (rim.stats.splashTiles || 2) * SQUARESIZE, shellDmg, { tags: ["blast"], color: "#ff9b54", tag: "\u{1F4A3}" });
+          } else if (fortTower) {
+            fortTower.health = Math.max(0, Number(fortTower.health || 0) - shellDmg);
+            showGhostText?.(s, tx, ty - 16, `\u{1F4A3} -${shellDmg}`, 1, false, false, "#ff9b54");
+            if (fortTower.health <= 0) fortTower.destroy?.();
+            const fCell = s.overworldBoard?.getCardinalNeighbors?.()?.[side];
+            if (fCell?.fort && !fCell.fort.defeated) {
+              const res = s.overworldBoard.damageFort(fCell.row, fCell.col, { damage: shellDmg, requireAdjacent: false }, s.clock);
+              if (res?.defeated) this.onFortDefeatedV20(fCell, fCell.fort.tier || "outer");
+            }
+          }
+        }
+      } else if (rim.id === "flame_gate") {
+        if (!foes.length) continue;
+        this._rimTimers[side] = rim.stats.cooldownSec || 2.2;
+        const burnDmg = Math.round((rim.stats.burnDamage || 26) * dmgMult);
+        s.harbourFX?.rimAttack?.(side, "flame_gate", anchor, { x: foes[0].x, y: foes[0].y });
+        for (const f of foes.slice(0, 4)) {
+          this._dealJuicyDamage(f, burnDmg, { tags: ["blast"], color: "#ff6b35", tag: "\u{1F525}" });
+        }
+      } else if (rim.id === "ram") {
+        const closeFoes = this._collectEnemiesOnFlank(side, 7);
+        if (!closeFoes.length) continue;
+        this._rimTimers[side] = 4.2;
+        const bashDmg = Math.round((rim.stats.pulseDamage || 42) * dmgMult);
+        s.harbourFX?.rimAttack?.(side, "ram", anchor, { x: closeFoes[0].x, y: closeFoes[0].y });
+        for (const f of closeFoes.slice(0, 2)) {
+          this._dealJuicyDamage(f, bashDmg, { tags: ["melee", "breaker"], color: "#ffb84d", tag: "\u{1F40F}" });
+        }
+      }
+    }
+  }
+  _collectAllActiveEnemies() {
+    const out2 = [];
+    const seen = /* @__PURE__ */ new Set();
+    const add = (e) => {
+      if (!e || seen.has(e) || !e.active || Number(e.health || 0) <= 0) return;
+      seen.add(e);
+      out2.push(e);
+    };
+    const battle = this.scene?.overworldParcels?.battle;
+    for (const r of battle?.raiders?.values?.() || []) add(r);
+    for (const u of Teams.teamLists?.[0]?.playerList || []) {
+      if (u && (u.isRaider || u.isHunter || u.isBomber)) add(u);
+    }
+    return out2;
+  }
+  _collectEnemiesOnFlank(side, rangeTiles = 18) {
+    const anchor = getRimAnchorWorld(this.scene, side);
+    const rangePx = rangeTiles * (SQUARESIZE || TILE_FALLBACK);
+    const pool = [];
+    const seen = /* @__PURE__ */ new Set();
+    const add = (e) => {
+      if (!e || seen.has(e) || !e.active || Number(e.health || 0) <= 0) return;
+      const d = Math.hypot(e.x - anchor.x, e.y - anchor.y);
+      if (d <= rangePx) {
+        seen.add(e);
+        pool.push({ e, d });
+      }
+    };
+    const battle = this.scene?.overworldParcels?.battle;
+    for (const r of battle?.raiders?.values?.() || []) add(r);
+    const mounted = battle?.rules?.mountedForts?.get?.(side);
+    if (mounted) {
+      for (const g of mounted.handles?.garrison || []) add(g);
+      if (mounted.handles?.shockerBoss) add(mounted.handles.shockerBoss);
+    }
+    const spire = battle?.shockerSpires?.get?.(side);
+    if (spire?.boss) add(spire.boss);
+    pool.sort((a, b) => a.d - b.d);
+    return pool.map((x) => x.e);
+  }
+  _dealSplashDamage(cx, cy, radiusPx, baseDmg, opts = {}) {
+    const foes = this._collectAllActiveEnemies();
+    const battle = this.scene?.overworldParcels?.battle;
+    for (const mounted of battle?.rules?.mountedForts?.values?.() || []) {
+      for (const g of mounted.handles?.garrison || []) {
+        if (g?.active && g.health > 0 && !foes.includes(g)) foes.push(g);
+      }
+    }
+    let total = 0;
+    for (const f of foes) {
+      if (Math.hypot(f.x - cx, f.y - cy) <= radiusPx) {
+        total += this._dealJuicyDamage(f, baseDmg, opts);
+      }
+    }
+    return total;
+  }
+  _dealJuicyDamage(enemy, baseDmg, { tags = [], color = "#ffe082", tag = "" } = {}) {
+    if (!enemy?.active || Number(enemy.health || 0) <= 0) return 0;
+    const s = this.scene;
+    const pierceStacks = this.fortress.getRelicStacks("piercing_volley");
+    const finalTags = pierceStacks > 0 ? [...tags, "piercing"] : tags;
+    const phys = computePhysicalDamageMultiplier({
+      attackTags: finalTags,
+      defenderProtection: enemy._protection || (enemy.isFortGrunt || enemy.isShocker ? "armored" : "light"),
+      defenderFormation: enemy._formation || (enemy.isFortGrunt || enemy.isRaider ? "packed" : "spread"),
+      defenderTraits: enemy._traits || []
+    });
+    const isCrit = pierceStacks > 0 && Math.random() < Math.min(0.6, pierceStacks * 0.25);
+    const dmg = Math.max(1, Math.round(baseDmg * phys.multiplier * (isCrit ? 2 : 1)));
+    enemy.health = Math.max(0, Number(enemy.health || 0) - dmg);
+    const txt = isCrit ? `\u2605 CRIT -${dmg}!` : `${tag ? tag + " " : ""}-${dmg}`;
+    showGhostText?.(s, enemy.x, enemy.y - 16, txt, 1, false, false, isCrit ? "#fff176" : color);
+    if (enemy.health <= 0) {
+      this._onEnemySlainV20(enemy);
+    }
+    return dmg;
+  }
+  _onEnemySlainV20(enemy) {
+    const s = this.scene;
+    const ex = Number(enemy.x || 0), ey = Number(enemy.y || 0);
+    this.fortress.killCounter += 1;
+    const magnet = this.fortress.getRelicStacks("salvage_magnet");
+    const baseBounty = Math.max(12, getOverworldEnemyKillReward(enemy));
+    const totalGold = baseBounty + magnet * 10;
+    s?.updateMoney?.(totalGold, { sourceWorldX: ex, sourceWorldY: ey });
+    if (magnet > 0 && this.fortress.killCounter % 3 === 0) {
+      this.fortress.addSalvage(magnet);
+      showGhostText?.(s, ex, ey - 28, `+${magnet}\u2699`, 1, false, false, "#ffe599");
+    }
+    s.harbourFX?.burstLoot?.(ex, ey, "#ffd966", `+$${totalGold}`);
+    const kegs = this.fortress.getRelicStacks("powder_kegs");
+    if (kegs > 0 && !enemy._kegExploded) {
+      enemy._kegExploded = true;
+      const blastDmg = 34 + (kegs - 1) * 22;
+      s.harbourFX?.shockwave?.(ex, ey, 16743222, 78);
+      showGhostText?.(s, ex, ey - 32, `\u{1F4A5} BOOM!`, 1, false, false, "#ff9955");
+      queueMicrotask(() => {
+        this._dealSplashDamage(ex, ey, 2.4 * SQUARESIZE, blastDmg, { tags: ["blast"], color: "#ff9955", tag: "\u{1F4A5}" });
+      });
+    }
+    if (enemy.body) Player.destroyPlayer?.(enemy);
+    else if (enemy.destroySelf) enemy.destroySelf({ silentStageCleanup: true });
+  }
+  _syncSoldierBuffStats() {
+    const rallyOn = this.fortress.rallyBuffSec > 0;
+    const capOn = this.fortress.capacitorBuffSec > 0;
+    const bloodsail = this.fortress.getRelicStacks("bloodsail_blades");
+    const pierce = this.fortress.getRelicStacks("piercing_volley");
+    const gangwayBonus = RIM_SIDES.reduce((best, sd) => {
+      const r = this.fortress.getRim(sd);
+      return r?.id === "gangway" ? Math.max(best, r.stats.dmgBoostPct || 0) : best;
+    }, 0);
+    const dmgMult = 1 + (capOn ? 0.3 : 0) + (rallyOn ? 0.25 : 0) + gangwayBonus / 100;
+    for (const u of getLivingSoldiers()) {
+      if (!u._v20BaseDmg) {
+        u._v20BaseDmg = Number(u.weapon?.baseDmg || 20);
+      }
+      const isRaid = u._doctrine === "raid" || u.isBlademaster;
+      const finalMult = dmgMult * (isRaid && bloodsail > 0 ? 1 + 0.25 * bloodsail : 1) * (pierce > 0 ? 1.15 : 1);
+      if (u.weapon) {
+        u.weapon.baseDmg = Math.round(u._v20BaseDmg * finalMult);
+      }
+    }
+  }
+  _stepAutonomousLivingTown() {
+    const s = this.scene;
+    const board = s?.overworldBoard;
+    if (!board || this.isClashActive) return;
+    for (const w of Wall.byCell?.values?.() || []) {
+      if (w?.active && Number(w.team) === 1 && w.hp < w.maxHp) {
+        w.hp = Math.min(w.maxHp, w.hp + Math.ceil(w.maxHp * 0.25));
+        w._applyVisuals?.();
+      }
+    }
+    const nbrs = board.getCardinalNeighbors();
+    for (const side of RIM_SIDES) {
+      const c = nbrs[side];
+      if (!c) continue;
+      if ((c.terrain === "FOREST" || c.terrain === "ROCK") && (c.resource?.remaining || 0) > 0) {
+        this.bridge._activeHarvestSides.add(side);
+      }
+      if (c.terrain === "WATER_BORDER") {
+        const sh = board.getFishingShoal?.(c.row, c.col);
+        if (sh && sh.remaining > 0 && ![...this.bridge._fishingJobs.values()].some((j) => j.side === side)) {
+          this.bridge.orderCoastalFishing(side);
+        }
+      }
+    }
+  }
+  // ---------------------------------------------------------------------------
+  // Rim, Draft, Encounter & Market Commands
+  // ---------------------------------------------------------------------------
+  installOrUpgradeRim(side, moduleId) {
+    const money = Math.max(0, Number(this.scene?.money || 0));
+    const res = this.fortress.installOrUpgradeRim(side, moduleId, { money });
+    if (!res.ok) return res;
+    if (res.moneySpent > 0) this.scene.updateMoney?.(-res.moneySpent);
+    const a = getRimAnchorWorld(this.scene, side);
+    this.scene.harbourFX?.shockwave?.(a.x, a.y, 16766556, 95);
+    this.scene.harbourFX?.burstLoot?.(a.x, a.y, "#ffe484", `${res.rim.icon} ${res.rim.shortName} Lv.${res.level}`);
+    this.bridge.emitUpdate();
+    return res;
+  }
+  rotateRims() {
+    const money = Math.max(0, Number(this.scene?.money || 0));
+    const res = this.fortress.rotateRimsClockwise({ money });
+    if (!res.ok) return res;
+    if (res.moneySpent > 0) this.scene.updateMoney?.(-res.moneySpent);
+    const c = getTownCenter(this.scene);
+    this.scene.harbourFX?.shockwave?.(c.x, c.y, 8448245, 160);
+    showAlert?.(this.scene, "\u{1F9ED} HULL ROTATED 90\xB0 CLOCKWISE!", "#9ef7ff", 1800);
+    this.bridge.emitUpdate();
+    return res;
+  }
+  pickDraft(uid, overrideSide = null) {
+    const res = this.fortress.pickDraftChoice(uid, overrideSide);
+    if (!res.ok) return res;
+    const c = getTownCenter(this.scene);
+    if (res.result?.grantMoney) this.scene.updateMoney?.(res.result.grantMoney);
+    if (res.result?.healSquads) {
+      for (const u of getLivingPermanentSoldiers()) u.health = u.maxHealth;
+    }
+    this._syncSoldierBuffStats();
+    this.scene.harbourFX?.shockwave?.(c.x, c.y, 16767334, 170);
+    this.scene.harbourFX?.burstLoot?.(c.x, c.y, "#ffe680", `${res.choice.icon} ${res.choice.title}!`);
+    this.bridge.emitUpdate();
+    return res;
+  }
+  rerollDraft() {
+    const money = Math.max(0, Number(this.scene?.money || 0));
+    const res = this.fortress.rerollDraft({ money });
+    if (!res.ok) return res;
+    if (res.moneySpent > 0) this.scene.updateMoney?.(-res.moneySpent);
+    this.bridge.emitUpdate();
+    return res;
+  }
+  resolveEncounter(branch = "safe") {
+    const s = this.scene;
+    const res = this.fortress.resolveEncounter(branch);
+    if (!res.ok) return res;
+    const fx = res.effects;
+    const c = getTownCenter(s);
+    if (fx.money) s.updateMoney?.(fx.money);
+    if (fx.blastNearestFort > 0) {
+      const board = s.overworldBoard;
+      let bestFort = null, bestDist = Infinity;
+      for (const row of board?.cells || []) {
+        for (const cell of row) {
+          if (cell?.fort && !cell.fort.defeated && cell.terrain !== "CITADEL") {
+            const d = Math.abs(cell.row - board.town.row) + Math.abs(cell.col - board.town.col);
+            if (d < bestDist) {
+              bestDist = d;
+              bestFort = cell;
+            }
+          }
+        }
+      }
+      if (bestFort) {
+        const dmgRes = board.damageFort(bestFort.row, bestFort.col, { damage: fx.blastNearestFort, requireAdjacent: false }, s.clock);
+        showAlert?.(s, `\u{1F4A3} FIRE-SHIP BLAST! Nearest fort took -${fx.blastNearestFort} HP!`, "#ffad52", 2600);
+        if (dmgRes?.defeated) this.onFortDefeatedV20(bestFort, bestFort.fort.tier || "outer");
+      }
+    }
+    if (fx.triggerAmbush > 0) {
+      this.startWaveClash({ count: fx.triggerAmbush, bonusGold: 65, source: "ambush" });
+    }
+    s.harbourFX?.burstLoot?.(c.x, c.y, branch === "risky" ? "#ffad52" : "#9ef7d4", res.pick.label);
+    this.bridge.emitUpdate();
+    return res;
+  }
+  marketAction(side, action) {
+    const board = this.scene?.overworldBoard;
+    const cell = board?.getCardinalNeighbors?.()?.[side];
+    if (!cell || cell.terrain !== "MARKET") return { ok: false, reason: "Dock beside a Market first." };
+    const disc = 1 - this.fortress.getMarketDiscountPct(board.getCardinalNeighbors()) / 100;
+    const price = (base2) => Math.max(15, Math.round(base2 * disc));
+    const money = Math.max(0, Number(this.scene?.money || 0));
+    if (action === "repair") {
+      if (this.fortress.hullHp >= this.fortress.hullMaxHp) return { ok: false, reason: "Hull is already full." };
+      const cost = price(45);
+      if (money < cost) return { ok: false, reason: `Need $${cost}.` };
+      this.scene.updateMoney?.(-cost);
+      const healed = this.fortress.healHull(40);
+      this.bridge.emitUpdate();
+      return { ok: true, message: `Hull repaired +${healed} HP!` };
+    }
+    if (action === "salvage") {
+      const cost = price(60);
+      if (money < cost) return { ok: false, reason: `Need $${cost}.` };
+      this.scene.updateMoney?.(-cost);
+      this.fortress.addSalvage(6);
+      this.bridge.emitUpdate();
+      return { ok: true, message: "+6 Salvage crate loaded!" };
+    }
+    if (action === "relic_draft") {
+      const cost = price(125);
+      if (money < cost) return { ok: false, reason: `Need $${cost}.` };
+      this.scene.updateMoney?.(-cost);
+      this.fortress.generateDraft({ source: "Market Curio", tier: "rare", allowRim: true });
+      this.bridge.emitUpdate();
+      return { ok: true, message: "Merchant Relic Draft opened!" };
+    }
+    if (action === "fire_crate") {
+      if ((this.bridge.armory.ownedCrates.fire || 0) >= 1) return { ok: false, reason: "Firearms already owned." };
+      const cost = price(120);
+      if (money < cost) return { ok: false, reason: `Need $${cost}.` };
+      this.scene.updateMoney?.(-cost);
+      this.bridge.armory.grantWeaponCrate("fire", { fromMapCache: false });
+      this.bridge.emitUpdate();
+      return { ok: true, message: "\u{1F3AF} Firearms Crate unlocked in Squads!" };
+    }
+    return { ok: false, reason: "Unknown market action." };
+  }
+  getState() {
+    const board = this.scene?.overworldBoard;
+    const neighbors = board?.getCardinalNeighbors?.() || {};
+    const base2 = this.fortress.getState({
+      money: Number(this.scene?.money || 0),
+      neighbors
+    });
+    const adjacentForts = RIM_SIDES.filter((sd) => neighbors[sd]?.fort && !neighbors[sd].fort.defeated).map((sd) => ({
+      side: sd,
+      label: neighbors[sd].fort.miniBoss === "shocker" ? "The Shocker" : neighbors[sd].terrain === "CITADEL" ? "Citadel" : `${SIDE_NAMES[sd]} Fort`,
+      hp: neighbors[sd].fort.hp,
+      maxHp: neighbors[sd].fort.maxHp,
+      isShocker: neighbors[sd].fort.miniBoss === "shocker",
+      isCitadel: neighbors[sd].terrain === "CITADEL"
+    }));
+    return {
+      ...base2,
+      clashActive: this.isClashActive,
+      activeClash: this._activeClash ? { kind: this._activeClash.kind, side: this._activeClash.side, waveNum: this._activeClash.waveNum } : null,
+      adjacentForts,
+      maxSoldiers: this.getMaxSoldiersV20(),
+      livingSoldiers: getLivingPermanentSoldiers().length,
+      soldierPrice: 85 + Math.max(0, getLivingPermanentSoldiers().length - 4) * 20,
+      dockPreviewCurrent: this.fortress.previewDockInteractions(neighbors, board)
+    };
+  }
+  toSnapshot() {
+    return {
+      startupDone: this._startupDone,
+      claimedSpringsV20: [...this._claimedSpringsV20],
+      fortress: this.fortress.toSnapshot()
+    };
+  }
+  restoreSnapshot(snap) {
+    if (!snap || typeof snap !== "object") return;
+    this._restoredFromSnap = true;
+    this._startupDone = Boolean(snap.startupDone);
+    this._claimedSpringsV20 = new Set(Array.isArray(snap.claimedSpringsV20) ? snap.claimedSpringsV20 : []);
+    if (snap.fortress) {
+      this.fortress = FortressSystem.fromSnapshot(snap.fortress);
+    }
+  }
+};
+
 // overworld/HarbourBridgeConstants.js
 var CARDINAL_ORDER2 = Object.freeze(["N", "E", "S", "W"]);
 var SQUARESIZE_FALLBACK = 32;
@@ -186461,7 +189217,7 @@ var LABELS = Object.freeze({
   tower: "Town Tower",
   well: "Town Well"
 });
-function getTeam1() {
+function getTeam12() {
   return Teams.teamLists?.["1"] ?? Teams.teamLists?.[1] ?? null;
 }
 function getOrigin(scene) {
@@ -186488,7 +189244,7 @@ function getFootprint(building) {
   };
 }
 function collectTeam1Buildings() {
-  const team3 = getTeam1();
+  const team3 = getTeam12();
   if (!team3) return [];
   const seen = /* @__PURE__ */ new Set();
   const out2 = [];
@@ -186674,7 +189430,7 @@ function ensureTownWell(scene) {
       height
     };
   });
-  const team3 = getTeam1();
+  const team3 = getTeam12();
   const cropCoords = (team3?.crops || []).map((c) => ({
     localX: Math.floor(Number(c.x || 0)) - origin.x,
     localY: Math.floor(Number(c.y || 0)) - origin.y
@@ -186853,7 +189609,7 @@ function moveStarterBuilding(scene, id, localX, localY) {
     if (lx2 === well.localX && ly2 === well.localY) {
       return { ok: true, id: well.id, newId: well.id, localX: lx2, localY: ly2, unchanged: true };
     }
-    const team4 = getTeam1();
+    const team4 = getTeam12();
     const cropCoords2 = (team4?.crops || []).map((c) => ({
       localX: Math.floor(Number(c.x || 0)) - origin.x,
       localY: Math.floor(Number(c.y || 0)) - origin.y
@@ -186890,7 +189646,7 @@ function moveStarterBuilding(scene, id, localX, localY) {
   if (lx === target.localX && ly === target.localY) {
     return { ok: true, id: target.id, newId: target.id, localX: lx, localY: ly, unchanged: true };
   }
-  const team3 = getTeam1();
+  const team3 = getTeam12();
   const cropCoords = (team3?.crops || []).map((c) => ({
     localX: Math.floor(Number(c.x || 0)) - origin.x,
     localY: Math.floor(Number(c.y || 0)) - origin.y
@@ -186970,7 +189726,7 @@ function moveStarterBuilding(scene, id, localX, localY) {
 }
 function listFarmBeds(scene) {
   const origin = getOrigin(scene);
-  const team3 = getTeam1();
+  const team3 = getTeam12();
   const crops = Array.isArray(team3?.crops) ? team3.crops : [];
   return crops.map((c) => ({
     localX: Math.floor(Number(c.x || 0)) - origin.x,
@@ -186992,7 +189748,7 @@ function canPaintFarmBed(scene, localX, localY) {
   }
   const worldX = origin.x + lx;
   const worldY = origin.y + ly;
-  const team3 = getTeam1();
+  const team3 = getTeam12();
   if (!team3) return { ok: false, reason: "Town team unavailable.", alreadyExisted: false };
   const allBuildings = collectTeam1Buildings().map(({ building, typeKey }) => {
     const { width, height } = getFootprint(building);
@@ -187044,7 +189800,7 @@ function paintFarmBed(scene, localX, localY, { cashCrop = false } = {}) {
   const valid = canPaintFarmBed(scene, localX, localY);
   if (!valid.ok) return { ok: false, reason: valid.reason };
   const { localX: lx, localY: ly, worldX, worldY } = valid;
-  const team3 = getTeam1();
+  const team3 = getTeam12();
   team3.crops = Array.isArray(team3.crops) ? team3.crops : [];
   const existing = team3.crops.find((c) => c.x === worldX && c.y === worldY);
   if (existing) {
@@ -187099,7 +189855,7 @@ function toggleBedCashCrop(scene, localX, localY) {
   const origin = getOrigin(scene);
   const worldX = origin.x + Math.floor(Number(localX));
   const worldY = origin.y + Math.floor(Number(localY));
-  const team3 = getTeam1();
+  const team3 = getTeam12();
   const crop = (team3?.crops || []).find((c) => c.x === worldX && c.y === worldY);
   if (!crop) return { ok: false, reason: "No painted crop bed at that tile." };
   crop.cashCrop = !crop.cashCrop;
@@ -187118,15 +189874,15 @@ var QUIET_NIGHT_SPEED_MULTIPLIER = 4.5;
 var FORT_DAYTIME_WARNING_MS = 2e4;
 var BANDIT_TRUCE_CASH = 35;
 var BANDIT_TRUCE_MEALS = 4;
-function getTeam12() {
+function getTeam13() {
   return Teams.teamLists?.["1"] ?? Teams.teamLists?.[1] ?? null;
 }
 function getLivingTeam1Crew() {
-  const list = Array.isArray(getTeam12()?.playerList) ? getTeam12().playerList : [];
+  const list = Array.isArray(getTeam13()?.playerList) ? getTeam13().playerList : [];
   return list.filter((u) => u && u.active !== false && Number(u.health ?? 0) > 0 && !u._isTemporaryVolunteer);
 }
 function getCrewCap() {
-  const houses = Array.isArray(getTeam12()?.houseList) ? getTeam12().houseList : [];
+  const houses = Array.isArray(getTeam13()?.houseList) ? getTeam13().houseList : [];
   return houses.reduce((sum, h) => sum + (h && !h._isBroken ? Math.max(0, Number(h.capacity ?? 2)) : 0), 0);
 }
 function isCombatTroop(u) {
@@ -187144,7 +189900,7 @@ function getUnitRoleLabel(u) {
   return "Crew";
 }
 function getReservedBuildWood() {
-  const team3 = getTeam12();
+  const team3 = getTeam13();
   if (!team3) return 0;
   let reserved = 0;
   for (const job of team3.blockBuildingStates || []) {
@@ -187199,6 +189955,7 @@ var HarbourBridge = class {
     this.campaign = opts.campaign instanceof CampaignRules ? opts.campaign : new CampaignRules();
     this.crewAssignment = opts.crewAssignment instanceof CrewAssignment ? opts.crewAssignment : new CrewAssignment();
     this.armory = opts.armory instanceof ArmorySystem ? opts.armory : new ArmorySystem();
+    this.fortressCtrl = new FortressController(this);
     this._lastStokerTickMs = 0;
     this._lastCropTickSimMs = 0;
     this._lastWatchShotMs = 0;
@@ -187318,8 +190075,28 @@ var HarbourBridge = class {
       lightBeacon: (side) => this.lightBeacon(side),
       cancelBeaconWork: () => this.cancelBeaconWork(),
       keepWorkingNight: () => this.keepWorkingNight(),
-      sailToDawnNow: () => this.sailToDawnNow()
+      sailToDawnNow: () => this.sailToDawnNow(),
+      installRim: (side, modId) => this.fortressCtrl.installOrUpgradeRim(side, modId),
+      rotateRims: () => this.fortressCtrl.rotateRims(),
+      pickDraft: (uid, side = null) => this.fortressCtrl.pickDraft(uid, side),
+      rerollDraft: () => this.fortressCtrl.rerollDraft(),
+      resolveEncounter: (branch) => this.fortressCtrl.resolveEncounter(branch),
+      stormFort: (side) => this.fortressCtrl.stormFort(side),
+      startWaveClash: (optsArg = {}) => this.fortressCtrl.startWaveClash(optsArg),
+      fireCaptainAbility: (id) => this.fortressCtrl.fireCaptainAbility(id),
+      setAimSide: (side) => this.fortressCtrl.setAimSide(side),
+      marketActionV20: (side, action) => this.fortressCtrl.marketAction(side, action),
+      previewDockV20: (neighborsAfter) => this.fortress.previewDockInteractions(neighborsAfter, this.scene?.overworldBoard)
     };
+  }
+  get fortress() {
+    return this.fortressCtrl.fortress;
+  }
+  isV20() {
+    return Number(this.scene?.overworldBoard?.rulesVersion || this.survival?.rulesVersion || 0) >= V20_RULES_VERSION;
+  }
+  isV20ClashActive() {
+    return this.isV20() && this.fortressCtrl.isClashActive;
   }
   get crossingRemainingMs() {
     return Math.max(0, Number(this._crossingRemainingMs || 0));
@@ -187438,10 +190215,11 @@ var HarbourBridge = class {
       this._fieldDressings = Math.min(4, Math.max(1, Math.ceil(starterBerries / 3)));
     }
     if (Number(s.berries || 0) > 0) s.berries = 0;
+    const isV20 = this.isV20();
     const isV10NewVoyage = this.isV10() || Boolean(s._voyageStart);
     if (isV10NewVoyage) {
-      this.survival.rulesVersion = 10;
-      this.crewAssignment.rulesVersion = 10;
+      this.survival.rulesVersion = isV20 ? V20_RULES_VERSION : 10;
+      this.crewAssignment.rulesVersion = isV20 ? V20_RULES_VERSION : 10;
       this.crewAssignment.pinnedPromises.cover_water = false;
       this.survival.cistern.capacity = 12;
       this.survival.cistern.potable = 12;
@@ -187462,6 +190240,7 @@ var HarbourBridge = class {
       }
     }
     ensureTownWell(s);
+    if (this.isV20()) this.fortressCtrl.ensureStartup();
     this.syncLegacyCounters();
   }
   syncLegacyCounters() {
@@ -187529,8 +190308,12 @@ var HarbourBridge = class {
       if (!this.scene.isSimulationPaused?.() && this.isV10() && this.armory?.isStormCoilReady?.()) {
         this._maybeAutoFireStormCoil();
       }
+      if (this.isV20()) {
+        this.fortressCtrl.ensureStartup();
+        this.fortressCtrl.step(now, cropDt);
+      }
     }
-    this._stepQuietNight(realDeltaMs);
+    if (!this.isV20()) this._stepQuietNight(realDeltaMs);
     if (this._restoreAllies && this.scene.overworldParcels?.battle && !this.scene._restoringFromSave) {
       const battle = this.scene.overworldParcels.battle;
       for (const a of this._restoreAllies) {
@@ -187787,7 +190570,7 @@ var HarbourBridge = class {
     this.emitUpdate();
   }
   _animateStokerJobStart(worker, plan) {
-    const team3 = getTeam12();
+    const team3 = getTeam13();
     const oven = (team3?.ovenList || []).find((o) => o && !o._destroyed);
     if (plan.action === "boil_water" || plan.action === "bake_meals") {
       oven?.sprite?.anims?.play?.("oven_cooking", true);
@@ -187812,7 +190595,7 @@ var HarbourBridge = class {
     const job = this.survival.activeJobs.get(jobId);
     const meta = this._activeTimerJob;
     this._activeTimerJob = null;
-    const oven = (getTeam12()?.ovenList || []).find((o) => o && !o._destroyed);
+    const oven = (getTeam13()?.ovenList || []).find((o) => o && !o._destroyed);
     if (oven && !oven.cooking) oven.sprite?.anims?.play?.("oven_idle", true);
     if (!job) return;
     if (job.kind === "spring_hose" && job.springCoord && this.scene?.overworldBoard) {
@@ -187851,7 +190634,7 @@ var HarbourBridge = class {
     const parcels = this.scene?.overworldParcels;
     const board = this.scene?.overworldBoard;
     if (!parcels || !board) return;
-    const team3 = getTeam12();
+    const team3 = getTeam13();
     const foragers = (team3?.foragerList || []).filter((u) => u?.active && u.health > 0);
     if (!foragers.length) return;
     for (const side of [...this._activeHarvestSides]) {
@@ -188045,6 +190828,7 @@ var HarbourBridge = class {
     this.campaign.activeDayEffects.luggagePackReady = this._luggageInTransit;
     this._luggageInTransit = false;
     this.campaign.recordDeed(`Sailed from (${fromCoord}) to (${toCoord})`, this.scene?.clock?.day);
+    if (this.isV20()) this.fortressCtrl.onRelocationCommitted();
     this._syncCrewAssignment();
     this.emitUpdate();
   }
@@ -188062,8 +190846,14 @@ var HarbourBridge = class {
     if (isShocker && this.isV10()) {
       const unlocked = this.armory.unlockTrophyBlueprint("storm_coil");
       if (unlocked?.ok && !unlocked.alreadyUnlocked) {
-        showAlert?.(this.scene, "The Shocker defeated! Storm Coil blueprint salvaged \u2014 open Armory to bolt it onto Town Tower.", "#7ae7ff", 4200);
+        showAlert?.(this.scene, "The Shocker defeated! Storm Coil blueprint salvaged \u2014 open Squads to bolt it onto Town Tower.", "#7ae7ff", 4200);
       }
+    }
+    if (this.isV20()) {
+      this.fortressCtrl.onFortDefeatedV20(cell, tier);
+      this.despawnTemporaryVolunteers();
+      this.emitUpdate();
+      return;
     }
     const milestoneKey = tier === "gate" ? `gate_${coord}` : `fort_${coord}`;
     this.campaign.triggerMilestoneOffer(milestoneKey, Number(this.scene?.clock?.day || 1));
@@ -188075,8 +190865,12 @@ var HarbourBridge = class {
   // ---------------------------------------------------------------------------
   ensureStarterDemonstrationPlot() {
     ensureTownWell(this.scene);
+    if (this.isV20()) {
+      this._starterPlotSeeded = true;
+      return false;
+    }
     if (this._starterPlotSeeded) return false;
-    const team3 = getTeam12();
+    const team3 = getTeam13();
     if (!team3) return false;
     if (Array.isArray(team3.crops) && team3.crops.length > 0) {
       this._starterPlotSeeded = true;
@@ -188209,7 +191003,7 @@ var HarbourBridge = class {
       const aliveIds = activeRaid.activeTroopIds?.size ?? activeRaid.liveRaiderIds?.size ?? 0;
       if (unspawned > 0 || aliveIds > 0) return false;
     }
-    const team3 = getTeam12();
+    const team3 = getTeam13();
     const fighting = (team3?.fightingList || []).some((t) => (t?.gameObject || t?.target || t)?.active);
     if (fighting) return false;
     return true;
@@ -188269,7 +191063,7 @@ var HarbourBridge = class {
     const hoursToDusk = Math.max(0, 18.4 - hourFloat);
     const secondsToDusk = phase === "dusk" || phase === "night" ? 0 : Number((hoursToDusk * (160 / 24)).toFixed(1));
     const crew = getLivingTeam1Crew();
-    const team3 = getTeam12();
+    const team3 = getTeam13();
     const hasBuildJobs = Boolean((team3?.blockBuildingStates?.length || 0) + (team3?.buildingTileStates?.length || 0) + (team3?.buildingFixTasks?.length || 0));
     const waterDueNow = this.survival.getPotableWater() + this.survival.getCommittedInTransit().water < crew.length * this.survival.cistern.targetDawns;
     const foodDueNow = this.survival.getLocalMeals() + getStorageCount(UI_ITEM_TYPES.crop) < crew.length;
@@ -188328,7 +191122,7 @@ var HarbourBridge = class {
       }
     }
     this.crewAssignment.reconcilePinnedPromises(ctx);
-    const team3 = getTeam12();
+    const team3 = getTeam13();
     if (team3) {
       for (const u of crew) {
         if (isCombatTroop(u)) continue;
@@ -188348,7 +191142,7 @@ var HarbourBridge = class {
       }
     }
   }
-  _releaseUnitForRelocation(unit, team3 = getTeam12()) {
+  _releaseUnitForRelocation(unit, team3 = getTeam13()) {
     if (!unit || unit.carrying) return;
     unit.currentOrder = null;
     if (unit.timer) {
@@ -188412,7 +191206,7 @@ var HarbourBridge = class {
       team3[targetList].push(unit);
     }
   }
-  _dispatchForagerToNode(unit, node, team3 = getTeam12()) {
+  _dispatchForagerToNode(unit, node, team3 = getTeam13()) {
     if (!unit || !node || !node.active || node.clearing || Number(node.health ?? 0) <= 0) return false;
     if (unit.carrying || unit.state === CONTROL_STATES.FLEE_MODE) return false;
     if (unit.task?.value === node) return true;
@@ -188435,7 +191229,7 @@ var HarbourBridge = class {
     }
     const side = node.slotId;
     const siteId = SITE_IDS.shore(side);
-    const team3 = getTeam12();
+    const team3 = getTeam13();
     const nodeLabel = node.resourceTileType?.label || node.resourceKind || "resource";
     this._syncCrewAssignment();
     const ctx = this._buildAssignmentContext();
@@ -188551,7 +191345,7 @@ var HarbourBridge = class {
     if (!civilians.length) return { ok: false, reason: "Select a villager to gather here." };
     const side = node.slotId;
     const siteId = SITE_IDS.shore(side);
-    const team3 = getTeam12();
+    const team3 = getTeam13();
     const nodeLabel = node.resourceTileType?.label || node.resourceKind || "resource";
     this._syncCrewAssignment();
     this._preferredShoreNode.set(side, node);
@@ -188748,7 +191542,7 @@ var HarbourBridge = class {
       if (struckTarget) break;
     }
     if (!struckTarget) {
-      const team3 = getTeam12();
+      const team3 = getTeam13();
       const buildings = [
         ...(team3?.houseList || []).map((b) => ({ b, kind: "house" })),
         ...(team3?.storageList || []).map((b) => ({ b, kind: "storage" })),
@@ -189010,7 +191804,7 @@ var HarbourBridge = class {
     const wood = Math.max(0, Number(find?.wood ?? find?.amount ?? 0));
     const stone = Math.max(0, Number(find?.stone ?? 0));
     if (wood === 0 && stone === 0) return true;
-    const team3 = getTeam12();
+    const team3 = getTeam13();
     const storages = Array.isArray(team3?.storageList) ? team3.storageList.filter((st) => st && !st._isBroken) : [];
     if (!storages.length) return true;
     let emptySlots = 0;
@@ -189122,6 +191916,9 @@ var HarbourBridge = class {
     return { ok: true, side: s };
   }
   _grantFishingCatch(catchItem, side, x, y, remaining) {
+    if (this.isV20()) {
+      return this.fortressCtrl.grantAutonomousFishingCatchV20(catchItem, side, x, y);
+    }
     const s = this.scene;
     const day = Math.max(1, Number(s?.clock?.day || 1));
     const kind = catchItem?.kind || "meals";
@@ -189620,6 +192417,7 @@ var HarbourBridge = class {
     return promoted;
   }
   recruitSoldier(preferredCompanyId = null) {
+    if (this.isV20()) return this.fortressCtrl.recruitSoldierV20(preferredCompanyId);
     const s = this.scene;
     const crew = getLivingTeam1Crew();
     const cap = getCrewCap();
@@ -189682,6 +192480,7 @@ var HarbourBridge = class {
     return res;
   }
   upgradeArmory() {
+    if (this.isV20()) return this.fortressCtrl.upgradeFortressEra();
     const stock = {
       wood: getStorageCount(UI_ITEM_TYPES.wood),
       stone: getStorageCount(UI_ITEM_TYPES.stone),
@@ -189754,6 +192553,7 @@ var HarbourBridge = class {
     return { ok: true, ...added, cost: cost.money };
   }
   commissionStormCoil() {
+    if (this.isV20()) return this.fortressCtrl.commissionStormCoilV20();
     const stock = {
       wood: getStorageCount(UI_ITEM_TYPES.wood),
       stone: getStorageCount(UI_ITEM_TYPES.stone),
@@ -190595,7 +193395,7 @@ var HarbourBridge = class {
     });
   }
   getStorageInventory() {
-    const team3 = getTeam12();
+    const team3 = getTeam13();
     const storages = Array.isArray(team3?.storageList) ? team3.storageList : [];
     let slotsUsed = 0;
     let slotsTotal = 0;
@@ -190851,10 +193651,12 @@ var HarbourBridge = class {
     const nearestUnclaimedSpringCrossings = s?.overworldBoard?.getNearestUnclaimedSpringDistance?.(
       this.survival.claimedSpringIds
     ) ?? null;
+    const isV20 = this.isV20();
     return {
       day,
       phase,
-      rulesVersion: isV10 ? 10 : 0,
+      rulesVersion: isV20 ? V20_RULES_VERSION : isV10 ? 10 : 0,
+      fortress: isV20 ? this.fortressCtrl.getState() : null,
       townName: this.campaign.townName,
       food: manifest.pantry.totalFood,
       localMeals: manifest.pantry.localMeals,
@@ -190935,7 +193737,8 @@ var HarbourBridge = class {
   // ---------------------------------------------------------------------------
   toSnapshot() {
     return {
-      rulesVersion: this.isV10() ? 10 : 0,
+      rulesVersion: this.isV20() ? V20_RULES_VERSION : this.isV10() ? 10 : 0,
+      fortressCtrl: this.isV20() ? this.fortressCtrl.toSnapshot() : null,
       survival: this.survival.toSnapshot(),
       campaign: this.campaign.toSnapshot(),
       crewAssignment: this.crewAssignment.toSnapshot(),
@@ -190976,6 +193779,9 @@ var HarbourBridge = class {
       this.armory = ArmorySystem.fromSnapshot(snapshot.armory);
     } else {
       this.armory = new ArmorySystem();
+    }
+    if (snapshot.fortressCtrl) {
+      this.fortressCtrl.restoreSnapshot(snapshot.fortressCtrl);
     }
     const snapRv = Math.max(0, Math.floor(Number(snapshot.rulesVersion ?? 0)));
     if (snapRv >= 10) {
@@ -239102,32 +241908,32 @@ var UpdateController_default = UpdateController;
 // dep:node_modules/phaser3-rex-plugins/templates/ui/utils/scrollable/methods/ChildPositionMethods.js
 var Clamp9 = Phaser.Math.Clamp;
 var ChildPositionMethods_default = {
-  setChildOY(value, clamp13) {
-    if (clamp13 === void 0) {
-      clamp13 = false;
+  setChildOY(value, clamp14) {
+    if (clamp14 === void 0) {
+      clamp14 = false;
     }
-    if (clamp13) {
+    if (clamp14) {
       value = Clamp9(value, this.bottomChildOY, this.topChildOY);
     }
     this.childOY = value;
     return this;
   },
-  addChildOY(inc, clamp13) {
-    this.setChildOY(this.childOY + inc, clamp13);
+  addChildOY(inc, clamp14) {
+    this.setChildOY(this.childOY + inc, clamp14);
     return this;
   },
-  setT(value, clamp13) {
-    if (clamp13 === void 0) {
-      clamp13 = false;
+  setT(value, clamp14) {
+    if (clamp14 === void 0) {
+      clamp14 = false;
     }
-    if (clamp13) {
+    if (clamp14) {
       value = Clamp9(value, 0, 1);
     }
     this.t = value;
     return this;
   },
-  addT(inc, clamp13) {
-    this.setT(this.t + inc, clamp13);
+  addT(inc, clamp14) {
+    this.setT(this.t + inc, clamp14);
     return this;
   },
   scrollToTop() {
@@ -239144,32 +241950,32 @@ var ChildPositionMethods_default = {
     } while (this.t !== 1);
     return this;
   },
-  setChildOX(value, clamp13) {
-    if (clamp13 === void 0) {
-      clamp13 = false;
+  setChildOX(value, clamp14) {
+    if (clamp14 === void 0) {
+      clamp14 = false;
     }
-    if (clamp13) {
+    if (clamp14) {
       value = Clamp9(value, this.leftChildOX, this.rightChildOX);
     }
     this.childOX = value;
     return this;
   },
-  addChildOX(inc, clamp13) {
-    this.setChildOX(this.childOX + inc, clamp13);
+  addChildOX(inc, clamp14) {
+    this.setChildOX(this.childOX + inc, clamp14);
     return this;
   },
-  setS(value, clamp13) {
-    if (clamp13 === void 0) {
-      clamp13 = false;
+  setS(value, clamp14) {
+    if (clamp14 === void 0) {
+      clamp14 = false;
     }
-    if (clamp13) {
+    if (clamp14) {
       value = Clamp9(value, 0, 1);
     }
     this.s = value;
     return this;
   },
-  addS(inc, clamp13) {
-    this.setS(this.s + inc, clamp13);
+  addS(inc, clamp14) {
+    this.setS(this.s + inc, clamp14);
     return this;
   },
   scrollToLeft() {
@@ -240577,18 +243383,18 @@ var Scroller = class extends ComponentBase_default {
     this._value = value;
     this.emit("valuechange", value, oldValue);
   }
-  setValue(value, clamp13) {
-    if (clamp13 === void 0) {
-      clamp13 = false;
+  setValue(value, clamp14) {
+    if (clamp14 === void 0) {
+      clamp14 = false;
     }
-    if (clamp13) {
+    if (clamp14) {
       value = Clamp12(value, this.minValue, this.maxValue);
     }
     this.value = value;
     return this;
   }
-  addValue(inc, clamp13) {
-    this.setValue(this.value + inc, clamp13);
+  addValue(inc, clamp14) {
+    this.setValue(this.value + inc, clamp14);
     return this;
   }
   get state() {
@@ -261309,7 +264115,7 @@ var PRESSURE = {
 
 // parcel_system/TowerPressureController.js
 var SLOT_IDS = ["W", "E", "S"];
-function clamp6(v, a, b) {
+function clamp7(v, a, b) {
   return Math.max(a, Math.min(b, v));
 }
 function fmtMMSS(ms) {
@@ -261496,7 +264302,7 @@ var TowerPressureController = class {
     return Number(this.scene?.getSimulationNow?.() ?? this.scene?.simNowMs ?? 0);
   }
   _difficultyForCurrentStage() {
-    return clamp6(StageState.stageIndex | 0, 1, this.maxDifficulty);
+    return clamp7(StageState.stageIndex | 0, 1, this.maxDifficulty);
   }
   _pickRandomSlotId(exclude = null) {
     const rng2 = this.scene?.rng ?? Math.random;
@@ -262147,7 +264953,7 @@ function getTowerCountForStage(stageIndex) {
 function randInt(min, maxInclusive) {
   return Math.floor(Math.random() * (maxInclusive - min + 1)) + min;
 }
-function clamp7(v, a, b) {
+function clamp8(v, a, b) {
   return Math.max(a, Math.min(b, v));
 }
 function inBounds3(map, x, y) {
@@ -262280,12 +265086,12 @@ function spawnNorthFort({
   const minGY = innerY + margin;
   const maxGX = innerX + inner - tw - margin;
   const maxGY = innerY + inner - th - margin;
-  const anchorGX = clamp7(
+  const anchorGX = clamp8(
     Math.floor(innerX + inner / 2 - tw / 2),
     minGX,
     maxGX
   );
-  const anchorGY = clamp7(
+  const anchorGY = clamp8(
     innerY + margin,
     // as far north as we safely can
     minGY,
@@ -262316,9 +265122,9 @@ function spawnNorthFort({
     const towerGap = 1;
     const placedTowerFps = [{ x: towerGX, y: towerGY, w: tw, h: th }];
     const pref = [
-      { x: clamp7(towerGX - (tw + towerGap), minGX, maxGX), y: clamp7(towerGY, minGY, maxGY) },
-      { x: clamp7(towerGX + (tw + towerGap), minGX, maxGX), y: clamp7(towerGY, minGY, maxGY) },
-      { x: clamp7(towerGX, minGX, maxGX), y: clamp7(towerGY + (th + towerGap), minGY, maxGY) }
+      { x: clamp8(towerGX - (tw + towerGap), minGX, maxGX), y: clamp8(towerGY, minGY, maxGY) },
+      { x: clamp8(towerGX + (tw + towerGap), minGX, maxGX), y: clamp8(towerGY, minGY, maxGY) },
+      { x: clamp8(towerGX, minGX, maxGX), y: clamp8(towerGY + (th + towerGap), minGY, maxGY) }
     ];
     const canPlace = (gx, gy) => {
       const key4 = `${gx},${gy}`;
@@ -262453,10 +265259,10 @@ function spawnNorthFort({
   const clampMinY = innerY + 1;
   const clampMaxX = innerX + inner - 2;
   const clampMaxY = innerY + inner - 2;
-  minx = clamp7(minx, clampMinX, clampMaxX);
-  miny = clamp7(miny, clampMinY, clampMaxY);
-  maxx = clamp7(maxx, clampMinX, clampMaxX);
-  maxy = clamp7(maxy, clampMinY, clampMaxY);
+  minx = clamp8(minx, clampMinX, clampMaxX);
+  miny = clamp8(miny, clampMinY, clampMaxY);
+  maxx = clamp8(maxx, clampMinX, clampMaxX);
+  maxy = clamp8(maxy, clampMinY, clampMaxY);
   const doorX = Math.floor((minx + maxx) / 2);
   const doorY = maxy;
   for (let x = minx; x <= maxx; x++) {
@@ -270978,7 +273784,7 @@ function fmtMMSS2(ms) {
   const ss = String(s % 60).padStart(2, "0");
   return `${mm}:${ss}`;
 }
-function clamp8(v, min, max) {
+function clamp9(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
 function formatBonusDurationShort(ms = 0) {
@@ -271591,8 +274397,8 @@ var ContractHud = class {
   _positionPopupFor(slotId) {
     const slot = this.squares.get(slotId);
     if (!slot) return;
-    const x = clamp8(slot.group.x + 20, 120, Math.max(160, this.scene.scale.width - 150));
-    const y = clamp8(slot.group.y - 12, 52, Math.max(52, this.scene.scale.height - (this.popupH + 20)));
+    const x = clamp9(slot.group.x + 20, 120, Math.max(160, this.scene.scale.width - 150));
+    const y = clamp9(slot.group.y - 12, 52, Math.max(52, this.scene.scale.height - (this.popupH + 20)));
     this.popup.setPosition(x, y);
   }
   _refreshSquares() {
@@ -274784,7 +277590,7 @@ var PROGRESS_X = BOARD_W / 2 - 106;
 var PROGRESS_Y = 4;
 var PROGRESS_W = 86;
 var PROGRESS_H = 22;
-function clamp9(value, min, max) {
+function clamp10(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 var AchievementBoard = class {
@@ -275017,7 +277823,7 @@ var AchievementBoard = class {
     row.progressBg.lineStyle(2, completed ? 12580563 : accent, 0.28);
     row.progressBg.fillRoundedRect(PROGRESS_X, PROGRESS_Y, PROGRESS_W, PROGRESS_H, 11);
     row.progressBg.strokeRoundedRect(PROGRESS_X, PROGRESS_Y, PROGRESS_W, PROGRESS_H, 11);
-    const progressRatio = completed ? 1 : clamp9(
+    const progressRatio = completed ? 1 : clamp10(
       Number(goal.progressRatio ?? (Number(goal.progressTarget || 0) > 0 ? Number(goal.progressValue || 0) / Number(goal.progressTarget || 1) : 0)),
       0,
       1
@@ -275272,7 +278078,7 @@ var AchievementBoard = class {
   reposition() {
     const clock = this.scene.phaseClock;
     const panelWidth = Math.max(BOARD_W, Number(clock?.panelWidth || BOARD_W));
-    const centerX = clamp9(
+    const centerX = clamp10(
       Number(clock?.x || this.scene.scale.width - panelWidth / 2 - 18),
       BOARD_W / 2 + 10,
       this.scene.scale.width - BOARD_W / 2 - 10
@@ -287988,6 +290794,7 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
     return true;
   }
   grantTownTowerDawnIncome() {
+    if (Number(this.overworldBoard?.rulesVersion || 0) >= 20) return;
     const currentDay = Math.max(1, Number(this.clock?.day || 1));
     const payout = TowerBuilding.grantDawnIncome(this, 1, {
       skipStarterPermits: currentDay === 1
@@ -291689,8 +294496,15 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
       Turret.updateAll(simNowMs, simDeltaMs);
       Catapult.updateAll(simNowMs, simDeltaMs);
       this.overworldParcels?.battle?.sync();
-      if (IS_OVERWORLD) this.clock.updateElapsed(simDeltaMs);
-      else this.clock.update(Math.max(1, Math.round(effectiveSimSpeed)));
+      const isV20ActionMode = Number(this.overworldBoard?.rulesVersion || 0) >= 20;
+      if (IS_OVERWORLD) {
+        if (!isV20ActionMode) this.clock.updateElapsed(simDeltaMs);
+        else if (this.clock && this.clock.hours < 8) {
+          this.clock.hours = 9;
+          this.clock.minutes = 0;
+          if (typeof this.clock._updateLighting === "function") this.clock._updateLighting();
+        }
+      } else this.clock.update(Math.max(1, Math.round(effectiveSimSpeed)));
       if (this.overworldParcels?.battle) this.overworldParcels.battle.tick(simNowMs);
       else if (!this.overworldParcels?.chartEnabled) this._updateNorthFortArrival();
       if (IS_OVERWORLD && this.harbourBridge) {
@@ -295264,7 +298078,7 @@ function projectPointToEdge(point, line3) {
   const b = line3.end;
   const l2 = distanceSquared(a, b);
   let t = ((point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y)) / l2;
-  t = clamp10(t, 0, 1);
+  t = clamp11(t, 0, 1);
   const p = new Vector22(a.x + t * (b.x - a.x), a.y + t * (b.y - a.y));
   return p;
 }
@@ -295275,7 +298089,7 @@ function triarea2(a, b, c) {
   const by = c.y - a.y;
   return bx * ay - ax * by;
 }
-function clamp10(value, min, max) {
+function clamp11(value, min, max) {
   if (value < min)
     value = min;
   if (value > max)
@@ -298242,7 +301056,7 @@ var DraftStartState = class {
 };
 
 // UI/DraftUI/DraftStartPreviewController.js
-function clamp11(v, a, b) {
+function clamp12(v, a, b) {
   return Math.max(a, Math.min(b, v));
 }
 function getFloorVal(cellVal2) {
@@ -298426,10 +301240,10 @@ var DraftStartPreviewController = class {
       maxy = Math.max(maxy, p.y + p.lenY - 1);
     }
     return {
-      minx: clamp11(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      miny: clamp11(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
-      maxx: clamp11(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      maxy: clamp11(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
+      minx: clamp12(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      miny: clamp12(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
+      maxx: clamp12(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      maxy: clamp12(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
     };
   }
   _drawGhostWalls(b, wallType) {
@@ -298533,10 +301347,10 @@ var DraftStartPreviewController = class {
     this._paintRoad(x, y);
   }
   _paintRoadRing(gridX, gridY, w, h, pad = ROAD_PAD) {
-    const minx = clamp11(gridX - pad, 0, this.srcW - 1);
-    const miny = clamp11(gridY - pad, 0, this.srcH - 1);
-    const maxx = clamp11(gridX + w - 1 + pad, 0, this.srcW - 1);
-    const maxy = clamp11(gridY + h - 1 + pad, 0, this.srcH - 1);
+    const minx = clamp12(gridX - pad, 0, this.srcW - 1);
+    const miny = clamp12(gridY - pad, 0, this.srcH - 1);
+    const maxx = clamp12(gridX + w - 1 + pad, 0, this.srcW - 1);
+    const maxy = clamp12(gridY + h - 1 + pad, 0, this.srcH - 1);
     for (let x = minx; x <= maxx; x++) {
       this._paintRoad(x, miny);
       this._paintRoad(x, maxy);
@@ -299034,10 +301848,10 @@ var DraftStartPreviewController = class {
       maxy = Math.max(maxy, p.y + p.lenY - 1);
     }
     return {
-      minx: clamp11(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      miny: clamp11(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
-      maxx: clamp11(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      maxy: clamp11(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
+      minx: clamp12(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      miny: clamp12(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
+      maxx: clamp12(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      maxy: clamp12(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
     };
   }
   estimateWallTiles() {
@@ -299222,10 +302036,10 @@ var DraftStartPreviewController = class {
       maxy = Math.max(unpad.maxy, movedRect.y + movedRect.h - 1);
     }
     const bounds = {
-      minx: clamp11(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      miny: clamp11(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
-      maxx: clamp11(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      maxy: clamp11(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
+      minx: clamp12(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      miny: clamp12(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
+      maxx: clamp12(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      maxy: clamp12(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
     };
     if (this._sameBounds(bounds, this._lastGhostBounds)) {
       if (this._sameBounds(bounds, this._lastWallBounds)) {
@@ -299565,7 +302379,7 @@ function hexToColorInt(value, fallback = 16777215) {
   if (!value) return fallback;
   return import_phaser37.default.Display.Color.HexStringToColor(value).color;
 }
-function clamp12(value, min, max) {
+function clamp13(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 var DraftStartMenu = class _DraftStartMenu {
@@ -299698,14 +302512,14 @@ var DraftStartMenu = class _DraftStartMenu {
     }
   }
   _createLayout(width, height) {
-    const scale = clamp12(Math.min(width / 1920, height / 1080), 0.74, 1);
+    const scale = clamp13(Math.min(width / 1920, height / 1080), 0.74, 1);
     const compact = scale < 0.9;
     const pagePad = Math.max(18, Math.round(34 * scale));
     const gap = Math.max(10, Math.round(18 * scale));
     const headerHeight = Math.round((compact ? 110 : 126) * scale);
     const headerTopGap = 5;
     const headerY = headerTopGap + Math.round(headerHeight / 2);
-    const footerHeight = clamp12(Math.round(76 * scale), 58, 82);
+    const footerHeight = clamp13(Math.round(76 * scale), 58, 82);
     const footerY = height - pagePad - Math.round(footerHeight / 2);
     const topDeckStart = headerY + headerHeight / 2 + Math.round(14 * scale);
     const bottomDeckEnd = footerY - footerHeight / 2 - Math.round(18 * scale);
@@ -299726,11 +302540,11 @@ var DraftStartMenu = class _DraftStartMenu {
     );
     const rowCenterY = topDeckStart + Math.round(availableDeckHeight / 2);
     const teamInputWidth = compact ? 228 : 262;
-    const confirmButtonWidth = clamp12(Math.round(228 * scale), 184, 248);
-    const confirmButtonHeight = clamp12(Math.round(60 * scale), 48, 62);
+    const confirmButtonWidth = clamp13(Math.round(228 * scale), 184, 248);
+    const confirmButtonHeight = clamp13(Math.round(60 * scale), 48, 62);
     const confirmGlowWidth = confirmButtonWidth + Math.round(16 * scale);
     const confirmGlowHeight = confirmButtonHeight + Math.round(8 * scale);
-    const backButtonWidth = clamp12(Math.round(180 * scale), 148, 190);
+    const backButtonWidth = clamp13(Math.round(180 * scale), 148, 190);
     const layoutInfoHeight = 158;
     return {
       width,
@@ -299754,18 +302568,18 @@ var DraftStartMenu = class _DraftStartMenu {
       confirmGlowWidth,
       confirmGlowHeight,
       backButtonWidth,
-      layoutInfoWidth: clamp12(
+      layoutInfoWidth: clamp13(
         Math.round(360 * scale),
         300,
         Math.min(Math.round(width * 0.3), 380)
       ),
       layoutInfoHeight,
-      layoutMoveHudWidth: clamp12(Math.round(500 * scale), 320, Math.min(width - pagePad * 2, 560)),
-      layoutMoveHudHeight: clamp12(Math.round(34 * scale), 28, 36),
+      layoutMoveHudWidth: clamp13(Math.round(500 * scale), 320, Math.min(width - pagePad * 2, 560)),
+      layoutMoveHudHeight: clamp13(Math.round(34 * scale), 28, 36),
       layoutMoveHudY: footerY - Math.round(footerHeight / 2 + Math.round(24 * scale)),
       layoutLegendWidth: Math.min(Math.round(332 * scale), Math.round(width * 0.22)),
       layoutLegendHeight: Math.round((compact ? 248 : 266) * scale),
-      layoutPanelY: clamp12(
+      layoutPanelY: clamp13(
         Math.round(height * 0.36),
         headerY + headerHeight / 2 + Math.round(96 * scale),
         footerY - Math.round(180 * scale)
@@ -300032,7 +302846,7 @@ var DraftStartMenu = class _DraftStartMenu {
     const accent = data.color || accentColor || TEXT_LIGHT;
     const scale = this.layout.scale;
     const compact = !data.eyebrow && !data.description && !data.text;
-    const width = compact ? clamp12(Math.round(190 * scale), 128, 220) : clamp12(Math.round(304 * scale), 238, 326);
+    const width = compact ? clamp13(Math.round(190 * scale), 128, 220) : clamp13(Math.round(304 * scale), 238, 326);
     const padX = Math.round(18 * scale);
     const topPad = Math.round(16 * scale);
     const textLeft = -width / 2 + padX + Math.round((data.iconText ? 36 : 0) * scale);
@@ -300053,7 +302867,7 @@ var DraftStartMenu = class _DraftStartMenu {
     tooltip.desc.updateText?.();
     const eyebrowHeight = eyebrowText ? tooltip.eyebrow.height : 0;
     const contentHeight = topPad + eyebrowHeight + (eyebrowText ? Math.round(3 * scale) : 0) + tooltip.title.height + (descText ? Math.round(11 * scale) + tooltip.desc.height : 0) + Math.round(16 * scale);
-    const height = compact ? clamp12(Math.round(44 * scale), 38, 48) : clamp12(contentHeight, Math.round(82 * scale), Math.round(174 * scale));
+    const height = compact ? clamp13(Math.round(44 * scale), 38, 48) : clamp13(contentHeight, Math.round(82 * scale), Math.round(174 * scale));
     this._redrawPanel(tooltip.bg, width, height, {
       fillColor: 529694,
       fillAlpha: 0.97,
@@ -300636,7 +303450,7 @@ var DraftStartMenu = class _DraftStartMenu {
     const layout = this.layout;
     const accent = hexToColorInt(deck.accent, 16777215);
     const container = scene.add.container(x, y);
-    const contentScale = clamp12(Math.min(width / 360, height / 610), 0.72, 1);
+    const contentScale = clamp13(Math.min(width / 360, height / 610), 0.72, 1);
     const top = -height / 2;
     const bottom = height / 2;
     const sectionLeft = -width / 2 + Math.round(28 * contentScale);
@@ -301586,8 +304400,8 @@ var DraftStartMenu = class _DraftStartMenu {
     this._updateFooterSummaryLayout(layout.confirmButtonWidth);
   }
   _buildCardHoverBubble(width, height) {
-    const bubbleWidth = clamp12(Math.round(320 * this.layout.scale), 240, 340);
-    const bubbleHeight = clamp12(Math.round(190 * this.layout.scale), 152, 202);
+    const bubbleWidth = clamp13(Math.round(320 * this.layout.scale), 240, 340);
+    const bubbleHeight = clamp13(Math.round(190 * this.layout.scale), 152, 202);
     const bubble = this.scene.add.container(width / 2, height / 2).setDepth(UIDEPTH + 280).setVisible(false).setAlpha(0);
     const shadow = this._makeRoundedPanel(bubbleWidth + 16, bubbleHeight + 16, {
       fillColor: 0,
@@ -301762,7 +304576,7 @@ var DraftStartMenu = class _DraftStartMenu {
       );
     }
     const accent = isLayout ? 2062911 : hexToColorInt(selectedDeck?.accent, 2984191);
-    const confirmWidth = clamp12(
+    const confirmWidth = clamp13(
       Math.max(this.layout.confirmButtonWidth, Math.round((this.ui.confirmLabel?.width ?? 0) + 70 * this.layout.scale)),
       this.layout.confirmButtonWidth,
       Math.min(this.layout.width - Math.round(90 * this.layout.scale), 320)
@@ -306474,7 +309288,7 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
   <p class="caption" id="description" aria-live="polite"></p></section>
   <section class="provisions">
   <h3>Starting coast</h3><div class="row"><button data-coast="west"><b>West</b><span></span></button><button data-coast="south"><b>South</b><span></span></button></div>
-  <h3>Starting supplies</h3><div class="row decks">${STARTER_DECKS.map((d, i) => `<button data-key="${d.id}"><img src="${cast[["farmer", "builder", "brawler"][i]].bust}" alt=""><b>${esc(d.name)}</b><span>${["Extra meals & seeds.", "Extra wood & stone.", "Extra coin for soldiers."][i]}</span><small>$${d.resources.money} \xB7 ${d.resources.food} meals \xB7 12 water</small></button>`).join("")}</div></section>
+  <h3>Starting charter</h3><div class="row decks">${STARTER_DECKS.map((d, i) => `<button data-key="${d.id}"><img src="${cast[["builder", "brawler", "farmer"][i]].bust}" alt=""><b>${["Ironclad Charter", "Corsair Charter", "Merchant Charter"][i]}</b><span>${["North Crane + East Broadside Cannons.", "East Breach Ram + West Trawler Net.", "North Crane + South Smuggler Trade Pier."][i]}</span><small>${["$220 \xB7 10\u2699 \xB7 110 Hull", "$250 \xB7 9\u2699 \xB7 100 Hull", "$310 \xB7 8\u2699 \xB7 100 Hull"][i]}</small></button>`).join("")}</div></section>
   <footer><label>Town name <input maxlength="24" id="name" value="${esc(townName)}"></label>
   <button id="back">Back</button><button id="layout">Arrange buildings</button><button class="go" id="start">Set sail ${icon("sail")}</button></footer></div>`);
     const el = (id) => r.getElementById(id), input = el("code"), canvas = el("atlas");
@@ -306484,9 +309298,9 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
       const rolled = chartId === "archipelago", next = chartId + seedCode;
       if (next !== stamp) {
         stamp = next;
-        preview = new OverworldBoard({ chartId, v08: true, rulesVersion: 10, startId: coast2, seedCode: rolled ? seedCode : void 0 });
+        preview = new OverworldBoard({ chartId, v08: true, rulesVersion: 20, startId: coast2, seedCode: rolled ? seedCode : void 0 });
         el("seedTools").hidden = !rolled;
-        el("description").textContent = rolled ? "Beat The Shocker for Storm Coil \xB7 Breach a gate to take the Citadel." : chartId === "m0" ? "Home Waters (11\xD711) \xB7 Compact island run." : "The Narrows (25\xD713) \xB7 Fortified Cut or southern Merchant Lock.";
+        el("description").textContent = rolled ? "Dock your 4 Rim Edges, crush Forts, draft Relics & capture the Citadel." : chartId === "m0" ? "Home Waters (11\xD711) \xB7 Fast compact fortress run." : "The Narrows (25\xD713) \xB7 Fortified Cut or southern Merchant Lock.";
         for (const b of r.querySelectorAll("[data-coast]")) b.querySelector("span").textContent = preview.starts[b.dataset.coast].label;
       }
       const pitch = 48;
@@ -306558,7 +309372,7 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
     const savedTown = meta.townName ? esc(meta.townName) + " \xB7 " : "";
     const chartTag = meta.seedCode ? (chartLabels[meta.chartId] || "Archipelago") + " \xB7 " + esc(meta.seedCode) : meta.chartId ? chartLabels[meta.chartId] || "" : "";
     const resumeLabel = day ? `<button id="resume" class="go"><span class="cta-main">${savedTown}Day ${day} ${icon("sail")}</span>${chartTag ? `<span class="cta-sub">Continue \xB7 ${chartTag}</span>` : `<span class="cta-sub">Continue voyage</span>`}</button>` : "";
-    show(`<main><h1>${logotype}</h1><p class="tagline">A floating town on a charted sea</p><div class="actions">${resumeLabel}<button id="quick" class="${day ? "" : "go"}">Set sail ${icon("sail")}</button><button id="custom">${icon("chart")} Map &amp; crew</button></div></main><figure><canvas width="1216" height="800" aria-label="Tidewatch, a floating harbour town"></canvas></figure>`);
+    show(`<main><h1>${logotype}</h1><p class="tagline">Floating Fortress Auto-Battler</p><div class="actions">${resumeLabel}<button id="quick" class="${day ? "" : "go"}">Set sail ${icon("sail")}</button><button id="custom">${icon("chart")} Charter &amp; map</button></div></main><figure><canvas width="1216" height="800" aria-label="Tidewatch, a floating harbour town"></canvas></figure>`);
     paintHarbour(r.querySelector("canvas"));
     const last = lastCertificate();
     if (last) {

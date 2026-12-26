@@ -141250,6 +141250,211 @@ function validateArchipelago(chart) {
   } : null;
   return { valid: errors.length === 0, errors, routeAudit };
 }
+function distinctNeighborTypes(grid, r, c, includeWater = true) {
+  const seen = /* @__PURE__ */ new Set();
+  for (const dirId of CARDINAL_ORDER) {
+    const dir = CARDINAL_DIRS[dirId];
+    const t = grid[r + dir.dr]?.[c + dir.dc];
+    if (!t || t === TERRAIN.PLAIN) continue;
+    if (!includeWater && t === TERRAIN.WATER_BORDER) continue;
+    seen.add(t);
+  }
+  return seen;
+}
+function hasTerrainWithin(grid, r, c, terrain2, radius) {
+  for (let rr = Math.max(0, r - radius); rr <= Math.min(ARCHIPELAGO_ROWS - 1, r + radius); rr++) {
+    for (let cc = Math.max(0, c - radius); cc <= Math.min(ARCHIPELAGO_COLS - 1, c + radius); cc++) {
+      if (Math.abs(rr - r) + Math.abs(cc - c) <= radius && grid[rr][cc] === terrain2) return true;
+    }
+  }
+  return false;
+}
+function enrichMapDensity(grid, { starts, citadel, beaconCoord, portalA, portalB, protectedKeys, rng: rng2 }) {
+  const coreLocked = /* @__PURE__ */ new Set([
+    coordKey(starts.west.row, starts.west.col),
+    coordKey(starts.south.row, starts.south.col),
+    coordKey(citadel.row, citadel.col),
+    coordKey(beaconCoord.row, beaconCoord.col),
+    coordKey(portalA.row, portalA.col),
+    coordKey(portalB.row, portalB.col)
+  ]);
+  for (const anchor of [citadel, portalA]) {
+    for (const dirId of CARDINAL_ORDER) {
+      const dir = CARDINAL_DIRS[dirId];
+      coreLocked.add(coordKey(anchor.row + dir.dr, anchor.col + dir.dc));
+    }
+  }
+  const countPlainNeighbors = (r, c) => {
+    let n = 0;
+    for (const dirId of CARDINAL_ORDER) {
+      const dir = CARDINAL_DIRS[dirId];
+      if (grid[r + dir.dr]?.[c + dir.dc] === TERRAIN.PLAIN) n++;
+    }
+    return n;
+  };
+  const countAllLand = () => {
+    let n = 0;
+    for (let r = 1; r < ARCHIPELAGO_ROWS - 1; r++) {
+      for (let c = 1; c < ARCHIPELAGO_COLS - 1; c++) {
+        if (grid[r][c] !== TERRAIN.WATER_BORDER) n++;
+      }
+    }
+    return n;
+  };
+  const pickBestPoi = (r, c, allowImpassable, extraFortsLeft2) => {
+    const existingOnAdjPlains = /* @__PURE__ */ new Map();
+    const adjPlains = [];
+    for (const dirId of CARDINAL_ORDER) {
+      const dir = CARDINAL_DIRS[dirId];
+      const nr = r + dir.dr, nc = c + dir.dc;
+      if (grid[nr]?.[nc] !== TERRAIN.PLAIN) continue;
+      adjPlains.push([nr, nc]);
+      for (const t of distinctNeighborTypes(grid, nr, nc, true)) {
+        existingOnAdjPlains.set(t, (existingOnAdjPlains.get(t) || 0) + 1);
+      }
+    }
+    const candidates = [
+      { t: TERRAIN.FOREST, w: 36 },
+      { t: TERRAIN.ROCK, w: 32 }
+    ];
+    if (!hasTerrainWithin(grid, r, c, TERRAIN.SPRING, 2)) {
+      candidates.push({ t: TERRAIN.SPRING, w: 18 });
+    }
+    if (allowImpassable && !hasTerrainWithin(grid, r, c, TERRAIN.MARKET, 3)) {
+      candidates.push({ t: TERRAIN.MARKET, w: 11 });
+    }
+    const nearStart = Math.abs(r - starts.west.row) + Math.abs(c - starts.west.col) <= 2 || Math.abs(r - starts.south.row) + Math.abs(c - starts.south.col) <= 2;
+    if (extraFortsLeft2 > 0 && !nearStart && !hasTerrainWithin(grid, r, c, TERRAIN.FORT, 2) && Math.abs(r - citadel.row) + Math.abs(c - citadel.col) > 2) {
+      candidates.push({ t: TERRAIN.FORT, w: 12 });
+    }
+    let bestScore = -Infinity;
+    const scored = [];
+    for (const cand of candidates) {
+      let gain = 0;
+      for (const [nr, nc] of adjPlains) {
+        const types = distinctNeighborTypes(grid, nr, nc, true);
+        if (!types.has(cand.t)) {
+          gain += types.size < 2 ? 40 : 12;
+        }
+      }
+      const penalty = (existingOnAdjPlains.get(cand.t) || 0) * 6;
+      const score = gain - penalty + cand.w * 0.45 + rng2() * 14;
+      scored.push({ t: cand.t, score });
+      if (score > bestScore) bestScore = score;
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored[0]?.t ?? TERRAIN.FOREST;
+  };
+  let extraFortsLeft = 2;
+  const plainCells = [];
+  for (let r = 1; r < ARCHIPELAGO_ROWS - 1; r++) {
+    for (let c = 1; c < ARCHIPELAGO_COLS - 1; c++) {
+      if (grid[r][c] === TERRAIN.PLAIN && !coreLocked.has(coordKey(r, c))) {
+        plainCells.push({ r, c, jitter: rng2() });
+      }
+    }
+  }
+  plainCells.sort((a, b) => {
+    const scoreOf = ({ r, c }) => {
+      let s = countPlainNeighbors(r, c) * 3;
+      for (const dirId of CARDINAL_ORDER) {
+        const dir = CARDINAL_DIRS[dirId];
+        const nr = r + dir.dr, nc = c + dir.dc;
+        if (grid[nr]?.[nc] === TERRAIN.PLAIN && distinctNeighborTypes(grid, nr, nc, true).size < 2) s += 10;
+      }
+      return s;
+    };
+    return scoreOf(b) - scoreOf(a) || a.jitter - b.jitter;
+  });
+  const portalAKey = coordKey(portalA.row, portalA.col);
+  for (const { r, c } of plainCells) {
+    if (grid[r][c] !== TERRAIN.PLAIN) continue;
+    let helpsSparse = false;
+    for (const dirId of CARDINAL_ORDER) {
+      const dir = CARDINAL_DIRS[dirId];
+      const nr = r + dir.dr, nc = c + dir.dc;
+      if (grid[nr]?.[nc] === TERRAIN.PLAIN && distinctNeighborTypes(grid, nr, nc, true).size < 2) {
+        helpsSparse = true;
+        break;
+      }
+    }
+    if (!helpsSparse && countPlainNeighbors(r, c) < 3) continue;
+    const baselineW = bfsDistances(grid, starts.west, { plainOnly: true });
+    const baselineS = bfsDistances(grid, starts.south, { plainOnly: true });
+    const wasInW = baselineW.has(coordKey(r, c));
+    const wasInS = baselineS.has(coordKey(r, c));
+    const totalLand = countAllLand();
+    const chosen = pickBestPoi(r, c, true, extraFortsLeft);
+    grid[r][c] = chosen;
+    let safe = true;
+    if (countPlainNeighbors(starts.west.row, starts.west.col) < 2) safe = false;
+    if (safe && countPlainNeighbors(starts.south.row, starts.south.col) < 2) safe = false;
+    if (safe && countPlainNeighbors(beaconCoord.row, beaconCoord.col) < 2) safe = false;
+    if (safe) {
+      const afterW = bfsDistances(grid, starts.west, { plainOnly: true });
+      const afterS = bfsDistances(grid, starts.south, { plainOnly: true });
+      if (afterW.has(portalAKey) || afterS.has(portalAKey)) safe = false;
+      if (wasInW && afterW.size < baselineW.size - 1) safe = false;
+      if (wasInS && afterS.size < baselineS.size - 1) safe = false;
+    }
+    if (safe && chosen === TERRAIN.MARKET) {
+      const landW = bfsDistances(grid, starts.west, { plainOnly: false });
+      const landS = bfsDistances(grid, starts.south, { plainOnly: false });
+      if (landW.size < totalLand || landS.size < totalLand) safe = false;
+    }
+    if (!safe) {
+      grid[r][c] = TERRAIN.PLAIN;
+    } else if (chosen === TERRAIN.FORT) {
+      extraFortsLeft--;
+    }
+  }
+  for (let r = 1; r < ARCHIPELAGO_ROWS - 1; r++) {
+    for (let c = 1; c < ARCHIPELAGO_COLS - 1; c++) {
+      if (grid[r][c] !== TERRAIN.PLAIN) continue;
+      if (distinctNeighborTypes(grid, r, c, true).size >= 2) continue;
+      const byType = /* @__PURE__ */ new Map();
+      for (const dirId of CARDINAL_ORDER) {
+        const dir = CARDINAL_DIRS[dirId];
+        const nr = r + dir.dr, nc = c + dir.dc;
+        const t = grid[nr]?.[nc];
+        if (t !== TERRAIN.FOREST && t !== TERRAIN.ROCK) continue;
+        const k = coordKey(nr, nc);
+        if (protectedKeys.has(k) || coreLocked.has(k)) continue;
+        if (!byType.has(t)) byType.set(t, []);
+        byType.get(t).push([nr, nc]);
+      }
+      for (const [dupType, coords] of byType.entries()) {
+        if (coords.length < 2) continue;
+        const [tr, tc] = coords[0];
+        const alt = !hasTerrainWithin(grid, tr, tc, TERRAIN.SPRING, 2) && rng2() < 0.35 ? TERRAIN.SPRING : dupType === TERRAIN.FOREST ? TERRAIN.ROCK : TERRAIN.FOREST;
+        grid[tr][tc] = alt;
+        break;
+      }
+    }
+  }
+  for (let r = 1; r < ARCHIPELAGO_ROWS - 1; r++) {
+    for (let c = 1; c < ARCHIPELAGO_COLS - 1; c++) {
+      if (grid[r][c] !== TERRAIN.PLAIN) continue;
+      const types = distinctNeighborTypes(grid, r, c, true);
+      if (types.size >= 2) continue;
+      const waterNeighbors = [];
+      for (const dirId of CARDINAL_ORDER) {
+        const dir = CARDINAL_DIRS[dirId];
+        const nr = r + dir.dr, nc = c + dir.dc;
+        if (nr <= 0 || nr >= ARCHIPELAGO_ROWS - 1 || nc <= 0 || nc >= ARCHIPELAGO_COLS - 1) continue;
+        if (grid[nr][nc] !== TERRAIN.WATER_BORDER) continue;
+        if (Math.abs(nr - citadel.row) + Math.abs(nc - citadel.col) <= 1) continue;
+        if (Math.abs(nr - portalA.row) + Math.abs(nc - portalA.col) <= 1) continue;
+        waterNeighbors.push([nr, nc]);
+      }
+      if (waterNeighbors.length >= 2) {
+        const [wr, wc] = waterNeighbors[Math.floor(rng2() * waterNeighbors.length)];
+        const isletType = !hasTerrainWithin(grid, wr, wc, TERRAIN.SPRING, 2) && rng2() < 0.25 ? TERRAIN.SPRING : rng2() < 0.55 ? TERRAIN.FOREST : TERRAIN.ROCK;
+        grid[wr][wc] = isletType;
+      }
+    }
+  }
+}
 function assembleFromChoice(westIdx, centralIdx, eastIdx, flipCentral, flipEast, rng2, seed2, seedCode) {
   const west = WEST_SECTORS[westIdx % WEST_SECTORS.length];
   const central = CENTRAL_SECTORS[centralIdx % CENTRAL_SECTORS.length];
@@ -141306,6 +141511,7 @@ function assembleFromChoice(westIdx, centralIdx, eastIdx, flipCentral, flipEast,
       }
     }
   }
+  enrichMapDensity(grid, { starts, citadel, beaconCoord, portalA, portalB, protectedKeys, rng: rng2 });
   const portals = [
     {
       pairId: "A",
@@ -141857,6 +142063,81 @@ var OverworldBoard = class _OverworldBoard {
     this.victory = false;
     this.victoryDay = null;
     this.moveHistory = [];
+    this.shoals = {};
+  }
+  getFishingShoal(row, col) {
+    const cell = this._getCellRef(row, col);
+    if (!cell || cell.terrain !== TERRAIN.WATER_BORDER) return null;
+    let landNeighbors = 0;
+    for (const dirId of CARDINAL_ORDER) {
+      const d = CARDINAL_DIRS[dirId];
+      const n = this._getCellRef(row + d.dr, col + d.dc);
+      if (n && n.terrain !== TERRAIN.WATER_BORDER) landNeighbors++;
+    }
+    if (landNeighbors === 0) return null;
+    const key4 = coordKey(row, col);
+    if (!this.shoals || typeof this.shoals !== "object") this.shoals = {};
+    if (!this.shoals[key4]) {
+      const isCove = landNeighbors >= 2;
+      const max = isCove ? 5 : 4;
+      this.shoals[key4] = { remaining: max, max, isCove, oddityClaimed: false, haulsTaken: 0 };
+    }
+    const s = this.shoals[key4];
+    return {
+      coord: key4,
+      row,
+      col,
+      remaining: Math.max(0, Number(s.remaining || 0)),
+      max: Math.max(1, Number(s.max || 4)),
+      isCove: Boolean(s.isCove),
+      oddityClaimed: Boolean(s.oddityClaimed),
+      haulsTaken: Math.max(0, Number(s.haulsTaken || 0))
+    };
+  }
+  consumeFishingHaul(row, col) {
+    const info = this.getFishingShoal(row, col);
+    if (!info || info.remaining <= 0) {
+      return { ok: false, reason: "shoal_empty", remaining: 0, max: info?.max ?? 4 };
+    }
+    const rec = this.shoals[info.coord];
+    rec.remaining = Math.max(0, rec.remaining - 1);
+    rec.haulsTaken = (rec.haulsTaken || 0) + 1;
+    let h = ((Number(this.seed) || 4821) ^ Math.imul(row + 17, 73856093) ^ Math.imul(col + 31, 19349663) ^ Math.imul(rec.haulsTaken + 7, 83492791)) >>> 0;
+    h = Math.imul(h ^ h >>> 15, 739982445) >>> 0;
+    h = Math.imul(h ^ h >>> 12, 695872825) >>> 0;
+    const roll = ((h ^ h >>> 15) >>> 0) / 4294967296;
+    const oddRoll = ((h >>> 3 ^ Math.imul(row + col + rec.haulsTaken, 2654435761)) >>> 0) % 3;
+    let catchItem;
+    if (roll < 0.38) {
+      catchItem = { kind: "meals", amount: 2, label: "Fresh Catch", summary: "+2 Meals" };
+    } else if (roll < 0.6) {
+      catchItem = { kind: "driftwood", wood: 2, label: "Salvaged Driftwood", summary: "+2 Wood" };
+    } else if (roll < 0.76) {
+      catchItem = { kind: "coins", money: 35, label: "Barnacle Tollbox", summary: "+$35" };
+    } else if (roll < 0.86) {
+      catchItem = { kind: "seeds", amount: 3, label: "Waterproof Seed Keg", summary: "+3 Seeds" };
+    } else if (roll < 0.93) {
+      catchItem = { kind: "bylaw", moneyFallback: 55, label: "Bottled Harbour Writ", summary: "Card / +$55" };
+    } else if (!rec.oddityClaimed) {
+      rec.oddityClaimed = true;
+      if (oddRoll === 0) {
+        catchItem = { kind: "oddity_castaway", moneyFallback: 70, label: "Drifting Castaway", summary: "+1 Villager / +$70" };
+      } else if (oddRoll === 1) {
+        catchItem = { kind: "oddity_gunboat", label: "Sunken Powder Keg", summary: "+1 Gunboat Strike" };
+      } else {
+        catchItem = { kind: "oddity_chest", stone: 2, money: 50, xp: 25, label: "Barnacled Reef Chest", summary: "+2 Stone \xB7 +$50" };
+      }
+    } else {
+      catchItem = { kind: "coins", money: 40, label: "Sunken Coin Pouch", summary: "+$40" };
+    }
+    return {
+      ok: true,
+      coord: info.coord,
+      remaining: rec.remaining,
+      max: rec.max,
+      isCove: rec.isCove,
+      catchItem
+    };
   }
   inBounds(row, col) {
     return Number.isInteger(row) && Number.isInteger(col) && row >= 0 && row < this.rows && col >= 0 && col < this.cols;
@@ -143051,6 +143332,7 @@ var OverworldBoard = class _OverworldBoard {
       victory: !!this.victory,
       victoryDay: this.victoryDay,
       moveHistory: cloneDeep(this.moveHistory),
+      shoals: cloneDeep(this.shoals ?? {}),
       cells: this.cells.map((rowArr) => rowArr.map((cell) => cloneDeep(cell)))
     };
   }
@@ -143136,6 +143418,7 @@ var OverworldBoard = class _OverworldBoard {
     board.victory = !!snapshot.victory;
     board.victoryDay = snapshot.victoryDay == null ? null : Math.max(1, toNonNegativeInt(snapshot.victoryDay, 1));
     board.moveHistory = Array.isArray(snapshot.moveHistory) ? cloneDeep(snapshot.moveHistory) : [];
+    board.shoals = isPlainObject(snapshot.shoals) ? cloneDeep(snapshot.shoals) : {};
     board.cells = validatedCells;
     if (!board.inBounds(board.town.row, board.town.col)) {
       throw new Error(`Snapshot town (${board.town.row},${board.town.col}) out of bounds`);
@@ -174481,7 +174764,10 @@ function paintIslandGrid(scene, grid, board, { fresh = false, target = null, wor
     tile.toggleAttribute("data-shocker", !!(cell.fort && !cell.fort.defeated && (cell.fort.miniBoss === "shocker" || cell.fort.archetype === "shocker_spire")));
     tile.toggleAttribute("data-firecrate", !!(cell.find && !cell.find.claimed && cell.find.kind === "weapon_crate"));
     tile.toggleAttribute("data-fresh-spring", Boolean(cell.terrain === "SPRING" && Number(board.rulesVersion || 0) >= 10 && !scene.harbourBridge?.survival?.isSpringClaimed?.(cell.id)));
-    const label = (here ? "Town" : cell.portal ? "Whirlpool \xB7 " + cell.portal.label : labels[terrain2]) + " (" + r + ", " + c + ")";
+    const shoal = side && terrain2 === "WATER_BORDER" ? board.getFishingShoal?.(r, c) : null;
+    if (shoal && shoal.remaining > 0) tile.dataset.shoal = String(shoal.remaining);
+    else delete tile.dataset.shoal;
+    const label = (here ? "Town" : shoal ? shoal.remaining > 0 ? "Fishing Coast \xB7 " + shoal.remaining + " hauls" : "Fished Coast" : cell.portal ? "Whirlpool \xB7 " + cell.portal.label : labels[terrain2]) + " (" + r + ", " + c + ")";
     if (board.v08) placeMarks(scene, grid, tile, cell, here, world);
     const find = cell.find && !cell.find.claimed ? " \xB7 " + cell.find.label : "";
     tile.setAttribute("aria-label", label + find);
@@ -174489,7 +174775,7 @@ function paintIslandGrid(scene, grid, board, { fresh = false, target = null, wor
       tile.title = label + find;
       delete tile.dataset.caption;
     } else tile.removeAttribute("title");
-    tile.disabled = fresh ? !coast2 : terrain2 === "WATER_BORDER";
+    tile.disabled = fresh ? !coast2 : terrain2 === "WATER_BORDER" && !shoal;
     if (side) tile.dataset.shore = side;
     else delete tile.dataset.shore;
   }
@@ -174518,12 +174804,12 @@ var guideCSS = `
 #survey nav #jump{color:#132e49;background:#87f8ff;border-color:#aceffc}
 #survey nav #jump.spent{background:#bddccc}
 #survey nav{max-width:98vw;z-index:4}
-#survey.small #chart [data-current]:not(.here)::before{content:"";position:absolute;pointer-events:none;inset:4%;border:2px dashed #fff6ad;border-radius:50%;filter:drop-shadow(0 1px #1e4069)}
-#survey.small #chart [data-lit]:before{content:"";position:absolute;pointer-events:none;inset:0;border-radius:50%;box-shadow:0 0 16px #ffe945,inset 0 0 9px #ffec75}
+#survey.small #chart [data-current]:not(.here)::before{content:"";position:absolute;pointer-events:none;inset:4%;border:2px dashed #fff6ad;border-radius:50%}
+#survey.small #chart [data-lit]:before{content:"";position:absolute;pointer-events:none;inset:0;border-radius:50%;border:2px solid #ffe945;background:#ffec7528}
 #survey #chart .beacon{font-size:clamp(12px,calc(var(--pitch)*.36),24px)}
 @media(max-width:960px){#survey .legend{bottom:auto;top:6px;font-size:12px}#survey nav:has(#jump:not([hidden])) #travel{display:none}}
 @media(max-width:570px){#survey nav:has(#jump:not([hidden])) strong{display:none}}
-@media(prefers-reduced-motion:no-preference){
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
  #survey.small #chart [data-current]:not(.here)::before{animation:eddy 15s linear infinite}
  .track{animation:sail 4s linear infinite}
  @keyframes eddy{to{transform:rotate(-360deg)}}
@@ -174664,10 +174950,16 @@ function createGuide(survey, chart, inspect) {
     }
     mark(hot);
   }
-  function project() {
+  function project(sizeChanged = true) {
+    if (!survey.classList.contains("small")) return;
     for (const plane of [layer, trail]) {
-      for (const k of ["width", "height", "transform", "top"]) plane.style[k] = chart.style[k];
-      plane.style.left = "0";
+      plane.style.transform = chart.style.transform;
+      if (sizeChanged) {
+        plane.style.width = chart.style.width;
+        plane.style.height = chart.style.height;
+        plane.style.top = chart.style.top;
+        plane.style.left = "0";
+      }
     }
   }
   return { refresh, project };
@@ -176190,7 +176482,9 @@ function drawDistantShore(scene, ctx, board, cell, side) {
 function createIslandSurface(scene, board) {
   const key4 = "survey-ground";
   const rows = board.cells.length, cols = board.cells[0].length;
-  const pitch = Math.min(SIZE, Math.floor(2048 / Math.max(cols, rows) / 4) * 4);
+  const compactTex = typeof window !== "undefined" && (window.innerWidth <= 900 || window.matchMedia?.("(pointer: coarse)")?.matches);
+  const maxTex = compactTex ? 1024 : 2048;
+  const pitch = Math.min(SIZE, Math.max(24, Math.floor(maxTex / Math.max(cols, rows) / 4) * 4));
   const tex = scene.textures.createCanvas(key4, cols * pitch, rows * pitch);
   const output = tex.getContext();
   const coastSheet = document.createElement("canvas");
@@ -176215,12 +176509,6 @@ function createIslandSurface(scene, board) {
     edge3.fillRect(-pad, h, pad * 2 + w, pad);
     edge3.fillRect(-pad, 0, pad, h);
     edge3.fillRect(w, 0, pad, h);
-    const random = rng(30, 4);
-    edge3.fillStyle(10218983, 0.15);
-    for (let i = 0; i < 740; i++) {
-      const x = (random() * 3 - 1) * w, y = random() * h;
-      if (x < 0 || x >= w) edge3.fillRect(x, y, 40 + random() * 80, 7);
-    }
   }
   function paint(current, g) {
     if (!terrainKey) {
@@ -176271,8 +176559,9 @@ function createIslandSurface(scene, board) {
       ctx.restore();
     }
   }
-  function place(board2, g, near, dx = 0, dy = 0, nearArt = null) {
-    composite(board2, nearArt ?? (near || g.pitch * scene.cameras.main.zoom >= 92));
+  function place(board2, g, near, dx = 0, dy = 0, nearArt = null, deferComposite = false) {
+    if (!deferComposite) composite(board2, nearArt ?? (near || g.pitch * scene.cameras.main.zoom >= 92));
+    else if (changed) composite(board2, nearArt ?? near);
     const col = board2.town.col - dx / g.pitch, row = board2.town.row - dy / g.pitch;
     const next = [col, row, near].join("/");
     if (next === windowKey) return;
@@ -176313,7 +176602,8 @@ var overviewStyle = guideCSS + crestStyle + `
   @media(max-width:870px){#survey #chart .beacon{display:none}}
   #survey.dragging,#survey.dragging *{cursor:grabbing!important}
   #survey #chart{position:absolute;left:0;top:-46px;border:none;outline:0;padding:0;gap:0;
-    background:none;box-shadow:none;border-radius:0;transform-origin:0 0;will-change:transform}
+    background:none;box-shadow:none;border-radius:0;transform-origin:0 0;will-change:transform;contain:layout style}
+  #survey.turning #chart{visibility:hidden}
   #survey #chart button{background:none;color:inherit;outline:0;box-shadow:none;filter:none;
     border:0;border-right:1px solid #21393273;border-bottom:1px solid #21393273;border-radius:0;cursor:pointer}
   #survey #chart button:disabled{opacity:1;border-color:transparent;cursor:grab}
@@ -176336,6 +176626,7 @@ var overviewStyle = guideCSS + crestStyle + `
     color:#ffde7c;font-weight:850;letter-spacing:.4px}
   #survey #chart button.move:after{background:#fffcec;color:#123b49;border-color:#305242}
   #survey #chart button.swap:after{background:#ffcf60;color:#3c2c14;border-color:#8e5422}
+  #survey #chart button[data-shoal]:after{background:#0f566b;color:#e9ffff;border-color:#8bf3f0}
   #survey #chart [data-shore=N]:after{top:auto;bottom:6%}
   #survey #chart .FORT:after,#survey #chart .CITADEL:after{background:#7f3427;border-color:#ffd399}
   #survey.small #chart [data-caption]::after{display:none}
@@ -176345,10 +176636,15 @@ var overviewStyle = guideCSS + crestStyle + `
   #survey.small #chart button.here{box-shadow:inset 0 0 0 2px #ffda70,0 0 0 2px #133c47}
   #survey.small #chart button.move{box-shadow:inset 0 0 0 2px white}
   #survey.small #chart button.swap{box-shadow:inset 0 0 0 2px #ffbf36}
-  #survey.small #chart button[data-shocker]{box-shadow:0 0 0 2px #74f7ff,0 0 11px #52e8ff;z-index:2}
-  #survey.small #chart button[data-firecrate]{box-shadow:0 0 0 2px #ffd85e,0 0 9px #ffbe3b;z-index:2}
-  #survey.small #chart button.CITADEL{box-shadow:0 0 0 2px #ff6f52,0 0 10px #ff4f33;z-index:2}
-  #survey.small #chart button[data-fresh-spring]{box-shadow:inset 0 0 0 1.5px #9efaffaa}
+  #survey.small #chart button[data-shocker]{outline:2px solid #74f7ff;outline-offset:-1px;z-index:2}
+  #survey.small #chart button[data-firecrate]{outline:2px solid #ffd85e;outline-offset:-1px;z-index:2}
+  #survey.small #chart button.CITADEL{outline:2px solid #ff6f52;outline-offset:-1px;z-index:2}
+  #survey.small #chart button[data-fresh-spring]{box-shadow:inset 0 0 0 1.5px #9efaffcc}
+  @media(hover:hover) and (pointer:fine){
+    #survey.small #chart button[data-shocker]{box-shadow:0 0 0 2px #74f7ff,0 0 10px #52e8ff}
+    #survey.small #chart button[data-firecrate]{box-shadow:0 0 0 2px #ffd85e,0 0 8px #ffbe3b}
+    #survey.small #chart button.CITADEL{box-shadow:0 0 0 2px #ff6f52,0 0 9px #ff4f33}
+  }
   #survey .world-key{position:absolute;top:6px;right:10px;z-index:3;display:flex;gap:8px;align-items:center;padding:4px 9px;border-radius:99px;background:#0e3045e0;border:1px solid #96cfc788;color:#fff3cf;font:760 11px/1.1 "Source Sans 3",sans-serif;pointer-events:none;white-space:nowrap}
   #survey .world-key i{font-style:normal;display:inline-flex;align-items:center;gap:3px}
   #survey .world-key b{display:inline-block;width:7px;height:7px;border-radius:50%}
@@ -176410,9 +176706,9 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   const tip = survey.querySelector(".tip"), zoomButton = get("scopeZoom");
   const edges = Object.values(CARDINAL_DIRS);
   const uiState = /* @__PURE__ */ new Map();
-  let surface, geometry, current, groundKey, gridKey2, screenKey, foot, animation, drag, pinch;
+  let surface, geometry, current, groundKey, gridKey2, screenKey, sizeKey, foot, animation, drag, pinch;
   const activePointers = /* @__PURE__ */ new Map();
-  let nearLive = false, nextRoofCheck = 0, nextTideCheck = 0;
+  let nearLive = false, nextRoofCheck = 0, nextTideCheck = 0, nextTopCheck = 0, outerWaterWasVisible = null;
   let level = "town", transition2 = 0, hover = null, suppressClick = false, roundPixels;
   const active = () => level !== "town";
   const measure = () => islandGeometry(scene.overworldBoard, scene.parcelManager.mainIslandOrigin, scene.overworldParcels.squareSize);
@@ -176489,7 +176785,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       board.movesUsedToday,
       board.relocationPermits,
       board.swapEnabled,
-      board.cells[row][col].find?.claimed
+      board.cells[row][col].find?.claimed,
+      edges.map(({ dr, dc }) => board.getFishingShoal?.(row + dr, col + dc)?.remaining ?? "").join(",")
     ].join("/");
     if (voyage && performance.now() > nextRoofCheck) {
       nextRoofCheck = performance.now() + 480;
@@ -176507,7 +176804,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
         let caption = "";
         if (tile.classList.contains("here")) caption = townName() || "Your town";
         else if (shore && !tile.disabled) {
-          caption = shore + "  \xB7  " + (tile.classList.contains("move") ? "Move" : labels[terrain2]);
+          const shoal = terrain2 === "WATER_BORDER" ? board.getFishingShoal?.(+r, +c) : null;
+          caption = shoal ? shore + " \xB7 " + (shoal.remaining > 0 ? "Fish (" + shoal.remaining + ")" : "Fished") : shore + "  \xB7  " + (tile.classList.contains("move") ? "Move" : labels[terrain2]);
           if (tile.classList.contains("swap")) caption += "  \u21C4";
         } else if (terrain2 === "CITADEL") caption = "Citadel";
         if (caption) tile.dataset.caption = caption;
@@ -176548,38 +176846,63 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       setText(get("travel"), travel);
     }
   }
+  function setOuterWaterHidden(hidden) {
+    const layer = scene.children?.getByName?.("outerWaterLayer");
+    if (!layer) return;
+    if (hidden) {
+      if (outerWaterWasVisible === null) outerWaterWasVisible = layer.visible !== false;
+      if (layer.visible) layer.setVisible(false);
+    } else if (outerWaterWasVisible !== null) {
+      layer.setVisible(outerWaterWasVisible);
+      outerWaterWasVisible = null;
+    }
+  }
   function project(dx = 0, dy = 0) {
     scene.harbourFX?.project(dx, dy);
-    const m = canvasMetrics();
-    const pitch = geometry.pitch * cam.zoom * m.sx;
-    if (level === "full") nearLive = false;
-    else if (pitch > 92) nearLive = true;
-    else if (pitch < 78) nearLive = false;
-    surface.place(current, geometry, nearLive && !dx && !dy, dx, dy, nearLive);
-    const raw = projectBoard(geometry, cam);
-    const pos = {
-      left: m.ox + (raw.left + dx * cam.zoom) * m.sx,
-      top: m.oy + (raw.top + dy * cam.zoom) * m.sy,
-      width: raw.width * m.sx,
-      height: raw.height * m.sy,
-      pitch: raw.pitch * m.sx
-    };
-    const next = [pos.left, pos.top, pos.width, pos.height, top, foot, dx, dy, level].join("/");
-    if (next === screenKey) return;
-    screenKey = next;
-    chart.style.top = -top + "px";
-    chart.style.transform = "translate3d(" + pos.left + "px," + pos.top + "px,0)";
-    chart.style.width = pos.width + "px";
-    chart.style.height = pos.height + "px";
-    guide.project();
-    chart.style.setProperty("--slide-x", -dx * cam.zoom * m.sx + "px");
-    chart.style.setProperty("--slide-y", -dy * cam.zoom * m.sy + "px");
-    survey.style.setProperty("--pitch", pos.pitch + "px");
-    survey.style.setProperty("--foot", foot + "px");
-    survey.classList.toggle("small", level === "full" || pos.pitch < 72);
+    const turning = !!animation;
+    const targetNear = level !== "full";
+    if (!turning) {
+      const m = canvasMetrics();
+      const pitch = geometry.pitch * cam.zoom * m.sx;
+      if (level === "full") nearLive = false;
+      else if (pitch > 92) nearLive = true;
+      else if (pitch < 78) nearLive = false;
+      surface.place(current, geometry, nearLive && !dx && !dy, dx, dy, nearLive, false);
+      const raw = projectBoard(geometry, cam);
+      const pos = {
+        left: m.ox + (raw.left + dx * cam.zoom) * m.sx,
+        top: m.oy + (raw.top + dy * cam.zoom) * m.sy,
+        width: raw.width * m.sx,
+        height: raw.height * m.sy,
+        pitch: raw.pitch * m.sx
+      };
+      const next = [Math.round(pos.left * 2), Math.round(pos.top * 2), Math.round(pos.width), Math.round(pos.height), top, foot, dx, dy, level].join("/");
+      if (next === screenKey) return;
+      screenKey = next;
+      chart.style.transform = "translate3d(" + pos.left + "px," + pos.top + "px,0)";
+      const nextSize = [Math.round(pos.width), Math.round(pos.height), Math.round(pos.pitch * 2), top, foot, level].join("/");
+      const sizeChanged = nextSize !== sizeKey;
+      if (sizeChanged) {
+        sizeKey = nextSize;
+        chart.style.top = -top + "px";
+        chart.style.width = pos.width + "px";
+        chart.style.height = pos.height + "px";
+        survey.style.setProperty("--pitch", pos.pitch + "px");
+        survey.style.setProperty("--foot", foot + "px");
+        survey.classList.toggle("small", level === "full" || pos.pitch < 72);
+      }
+      if (dx || dy) {
+        chart.style.setProperty("--slide-x", -dx * cam.zoom * m.sx + "px");
+        chart.style.setProperty("--slide-y", -dy * cam.zoom * m.sy + "px");
+      }
+      guide.project(sizeChanged);
+      return;
+    }
+    surface.place(current, geometry, targetNear && !dx && !dy, dx, dy, targetNear, true);
   }
   function detach() {
     scene.harbourFX?.project(null);
+    setOuterWaterHidden(false);
     hud(false);
     cam.roundPixels = roundPixels;
     surface?.layer.setVisible(false);
@@ -176590,7 +176913,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     chart.style.removeProperty("transform");
     chart.style.removeProperty("width");
     chart.style.removeProperty("height");
-    gridKey2 = screenKey = null;
+    gridKey2 = screenKey = sizeKey = null;
     drag = hover = null;
     tip.hidden = true;
     survey.classList.remove("dragging");
@@ -176602,8 +176925,11 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     chart.style.opacity = "";
     if (active()) {
       surface.layer.setAlpha(1);
+      setOuterWaterHidden(true);
+      screenKey = sizeKey = null;
       project();
     } else {
+      setOuterWaterHidden(false);
       scene.zoomMixer.mode = "detailed";
       detach();
       scene.events.emit("zoom:mode-changed", "detailed", 0);
@@ -176651,7 +176977,6 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
         setView({ x: townX - (x0 + (x1 - x0) * t) / zoom, y: townY - (y0 + (y1 - y0) * t) / zoom, zoom });
         const opacity = out2 ? Math.max(0, 1 - t * 1.65) : Math.min(1, alpha + t * 1.6);
         surface.layer.setAlpha(opacity);
-        chart.style.opacity = opacity;
         const lift = jump ? (current.moveHistory.at(-1).from.row + current.town.row + 1 > current.rows ? -1 : 1) * geometry.pitch * 4.8 * t * (1 - t) : 0;
         project(slideX * (1 - t), slideY * (1 - t) - lift);
       },
@@ -176690,9 +177015,11 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       survey.prepend(chart);
       refresh();
       surface.layer.setVisible(true).setAlpha(0);
-      chart.style.opacity = 0;
+      chart.style.opacity = "";
       survey.hidden = false;
-      project();
+      screenKey = sizeKey = null;
+    } else if (!active()) {
+      setOuterWaterHidden(false);
     }
     setText(zoomButton, name2 === "full" ? "Around town" : "World map");
     const savedTown = !active() && !focus ? scene._savedTownCam : null;
@@ -176729,21 +177056,27 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     if (survey.hidden || animation) return;
     const old = geometry;
     refresh();
-    const nextTop = getTop();
+    const nowPerf = performance.now();
+    let nextTop = top;
+    if (nowPerf >= nextTopCheck) {
+      nextTopCheck = nowPerf + 480;
+      nextTop = getTop();
+    }
     const bottom = footerSize();
     if ((bottom !== foot || Math.abs(nextTop - top) > 1) && old.left === geometry.left && old.top === geometry.top) {
       top = nextTop;
       survey.style.top = top + "px";
       foot = bottom;
+      screenKey = sizeKey = null;
       setView(pose(level));
     } else if (old.left !== geometry.left || old.top !== geometry.top) {
-      top = nextTop;
+      top = getTop();
       survey.style.top = top + "px";
       foot = bottom;
       const ms = scene.harbourBridge?.crossingRemainingMs || 690;
       fly(pose(level), ms / Math.max(1, scene.getSimulationSpeed?.() || 1), old.left - geometry.left, old.top - geometry.top);
       return;
-    } else if (level === "near") pan(0, 0);
+    }
     project();
   }
   function resize() {
@@ -176760,9 +177093,10 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     }
     if (survey.classList.contains("sailing")) scene.harbourFX?.skipCrossing?.();
     top = getTop();
+    nextTopCheck = performance.now() + 480;
     survey.style.top = top + "px";
     foot = footerSize();
-    screenKey = null;
+    screenKey = sizeKey = null;
     fly(pose(level), 0);
   }
   function select(coord) {
@@ -176926,6 +177260,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   function destroy() {
     ++transition2;
     animation?.stop();
+    setOuterWaterHidden(false);
     surface?.destroy();
     window.removeEventListener("blur", resetTouches);
     document.removeEventListener("visibilitychange", onSurveyVis);
@@ -177047,7 +177382,7 @@ function jobControls(api, crew, id, shore = false) {
   if (isV10 && canMark && !shore) {
     const star = activeShoreCount >= 2 ? ctl(focused ? "unfocus" : "focus", focused ? "\u2605" : "\u2606", (focused ? "Stop focusing " : "Focus on ") + label, crew.militiaActive || !site.active, "star" + (focused ? " marked" : "")) : "";
     return `<div class="job">
-     <div class="lineup">${tally(site.terrain === "ROCK" ? "stone" : icons[site.bucket])}<b>${esc(label)}</b>
+     <div class="lineup">${tally(site.terrain === "ROCK" ? "stone" : site.isFishing ? "water" : icons[site.bucket])}<b>${esc(label)}</b>
      ${star}${n ? ctl("remove", "\u2212", "Release one from " + label, crew.militiaActive) : ""}
      <i>${n}</i>${ctl("add", "+", "Assign to " + label, !possible, "plus")}</div>
      ${note ? `<span class="what${warn ? " warn" : ""}">${esc(note)}</span>` : ""}
@@ -177056,10 +177391,10 @@ function jobControls(api, crew, id, shore = false) {
   }
   if (isV10 && canMark && shore && !n && !marked) {
     const canGo = !crew.militiaActive && site.active;
-    return `<div class="job"><button class="choose" id="harvest" data-job="mark" data-site="${esc(id)}" ${canGo ? "" : "disabled"}>Harvest ${esc(label)}</button>${note ? `<span class="what${warn ? " warn" : ""}">${esc(note)}</span>` : ""}</div>`;
+    return `<div class="job"><button class="choose" id="harvest" data-job="mark" data-site="${esc(id)}" ${canGo ? "" : "disabled"}>${site.isFishing ? "Cast Line \xB7 " + esc(label) : "Harvest " + esc(label)}</button>${note ? `<span class="what${warn ? " warn" : ""}">${esc(note)}</span>` : ""}</div>`;
   }
   return `<div class="job">
-   <div class="lineup">${tally(site.terrain === "ROCK" ? "stone" : icons[site.bucket])}<b>${esc(label)}</b>
+   <div class="lineup">${tally(site.terrain === "ROCK" ? "stone" : site.isFishing ? "water" : icons[site.bucket])}<b>${esc(label)}</b>
    ${n ? ctl("remove", "\u2212", "Release one from " + label, crew.militiaActive) : ""}
    <i>${n}</i>${ctl("add", n ? "+" : deferred ? "Queue" : canMark ? "+" : shore ? "Harvest" : "+", "Assign to " + label, !possible, "plus")}</div>
    ${canMark && (!isV10 || activeShoreCount >= 2) ? `<div class="picks">${ctl(marked ? "unmark" : "mark", marked ? "\u2713 Marked" : "Mark", (marked ? "Unmark " : "Mark ") + label, crew.militiaActive || !site.active, marked ? "marked" : "")}${ctl(focused ? "unfocus" : "focus", focused ? "\u2605 Focus" : "Focus", (focused ? "Stop focusing " : "Focus on ") + label, crew.militiaActive || !site.active, focused ? "marked" : "")} ${marked && !n && !incoming.length ? "<strong>Queued</strong>" : ""}</div>` : ""}
@@ -177127,6 +177462,22 @@ function siegeChoices(info, scene, side, render, look) {
 function workingShore({ info, scene, side, cell, render, look }, heading, view) {
   const work = scene.overworldParcels.work, api = scene.harbourCommands, state = scene.getHarbourState();
   const find = (id) => info.querySelector("#" + id);
+  if (cell.terrain === "WATER_BORDER") {
+    const shoal = state?.shoalsBySide?.[side] || scene.overworldBoard?.getFishingShoal?.(cell.row, cell.col);
+    const left = Number(shoal?.remaining || 0), max = Number(shoal?.max || 4);
+    const activeFishers = (state?.activeFishing || []).filter((j) => j.side === side);
+    const assignment2 = left > 0 ? jobControls(api, state.crewAssignment, "shore:" + side, true) : "";
+    const badge = left > 0 ? shoal?.isCove ? `Sheltered Cove \xB7 ${left}/${max} hauls` : `Fishing Shoal \xB7 ${left}/${max} hauls` : "Shoal fished out";
+    const activeNote = activeFishers.length ? `<p class="bill">${activeFishers.map((j) => esc(j.workerName) + (j.casting ? " \xB7 " + Math.max(1, Math.ceil((j.totalMs - j.elapsedMs) / 1e3)) + "s" : " \xB7 walking")).join(" \xB7 ")}</p>` : "";
+    info.innerHTML = heading + `<div class="stock">${badge}</div><div class="trait-pills"><span>+2 Meals</span><span>+2 Wood</span><span>+$35</span><span>+3 Seeds</span><span class="loot">Rare Oddities</span></div>` + activeNote + (left > 0 ? assignment2 || `<button class="choose" id="fishNow">Cast Line \xB7 Fish Coast</button>` : '<p class="note">Sail to another coastal tile for fresh shoals.</p>') + view;
+    find("viewShore").onclick = look;
+    if (find("fishNow")) find("fishNow").onclick = () => finish(api.fishCoast(side), scene, render, "Villager heading to pier.", look);
+    for (const b of info.querySelectorAll("[data-job]")) b.onclick = () => {
+      const res = sendJobOrder(api, b);
+      finish(res, scene, render, jobResult(res), b.id === "harvest" && !res?.deferredToDawn ? look : null);
+    };
+    return;
+  }
   if (cell.market) {
     const { price, count, packs, error } = work.offer(side), m = api.getMarketCommission(side), cost = SIEGE_ROUTES.gunboat.moneyCost;
     const isV102 = Number(state?.rulesVersion || 0) >= 10;
@@ -177868,7 +178219,11 @@ var bell_default = "./assets/bell-2J6CJQQS.wav";
 
 // UI/Harbour/TideFX.js
 var sea = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform sampler2D iChannel0;
 uniform vec4 windowUV;
 const vec2 maskCells=vec2(32.,16.);
@@ -177926,6 +178281,7 @@ function createTideFX(scene) {
     });
     shader = scene.add.shader(base2, 0, 0, 1024, 1024, [key2]).setDepth(9.79).setVisible(false);
   }
+  const isTouch = () => window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 900;
   function bathymetry(b, wide) {
     const tag = wide ? "map/" + b.chartId + "/" + b.seedCode : "town/" + b.town.row + "," + b.town.col;
     if (tag === maskStamp) return;
@@ -177945,7 +178301,8 @@ function createTideFX(scene) {
     if (wide && b.v08) outline.addPath(coastPath(b), new DOMMatrix([32, 0, 0, 32, 64, 64]));
     else for (const [x, y] of land) outline.rect((x + 2) * 32, (y + 2) * 32, 32, 32);
     ctx.lineJoin = "round";
-    for (let i = 26; i > 0; i--) {
+    const step = isTouch() ? 2 : 1;
+    for (let i = 26; i > 0; i -= step) {
       const c = Math.round((i - 1) / 25 * 255);
       ctx.strokeStyle = "rgb(" + c + "," + c + "," + c + ")";
       ctx.lineWidth = i;
@@ -177958,15 +178315,15 @@ function createTideFX(scene) {
   }
   function water3(b, g, dark) {
     if (!shader) return;
-    if (preset !== "high" || media()) {
-      shader.setVisible(false);
+    if (preset !== "high" || media() || view || cam.zoom < 0.32) {
+      if (shader.visible) shader.setVisible(false);
       lastWater = null;
       return;
     }
-    bathymetry(b, !!view);
+    bathymetry(b, false);
     const w = cam.width / cam.zoom, h = cam.height / cam.zoom;
     const x = cam.scrollX + cam.width * 0.5, y = cam.scrollY + cam.height * 0.5;
-    const left = (x - w / 2 - g.left - (view?.dx || 0)) / g.pitch, top = (y - h / 2 - g.top - (view?.dy || 0)) / g.pitch;
+    const left = (x - w / 2 - g.left) / g.pitch, top = (y - h / 2 - g.top) / g.pitch;
     const width = w / g.pitch, height = h / g.pitch;
     if (!lastWater || lastWater.x !== left || lastWater.y !== top || lastWater.w !== width || lastWater.h !== height) {
       lastWater = { x: left, y: top, w: width, h: height };
@@ -177974,7 +178331,7 @@ function createTideFX(scene) {
       shader.setPosition(x, y).setScale(w / 1024, h / 1024);
       shader.uniforms.windowUV.value = [(left + 2) / 32, (top + 2) / 16, width / 32, height / 16];
     }
-    shader.uniforms.tide.value = pausedAt % 72e3 * 1e-3;
+    shader.uniforms.tide.value = pausedAt % 12566 * 1e-3;
     shader.uniforms.night.value = dark;
   }
   const lampKey = "permit-window";
@@ -178024,20 +178381,120 @@ function createTideFX(scene) {
   const gauge = scene.add.graphics().setDepth(4.1);
   const well = scene.add.image(0, 0, "harbourMarks", 0).setVisible(false).setDepth(3.1);
   const plazaGfx = scene.add.graphics().setDepth(2.05);
+  const pierGfx = scene.add.graphics().setDepth(2.2);
+  const fishFxGfx = scene.add.graphics().setDepth(5.4);
+  const pierZones = {};
+  for (const side of ["N", "E", "S", "W"]) {
+    const z = scene.add.zone(0, 0, 96, 96).setOrigin(0.5).setDepth(2.3).setInteractive({ useHandCursor: true }).setVisible(false);
+    z.on("pointerdown", () => {
+      if (view || scene.isSimulationPaused() || scene.uiScene?.buildTab?.pendingDef) return;
+      const cell = scene.overworldBoard?.getCardinalNeighbors?.()?.[side];
+      if (cell?.terrain === "WATER_BORDER") scene.events.emit("coast:inspect", { row: cell.row, col: cell.col });
+    });
+    pierZones[side] = z;
+  }
   const coilGfx = scene.add.graphics().setDepth(5.2);
   const boltGfx = scene.add.graphics().setDepth(9.86);
   const activeBolts = [];
   const activeTelegraphs = [];
-  let plazaKey = "";
+  let plazaKey = "", pierKey = "", nextCoilDraw = 0, nextFishDraw = 0;
+  function drawCoastalFishing(o, t, now) {
+    const board = scene.overworldBoard;
+    const bridge = scene.harbourBridge;
+    const show = !view && cam.zoom > 0.26 && !!board?.getFishingShoal;
+    if (!show) {
+      if (pierGfx.visible) pierGfx.setVisible(false);
+      if (fishFxGfx.visible) fishFxGfx.setVisible(false);
+      for (const side of ["N", "E", "S", "W"]) if (pierZones[side].visible) pierZones[side].setVisible(false);
+      return;
+    }
+    const shoals = bridge?._getAdjacentShoalsBySide?.() || {};
+    const key4 = ["N", "E", "S", "W"].map((sd) => shoals[sd] ? shoals[sd].coord + ":" + shoals[sd].remaining : "").join("|");
+    pierGfx.setVisible(true);
+    if (key4 !== pierKey) {
+      pierKey = key4;
+      pierGfx.clear();
+      for (const side of ["N", "E", "S", "W"]) {
+        const sh = shoals[side];
+        const z = pierZones[side];
+        if (!sh) {
+          z.setVisible(false);
+          continue;
+        }
+        const horiz = side === "N" || side === "S";
+        const px = horiz ? (o.x + 12.5) * t : side === "W" ? o.x * t - 16 : (o.x + 25) * t + 16;
+        const py = horiz ? side === "N" ? o.y * t - 16 : (o.y + 25) * t + 16 : (o.y + 12.5) * t;
+        const pw = horiz ? 92 : 42, ph = horiz ? 42 : 92;
+        z.setPosition(px, py).setSize(pw + 24, ph + 24).setVisible(true);
+        pierGfx.fillStyle(732219, 0.38).fillRoundedRect(px - pw / 2 + 3, py - ph / 2 + 4, pw, ph, 5);
+        pierGfx.fillStyle(7225894, 1).fillRoundedRect(px - pw / 2, py - ph / 2, pw, ph, 5);
+        pierGfx.fillStyle(13011533, 1).fillRoundedRect(px - pw / 2 + 3, py - ph / 2 + 3, pw - 6, ph - 6, 3);
+        pierGfx.lineStyle(2, 1323842, 1).strokeRoundedRect(px - pw / 2, py - ph / 2, pw, ph, 5);
+        pierGfx.lineStyle(1.5, 8145706, 0.75);
+        if (horiz) {
+          for (let x = px - pw / 2 + 10; x < px + pw / 2 - 6; x += 10) pierGfx.lineBetween(x, py - ph / 2 + 4, x, py + ph / 2 - 4);
+        } else {
+          for (let y = py - ph / 2 + 10; y < py + ph / 2 - 6; y += 10) pierGfx.lineBetween(px - pw / 2 + 4, y, px + pw / 2 - 4, y);
+        }
+        for (const [bx, by] of [[px - pw / 2 + 6, py - ph / 2 + 6], [px + pw / 2 - 6, py - ph / 2 + 6], [px - pw / 2 + 6, py + ph / 2 - 6], [px + pw / 2 - 6, py + ph / 2 - 6]]) {
+          pierGfx.fillStyle(sh.remaining > 0 ? 16172115 : 7176068, 1).fillCircle(bx, by, 3.5);
+          pierGfx.lineStyle(1.5, 1323842, 1).strokeCircle(bx, by, 3.5);
+        }
+      }
+    }
+    if (now >= nextFishDraw) {
+      nextFishDraw = now + 85;
+      fishFxGfx.clear();
+      const jobs = bridge?._fishingJobs ? [...bridge._fishingJobs.values()] : [];
+      const hasAnyShoal = Object.values(shoals).some((sh) => sh && sh.remaining > 0);
+      fishFxGfx.setVisible(hasAnyShoal || jobs.length > 0);
+      if (hasAnyShoal) {
+        for (const side of ["N", "E", "S", "W"]) {
+          const sh = shoals[side];
+          if (!sh || sh.remaining <= 0) continue;
+          const horiz = side === "N" || side === "S";
+          const sx = horiz ? (o.x + 12.5) * t : side === "W" ? o.x * t - 52 : (o.x + 25) * t + 52;
+          const sy = horiz ? side === "N" ? o.y * t - 52 : (o.y + 25) * t + 52 : (o.y + 12.5) * t;
+          for (let k = 0; k < Math.min(3, sh.remaining); k++) {
+            const ph = (now * 12e-4 + k * 0.33) % 1;
+            const ox = (k - 1) * (horiz ? 24 : 6), oy = (k - 1) * (horiz ? 6 : 24);
+            const r = 6 + ph * 14;
+            fishFxGfx.lineStyle(2, 12516597, (1 - ph) * 0.75).strokeCircle(sx + ox, sy + oy, r);
+            if (ph < 0.55) {
+              fishFxGfx.fillStyle(15400957, 0.85 * (1 - ph)).fillEllipse(sx + ox + Math.sin(now * 6e-3 + k) * 5, sy + oy, 7, 3);
+            }
+          }
+        }
+      }
+      for (const job of jobs) {
+        if (!job.casting) continue;
+        const bob = Math.sin(now * 9e-3 + job.slotIdx * 2) * 3;
+        const bx = job.lineX, by = job.lineY + bob;
+        fishFxGfx.lineStyle(2.5, 8211495, 1).lineBetween(job.pierX, job.pierY - 8, (job.pierX + bx) * 0.35 + job.pierX * 0.65, (job.pierY + by) * 0.35 + job.pierY * 0.65 - 14);
+        fishFxGfx.lineStyle(1.4, 16775132, 0.9).lineBetween((job.pierX + bx) * 0.35 + job.pierX * 0.65, (job.pierY + by) * 0.35 + job.pierY * 0.65 - 14, bx, by);
+        const rp = (now * 2e-3 + job.slotIdx * 0.5) % 1;
+        fishFxGfx.lineStyle(1.5, 16777215, (1 - rp) * 0.8).strokeCircle(bx, by, 4 + rp * 10);
+        fishFxGfx.fillStyle(15091758, 1).fillCircle(bx, by - 2, 3.5);
+        fishFxGfx.fillStyle(16776160, 1).fillCircle(bx, by + 1, 2.8);
+        const ang = -Math.PI / 2 + Math.PI * 2 * (job.progress || 0);
+        fishFxGfx.lineStyle(2.5, 16770168, 0.95).beginPath().arc(bx, by, 12, -Math.PI / 2, ang, false).strokePath();
+      }
+    }
+  }
   function drawV10TownAccents(o, t, now) {
+    if (view) {
+      if (plazaGfx.visible) plazaGfx.setVisible(false);
+      if (coilGfx.visible) coilGfx.setVisible(false);
+      return;
+    }
     const isV10 = Number(scene.overworldBoard?.rulesVersion || 0) >= 10;
     const tap = scene.harbourHUD?.well;
     const armory = scene.harbourBridge?.armory;
     const era = armory?.townEra || "camp";
     const port = armory?.trophySockets?.port;
     const keep = Teams.teamLists?.[1]?.townTowerList?.find((u) => !u._destroyed && !u.overworldCombat);
-    plazaGfx.setVisible(isV10 && !view && cam.zoom > 0.26);
-    coilGfx.setVisible(isV10 && !view && !!port?.commissioned && cam.zoom > 0.26);
+    plazaGfx.setVisible(isV10 && cam.zoom > 0.26);
+    coilGfx.setVisible(isV10 && !!port?.commissioned && cam.zoom > 0.26);
     if (plazaGfx.visible) {
       const key4 = [tap?.localX, tap?.localY, era, keep?.x, keep?.y].join("/");
       if (key4 !== plazaKey) {
@@ -178065,7 +178522,8 @@ function createTideFX(scene) {
         }
       }
     }
-    if (coilGfx.visible && keep) {
+    if (coilGfx.visible && keep && now >= nextCoilDraw) {
+      nextCoilDraw = now + 100;
       coilGfx.clear();
       const cx = keep.x * t - 6, cy = (keep.y + 1.4) * t;
       const ready = armory.isStormCoilReady();
@@ -178360,16 +178818,29 @@ function createTideFX(scene) {
       grade.setVisible(!view && dark > 0.015);
       if (grade.visible) grade.setPosition(cam.scrollX + cam.width / 2, cam.scrollY + cam.height / 2).setDisplaySize(cam.width / cam.zoom, cam.height / cam.zoom).setAlpha(0.26 * dark);
       markLane(scene.harbourHUD?.warning, o, t, pausedAt);
-      showBundles(scene.harbourHUD?.bundles);
-      cistern(o, t, now);
-      drawV10TownAccents(o, t, now);
-      lights(o, t, dark, now);
+      if (!view) {
+        showBundles(scene.harbourHUD?.bundles);
+        cistern(o, t, now);
+        drawV10TownAccents(o, t, now);
+        drawCoastalFishing(o, t, now);
+        lights(o, t, dark, now);
+      } else {
+        if (cargo3.visible) cargo3.setVisible(false);
+        if (gauge.visible) gauge.setVisible(false);
+        if (plazaGfx.visible) plazaGfx.setVisible(false);
+        if (pierGfx.visible) pierGfx.setVisible(false);
+        if (fishFxGfx.visible) fishFxGfx.setVisible(false);
+        for (const sd of ["N", "E", "S", "W"]) if (pierZones[sd].visible) pierZones[sd].setVisible(false);
+        if (coilGfx.visible) coilGfx.setVisible(false);
+        for (let i = 0; i < lamps.length; i++) if (lamps[i].visible) lamps[i].setVisible(false);
+        if (well.visible && cam.zoom <= 0.11) well.setVisible(false);
+      }
       drawMarks(now, g);
     },
     destroy() {
       shores.destroy();
       for (const a of audio) a.pause();
-      for (const x of [shader, spray, flag, grade, ray, well, gauge, plazaGfx, coilGfx, boltGfx, cargo3, danger, ...lamps]) if (x?.scene) x.destroy();
+      for (const x of [shader, spray, flag, grade, ray, well, gauge, plazaGfx, pierGfx, fishFxGfx, coilGfx, boltGfx, cargo3, danger, ...Object.values(pierZones), ...lamps]) if (x?.scene) x.destroy();
       if (mask && scene.textures.exists(key2)) scene.textures.remove(key2);
       scene.harbourFX = null;
     }
@@ -180096,9 +180567,10 @@ function attachRouteTrial(scene, saves, team3, townName) {
     if (p && !p.allowed) help = { not_adjacent: "Choose a square next to town.", fort_blocking: "Defeat this fort to open the route.", impassable_market: "Trade from an adjacent square.", impassable_water: "Open sea blocks this route.", impassable_citadel: "Attack the Citadel from beside it.", no_relocation_permit: "No permits left. This resource needs to be depleted first." }[p.reason] || help;
     const summary = Object.entries(next).map(([d, n]) => {
       const r = n?.resource;
-      const count = r ? " \xB7 " + r.remaining : "";
-      const body = "<b>" + d + "</b><span>" + ((n?.portal ? "Whirlpool" : fortName(n?.fort)) || labels[n?.terrain ?? "WATER_BORDER"]) + count + "</span>";
-      return !onward && !p?.allowed && n && n.terrain !== "WATER_BORDER" ? '<button class="line" title="View parcel" data-side="' + d + '">' + body + "</button>" : '<div class="line">' + body + "</div>";
+      const shoal = n?.terrain === "WATER_BORDER" ? board.getFishingShoal?.(n.row, n.col) : null;
+      const count = r ? " \xB7 " + r.remaining : shoal && shoal.remaining > 0 ? " \xB7 Fish " + shoal.remaining : "";
+      const body = "<b>" + d + "</b><span>" + ((n?.portal ? "Whirlpool" : fortName(n?.fort)) || (shoal && shoal.remaining > 0 ? "Coast" : labels[n?.terrain ?? "WATER_BORDER"])) + count + "</span>";
+      return !onward && !p?.allowed && n && (n.terrain !== "WATER_BORDER" || shoal) ? '<button class="line" title="View parcel" data-side="' + d + '">' + body + "</button>" : '<div class="line">' + body + "</div>";
     }).join("");
     const compass2 = { N: "North", E: "East", S: "South", W: "West" };
     const base2 = raid.baseline;
@@ -180176,8 +180648,8 @@ function attachRouteTrial(scene, saves, team3, townName) {
         if (error) return render(error);
         look();
       };
-    } else if (side && (cell.resource || cell.market) && scene.overworldParcels?.work) {
-      renderCoastControls({ info, scene, side, cell, label: labels[cell.terrain], render, look, swap: p?.allowed, summary, threat });
+    } else if (side && (cell.resource || cell.market || cell.terrain === "WATER_BORDER") && scene.overworldParcels?.work) {
+      renderCoastControls({ info, scene, side, cell, label: cell.terrain === "WATER_BORDER" ? "Coastal Shoal" : labels[cell.terrain], render, look, swap: p?.allowed, summary, threat });
     } else info.innerHTML = "<small>" + (p?.allowed ? "AFTER TRAVEL" : "CURRENT NEIGHBOURS") + "</small><h2>" + (cell ? labels[cell.terrain] : "Town") + " (" + (target?.r ?? row) + ", " + (target?.c ?? col) + ")</h2>" + summary + "<p>Raid preview \xB7 " + threat + "</p><p>" + (p?.allowed ? "Costs one move \xB7 " + Math.max(0, (can.remainingMovesToday || 1) - 1) + " left after sailing" : help) + "</p>" + (p?.allowed ? dawnNote(scene) + '<button id="commit">' + (p.action === "swap" ? "Swap for 1 permit" : "Move town") + "</button>" : "");
     for (const entry of info.querySelectorAll("[data-side]")) entry.onclick = () => {
       dialog.close();
@@ -183739,11 +184211,15 @@ var LiveParcels = class {
     const scene = this.scene;
     const layout = this.slots.get(side)?.layout;
     const origin = layout?.origin ?? scene.parcelManager.mainIslandOrigin;
-    const half = (layout?.parcelSize ?? this.slots.get("N")?.layout.parcelSize) / 2;
-    if (!Number.isFinite(half)) return;
+    const half = (layout?.parcelSize ?? this.slots.get("N")?.layout.parcelSize ?? 25) / 2;
+    if (!Number.isFinite(half) || !origin) return;
     const tower = this.battle?.rules.getMountedFort(side)?.towerAnchor;
-    const cx = tower ? tower.x + tower.width / 2 : origin.x + half;
-    const cy = tower ? tower.y + tower.height / 2 : origin.y + half;
+    let cx = tower ? tower.x + tower.width / 2 : origin.x + half;
+    let cy = tower ? tower.y + tower.height / 2 : origin.y + half;
+    if (!layout && side && ["N", "E", "S", "W"].includes(side)) {
+      cx = origin.x + (side === "W" ? 3 : side === "E" ? 22 : 12.5);
+      cy = origin.y + (side === "N" ? 3 : side === "S" ? 22 : 12.5);
+    }
     if (scene.islandView?.active) {
       scene.islandView.show("town", { x: cx * SQUARESIZE, y: cy * SQUARESIZE });
       return;
@@ -184970,7 +185446,8 @@ var SIDE_LABELS = Object.freeze({
 var TERRAIN_LABELS = Object.freeze({
   FOREST: "Forest",
   ROCK: "Quarry",
-  SPRING: "Spring"
+  SPRING: "Spring",
+  WATER_BORDER: "Coast"
 });
 function clonePlain2(value) {
   return value == null ? value : structuredClone(value);
@@ -185070,6 +185547,7 @@ var CrewAssignment = class _CrewAssignment {
   listAssignableSites(context = {}) {
     const {
       neighbors = {},
+      shoalsBySide = {},
       farmBedCount = 0,
       hasBuildJobs = false,
       secondsToDusk = 60,
@@ -185149,39 +185627,45 @@ var CrewAssignment = class _CrewAssignment {
     ];
     for (const side of ["N", "E", "S", "W"]) {
       const cell = neighbors?.[side];
-      if (!cell || !cell.resource || Number(cell.resource.remaining || 0) <= 0) continue;
+      if (!cell) continue;
       const terrain2 = String(cell.terrain || "");
+      const isFishing = terrain2 === "WATER_BORDER";
+      const shoal = isFishing ? shoalsBySide?.[side] : null;
+      const remaining = isFishing ? Number(shoal?.remaining || 0) : Number(cell.resource?.remaining || 0);
+      if (remaining <= 0) continue;
       if (!TERRAIN_LABELS[terrain2]) continue;
       const siteId = SITE_IDS.shore(side);
-      const workSec = terrain2 === "ROCK" ? 2.2 : 1.5;
-      const etaSec = estimateShoreTripSeconds({ distanceTiles: 14, walkSpeedPx, workSeconds: workSec });
+      const workSec = isFishing ? 7.5 : terrain2 === "ROCK" ? 2.2 : 1.5;
+      const etaSec = isFishing ? 7.5 : estimateShoreTripSeconds({ distanceTiles: 14, walkSpeedPx, workSeconds: workSec });
       const deferredToDawn = false;
       const assignedCount = countForSite(siteId);
       const inbound = inboundForSite(siteId);
       const marked = this.markedSites.has(siteId);
       const focused = this.focusedSiteId === siteId;
       const queued = marked && assignedCount === 0 && !deferredToDawn;
+      const maxWorkers = isFishing ? 2 : Math.max(1, Math.min(6, Number(context.shoreCapacities?.[side] ?? 6)));
       sites.push({
         id: siteId,
         side,
         bucket: "shore",
         kind: "shore",
         terrain: terrain2,
+        isFishing,
         coord: `${cell.row},${cell.col}`,
-        label: `${SIDE_LABELS[side]} ${TERRAIN_LABELS[terrain2]}`,
+        label: isFishing ? `${SIDE_LABELS[side]} Coast \xB7 Fish (${remaining})` : `${SIDE_LABELS[side]} ${TERRAIN_LABELS[terrain2]}`,
         active: true,
-        remaining: Number(cell.resource.remaining || 0),
+        remaining,
         assignedCount,
         inboundCount: inbound.length,
         inboundWorkerNames: inbound,
         marked,
         focused,
         queued,
-        maxWorkers: Math.max(1, Math.min(6, Number(context.shoreCapacities?.[side] ?? 6))),
+        maxWorkers,
         etaSec,
         deferredToDawn,
         queuedForDawn: this.deferredForDawn.has(siteId),
-        canAssign: !this.militiaActive && assignedCount < 6 && (freeCount > 0 || hasCommittedBorrowable),
+        canAssign: !this.militiaActive && assignedCount < maxWorkers && (freeCount > 0 || hasCommittedBorrowable),
         canBorrow: !this.militiaActive && !deferredToDawn && freeCount === 0 && hasCommittedBorrowable
       });
     }
@@ -185769,17 +186253,26 @@ var CrewAssignment = class _CrewAssignment {
    * - Protect forecasted minimum Farmers first before allocating Gather or Build.
    * - Preview resulting headcounts directly on each chip.
    */
-  _pickDefaultGatherSite(neighbors = {}) {
+  _pickDefaultGatherSite(neighbors = {}, shoalsBySide = {}) {
     if (this.focusedSiteId && sideForSiteId(this.focusedSiteId)) {
       const side = sideForSiteId(this.focusedSiteId);
       const c = neighbors[side];
       if (c && ["FOREST", "ROCK"].includes(c.terrain) && (c.resource?.remaining > 0 || c.resource?.seedsRemaining > 0)) {
         return this.focusedSiteId;
       }
+      if (c?.terrain === "WATER_BORDER" && Number(shoalsBySide?.[side]?.remaining || 0) > 0) {
+        return this.focusedSiteId;
+      }
     }
     for (const side of ["N", "E", "S", "W"]) {
       const c = neighbors[side];
       if (c && ["FOREST", "ROCK"].includes(c.terrain) && (c.resource?.remaining > 0 || c.resource?.seedsRemaining > 0)) {
+        return SITE_IDS.shore(side);
+      }
+    }
+    for (const side of ["N", "E", "S", "W"]) {
+      const c = neighbors[side];
+      if (c?.terrain === "WATER_BORDER" && Number(shoalsBySide?.[side]?.remaining || 0) > 0) {
         return SITE_IDS.shore(side);
       }
     }
@@ -185791,7 +186284,7 @@ var CrewAssignment = class _CrewAssignment {
     if (!labels2[id]) return { ok: false, reason: "Unknown civilian preset." };
     const farmBeds = Math.max(0, Number(context.farmBedCount ?? 0));
     const minFarmers = farmBeds > 0 ? Math.max(1, Math.min(2, Number(context.minFarmersForDawn ?? 1))) : 0;
-    const gatherSite = this._pickDefaultGatherSite(context.neighbors || {});
+    const gatherSite = this._pickDefaultGatherSite(context.neighbors || {}, context.shoalsBySide || {});
     const all = [...this.workers.values()];
     const locked = [];
     const available = [];
@@ -186734,6 +187227,7 @@ var HarbourBridge = class {
     this._stopWarningSpentCoord = null;
     this._activeFindWork = null;
     this._activeBeaconWork = null;
+    this._fishingJobs = /* @__PURE__ */ new Map();
     this._crossingRemainingMs = 0;
     this._lastMortarImpact = null;
     this._preMoveBackup = null;
@@ -186760,6 +187254,8 @@ var HarbourBridge = class {
       getBanditTruceOffer: (side) => this.getBanditTruceOffer(side),
       payBanditTruce: (side, paymentKind = "cash") => this.payBanditTruce(side, paymentKind),
       collectPlainFind: () => this.collectPlainFind(),
+      fishCoast: (side) => this.orderCoastalFishing(side),
+      stopFishing: (side) => this.stopCoastalFishing(side),
       dismissSuggestion: (id) => this.dismissSuggestion(id),
       rally: (side, units = null) => this.rallyDefenders(side, units),
       setLastStand: (unitId, enabled = true) => {
@@ -187013,6 +187509,7 @@ var HarbourBridge = class {
             if (daylight) this._stepActiveFortWarning(leftover);
             this._stepPlainFindWork(leftover);
             this._stepBeaconWork(leftover);
+            this._stepCoastalFishing(leftover);
           }
           if (this._crossingRemainingMs === 0) {
             if (this.isV10()) this._tryAutoRefillAdjacentSprings();
@@ -187023,6 +187520,7 @@ var HarbourBridge = class {
           if (daylight) this._stepActiveFortWarning(cropDt);
           this._stepPlainFindWork(cropDt);
           this._stepBeaconWork(cropDt);
+          this._stepCoastalFishing(cropDt);
           if (this.isV10()) this._tryAutoRefillAdjacentSprings();
         }
       } else if (!this.scene.isSimulationPaused?.()) {
@@ -187523,6 +188021,10 @@ var HarbourBridge = class {
       deedsLength: Array.isArray(this.campaign.deeds) ? this.campaign.deeds.length : 0
     };
     this._activeHarvestSides.clear();
+    this._fishingJobs.clear();
+    for (const u of getLivingTeam1Crew()) {
+      if (u._fishingSide) u._fishingSide = null;
+    }
     this._preferredShoreNode.clear();
     this._activeBridgeSides.clear();
     this._activeFortWarning = null;
@@ -187776,6 +188278,7 @@ var HarbourBridge = class {
       phase,
       secondsToDusk,
       neighbors: s?.overworldBoard?.getCardinalNeighbors?.() || {},
+      shoalsBySide: this._getAdjacentShoalsBySide(),
       farmBedCount: Array.isArray(team3?.crops) ? team3.crops.length : 0,
       hasBuildJobs,
       hasBeaconWork: Boolean(this._activeBeaconWork),
@@ -187815,7 +188318,8 @@ var HarbourBridge = class {
     for (const side of CARDINAL_ORDER2) {
       const cell = ctx.neighbors?.[side];
       const hasRes = Boolean(cell?.resource && Number(cell.resource.remaining || 0) > 0);
-      if (!hasRes) {
+      const hasShoal = Boolean(cell?.terrain === "WATER_BORDER" && Number(ctx.shoalsBySide?.[side]?.remaining || 0) > 0);
+      if (!hasRes && !hasShoal) {
         const siteId = SITE_IDS.shore(side);
         const wasMarked = this.crewAssignment.markedSites?.has(siteId);
         this.crewAssignment.releaseSite(siteId, null, ctx);
@@ -187835,6 +188339,8 @@ var HarbourBridge = class {
       }
     }
     for (const side of CARDINAL_ORDER2) {
+      const cell = ctx.neighbors?.[side];
+      if (!cell?.resource) continue;
       const siteId = SITE_IDS.shore(side);
       const count = [...this.crewAssignment.workers.values()].filter((w) => w.siteId === siteId).length;
       if (count > 0 && !this.crewAssignment.militiaActive) {
@@ -188528,6 +189034,266 @@ var HarbourBridge = class {
     const extraWoodSlots = wood > woodRoom ? Math.ceil((wood - woodRoom) / woodStack) : 0;
     const extraStoneSlots = stone > stoneRoom ? Math.ceil((stone - stoneRoom) / stoneStack) : 0;
     return extraWoodSlots + extraStoneSlots <= emptySlots;
+  }
+  _getAdjacentShoalsBySide() {
+    const board = this.scene?.overworldBoard;
+    const out2 = {};
+    if (!board?.getFishingShoal) return out2;
+    const neighbors = board.getCardinalNeighbors?.() || {};
+    for (const side of CARDINAL_ORDER2) {
+      const cell = neighbors[side];
+      if (cell?.terrain !== "WATER_BORDER") continue;
+      const shoal = board.getFishingShoal(cell.row, cell.col);
+      if (shoal) out2[side] = shoal;
+    }
+    return out2;
+  }
+  _getCoastalPierCoords(side, slotIdx = 0) {
+    const origin = this.scene?.parcelManager?.mainIslandOrigin;
+    const tileSize = SQUARESIZE || SQUARESIZE_FALLBACK;
+    if (!origin) return null;
+    const offset = slotIdx === 0 ? -1 : 1;
+    let tx = origin.x + 12, ty = origin.y + 12;
+    let lx = 0, ly = 0;
+    if (side === "N") {
+      tx = origin.x + 12 + offset;
+      ty = origin.y + 1;
+      lx = 0;
+      ly = -44;
+    } else if (side === "S") {
+      tx = origin.x + 12 + offset;
+      ty = origin.y + 23;
+      lx = 0;
+      ly = 44;
+    } else if (side === "W") {
+      tx = origin.x + 1;
+      ty = origin.y + 12 + offset;
+      lx = -44;
+      ly = 0;
+    } else if (side === "E") {
+      tx = origin.x + 23;
+      ty = origin.y + 12 + offset;
+      lx = 44;
+      ly = 0;
+    }
+    const pierX = (tx + 0.5) * tileSize;
+    const pierY = (ty + 0.5) * tileSize;
+    return { tx, ty, pierX, pierY, lineX: pierX + lx, lineY: pierY + ly };
+  }
+  orderCoastalFishing(side) {
+    const s = String(side || "").toUpperCase();
+    const shoals = this._getAdjacentShoalsBySide();
+    if (!shoals[s] || shoals[s].remaining <= 0) {
+      return { ok: false, error: "This coast is fished out \u2014 sail along the shore for fresh shoals." };
+    }
+    if (this.crewAssignment.militiaActive) {
+      return { ok: false, error: "Stand down the Militia Bell before fishing." };
+    }
+    const siteId = SITE_IDS.shore(s);
+    this._syncCrewAssignment();
+    const ctx = this._buildAssignmentContext();
+    const curAssigned = [...this.crewAssignment.workers.values()].filter((w) => w.siteId === siteId || w.pendingSiteId === siteId).length;
+    if (curAssigned >= 2) return { ok: true, alreadyAssigned: true, side: s };
+    let res = this.crewAssignment.assignSite(siteId, 1, ctx);
+    if (!res?.ok && res?.requiresBorrow) {
+      res = this.crewAssignment.borrowOneLoad(siteId, ctx);
+    }
+    if (!res?.ok) {
+      res = this.crewAssignment.markSite(siteId, true, ctx);
+    }
+    if (res?.ok) {
+      this._syncCrewAssignment();
+      this.emitUpdate();
+    }
+    return res;
+  }
+  stopCoastalFishing(side) {
+    const s = String(side || "").toUpperCase();
+    const siteId = SITE_IDS.shore(s);
+    this.crewAssignment.releaseSite(siteId, null, this._buildAssignmentContext());
+    for (const [wid, job] of [...this._fishingJobs.entries()]) {
+      if (job.side === s) this._fishingJobs.delete(wid);
+    }
+    for (const u of getLivingTeam1Crew()) {
+      if (u._fishingSide === s) u._fishingSide = null;
+    }
+    this._syncCrewAssignment();
+    this.emitUpdate();
+    return { ok: true, side: s };
+  }
+  _grantFishingCatch(catchItem, side, x, y, remaining) {
+    const s = this.scene;
+    const day = Math.max(1, Number(s?.clock?.day || 1));
+    const kind = catchItem?.kind || "meals";
+    let pop = catchItem?.summary || "+2 Meals";
+    let tone = "#8ef5e4";
+    if (kind === "meals") {
+      const amt = Math.max(1, Number(catchItem.amount || 2));
+      this.survival.addLocalMeals(amt);
+      pop = `+${amt} Meals`;
+      tone = "#ffe58f";
+    } else if (kind === "driftwood") {
+      const wood = Math.max(1, Number(catchItem.wood || 2));
+      const added = StorageManager.grantItemToTeam?.(1, UI_ITEM_TYPES.wood, wood) ?? 0;
+      const overflow = Math.max(0, wood - added);
+      if (overflow > 0) s?.updateMoney?.(overflow * 10);
+      pop = overflow > 0 ? added > 0 ? `+${added} Wood \xB7 +$${overflow * 10}` : `+$${overflow * 10} Driftwood` : `+${wood} Wood`;
+      tone = "#f0c987";
+    } else if (kind === "coins") {
+      const cash = Math.max(10, Number(catchItem.money || 35));
+      s?.updateMoney?.(cash);
+      pop = `+$${cash}`;
+      tone = "#ffd966";
+    } else if (kind === "seeds") {
+      const amt = Math.max(1, Number(catchItem.amount || 3));
+      this.survival.addSeeds(amt);
+      pop = `+${amt} Seeds`;
+      tone = "#b7f486";
+    } else if (kind === "bylaw") {
+      const held = this.campaign.getHeldBylaws().length;
+      const pending = this.campaign.getPendingBylawChoices().length;
+      const triggered = held < 2 && pending === 0 ? this.campaign.triggerMilestoneOffer(`fish_${side}_${day}_${Date.now()}`, day) : false;
+      if (triggered) {
+        pop = "Bottled Card!";
+        tone = "#a3f7ff";
+      } else {
+        const cash = Math.max(30, Number(catchItem.moneyFallback || 55));
+        s?.updateMoney?.(cash);
+        pop = `+$${cash} Writ`;
+        tone = "#ffd966";
+      }
+    } else if (kind === "oddity_castaway") {
+      const crew = getLivingTeam1Crew();
+      if (crew.length < getCrewCap()) {
+        const tileSize = SQUARESIZE || SQUARESIZE_FALLBACK;
+        const unit = new Forager(Math.floor(x / tileSize), Math.floor(y / tileSize), 1);
+        unit._isVillager = true;
+        unit._assignedBucket = "free";
+        Teams.assignHomelessPlayersToHouses?.(1);
+        pop = `Castaway ${unit.name || "Joined"}!`;
+        tone = "#9ef7ff";
+      } else {
+        const cash = Math.max(40, Number(catchItem.moneyFallback || 70));
+        s?.updateMoney?.(cash);
+        pop = `Castaway Bounty +$${cash}`;
+        tone = "#ffd966";
+      }
+    } else if (kind === "oddity_gunboat") {
+      this.campaign.gunboatContractsOwned = Math.max(0, Number(this.campaign.gunboatContractsOwned || 0)) + 1;
+      pop = "+1 Gunboat Keg!";
+      tone = "#ffb470";
+    } else if (kind === "oddity_chest") {
+      const stone = Math.max(1, Number(catchItem.stone || 2));
+      const cash = Math.max(20, Number(catchItem.money || 50));
+      const added = StorageManager.grantItemToTeam?.(1, UI_ITEM_TYPES.stone, stone) ?? 0;
+      const extraCash = cash + Math.max(0, stone - added) * 12;
+      s?.updateMoney?.(extraCash);
+      s?.addTownXp?.(Number(catchItem.xp || 25));
+      pop = added > 0 ? `+${added} Stone \xB7 +$${extraCash}` : `Reef Chest +$${extraCash}`;
+      tone = "#ffe37a";
+    }
+    this.syncLegacyCounters?.();
+    showGhostText?.(s, x, y - 22, pop, 1, false, false, tone);
+    const tail = remaining > 0 ? ` (${remaining} left)` : " \xB7 Shoal fished out";
+    showAlert?.(s, `${catchItem?.label || "Catch"}: ${pop}${tail}`, tone, 2400);
+    s?.harbourHUD?.notice?.(`${catchItem?.label || "Catch"} \xB7 ${pop}`);
+  }
+  _stepCoastalFishing(dtMs) {
+    const board = this.scene?.overworldBoard;
+    if (!board || !(dtMs > 0)) return;
+    if (this.crewAssignment.militiaActive) {
+      if (this._fishingJobs.size) this._fishingJobs.clear();
+      return;
+    }
+    const shoalsBySide = this._getAdjacentShoalsBySide();
+    const crew = getLivingTeam1Crew();
+    const activeIds = /* @__PURE__ */ new Set();
+    const sideSlotCount = { N: 0, E: 0, S: 0, W: 0 };
+    const HAUL_MS = 7500;
+    const ARRIVE_PX = (SQUARESIZE || SQUARESIZE_FALLBACK) * 2.6;
+    for (const u of crew) {
+      if (!u?.active || isCombatTroop(u) || u._isTemporaryVolunteer) continue;
+      if (u.carrying || u._collectingPlainFind || u.state === CONTROL_STATES.FLEE_MODE) {
+        if (u._fishingSide) u._fishingSide = null;
+        continue;
+      }
+      const rec = this.crewAssignment.workers.get(String(u.id));
+      const side = rec?.siteId ? sideForSiteId(rec.siteId) : null;
+      const shoal = side ? shoalsBySide[side] : null;
+      if (!side || !shoal || shoal.remaining <= 0) {
+        if (u._fishingSide) u._fishingSide = null;
+        continue;
+      }
+      const wid = String(u.id);
+      const slotIdx = sideSlotCount[side]++;
+      if (slotIdx >= 2) continue;
+      activeIds.add(wid);
+      u._fishingSide = side;
+      const pier = this._getCoastalPierCoords(side, slotIdx);
+      if (!pier) continue;
+      let job = this._fishingJobs.get(wid);
+      if (!job || job.side !== side || job.coord !== shoal.coord) {
+        job = {
+          workerId: wid,
+          workerName: u.name || getUnitRoleLabel(u),
+          side,
+          coord: shoal.coord,
+          row: shoal.row,
+          col: shoal.col,
+          slotIdx,
+          elapsedMs: 0,
+          totalMs: HAUL_MS,
+          progress: 0,
+          pierX: pier.pierX,
+          pierY: pier.pierY,
+          lineX: pier.lineX,
+          lineY: pier.lineY,
+          casting: false
+        };
+        this._fishingJobs.set(wid, job);
+      } else {
+        job.slotIdx = slotIdx;
+        job.pierX = pier.pierX;
+        job.pierY = pier.pierY;
+        job.lineX = pier.lineX;
+        job.lineY = pier.lineY;
+      }
+      const dist = Math.hypot((u.x || 0) - pier.pierX, (u.y || 0) - pier.pierY);
+      if (dist > ARRIVE_PX) {
+        job.casting = false;
+        if (!u.currentPath?.length) {
+          const path = Player.pathTo?.(u, pier.tx, pier.ty, true);
+          if (path?.length) {
+            Player.moveTo?.(u, path);
+            Teams.movePlayerState?.(u, CONTROL_STATES.TRACK_MODE);
+          }
+        }
+        continue;
+      }
+      job.casting = true;
+      u.body?.setVelocity?.(0, 0);
+      if (u.currentPath?.length) u.currentPath.length = 0;
+      job.elapsedMs += dtMs;
+      job.progress = Math.max(0, Math.min(1, job.elapsedMs / job.totalMs));
+      if (job.elapsedMs >= job.totalMs) {
+        const res = board.consumeFishingHaul(shoal.row, shoal.col);
+        job.elapsedMs = 0;
+        job.progress = 0;
+        if (res?.ok && res.catchItem) {
+          this._grantFishingCatch(res.catchItem, side, pier.pierX, pier.pierY, res.remaining);
+          this.crewAssignment.onWorkerDeliveryComplete(wid);
+          if (res.remaining <= 0) {
+            this.crewAssignment.releaseSite(SITE_IDS.shore(side), `${side} Coast`, this._buildAssignmentContext());
+          }
+          this._syncCrewAssignment();
+          this.emitUpdate();
+          this.scene?.overworldParcels?.work?.checkpoint?.();
+        }
+      }
+    }
+    for (const wid of [...this._fishingJobs.keys()]) {
+      if (!activeIds.has(wid)) this._fishingJobs.delete(wid);
+    }
   }
   _grantPlainFindReward(find, coord) {
     const s = this.scene;
@@ -189779,6 +190545,11 @@ var HarbourBridge = class {
         intent = "Keeping Well & Kitchen topped up";
         destination = "Town Well";
       }
+    } else if (unit._fishingSide && this._fishingJobs.has(String(unit.id))) {
+      const fjob = this._fishingJobs.get(String(unit.id));
+      const sideWord = { N: "North", E: "East", S: "South", W: "West" }[fjob.side] || fjob.side;
+      intent = fjob.casting ? `Fishing (${Math.ceil((fjob.totalMs - fjob.elapsedMs) / 1e3)}s)` : "Heading to coastal pier";
+      destination = `${sideWord} Coast`;
     } else if (unit._workingBeacon && this._activeBeaconWork) {
       intent = `Relighting ${this._activeBeaconWork.label || "Signal Beacon"}`;
       destination = `${this._activeBeaconWork.side} shore`;
@@ -190115,6 +190886,8 @@ var HarbourBridge = class {
       towerWatchActive: CAMPAIGN_ECONOMY.towerWatch.enabled,
       activeHarvestSides: [...this._activeHarvestSides],
       springStatus,
+      shoalsBySide: this._getAdjacentShoalsBySide(),
+      activeFishing: [...this._fishingJobs.values()].map((j) => ({ ...j })),
       siegeOffersBySide,
       marketCommissionsBySide,
       canRearrangeStarter: canRearrangeStarter(s),
@@ -287117,7 +287890,8 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
   }
   handlePhaseChanged(phaseKey, phaseInfo = null) {
     this._currentPhaseKey = phaseKey;
-    if ((phaseKey === "day" || phaseKey === "night") && this.getSimulationSpeed?.() !== 1) {
+    const shouldResetSpeed = IS_OVERWORLD ? phaseKey === "night" : phaseKey === "day" || phaseKey === "night";
+    if (shouldResetSpeed && this.getSimulationSpeed?.() !== 1) {
       this.setSimulationSpeed(1);
     }
     this.events.emit("phase:changed", phaseKey, phaseInfo || this.clock?.getPhaseInfo?.());

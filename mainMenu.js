@@ -226,8 +226,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueInc = __webpack_require__2(66979);
-                var Angle = function(items, value, step, index, direction) {
-                  return PropertyValueInc(items, "angle", value, step, index, direction);
+                var Angle = function(items, value, step, index2, direction) {
+                  return PropertyValueInc(items, "angle", value, step, index2, direction);
                 };
                 module2.exports = Angle;
               })
@@ -250,11 +250,11 @@ var require_phaser = __commonJS({
             69927: (
               /***/
               ((module2) => {
-                var GetFirst2 = function(items, compare, index) {
-                  if (index === void 0) {
-                    index = 0;
+                var GetFirst2 = function(items, compare, index2) {
+                  if (index2 === void 0) {
+                    index2 = 0;
                   }
-                  for (var i = index; i < items.length; i++) {
+                  for (var i = index2; i < items.length; i++) {
                     var item = items[i];
                     var match = true;
                     for (var property in compare) {
@@ -275,11 +275,11 @@ var require_phaser = __commonJS({
             32265: (
               /***/
               ((module2) => {
-                var GetLast = function(items, compare, index) {
-                  if (index === void 0) {
-                    index = 0;
+                var GetLast = function(items, compare, index2) {
+                  if (index2 === void 0) {
+                    index2 = 0;
                   }
-                  for (var i = items.length - 1; i >= index; i--) {
+                  for (var i = items.length - 1; i >= index2; i--) {
                     var item = items[i];
                     var match = true;
                     for (var property in compare) {
@@ -367,8 +367,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueInc = __webpack_require__2(66979);
-                var IncAlpha = function(items, value, step, index, direction) {
-                  return PropertyValueInc(items, "alpha", value, step, index, direction);
+                var IncAlpha = function(items, value, step, index2, direction) {
+                  return PropertyValueInc(items, "alpha", value, step, index2, direction);
                 };
                 module2.exports = IncAlpha;
               })
@@ -378,8 +378,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueInc = __webpack_require__2(66979);
-                var IncX = function(items, value, step, index, direction) {
-                  return PropertyValueInc(items, "x", value, step, index, direction);
+                var IncX = function(items, value, step, index2, direction) {
+                  return PropertyValueInc(items, "x", value, step, index2, direction);
                 };
                 module2.exports = IncX;
               })
@@ -389,12 +389,12 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueInc = __webpack_require__2(66979);
-                var IncXY = function(items, x, y, stepX, stepY, index, direction) {
+                var IncXY = function(items, x, y, stepX, stepY, index2, direction) {
                   if (y === void 0 || y === null) {
                     y = x;
                   }
-                  PropertyValueInc(items, "x", x, stepX, index, direction);
-                  return PropertyValueInc(items, "y", y, stepY, index, direction);
+                  PropertyValueInc(items, "x", x, stepX, index2, direction);
+                  return PropertyValueInc(items, "y", y, stepY, index2, direction);
                 };
                 module2.exports = IncXY;
               })
@@ -404,8 +404,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueInc = __webpack_require__2(66979);
-                var IncY = function(items, value, step, index, direction) {
-                  return PropertyValueInc(items, "y", value, step, index, direction);
+                var IncY = function(items, value, step, index2, direction) {
+                  return PropertyValueInc(items, "y", value, step, index2, direction);
                 };
                 module2.exports = IncY;
               })
@@ -558,12 +558,12 @@ var require_phaser = __commonJS({
             66979: (
               /***/
               ((module2) => {
-                var PropertyValueInc = function(items, key4, value, step, index, direction) {
+                var PropertyValueInc = function(items, key4, value, step, index2, direction) {
                   if (step === void 0) {
                     step = 0;
                   }
-                  if (index === void 0) {
-                    index = 0;
+                  if (index2 === void 0) {
+                    index2 = 0;
                   }
                   if (direction === void 0) {
                     direction = 1;
@@ -572,12 +572,12 @@ var require_phaser = __commonJS({
                   var t = 0;
                   var end = items.length;
                   if (direction === 1) {
-                    for (i = index; i < end; i++) {
+                    for (i = index2; i < end; i++) {
                       items[i][key4] += value + t * step;
                       t++;
                     }
                   } else {
-                    for (i = index; i >= 0; i--) {
+                    for (i = index2; i >= 0; i--) {
                       items[i][key4] += value + t * step;
                       t++;
                     }
@@ -591,12 +591,12 @@ var require_phaser = __commonJS({
             43967: (
               /***/
               ((module2) => {
-                var PropertyValueSet = function(items, key4, value, step, index, direction) {
+                var PropertyValueSet = function(items, key4, value, step, index2, direction) {
                   if (step === void 0) {
                     step = 0;
                   }
-                  if (index === void 0) {
-                    index = 0;
+                  if (index2 === void 0) {
+                    index2 = 0;
                   }
                   if (direction === void 0) {
                     direction = 1;
@@ -605,12 +605,12 @@ var require_phaser = __commonJS({
                   var t = 0;
                   var end = items.length;
                   if (direction === 1) {
-                    for (i = index; i < end; i++) {
+                    for (i = index2; i < end; i++) {
                       items[i][key4] = value + t * step;
                       t++;
                     }
                   } else {
-                    for (i = index; i >= 0; i--) {
+                    for (i = index2; i >= 0; i--) {
                       items[i][key4] = value + t * step;
                       t++;
                     }
@@ -695,8 +695,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueInc = __webpack_require__2(66979);
-                var Rotate3 = function(items, value, step, index, direction) {
-                  return PropertyValueInc(items, "rotation", value, step, index, direction);
+                var Rotate3 = function(items, value, step, index2, direction) {
+                  return PropertyValueInc(items, "rotation", value, step, index2, direction);
                 };
                 module2.exports = Rotate3;
               })
@@ -743,8 +743,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueInc = __webpack_require__2(66979);
-                var ScaleX = function(items, value, step, index, direction) {
-                  return PropertyValueInc(items, "scaleX", value, step, index, direction);
+                var ScaleX = function(items, value, step, index2, direction) {
+                  return PropertyValueInc(items, "scaleX", value, step, index2, direction);
                 };
                 module2.exports = ScaleX;
               })
@@ -754,12 +754,12 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueInc = __webpack_require__2(66979);
-                var ScaleXY = function(items, scaleX, scaleY, stepX, stepY, index, direction) {
+                var ScaleXY = function(items, scaleX, scaleY, stepX, stepY, index2, direction) {
                   if (scaleY === void 0 || scaleY === null) {
                     scaleY = scaleX;
                   }
-                  PropertyValueInc(items, "scaleX", scaleX, stepX, index, direction);
-                  return PropertyValueInc(items, "scaleY", scaleY, stepY, index, direction);
+                  PropertyValueInc(items, "scaleX", scaleX, stepX, index2, direction);
+                  return PropertyValueInc(items, "scaleY", scaleY, stepY, index2, direction);
                 };
                 module2.exports = ScaleXY;
               })
@@ -769,8 +769,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueInc = __webpack_require__2(66979);
-                var ScaleY = function(items, value, step, index, direction) {
-                  return PropertyValueInc(items, "scaleY", value, step, index, direction);
+                var ScaleY = function(items, value, step, index2, direction) {
+                  return PropertyValueInc(items, "scaleY", value, step, index2, direction);
                 };
                 module2.exports = ScaleY;
               })
@@ -780,8 +780,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetAlpha = function(items, value, step, index, direction) {
-                  return PropertyValueSet(items, "alpha", value, step, index, direction);
+                var SetAlpha = function(items, value, step, index2, direction) {
+                  return PropertyValueSet(items, "alpha", value, step, index2, direction);
                 };
                 module2.exports = SetAlpha;
               })
@@ -791,8 +791,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetBlendMode = function(items, value, index, direction) {
-                  return PropertyValueSet(items, "blendMode", value, 0, index, direction);
+                var SetBlendMode = function(items, value, index2, direction) {
+                  return PropertyValueSet(items, "blendMode", value, 0, index2, direction);
                 };
                 module2.exports = SetBlendMode;
               })
@@ -802,8 +802,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetDepth = function(items, value, step, index, direction) {
-                  return PropertyValueSet(items, "depth", value, step, index, direction);
+                var SetDepth = function(items, value, step, index2, direction) {
+                  return PropertyValueSet(items, "depth", value, step, index2, direction);
                 };
                 module2.exports = SetDepth;
               })
@@ -826,12 +826,12 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetOrigin2 = function(items, originX, originY, stepX, stepY, index, direction) {
+                var SetOrigin2 = function(items, originX, originY, stepX, stepY, index2, direction) {
                   if (originY === void 0 || originY === null) {
                     originY = originX;
                   }
-                  PropertyValueSet(items, "originX", originX, stepX, index, direction);
-                  PropertyValueSet(items, "originY", originY, stepY, index, direction);
+                  PropertyValueSet(items, "originX", originX, stepX, index2, direction);
+                  PropertyValueSet(items, "originY", originY, stepY, index2, direction);
                   items.forEach(function(item) {
                     item.updateDisplayOrigin();
                   });
@@ -845,8 +845,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetRotation = function(items, value, step, index, direction) {
-                  return PropertyValueSet(items, "rotation", value, step, index, direction);
+                var SetRotation = function(items, value, step, index2, direction) {
+                  return PropertyValueSet(items, "rotation", value, step, index2, direction);
                 };
                 module2.exports = SetRotation;
               })
@@ -856,12 +856,12 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetScale = function(items, scaleX, scaleY, stepX, stepY, index, direction) {
+                var SetScale = function(items, scaleX, scaleY, stepX, stepY, index2, direction) {
                   if (scaleY === void 0 || scaleY === null) {
                     scaleY = scaleX;
                   }
-                  PropertyValueSet(items, "scaleX", scaleX, stepX, index, direction);
-                  return PropertyValueSet(items, "scaleY", scaleY, stepY, index, direction);
+                  PropertyValueSet(items, "scaleX", scaleX, stepX, index2, direction);
+                  return PropertyValueSet(items, "scaleY", scaleY, stepY, index2, direction);
                 };
                 module2.exports = SetScale;
               })
@@ -871,8 +871,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetScaleX = function(items, value, step, index, direction) {
-                  return PropertyValueSet(items, "scaleX", value, step, index, direction);
+                var SetScaleX = function(items, value, step, index2, direction) {
+                  return PropertyValueSet(items, "scaleX", value, step, index2, direction);
                 };
                 module2.exports = SetScaleX;
               })
@@ -882,8 +882,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetScaleY = function(items, value, step, index, direction) {
-                  return PropertyValueSet(items, "scaleY", value, step, index, direction);
+                var SetScaleY = function(items, value, step, index2, direction) {
+                  return PropertyValueSet(items, "scaleY", value, step, index2, direction);
                 };
                 module2.exports = SetScaleY;
               })
@@ -893,12 +893,12 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetScrollFactor = function(items, scrollFactorX, scrollFactorY, stepX, stepY, index, direction) {
+                var SetScrollFactor = function(items, scrollFactorX, scrollFactorY, stepX, stepY, index2, direction) {
                   if (scrollFactorY === void 0 || scrollFactorY === null) {
                     scrollFactorY = scrollFactorX;
                   }
-                  PropertyValueSet(items, "scrollFactorX", scrollFactorX, stepX, index, direction);
-                  return PropertyValueSet(items, "scrollFactorY", scrollFactorY, stepY, index, direction);
+                  PropertyValueSet(items, "scrollFactorX", scrollFactorX, stepX, index2, direction);
+                  return PropertyValueSet(items, "scrollFactorY", scrollFactorY, stepY, index2, direction);
                 };
                 module2.exports = SetScrollFactor;
               })
@@ -908,8 +908,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetScrollFactorX = function(items, value, step, index, direction) {
-                  return PropertyValueSet(items, "scrollFactorX", value, step, index, direction);
+                var SetScrollFactorX = function(items, value, step, index2, direction) {
+                  return PropertyValueSet(items, "scrollFactorX", value, step, index2, direction);
                 };
                 module2.exports = SetScrollFactorX;
               })
@@ -919,8 +919,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetScrollFactorY = function(items, value, step, index, direction) {
-                  return PropertyValueSet(items, "scrollFactorY", value, step, index, direction);
+                var SetScrollFactorY = function(items, value, step, index2, direction) {
+                  return PropertyValueSet(items, "scrollFactorY", value, step, index2, direction);
                 };
                 module2.exports = SetScrollFactorY;
               })
@@ -943,8 +943,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetVisible = function(items, value, index, direction) {
-                  return PropertyValueSet(items, "visible", value, 0, index, direction);
+                var SetVisible = function(items, value, index2, direction) {
+                  return PropertyValueSet(items, "visible", value, 0, index2, direction);
                 };
                 module2.exports = SetVisible;
               })
@@ -954,8 +954,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetX = function(items, value, step, index, direction) {
-                  return PropertyValueSet(items, "x", value, step, index, direction);
+                var SetX = function(items, value, step, index2, direction) {
+                  return PropertyValueSet(items, "x", value, step, index2, direction);
                 };
                 module2.exports = SetX;
               })
@@ -965,12 +965,12 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetXY = function(items, x, y, stepX, stepY, index, direction) {
+                var SetXY = function(items, x, y, stepX, stepY, index2, direction) {
                   if (y === void 0 || y === null) {
                     y = x;
                   }
-                  PropertyValueSet(items, "x", x, stepX, index, direction);
-                  return PropertyValueSet(items, "y", y, stepY, index, direction);
+                  PropertyValueSet(items, "x", x, stepX, index2, direction);
+                  return PropertyValueSet(items, "y", y, stepY, index2, direction);
                 };
                 module2.exports = SetXY;
               })
@@ -980,8 +980,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var PropertyValueSet = __webpack_require__2(43967);
-                var SetY = function(items, value, step, index, direction) {
-                  return PropertyValueSet(items, "y", value, step, index, direction);
+                var SetY = function(items, value, step, index2, direction) {
+                  return PropertyValueSet(items, "y", value, step, index2, direction);
                 };
                 module2.exports = SetY;
               })
@@ -1331,16 +1331,16 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Animation object.
                    */
-                  addFrameAt: function(index, config2) {
+                  addFrameAt: function(index2, config2) {
                     var newFrames = this.getFrames(this.manager.textureManager, config2);
                     if (newFrames.length > 0) {
-                      if (index === 0) {
+                      if (index2 === 0) {
                         this.frames = newFrames.concat(this.frames);
-                      } else if (index === this.frames.length) {
+                      } else if (index2 === this.frames.length) {
                         this.frames = this.frames.concat(newFrames);
                       } else {
-                        var pre = this.frames.slice(0, index);
-                        var post = this.frames.slice(index);
+                        var pre = this.frames.slice(0, index2);
+                        var post = this.frames.slice(index2);
                         this.frames = pre.concat(newFrames, post);
                       }
                       this.updateFrameSequence();
@@ -1357,8 +1357,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {boolean} `true` if the index is valid, otherwise `false`.
                    */
-                  checkFrame: function(index) {
-                    return index >= 0 && index < this.frames.length;
+                  checkFrame: function(index2) {
+                    return index2 >= 0 && index2 < this.frames.length;
                   },
                   /**
                    * Called internally when this Animation first starts to play.
@@ -1384,8 +1384,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Animations.AnimationFrame} The frame at the index provided from the animation sequence
                    */
-                  getFrameAt: function(index) {
-                    return this.frames[index];
+                  getFrameAt: function(index2) {
+                    return this.frames[index2];
                   },
                   /**
                    * Creates AnimationFrame instances based on the given frame data.
@@ -1406,7 +1406,7 @@ var require_phaser = __commonJS({
                     var out2 = [];
                     var prev;
                     var animationFrame;
-                    var index = 1;
+                    var index2 = 1;
                     var i;
                     var textureKey;
                     if (typeof frames === "string") {
@@ -1440,7 +1440,7 @@ var require_phaser = __commonJS({
                         console.warn('Texture "%s" not found', key4);
                         continue;
                       }
-                      animationFrame = new Frame(key4, frame, index, textureFrame);
+                      animationFrame = new Frame(key4, frame, index2, textureFrame);
                       animationFrame.duration = GetValue261(item, "duration", 0);
                       animationFrame.isFirst = !prev;
                       if (prev) {
@@ -1449,7 +1449,7 @@ var require_phaser = __commonJS({
                       }
                       out2.push(animationFrame);
                       prev = animationFrame;
-                      index++;
+                      index2++;
                     }
                     if (out2.length > 0) {
                       animationFrame.isLast = true;
@@ -1608,9 +1608,9 @@ var require_phaser = __commonJS({
                    * @return {this} This Animation object.
                    */
                   removeFrame: function(frame) {
-                    var index = this.frames.indexOf(frame);
-                    if (index !== -1) {
-                      this.removeFrameAt(index);
+                    var index2 = this.frames.indexOf(frame);
+                    if (index2 !== -1) {
+                      this.removeFrameAt(index2);
                     }
                     return this;
                   },
@@ -1625,8 +1625,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Animation object.
                    */
-                  removeFrameAt: function(index) {
-                    this.frames.splice(index, 1);
+                  removeFrameAt: function(index2) {
+                    this.frames.splice(index2, 1);
                     this.updateFrameSequence();
                     return this;
                   },
@@ -1791,13 +1791,13 @@ var require_phaser = __commonJS({
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Class = __webpack_require__2(83419);
                 var AnimationFrame = new Class({
-                  initialize: function AnimationFrame2(textureKey, textureFrame, index, frame, isKeyFrame) {
+                  initialize: function AnimationFrame2(textureKey, textureFrame, index2, frame, isKeyFrame) {
                     if (isKeyFrame === void 0) {
                       isKeyFrame = false;
                     }
                     this.textureKey = textureKey;
                     this.textureFrame = textureFrame;
-                    this.index = index;
+                    this.index = index2;
                     this.frame = frame;
                     this.isFirst = false;
                     this.isLast = false;
@@ -4480,8 +4480,8 @@ var require_phaser = __commonJS({
                     var length = renderableObjects.length;
                     determinant = 1 / determinant;
                     culledObjects.length = 0;
-                    for (var index = 0; index < length; ++index) {
-                      var object = renderableObjects[index];
+                    for (var index2 = 0; index2 < length; ++index2) {
+                      var object = renderableObjects[index2];
                       if (!object.hasOwnProperty("width") || object.parentContainer) {
                         culledObjects.push(object);
                         continue;
@@ -6112,8 +6112,8 @@ var require_phaser = __commonJS({
                     if (makeMain === void 0) {
                       makeMain = false;
                     }
-                    var index = this.cameras.indexOf(camera);
-                    if (index === -1) {
+                    var index2 = this.cameras.indexOf(camera);
+                    if (index2 === -1) {
                       camera.id = this.getNextID();
                       camera.setRoundPixels(this.roundPixels);
                       this.cameras.push(camera);
@@ -6304,14 +6304,14 @@ var require_phaser = __commonJS({
                     var total = 0;
                     var cameras = this.cameras;
                     for (var i = 0; i < camera.length; i++) {
-                      var index = cameras.indexOf(camera[i]);
-                      if (index !== -1) {
+                      var index2 = cameras.indexOf(camera[i]);
+                      if (index2 !== -1) {
                         if (runDestroy) {
-                          cameras[index].destroy();
+                          cameras[index2].destroy();
                         } else {
-                          cameras[index].renderList = [];
+                          cameras[index2].renderList = [];
                         }
-                        cameras.splice(index, 1);
+                        cameras.splice(index2, 1);
                         total++;
                       }
                     }
@@ -15659,14 +15659,14 @@ var require_phaser = __commonJS({
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Linear30 = __webpack_require__2(28915);
                 var GetColor = __webpack_require__2(37589);
-                var RGBWithRGB = function(r1, g1, b1, r2, g2, b2, length, index) {
+                var RGBWithRGB = function(r1, g1, b1, r2, g2, b2, length, index2) {
                   if (length === void 0) {
                     length = 100;
                   }
-                  if (index === void 0) {
-                    index = 0;
+                  if (index2 === void 0) {
+                    index2 = 0;
                   }
-                  var t = index / length;
+                  var t = index2 / length;
                   var r = Linear30(r1, r2, t);
                   var g = Linear30(g1, g2, t);
                   var b = Linear30(b1, b2, t);
@@ -15678,23 +15678,23 @@ var require_phaser = __commonJS({
                     color: GetColor(r, g, b)
                   };
                 };
-                var ColorWithColor = function(color1, color2, length, index) {
+                var ColorWithColor = function(color1, color2, length, index2) {
                   if (length === void 0) {
                     length = 100;
                   }
-                  if (index === void 0) {
-                    index = 0;
+                  if (index2 === void 0) {
+                    index2 = 0;
                   }
-                  return RGBWithRGB(color1.r, color1.g, color1.b, color2.r, color2.g, color2.b, length, index);
+                  return RGBWithRGB(color1.r, color1.g, color1.b, color2.r, color2.g, color2.b, length, index2);
                 };
-                var ColorWithRGB = function(color, r, g, b, length, index) {
+                var ColorWithRGB = function(color, r, g, b, length, index2) {
                   if (length === void 0) {
                     length = 100;
                   }
-                  if (index === void 0) {
-                    index = 0;
+                  if (index2 === void 0) {
+                    index2 = 0;
                   }
-                  return RGBWithRGB(color.r, color.g, color.b, r, g, b, length, index);
+                  return RGBWithRGB(color.r, color.g, color.b, r, g, b, length, index2);
                 };
                 module2.exports = {
                   RGBWithRGB,
@@ -20906,12 +20906,12 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.GameObjects.Bob} The newly created Bob object.
                    */
-                  create: function(x, y, frame, visible, index) {
+                  create: function(x, y, frame, visible, index2) {
                     if (visible === void 0) {
                       visible = true;
                     }
-                    if (index === void 0) {
-                      index = this.children.length;
+                    if (index2 === void 0) {
+                      index2 = this.children.length;
                     }
                     if (frame === void 0) {
                       frame = this.frame;
@@ -20919,7 +20919,7 @@ var require_phaser = __commonJS({
                       frame = this.texture.get(frame);
                     }
                     var bob = new Bob(this, x, y, frame, visible);
-                    this.children.addAt(bob, index, false);
+                    this.children.addAt(bob, index2, false);
                     this.dirty = true;
                     return bob;
                   },
@@ -26881,8 +26881,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Container instance.
                    */
-                  addAt: function(child, index) {
-                    ArrayUtils3.AddAt(this.list, child, index, this.maxSize, this.addHandler, this);
+                  addAt: function(child, index2) {
+                    ArrayUtils3.AddAt(this.list, child, index2, this.maxSize, this.addHandler, this);
                     return this;
                   },
                   /**
@@ -26898,8 +26898,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {?Phaser.GameObjects.GameObject} The Game Object at the specified index, or `null` if none found.
                    */
-                  getAt: function(index) {
-                    return this.list[index];
+                  getAt: function(index2) {
+                    return this.list[index2];
                   },
                   /**
                    * Returns the index of the given Game Object in this Container.
@@ -27091,8 +27091,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Container instance.
                    */
-                  moveTo: function(child, index) {
-                    ArrayUtils3.MoveTo(this.list, child, index);
+                  moveTo: function(child, index2) {
+                    ArrayUtils3.MoveTo(this.list, child, index2);
                     return this;
                   },
                   /**
@@ -27180,8 +27180,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Container instance.
                    */
-                  removeAt: function(index, destroyChild) {
-                    var removed = ArrayUtils3.RemoveAt(this.list, index, this.removeHandler, this);
+                  removeAt: function(index2, destroyChild) {
+                    var removed = ArrayUtils3.RemoveAt(this.list, index2, this.removeHandler, this);
                     if (destroyChild && removed) {
                       removed.destroy();
                     }
@@ -30076,39 +30076,39 @@ var require_phaser = __commonJS({
                   var green = 0;
                   var blue = 0;
                   ctx.beginPath();
-                  for (var index = 0; index < commandBufferLength; ++index) {
-                    var commandID = commandBuffer[index];
+                  for (var index2 = 0; index2 < commandBufferLength; ++index2) {
+                    var commandID = commandBuffer[index2];
                     switch (commandID) {
                       case Commands.ARC:
                         ctx.arc(
-                          commandBuffer[index + 1],
-                          commandBuffer[index + 2],
-                          commandBuffer[index + 3],
-                          commandBuffer[index + 4],
-                          commandBuffer[index + 5],
-                          commandBuffer[index + 6]
+                          commandBuffer[index2 + 1],
+                          commandBuffer[index2 + 2],
+                          commandBuffer[index2 + 3],
+                          commandBuffer[index2 + 4],
+                          commandBuffer[index2 + 5],
+                          commandBuffer[index2 + 6]
                         );
-                        index += 7;
+                        index2 += 7;
                         break;
                       case Commands.LINE_STYLE:
-                        lineWidth = commandBuffer[index + 1];
-                        lineColor = commandBuffer[index + 2];
-                        lineAlpha = commandBuffer[index + 3];
+                        lineWidth = commandBuffer[index2 + 1];
+                        lineColor = commandBuffer[index2 + 2];
+                        lineAlpha = commandBuffer[index2 + 3];
                         red2 = (lineColor & 16711680) >>> 16;
                         green = (lineColor & 65280) >>> 8;
                         blue = lineColor & 255;
                         ctx.strokeStyle = "rgba(" + red2 + "," + green + "," + blue + "," + lineAlpha + ")";
                         ctx.lineWidth = lineWidth;
-                        index += 3;
+                        index2 += 3;
                         break;
                       case Commands.FILL_STYLE:
-                        fillColor = commandBuffer[index + 1];
-                        fillAlpha = commandBuffer[index + 2];
+                        fillColor = commandBuffer[index2 + 1];
+                        fillAlpha = commandBuffer[index2 + 2];
                         red2 = (fillColor & 16711680) >>> 16;
                         green = (fillColor & 65280) >>> 8;
                         blue = fillColor & 255;
                         ctx.fillStyle = "rgba(" + red2 + "," + green + "," + blue + "," + fillAlpha + ")";
-                        index += 2;
+                        index2 += 2;
                         break;
                       case Commands.BEGIN_PATH:
                         ctx.beginPath();
@@ -30129,70 +30129,70 @@ var require_phaser = __commonJS({
                       case Commands.FILL_RECT:
                         if (!allowClip) {
                           ctx.fillRect(
-                            commandBuffer[index + 1],
-                            commandBuffer[index + 2],
-                            commandBuffer[index + 3],
-                            commandBuffer[index + 4]
+                            commandBuffer[index2 + 1],
+                            commandBuffer[index2 + 2],
+                            commandBuffer[index2 + 3],
+                            commandBuffer[index2 + 4]
                           );
                         } else {
                           ctx.rect(
-                            commandBuffer[index + 1],
-                            commandBuffer[index + 2],
-                            commandBuffer[index + 3],
-                            commandBuffer[index + 4]
+                            commandBuffer[index2 + 1],
+                            commandBuffer[index2 + 2],
+                            commandBuffer[index2 + 3],
+                            commandBuffer[index2 + 4]
                           );
                         }
-                        index += 4;
+                        index2 += 4;
                         break;
                       case Commands.FILL_TRIANGLE:
                         ctx.beginPath();
-                        ctx.moveTo(commandBuffer[index + 1], commandBuffer[index + 2]);
-                        ctx.lineTo(commandBuffer[index + 3], commandBuffer[index + 4]);
-                        ctx.lineTo(commandBuffer[index + 5], commandBuffer[index + 6]);
+                        ctx.moveTo(commandBuffer[index2 + 1], commandBuffer[index2 + 2]);
+                        ctx.lineTo(commandBuffer[index2 + 3], commandBuffer[index2 + 4]);
+                        ctx.lineTo(commandBuffer[index2 + 5], commandBuffer[index2 + 6]);
                         ctx.closePath();
                         if (!allowClip) {
                           ctx.fill();
                         }
-                        index += 6;
+                        index2 += 6;
                         break;
                       case Commands.STROKE_TRIANGLE:
                         ctx.beginPath();
-                        ctx.moveTo(commandBuffer[index + 1], commandBuffer[index + 2]);
-                        ctx.lineTo(commandBuffer[index + 3], commandBuffer[index + 4]);
-                        ctx.lineTo(commandBuffer[index + 5], commandBuffer[index + 6]);
+                        ctx.moveTo(commandBuffer[index2 + 1], commandBuffer[index2 + 2]);
+                        ctx.lineTo(commandBuffer[index2 + 3], commandBuffer[index2 + 4]);
+                        ctx.lineTo(commandBuffer[index2 + 5], commandBuffer[index2 + 6]);
                         ctx.closePath();
                         if (!allowClip) {
                           ctx.stroke();
                         }
-                        index += 6;
+                        index2 += 6;
                         break;
                       case Commands.LINE_TO:
                         ctx.lineTo(
-                          commandBuffer[index + 1],
-                          commandBuffer[index + 2]
+                          commandBuffer[index2 + 1],
+                          commandBuffer[index2 + 2]
                         );
-                        index += 2;
+                        index2 += 2;
                         break;
                       case Commands.MOVE_TO:
                         ctx.moveTo(
-                          commandBuffer[index + 1],
-                          commandBuffer[index + 2]
+                          commandBuffer[index2 + 1],
+                          commandBuffer[index2 + 2]
                         );
-                        index += 2;
+                        index2 += 2;
                         break;
                       case Commands.LINE_FX_TO:
                         ctx.lineTo(
-                          commandBuffer[index + 1],
-                          commandBuffer[index + 2]
+                          commandBuffer[index2 + 1],
+                          commandBuffer[index2 + 2]
                         );
-                        index += 5;
+                        index2 += 5;
                         break;
                       case Commands.MOVE_FX_TO:
                         ctx.moveTo(
-                          commandBuffer[index + 1],
-                          commandBuffer[index + 2]
+                          commandBuffer[index2 + 1],
+                          commandBuffer[index2 + 2]
                         );
-                        index += 5;
+                        index2 += 5;
                         break;
                       case Commands.SAVE:
                         ctx.save();
@@ -30202,29 +30202,29 @@ var require_phaser = __commonJS({
                         break;
                       case Commands.TRANSLATE:
                         ctx.translate(
-                          commandBuffer[index + 1],
-                          commandBuffer[index + 2]
+                          commandBuffer[index2 + 1],
+                          commandBuffer[index2 + 2]
                         );
-                        index += 2;
+                        index2 += 2;
                         break;
                       case Commands.SCALE:
                         ctx.scale(
-                          commandBuffer[index + 1],
-                          commandBuffer[index + 2]
+                          commandBuffer[index2 + 1],
+                          commandBuffer[index2 + 2]
                         );
-                        index += 2;
+                        index2 += 2;
                         break;
                       case Commands.ROTATE:
                         ctx.rotate(
-                          commandBuffer[index + 1]
+                          commandBuffer[index2 + 1]
                         );
-                        index += 1;
+                        index2 += 1;
                         break;
                       case Commands.GRADIENT_FILL_STYLE:
-                        index += 5;
+                        index2 += 5;
                         break;
                       case Commands.GRADIENT_LINE_STYLE:
-                        index += 6;
+                        index2 += 6;
                         break;
                     }
                   }
@@ -31362,8 +31362,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Group object.
                    */
-                  propertyValueSet: function(key4, value, step, index, direction) {
-                    Actions.PropertyValueSet(this.children.entries, key4, value, step, index, direction);
+                  propertyValueSet: function(key4, value, step, index2, direction) {
+                    Actions.PropertyValueSet(this.children.entries, key4, value, step, index2, direction);
                     return this;
                   },
                   /**
@@ -31380,8 +31380,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Group object.
                    */
-                  propertyValueInc: function(key4, value, step, index, direction) {
-                    Actions.PropertyValueInc(this.children.entries, key4, value, step, index, direction);
+                  propertyValueInc: function(key4, value, step, index2, direction) {
+                    Actions.PropertyValueInc(this.children.entries, key4, value, step, index2, direction);
                     return this;
                   },
                   /**
@@ -31749,8 +31749,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Group object.
                    */
-                  setVisible: function(value, index, direction) {
-                    Actions.SetVisible(this.children.entries, value, index, direction);
+                  setVisible: function(value, index2, direction) {
+                    Actions.SetVisible(this.children.entries, value, index2, direction);
                     return this;
                   },
                   /**
@@ -33324,9 +33324,9 @@ var require_phaser = __commonJS({
                    * @return {this} This Lights Manager instance.
                    */
                   removeLight: function(light2) {
-                    var index = this.lights.indexOf(light2);
-                    if (index >= 0) {
-                      SpliceOne4(this.lights, index);
+                    var index2 = this.lights.indexOf(light2);
+                    if (index2 >= 0) {
+                      SpliceOne4(this.lights, index2);
                     }
                     return this;
                   },
@@ -33843,8 +33843,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Geom.Mesh.Face} The Face at the given index, or `undefined` if index out of range.
                    */
-                  getFace: function(index) {
-                    return this.faces[index];
+                  getFace: function(index2) {
+                    return this.faces[index2];
                   },
                   /**
                    * Tests to see if _any_ face in this Mesh intersects with the given coordinates.
@@ -33866,9 +33866,9 @@ var require_phaser = __commonJS({
                       camera = this.scene.sys.cameras.main;
                     }
                     var calcMatrix = GetCalcMatrix4(this, camera).calc;
-                    var faces = this.faces;
-                    for (var i = 0; i < faces.length; i++) {
-                      var face2 = faces[i];
+                    var faces2 = this.faces;
+                    for (var i = 0; i < faces2.length; i++) {
+                      var face2 = faces2[i];
                       if (face2.contains(x, y, calcMatrix)) {
                         return true;
                       }
@@ -33898,10 +33898,10 @@ var require_phaser = __commonJS({
                       camera = this.scene.sys.cameras.main;
                     }
                     var calcMatrix = GetCalcMatrix4(this, camera).calc;
-                    var faces = this.faces;
+                    var faces2 = this.faces;
                     var results = [];
-                    for (var i = 0; i < faces.length; i++) {
-                      var face2 = faces[i];
+                    for (var i = 0; i < faces2.length; i++) {
+                      var face2 = faces2[i];
                       if (face2.contains(x, y, calcMatrix)) {
                         results.push(face2);
                       }
@@ -33990,7 +33990,7 @@ var require_phaser = __commonJS({
                     var sx = scale.x;
                     var sy = scale.y;
                     var sz = scale.z;
-                    var faces = this.getFaceCount();
+                    var faces2 = this.getFaceCount();
                     var pxCached = dirtyCache[0];
                     var pyCached = dirtyCache[1];
                     var pzCached = dirtyCache[2];
@@ -34010,8 +34010,8 @@ var require_phaser = __commonJS({
                     dirtyCache[6] = sx;
                     dirtyCache[7] = sy;
                     dirtyCache[8] = sz;
-                    dirtyCache[9] = faces;
-                    return pxCached !== px || pyCached !== py || pzCached !== pz || rxCached !== rx || ryCached !== ry || rzCached !== rz || sxCached !== sx || syCached !== sy || szCached !== sz || fCached !== faces;
+                    dirtyCache[9] = faces2;
+                    return pxCached !== px || pyCached !== py || pzCached !== pz || rxCached !== rx || ryCached !== ry || rzCached !== rz || sxCached !== sx || syCached !== sy || szCached !== sz || fCached !== faces2;
                   },
                   /**
                    * The Mesh update loop. The following takes place in this method:
@@ -34063,9 +34063,9 @@ var require_phaser = __commonJS({
                       this.projectionMatrix
                     );
                     var z = viewPosition.z;
-                    var faces = this.faces;
-                    for (var i = 0; i < faces.length; i++) {
-                      faces[i].transformCoordinatesLocal(transformMatrix, width, height, z);
+                    var faces2 = this.faces;
+                    for (var i = 0; i < faces2.length; i++) {
+                      faces2[i].transformCoordinatesLocal(transformMatrix, width, height, z);
                     }
                     this.depthSort();
                   },
@@ -34080,10 +34080,10 @@ var require_phaser = __commonJS({
                    * @param {Phaser.GameObjects.Mesh} src - The Mesh object being rendered.
                    * @param {Phaser.Geom.Mesh.Face[]} faces - An array of Faces.
                    */
-                  renderDebug: function(src, faces) {
+                  renderDebug: function(src, faces2) {
                     var graphic = src.debugGraphic;
-                    for (var i = 0; i < faces.length; i++) {
-                      var face2 = faces[i];
+                    for (var i = 0; i < faces2.length; i++) {
+                      var face2 = faces2[i];
                       var x0 = face2.vertex1.tx;
                       var y0 = face2.vertex1.ty;
                       var x1 = face2.vertex2.tx;
@@ -34143,9 +34143,9 @@ var require_phaser = __commonJS({
                       config2 = {};
                     }
                     var hitAreaCallback = function(area, x, y) {
-                      var faces = this.faces;
-                      for (var i = 0; i < faces.length; i++) {
-                        var face2 = faces[i];
+                      var faces2 = this.faces;
+                      for (var i = 0; i < faces2.length; i++) {
+                        var face2 = faces2[i];
                         if (face2.contains(x, y)) {
                           return true;
                         }
@@ -34212,9 +34212,9 @@ var require_phaser = __commonJS({
                    * @return {this} This Game Object instance.
                    */
                   uvScroll: function(x, y) {
-                    var faces = this.faces;
-                    for (var i = 0; i < faces.length; i++) {
-                      faces[i].scrollUV(x, y);
+                    var faces2 = this.faces;
+                    for (var i = 0; i < faces2.length; i++) {
+                      faces2[i].scrollUV(x, y);
                     }
                     return this;
                   },
@@ -34244,9 +34244,9 @@ var require_phaser = __commonJS({
                    * @return {this} This Game Object instance.
                    */
                   uvScale: function(x, y) {
-                    var faces = this.faces;
-                    for (var i = 0; i < faces.length; i++) {
-                      faces[i].scaleUV(x, y);
+                    var faces2 = this.faces;
+                    for (var i = 0; i < faces2.length; i++) {
+                      faces2[i].scaleUV(x, y);
                     }
                     return this;
                   },
@@ -34397,8 +34397,8 @@ var require_phaser = __commonJS({
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var GetCalcMatrix4 = __webpack_require__2(91296);
                 var MeshWebGLRenderer = function(renderer, src, camera, parentMatrix3) {
-                  var faces = src.faces;
-                  var totalFaces = faces.length;
+                  var faces2 = src.faces;
+                  var totalFaces = faces2.length;
                   if (totalFaces === 0) {
                     return;
                   }
@@ -34425,7 +34425,7 @@ var require_phaser = __commonJS({
                   var alpha = camera.alpha * src.alpha;
                   var totalFacesRendered = 0;
                   for (var i = 0; i < totalFaces; i++) {
-                    var face2 = faces[i];
+                    var face2 = faces2[i];
                     if (!face2.isInView(camera, hideCCW, z, alpha, a, b, c, d, e, f, roundPixels)) {
                       continue;
                     }
@@ -37402,14 +37402,14 @@ var require_phaser = __commonJS({
                    * @return {this} This Particle Emitter.
                    */
                   setEmitZone: function(zone) {
-                    var index;
+                    var index2;
                     if (isFinite(zone)) {
-                      index = zone;
+                      index2 = zone;
                     } else {
-                      index = this.emitZones.indexOf(zone);
+                      index2 = this.emitZones.indexOf(zone);
                     }
-                    if (index >= 0) {
-                      this.zoneIndex = index;
+                    if (index2 >= 0) {
+                      this.zoneIndex = index2;
                     }
                     return this;
                   },
@@ -41242,31 +41242,31 @@ var require_phaser = __commonJS({
                       alphas = [alphas];
                     }
                     var i;
-                    var index = 0;
+                    var index2 = 0;
                     if (bottomAlpha !== void 0) {
                       for (i = 0; i < total; i++) {
-                        index = i * 2;
-                        currentAlphas[index] = alphas;
-                        currentAlphas[index + 1] = bottomAlpha;
+                        index2 = i * 2;
+                        currentAlphas[index2] = alphas;
+                        currentAlphas[index2 + 1] = bottomAlpha;
                       }
                     } else if (alphas.length === total) {
                       for (i = 0; i < total; i++) {
-                        index = i * 2;
-                        currentAlphas[index] = alphas[i];
-                        currentAlphas[index + 1] = alphas[i];
+                        index2 = i * 2;
+                        currentAlphas[index2] = alphas[i];
+                        currentAlphas[index2 + 1] = alphas[i];
                       }
                     } else {
                       var prevAlpha = alphas[0];
                       for (i = 0; i < total; i++) {
-                        index = i * 2;
-                        if (alphas.length > index) {
-                          prevAlpha = alphas[index];
+                        index2 = i * 2;
+                        if (alphas.length > index2) {
+                          prevAlpha = alphas[index2];
                         }
-                        currentAlphas[index] = prevAlpha;
-                        if (alphas.length > index + 1) {
-                          prevAlpha = alphas[index + 1];
+                        currentAlphas[index2] = prevAlpha;
+                        if (alphas.length > index2 + 1) {
+                          prevAlpha = alphas[index2 + 1];
                         }
-                        currentAlphas[index + 1] = prevAlpha;
+                        currentAlphas[index2 + 1] = prevAlpha;
                       }
                     }
                     return this;
@@ -41307,25 +41307,25 @@ var require_phaser = __commonJS({
                       colors2 = [colors2];
                     }
                     var i;
-                    var index = 0;
+                    var index2 = 0;
                     if (colors2.length === total) {
                       for (i = 0; i < total; i++) {
-                        index = i * 2;
-                        currentColors[index] = colors2[i];
-                        currentColors[index + 1] = colors2[i];
+                        index2 = i * 2;
+                        currentColors[index2] = colors2[i];
+                        currentColors[index2 + 1] = colors2[i];
                       }
                     } else {
                       var prevColor = colors2[0];
                       for (i = 0; i < total; i++) {
-                        index = i * 2;
-                        if (colors2.length > index) {
-                          prevColor = colors2[index];
+                        index2 = i * 2;
+                        if (colors2.length > index2) {
+                          prevColor = colors2[index2];
                         }
-                        currentColors[index] = prevColor;
-                        if (colors2.length > index + 1) {
-                          prevColor = colors2[index + 1];
+                        currentColors[index2] = prevColor;
+                        if (colors2.length > index2 + 1) {
+                          prevColor = colors2[index2 + 1];
                         }
-                        currentColors[index + 1] = prevColor;
+                        currentColors[index2 + 1] = prevColor;
                       }
                     }
                     return this;
@@ -41439,7 +41439,7 @@ var require_phaser = __commonJS({
                     var partH = (u1 - u0) / (total - 1);
                     var partV = (v1 - v0) / (total - 1);
                     for (var i = 0; i < total; i++) {
-                      var index = i * 4;
+                      var index2 = i * 4;
                       var uv0;
                       var uv1;
                       var uv2;
@@ -41475,10 +41475,10 @@ var require_phaser = __commonJS({
                           uv3 = v0 + i * partV;
                         }
                       }
-                      currentUVs[index + 0] = uv0;
-                      currentUVs[index + 1] = uv1;
-                      currentUVs[index + 2] = uv2;
-                      currentUVs[index + 3] = uv3;
+                      currentUVs[index2 + 0] = uv0;
+                      currentUVs[index2 + 1] = uv1;
+                      currentUVs[index2 + 2] = uv2;
+                      currentUVs[index2 + 3] = uv3;
                     }
                     return this;
                   },
@@ -41535,7 +41535,7 @@ var require_phaser = __commonJS({
                     var frameSize = this.horizontal ? this.frame.halfHeight : this.frame.halfWidth;
                     for (var i = 0; i < total; i++) {
                       var point = points[i];
-                      var index = i * 4;
+                      var index2 = i * 4;
                       if (i < total - 1) {
                         nextPoint = points[i + 1];
                       } else {
@@ -41548,10 +41548,10 @@ var require_phaser = __commonJS({
                       perp.y /= perpLength;
                       perp.x *= frameSize;
                       perp.y *= frameSize;
-                      vertices[index] = point.x + perp.x;
-                      vertices[index + 1] = point.y + perp.y;
-                      vertices[index + 2] = point.x - perp.x;
-                      vertices[index + 3] = point.y - perp.y;
+                      vertices[index2] = point.x + perp.x;
+                      vertices[index2 + 1] = point.y + perp.y;
+                      vertices[index2 + 2] = point.x - perp.x;
+                      vertices[index2 + 3] = point.y - perp.y;
                       lastPoint = point;
                     }
                     return this;
@@ -54069,9 +54069,9 @@ var require_phaser = __commonJS({
                     var model = data.models[m];
                     var vertices = model.vertices;
                     var textureCoords = model.textureCoords;
-                    var faces = model.faces;
-                    for (var i = 0; i < faces.length; i++) {
-                      var face2 = faces[i];
+                    var faces2 = model.faces;
+                    for (var i = 0; i < faces2.length; i++) {
+                      var face2 = faces2[i];
                       var v1 = face2.vertices[0];
                       var v2 = face2.vertices[1];
                       var v3 = face2.vertices[2];
@@ -54923,8 +54923,8 @@ var require_phaser = __commonJS({
                   if (out2 === void 0) {
                     out2 = new Point();
                   }
-                  var dot = pointA.x * pointB.x + pointA.y * pointB.y;
-                  var amt = dot / GetMagnitudeSq(pointB);
+                  var dot2 = pointA.x * pointB.x + pointA.y * pointB.y;
+                  var amt = dot2 / GetMagnitudeSq(pointB);
                   if (amt !== 0) {
                     out2.x = amt * pointB.x;
                     out2.y = amt * pointB.y;
@@ -55010,17 +55010,17 @@ var require_phaser = __commonJS({
               /***/
               ((module2) => {
                 var Contains4 = function(polygon, x, y) {
-                  var inside = false;
+                  var inside2 = false;
                   for (var i = -1, j = polygon.points.length - 1; ++i < polygon.points.length; j = i) {
                     var ix = polygon.points[i].x;
                     var iy = polygon.points[i].y;
                     var jx = polygon.points[j].x;
                     var jy = polygon.points[j].y;
                     if ((iy <= y && y < jy || jy <= y && y < iy) && x < (jx - ix) * (y - iy) / (jy - iy) + ix) {
-                      inside = !inside;
+                      inside2 = !inside2;
                     }
                   }
-                  return inside;
+                  return inside2;
                 };
                 module2.exports = Contains4;
               })
@@ -55368,13 +55368,13 @@ var require_phaser = __commonJS({
                   return area(a.prev, a, a.next) < 0 ? area(a, b, a.next) >= 0 && area(a, a.prev, b) >= 0 : area(a, b, a.prev) < 0 || area(a, a.next, b) < 0;
                 }
                 function middleInside(a, b) {
-                  var p = a, inside = false, px = (a.x + b.x) / 2, py = (a.y + b.y) / 2;
+                  var p = a, inside2 = false, px = (a.x + b.x) / 2, py = (a.y + b.y) / 2;
                   do {
                     if (p.y > py !== p.next.y > py && p.next.y !== p.y && px < (p.next.x - p.x) * (py - p.y) / (p.next.y - p.y) + p.x)
-                      inside = !inside;
+                      inside2 = !inside2;
                     p = p.next;
                   } while (p !== a);
-                  return inside;
+                  return inside2;
                 }
                 function splitPolygon(a, b) {
                   var a2 = new Node2(a.i, a.x, a.y), b2 = new Node2(b.i, b.x, b.y), an = a.next, bp = b.prev;
@@ -55757,21 +55757,21 @@ var require_phaser = __commonJS({
                   return newPoints;
                 }
                 function simplifyDPStep(points, first, last, sqTolerance, simplified) {
-                  var maxSqDist = sqTolerance, index;
+                  var maxSqDist = sqTolerance, index2;
                   for (var i = first + 1; i < last; i++) {
                     var sqDist = getSqSegDist(points[i], points[first], points[last]);
                     if (sqDist > maxSqDist) {
-                      index = i;
+                      index2 = i;
                       maxSqDist = sqDist;
                     }
                   }
                   if (maxSqDist > sqTolerance) {
-                    if (index - first > 1) {
-                      simplifyDPStep(points, first, index, sqTolerance, simplified);
+                    if (index2 - first > 1) {
+                      simplifyDPStep(points, first, index2, sqTolerance, simplified);
                     }
-                    simplified.push(points[index]);
-                    if (last - index > 1) {
-                      simplifyDPStep(points, index, last, sqTolerance, simplified);
+                    simplified.push(points[index2]);
+                    if (last - index2 > 1) {
+                      simplifyDPStep(points, index2, last, sqTolerance, simplified);
                     }
                   }
                 }
@@ -57091,9 +57091,9 @@ var require_phaser = __commonJS({
                   if (centerFunc === void 0) {
                     centerFunc = Centroid;
                   }
-                  var center = centerFunc(triangle);
-                  var diffX = x - center.x;
-                  var diffY = y - center.y;
+                  var center2 = centerFunc(triangle);
+                  var diffX = x - center2.x;
+                  var diffY = y - center2.y;
                   return Offset2(triangle, diffX, diffY);
                 };
                 module2.exports = CenterOn2;
@@ -58714,9 +58714,9 @@ var require_phaser = __commonJS({
                     var current = this._list;
                     for (var i = 0; i < toRemove; i++) {
                       var gameObject2 = removeList[i];
-                      var index = current.indexOf(gameObject2);
-                      if (index > -1) {
-                        current.splice(index, 1);
+                      var index2 = current.indexOf(gameObject2);
+                      if (index2 > -1) {
+                        current.splice(index2, 1);
                         this.clear(gameObject2, true);
                       }
                     }
@@ -58935,9 +58935,9 @@ var require_phaser = __commonJS({
                     if (!skipQueue) {
                       this.queueForRemoval(gameObject2);
                     }
-                    var index = this._draggable.indexOf(gameObject2);
-                    if (index > -1) {
-                      this._draggable.splice(index, 1);
+                    var index2 = this._draggable.indexOf(gameObject2);
+                    if (index2 > -1) {
+                      this._draggable.splice(index2, 1);
                     }
                     return gameObject2;
                   },
@@ -58967,14 +58967,14 @@ var require_phaser = __commonJS({
                     var drag = this._drag;
                     var over = this._over;
                     var manager = this.manager;
-                    for (var i = 0, index; i < manager.pointers.length; i++) {
-                      index = drag[i].indexOf(gameObject2);
-                      if (index > -1) {
-                        drag[i].splice(index, 1);
+                    for (var i = 0, index2; i < manager.pointers.length; i++) {
+                      index2 = drag[i].indexOf(gameObject2);
+                      if (index2 > -1) {
+                        drag[i].splice(index2, 1);
                       }
-                      index = over[i].indexOf(gameObject2);
-                      if (index > -1) {
-                        over[i].splice(index, 1);
+                      index2 = over[i].indexOf(gameObject2);
+                      if (index2 > -1) {
+                        over[i].splice(index2, 1);
                       }
                     }
                     if (resetCursor) {
@@ -59288,11 +59288,11 @@ var require_phaser = __commonJS({
                       var input = gameObject2.input;
                       var target = input.target;
                       if (target) {
-                        var index = dropZones.indexOf(target);
-                        if (index === 0) {
+                        var index2 = dropZones.indexOf(target);
+                        if (index2 === 0) {
                           gameObject2.emit(Events.GAMEOBJECT_DRAG_OVER, pointer, target);
                           this.emit(Events.DRAG_OVER, pointer, gameObject2, target);
-                        } else if (index > 0) {
+                        } else if (index2 > 0) {
                           gameObject2.emit(Events.GAMEOBJECT_DRAG_LEAVE, pointer, target);
                           this.emit(Events.DRAG_LEAVE, pointer, gameObject2, target);
                           input.target = dropZones[0];
@@ -59890,11 +59890,11 @@ var require_phaser = __commonJS({
                     for (var i = 0; i < gameObjects.length; i++) {
                       var gameObject2 = gameObjects[i];
                       gameObject2.input.draggable = value;
-                      var index = this._draggable.indexOf(gameObject2);
-                      if (value && index === -1) {
+                      var index2 = this._draggable.indexOf(gameObject2);
+                      if (value && index2 === -1) {
                         this._draggable.push(gameObject2);
-                      } else if (!value && index > -1) {
-                        this._draggable.splice(index, 1);
+                      } else if (!value && index2 > -1) {
+                        this._draggable.splice(index2, 1);
                       }
                     }
                     return this;
@@ -62020,10 +62020,10 @@ var require_phaser = __commonJS({
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Class = __webpack_require__2(83419);
                 var Axis = new Class({
-                  initialize: function Axis2(pad, index) {
+                  initialize: function Axis2(pad, index2) {
                     this.pad = pad;
                     this.events = pad.events;
-                    this.index = index;
+                    this.index = index2;
                     this.value = 0;
                     this.threshold = 0.1;
                   },
@@ -62072,10 +62072,10 @@ var require_phaser = __commonJS({
                 var Class = __webpack_require__2(83419);
                 var Events = __webpack_require__2(92734);
                 var Button2 = new Class({
-                  initialize: function Button3(pad, index) {
+                  initialize: function Button3(pad, index2) {
                     this.pad = pad;
                     this.events = pad.manager;
-                    this.index = index;
+                    this.index = index2;
                     this.value = 0;
                     this.threshold = 1;
                     this.pressed = false;
@@ -62097,17 +62097,17 @@ var require_phaser = __commonJS({
                   update: function(value) {
                     this.value = value;
                     var pad = this.pad;
-                    var index = this.index;
+                    var index2 = this.index;
                     if (value >= this.threshold) {
                       if (!this.pressed) {
                         this.pressed = true;
                         this.events.emit(Events.BUTTON_DOWN, pad, this, value);
-                        this.pad.emit(Events.GAMEPAD_BUTTON_DOWN, index, value, this);
+                        this.pad.emit(Events.GAMEPAD_BUTTON_DOWN, index2, value, this);
                       }
                     } else if (this.pressed) {
                       this.pressed = false;
                       this.events.emit(Events.BUTTON_UP, pad, this, value);
-                      this.pad.emit(Events.GAMEPAD_BUTTON_UP, index, value, this);
+                      this.pad.emit(Events.GAMEPAD_BUTTON_UP, index2, value, this);
                     }
                   },
                   /**
@@ -62197,8 +62197,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {number} The value of the axis, between 0 and 1.
                    */
-                  getAxisValue: function(index) {
-                    return this.axes[index].getValue();
+                  getAxisValue: function(index2) {
+                    return this.axes[index2].getValue();
                   },
                   /**
                    * Sets the threshold value of all axis on this Gamepad.
@@ -62239,8 +62239,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {number} The value of the button, between 0 and 1.
                    */
-                  getButtonValue: function(index) {
-                    return this.buttons[index].value;
+                  getButtonValue: function(index2) {
+                    return this.buttons[index2].value;
                   },
                   /**
                    * Returns if the button is pressed down or not.
@@ -62253,8 +62253,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {boolean} `true` if the button is considered as being pressed down, otherwise `false`.
                    */
-                  isButtonDown: function(index) {
-                    return this.buttons[index].pressed;
+                  isButtonDown: function(index2) {
+                    return this.buttons[index2].pressed;
                   },
                   /**
                    * Internal update handler for this Gamepad.
@@ -62662,11 +62662,11 @@ var require_phaser = __commonJS({
                           continue;
                         }
                         var id = livePad.id;
-                        var index = livePad.index;
-                        var currentPad = currentPads[index];
+                        var index2 = livePad.index;
+                        var currentPad = currentPads[index2];
                         if (!currentPad) {
                           var newPad = new Gamepad(this, livePad);
-                          currentPads[index] = newPad;
+                          currentPads[index2] = newPad;
                           if (!this._pad1) {
                             this._pad1 = newPad;
                           } else if (!this._pad2) {
@@ -62678,7 +62678,7 @@ var require_phaser = __commonJS({
                           }
                         } else if (currentPad.id !== id) {
                           currentPad.destroy();
-                          currentPads[index] = new Gamepad(this, livePad);
+                          currentPads[index2] = new Gamepad(this, livePad);
                         } else {
                           currentPad.update(livePad);
                         }
@@ -62713,10 +62713,10 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Input.Gamepad.Gamepad} The Gamepad matching the given index, or undefined if none were found.
                    */
-                  getPad: function(index) {
+                  getPad: function(index2) {
                     var pads = this.gamepads;
                     for (var i = 0; i < pads.length; i++) {
-                      if (pads[i] && pads[i].index === index) {
+                      if (pads[i] && pads[i].index === index2) {
                         return pads[i];
                       }
                     }
@@ -67322,8 +67322,8 @@ var require_phaser = __commonJS({
                    * @param {Phaser.Loader.File} file - The File that has completed processing.
                    */
                   onFileComplete: function(file) {
-                    var index = this.files.indexOf(file);
-                    if (index !== -1) {
+                    var index2 = this.files.indexOf(file);
+                    if (index2 !== -1) {
                       this.pending--;
                     }
                   },
@@ -67336,8 +67336,8 @@ var require_phaser = __commonJS({
                    * @param {Phaser.Loader.File} file - The File that has failed to load.
                    */
                   onFileFailed: function(file) {
-                    var index = this.files.indexOf(file);
-                    if (index !== -1) {
+                    var index2 = this.files.indexOf(file);
+                    if (index2 !== -1) {
                       this.failed++;
                       console.error('File failed: %s "%s" (via %s "%s")', this.type, this.key, file.type, file.key);
                     }
@@ -68158,8 +68158,8 @@ var require_phaser = __commonJS({
                    * @param {Phaser.Loader.File} file - The File that has completed processing.
                    */
                   onFileComplete: function(file) {
-                    var index = this.files.indexOf(file);
-                    if (index !== -1) {
+                    var index2 = this.files.indexOf(file);
+                    if (index2 !== -1) {
                       this.pending--;
                       if (this.config.resourceLoad && file.type === "json" && file.data.hasOwnProperty("resources")) {
                         var urls = file.data.resources;
@@ -68477,8 +68477,8 @@ var require_phaser = __commonJS({
                    * @param {Phaser.Loader.File} file - The File that has completed processing.
                    */
                   onFileComplete: function(file) {
-                    var index = this.files.indexOf(file);
-                    if (index !== -1) {
+                    var index2 = this.files.indexOf(file);
+                    if (index2 !== -1) {
                       this.pending--;
                       if (!this.config.multiAtlasURL) {
                         return;
@@ -68824,13 +68824,13 @@ var require_phaser = __commonJS({
                    */
                   addToCache: function() {
                     var data = this.data.split("\n");
-                    var block = this.extractBlock(data, 0);
-                    if (block) {
-                      while (block) {
-                        var key4 = this.getShaderName(block.header);
-                        var shaderType = this.getShaderType(block.header);
-                        var uniforms = this.getShaderUniforms(block.header);
-                        var shaderSrc = block.shader;
+                    var block2 = this.extractBlock(data, 0);
+                    if (block2) {
+                      while (block2) {
+                        var key4 = this.getShaderName(block2.header);
+                        var shaderType = this.getShaderType(block2.header);
+                        var uniforms = this.getShaderUniforms(block2.header);
+                        var shaderSrc = block2.shader;
                         if (this.cache.has(key4)) {
                           var shader = this.cache.get(key4);
                           if (shaderType === "fragment") {
@@ -68846,7 +68846,7 @@ var require_phaser = __commonJS({
                         } else {
                           this.cache.add(key4, new Shader(key4, "", shaderSrc, uniforms));
                         }
-                        block = this.extractBlock(data, block.offset);
+                        block2 = this.extractBlock(data, block2.offset);
                       }
                     } else if (this.config.shaderType === "fragment") {
                       this.cache.add(this.key, new Shader(this.key, this.data));
@@ -69545,8 +69545,8 @@ var require_phaser = __commonJS({
                    * @param {Phaser.Loader.File} file - The File that has completed processing.
                    */
                   onFileComplete: function(file) {
-                    var index = this.files.indexOf(file);
-                    if (index !== -1) {
+                    var index2 = this.files.indexOf(file);
+                    if (index2 !== -1) {
                       this.pending--;
                       if (file.type === "json" && file.data.hasOwnProperty("textures")) {
                         var textures = file.data.textures;
@@ -72844,16 +72844,16 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Matrix4.
                    */
-                  lookAt: function(eye, center, up) {
+                  lookAt: function(eye, center2, up) {
                     var eyex = eye.x;
                     var eyey = eye.y;
                     var eyez = eye.z;
                     var upx = up.x;
                     var upy = up.y;
                     var upz = up.z;
-                    var centerx = center.x;
-                    var centery = center.y;
-                    var centerz = center.z;
+                    var centerx = center2.x;
+                    var centery = center2.y;
+                    var centerz = center2.z;
                     if (Math.abs(eyex - centerx) < EPSILON && Math.abs(eyey - centery) < EPSILON && Math.abs(eyez - centerz) < EPSILON) {
                       return this.identity();
                     }
@@ -73485,21 +73485,21 @@ var require_phaser = __commonJS({
                    * @return {Phaser.Math.Quaternion} This Quaternion.
                    */
                   rotationTo: function(a, b) {
-                    var dot = a.x * b.x + a.y * b.y + a.z * b.z;
-                    if (dot < -0.999999) {
+                    var dot2 = a.x * b.x + a.y * b.y + a.z * b.z;
+                    if (dot2 < -0.999999) {
                       if (tmpvec.copy(xUnitVec3).cross(a).length() < EPSILON) {
                         tmpvec.copy(yUnitVec3).cross(a);
                       }
                       tmpvec.normalize();
                       return this.setAxisAngle(tmpvec, Math.PI);
-                    } else if (dot > 0.999999) {
+                    } else if (dot2 > 0.999999) {
                       return this.set(0, 0, 0, 1);
                     } else {
                       tmpvec.copy(a).cross(b);
                       this._x = tmpvec.x;
                       this._y = tmpvec.y;
                       this._z = tmpvec.z;
-                      this._w = 1 + dot;
+                      this._w = 1 + dot2;
                       return this.normalize();
                     }
                   },
@@ -73642,8 +73642,8 @@ var require_phaser = __commonJS({
                     var a1 = this.y;
                     var a2 = this.z;
                     var a3 = this.w;
-                    var dot = a0 * a0 + a1 * a1 + a2 * a2 + a3 * a3;
-                    var invDot = dot ? 1 / dot : 0;
+                    var dot2 = a0 * a0 + a1 * a1 + a2 * a2 + a3 * a3;
+                    var invDot = dot2 ? 1 / dot2 : 0;
                     return this.set(
                       -a0 * invDot,
                       -a1 * invDot,
@@ -74179,19 +74179,19 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Vector23 = __webpack_require__2(26099);
-                var ToXY = function(index, width, height, out2) {
+                var ToXY = function(index2, width, height, out2) {
                   if (out2 === void 0) {
                     out2 = new Vector23();
                   }
                   var x = 0;
                   var y = 0;
                   var total = width * height;
-                  if (index > 0 && index <= total) {
-                    if (index > width - 1) {
-                      y = Math.floor(index / width);
-                      x = index - y * width;
+                  if (index2 > 0 && index2 <= total) {
+                    if (index2 > width - 1) {
+                      y = Math.floor(index2 / width);
+                      x = index2 - y * width;
                     } else {
-                      x = index;
+                      x = index2;
                     }
                   }
                   return out2.set(x, y);
@@ -75004,8 +75004,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Math.Vector3} This Vector3.
                    */
-                  setFromMatrixColumn: function(mat4, index) {
-                    return this.fromArray(mat4.val, index * 4);
+                  setFromMatrixColumn: function(mat4, index2) {
+                    return this.fromArray(mat4.val, index2 * 4);
                   },
                   /**
                    * Sets the components of this Vector3 from the given array, based on the offset.
@@ -77386,8 +77386,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2) => {
                 var GetPowerOfTwo = function(value) {
-                  var index = Math.log(value) / 0.6931471805599453;
-                  return 1 << Math.ceil(index);
+                  var index2 = Math.log(value) / 0.6931471805599453;
+                  return 1 << Math.ceil(index2);
                 };
                 module2.exports = GetPowerOfTwo;
               })
@@ -79067,9 +79067,9 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Physics.Arcade.Body} This Body object.
                    */
-                  setSize: function(width, height, center) {
-                    if (center === void 0) {
-                      center = true;
+                  setSize: function(width, height, center2) {
+                    if (center2 === void 0) {
+                      center2 = true;
                     }
                     var gameObject2 = this.gameObject;
                     if (gameObject2) {
@@ -79087,7 +79087,7 @@ var require_phaser = __commonJS({
                     this.halfWidth = Math.floor(this.width / 2);
                     this.halfHeight = Math.floor(this.height / 2);
                     this.updateCenter();
-                    if (center && gameObject2 && gameObject2.getCenter) {
+                    if (center2 && gameObject2 && gameObject2.getCenter) {
                       var ox = (gameObject2.width - width) / 2;
                       var oy = (gameObject2.height - height) / 2;
                       this.offset.set(ox, oy);
@@ -81407,9 +81407,9 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Physics.Arcade.StaticBody} This Static Body object.
                    */
-                  setSize: function(width, height, center) {
-                    if (center === void 0) {
-                      center = true;
+                  setSize: function(width, height, center2) {
+                    if (center2 === void 0) {
+                      center2 = true;
                     }
                     var gameObject2 = this.gameObject;
                     if (gameObject2 && gameObject2.frame) {
@@ -81425,7 +81425,7 @@ var require_phaser = __commonJS({
                     this.height = height;
                     this.halfWidth = Math.floor(width / 2);
                     this.halfHeight = Math.floor(height / 2);
-                    if (center && gameObject2 && gameObject2.getCenter) {
+                    if (center2 && gameObject2 && gameObject2.getCenter) {
                       var ox = gameObject2.displayWidth / 2;
                       var oy = gameObject2.displayHeight / 2;
                       this.position.x -= this.offset.x;
@@ -84449,8 +84449,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Game Object.
                    */
-                  setSize: function(width, height, center) {
-                    this.body.setSize(width, height, center);
+                  setSize: function(width, height, center2) {
+                    this.body.setSize(width, height, center2);
                     return this;
                   },
                   /**
@@ -84465,8 +84465,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Game Object.
                    */
-                  setBodySize: function(width, height, center) {
-                    this.body.setSize(width, height, center);
+                  setBodySize: function(width, height, center2) {
+                    this.body.setSize(width, height, center2);
                     return this;
                   },
                   /**
@@ -85104,11 +85104,11 @@ var require_phaser = __commonJS({
                       y = 0;
                     }
                     if (this.parseBody(body)) {
-                      var center = this.boundsCenter;
+                      var center2 = this.boundsCenter;
                       var diff = this.centerDiff;
                       return new Vector23(
-                        x + center.x + diff.x,
-                        y + center.y + diff.y
+                        x + center2.x + diff.x,
+                        y + center2.y + diff.y
                       );
                     }
                     return false;
@@ -85136,11 +85136,11 @@ var require_phaser = __commonJS({
                       y = 0;
                     }
                     if (this.parseBody(body)) {
-                      var center = this.boundsCenter;
+                      var center2 = this.boundsCenter;
                       var diff = this.centerDiff;
                       return new Vector23(
                         x + diff.x,
-                        y + center.y + diff.y
+                        y + center2.y + diff.y
                       );
                     }
                     return false;
@@ -85168,11 +85168,11 @@ var require_phaser = __commonJS({
                       y = 0;
                     }
                     if (this.parseBody(body)) {
-                      var center = this.boundsCenter;
+                      var center2 = this.boundsCenter;
                       var diff = this.centerDiff;
                       return new Vector23(
-                        x - (center.x - diff.x),
-                        y + center.y + diff.y
+                        x - (center2.x - diff.x),
+                        y + center2.y + diff.y
                       );
                     }
                     return false;
@@ -85200,10 +85200,10 @@ var require_phaser = __commonJS({
                       y = 0;
                     }
                     if (this.parseBody(body)) {
-                      var center = this.boundsCenter;
+                      var center2 = this.boundsCenter;
                       var diff = this.centerDiff;
                       return new Vector23(
-                        x + center.x + diff.x,
+                        x + center2.x + diff.x,
                         y + diff.y
                       );
                     }
@@ -85263,10 +85263,10 @@ var require_phaser = __commonJS({
                       y = 0;
                     }
                     if (this.parseBody(body)) {
-                      var center = this.boundsCenter;
+                      var center2 = this.boundsCenter;
                       var diff = this.centerDiff;
                       return new Vector23(
-                        x - (center.x - diff.x),
+                        x - (center2.x - diff.x),
                         y + diff.y
                       );
                     }
@@ -85295,11 +85295,11 @@ var require_phaser = __commonJS({
                       y = 0;
                     }
                     if (this.parseBody(body)) {
-                      var center = this.boundsCenter;
+                      var center2 = this.boundsCenter;
                       var diff = this.centerDiff;
                       return new Vector23(
-                        x + center.x + diff.x,
-                        y - (center.y - diff.y)
+                        x + center2.x + diff.x,
+                        y - (center2.y - diff.y)
                       );
                     }
                     return false;
@@ -85327,11 +85327,11 @@ var require_phaser = __commonJS({
                       y = 0;
                     }
                     if (this.parseBody(body)) {
-                      var center = this.boundsCenter;
+                      var center2 = this.boundsCenter;
                       var diff = this.centerDiff;
                       return new Vector23(
                         x + diff.x,
-                        y - (center.y - diff.y)
+                        y - (center2.y - diff.y)
                       );
                     }
                     return false;
@@ -85359,11 +85359,11 @@ var require_phaser = __commonJS({
                       y = 0;
                     }
                     if (this.parseBody(body)) {
-                      var center = this.boundsCenter;
+                      var center2 = this.boundsCenter;
                       var diff = this.centerDiff;
                       return new Vector23(
-                        x - (center.x - diff.x),
-                        y - (center.y - diff.y)
+                        x - (center2.x - diff.x),
+                        y - (center2.y - diff.y)
                       );
                     }
                     return false;
@@ -87309,9 +87309,9 @@ var require_phaser = __commonJS({
                           return { x: p.x * sx, y: p.y * sy };
                         });
                         var vertices = Vertices.create(points);
-                        var center = Vertices.centre(vertices);
-                        ox += center.x;
-                        oy += center.y;
+                        var center2 = Vertices.centre(vertices);
+                        ox += center2.x;
+                        oy += center2.y;
                         body = Bodies.fromVertices(ox, oy, vertices, options);
                       }
                       if (body) {
@@ -91704,23 +91704,23 @@ var require_phaser = __commonJS({
                     return collision;
                   };
                   Collision._overlapAxes = function(result, verticesA, verticesB, axes) {
-                    var verticesALength = verticesA.length, verticesBLength = verticesB.length, verticesAX = verticesA[0].x, verticesAY = verticesA[0].y, verticesBX = verticesB[0].x, verticesBY = verticesB[0].y, axesLength = axes.length, overlapMin = Number.MAX_VALUE, overlapAxisNumber = 0, overlap, overlapAB, overlapBA, dot, i, j;
+                    var verticesALength = verticesA.length, verticesBLength = verticesB.length, verticesAX = verticesA[0].x, verticesAY = verticesA[0].y, verticesBX = verticesB[0].x, verticesBY = verticesB[0].y, axesLength = axes.length, overlapMin = Number.MAX_VALUE, overlapAxisNumber = 0, overlap, overlapAB, overlapBA, dot2, i, j;
                     for (i = 0; i < axesLength; i++) {
                       var axis2 = axes[i], axisX = axis2.x, axisY = axis2.y, minA = verticesAX * axisX + verticesAY * axisY, minB = verticesBX * axisX + verticesBY * axisY, maxA = minA, maxB = minB;
                       for (j = 1; j < verticesALength; j += 1) {
-                        dot = verticesA[j].x * axisX + verticesA[j].y * axisY;
-                        if (dot > maxA) {
-                          maxA = dot;
-                        } else if (dot < minA) {
-                          minA = dot;
+                        dot2 = verticesA[j].x * axisX + verticesA[j].y * axisY;
+                        if (dot2 > maxA) {
+                          maxA = dot2;
+                        } else if (dot2 < minA) {
+                          minA = dot2;
                         }
                       }
                       for (j = 1; j < verticesBLength; j += 1) {
-                        dot = verticesB[j].x * axisX + verticesB[j].y * axisY;
-                        if (dot > maxB) {
-                          maxB = dot;
-                        } else if (dot < minB) {
-                          minB = dot;
+                        dot2 = verticesB[j].x * axisX + verticesB[j].y * axisY;
+                        if (dot2 > maxB) {
+                          maxB = dot2;
+                        } else if (dot2 < minB) {
+                          minB = dot2;
                         }
                       }
                       overlapAB = maxA - minB;
@@ -94487,7 +94487,7 @@ var require_phaser = __commonJS({
                     ab[1] = b[1] - a[1];
                     bc[0] = c[0] - b[0];
                     bc[1] = c[1] - b[1];
-                    var dot = ab[0] * bc[0] + ab[1] * bc[1], magA = Math.sqrt(ab[0] * ab[0] + ab[1] * ab[1]), magB = Math.sqrt(bc[0] * bc[0] + bc[1] * bc[1]), angle = Math.acos(dot / (magA * magB));
+                    var dot2 = ab[0] * bc[0] + ab[1] * bc[1], magA = Math.sqrt(ab[0] * ab[0] + ab[1] * ab[1]), magB = Math.sqrt(bc[0] * bc[0] + bc[1] * bc[1]), angle = Math.acos(dot2 / (magA * magB));
                     return angle < thresholdAngle;
                   }
                 }
@@ -97825,9 +97825,9 @@ var require_phaser = __commonJS({
                       this.targetIndex = targets.length - offset;
                       return targets[this.targetIndex];
                     } else {
-                      var index = (SnapCeil(size, this.frameInc, 0, true) - 1) * offset;
-                      this.targetIndex = index;
-                      return targets[index];
+                      var index2 = (SnapCeil(size, this.frameInc, 0, true) - 1) * offset;
+                      this.targetIndex = index2;
+                      return targets[index2];
                     }
                   },
                   /**
@@ -100515,12 +100515,12 @@ var require_phaser = __commonJS({
                    */
                   createTemporaryTextures: function() {
                     var gl = this.gl;
-                    for (var index = 0; index < this.maxTextures; index++) {
+                    for (var index2 = 0; index2 < this.maxTextures; index2++) {
                       var tempTexture = gl.createTexture();
-                      gl.activeTexture(gl.TEXTURE0 + index);
+                      gl.activeTexture(gl.TEXTURE0 + index2);
                       gl.bindTexture(gl.TEXTURE_2D, tempTexture);
                       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 255, 255]));
-                      this.textureIndexes.push(index);
+                      this.textureIndexes.push(index2);
                     }
                   },
                   /**
@@ -101116,8 +101116,8 @@ var require_phaser = __commonJS({
                    * @return {number} The index of the new blend mode, used for referencing it in the future.
                    */
                   addBlendMode: function(func, equation) {
-                    var index = this.blendModes.push({ func, equation });
-                    return index - 1;
+                    var index2 = this.blendModes.push({ func, equation });
+                    return index2 - 1;
                   },
                   /**
                    * Updates the function bound to a given custom blend mode.
@@ -101131,11 +101131,11 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This WebGLRenderer instance.
                    */
-                  updateBlendMode: function(index, func, equation) {
-                    if (this.blendModes[index]) {
-                      this.blendModes[index].func = func;
+                  updateBlendMode: function(index2, func, equation) {
+                    if (this.blendModes[index2]) {
+                      this.blendModes[index2].func = func;
                       if (equation) {
-                        this.blendModes[index].equation = equation;
+                        this.blendModes[index2].equation = equation;
                       }
                     }
                     return this;
@@ -101151,9 +101151,9 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This WebGLRenderer instance.
                    */
-                  removeBlendMode: function(index) {
-                    if (index > 17 && this.blendModes[index]) {
-                      this.blendModes.splice(index, 1);
+                  removeBlendMode: function(index2) {
+                    if (index2 > 17 && this.blendModes[index2]) {
+                      this.blendModes.splice(index2, 1);
                     }
                     return this;
                   },
@@ -104650,10 +104650,10 @@ var require_phaser = __commonJS({
                     }
                     polygonIndexArray = Earcut4(polygonCache);
                     length = polygonIndexArray.length;
-                    for (var index = 0; index < length; index += 3) {
-                      var p0 = polygonIndexArray[index + 0] * 2;
-                      var p1 = polygonIndexArray[index + 1] * 2;
-                      var p2 = polygonIndexArray[index + 2] * 2;
+                    for (var index2 = 0; index2 < length; index2 += 3) {
+                      var p0 = polygonIndexArray[index2 + 0] * 2;
+                      var p1 = polygonIndexArray[index2 + 1] * 2;
+                      var p2 = polygonIndexArray[index2 + 2] * 2;
                       var x0 = polygonCache[p0 + 0];
                       var y0 = polygonCache[p0 + 1];
                       var x1 = polygonCache[p1 + 0];
@@ -104727,7 +104727,7 @@ var require_phaser = __commonJS({
                    * @param {Phaser.GameObjects.Components.TransformMatrix} currentMatrix - The current transform.
                    * @param {Phaser.GameObjects.Components.TransformMatrix} parentMatrix - The parent transform.
                    */
-                  batchLine: function(ax, ay, bx, by, aLineWidth, bLineWidth, lineWidth, index, closePath, currentMatrix, parentMatrix3) {
+                  batchLine: function(ax, ay, bx, by, aLineWidth, bLineWidth, lineWidth, index2, closePath, currentMatrix, parentMatrix3) {
                     this.renderer.pipelines.set(this);
                     var calcMatrix = this.calcMatrix;
                     if (parentMatrix3) {
@@ -104770,7 +104770,7 @@ var require_phaser = __commonJS({
                     }
                     var prev = this.prevQuad;
                     var first = this.firstQuad;
-                    if (index > 0 && prev[4]) {
+                    if (index2 > 0 && prev[4]) {
                       this.batchQuad(null, tlX, tlY, blX, blY, prev[0], prev[1], prev[2], prev[3], 0, 0, 1, 1, tintTL, tintTR, tintBL, tintBR, 2);
                     } else {
                       first[0] = tlX;
@@ -110705,14 +110705,14 @@ var require_phaser = __commonJS({
                     if (!sceneToRemove || sceneToRemove.sys.isTransitioning()) {
                       return this;
                     }
-                    var index = this.scenes.indexOf(sceneToRemove);
+                    var index2 = this.scenes.indexOf(sceneToRemove);
                     var sceneKey = sceneToRemove.sys.settings.key;
-                    if (index > -1) {
+                    if (index2 > -1) {
                       delete this.keys[sceneKey];
-                      this.scenes.splice(index, 1);
+                      this.scenes.splice(index2, 1);
                       if (this._start.indexOf(sceneKey) > -1) {
-                        index = this._start.indexOf(sceneKey);
-                        this._start.splice(index, 1);
+                        index2 = this._start.indexOf(sceneKey);
+                        this._start.splice(index2, 1);
                       }
                       sceneToRemove.sys.destroy();
                     }
@@ -111362,8 +111362,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {(Phaser.Scene|undefined)} The Scene.
                    */
-                  getAt: function(index) {
-                    return this.scenes[index];
+                  getAt: function(index2) {
+                    return this.scenes[index2];
                   },
                   /**
                    * Retrieves the numeric index of a Scene.
@@ -111401,11 +111401,11 @@ var require_phaser = __commonJS({
                     if (this.isProcessing) {
                       return this.queueOp("bringToTop", key4);
                     }
-                    var index = this.getIndex(key4);
+                    var index2 = this.getIndex(key4);
                     var scenes = this.scenes;
-                    if (index !== -1 && index < scenes.length) {
+                    if (index2 !== -1 && index2 < scenes.length) {
                       var scene = this.getScene(key4);
-                      scenes.splice(index, 1);
+                      scenes.splice(index2, 1);
                       scenes.push(scene);
                     }
                     return this;
@@ -111429,10 +111429,10 @@ var require_phaser = __commonJS({
                     if (this.isProcessing) {
                       return this.queueOp("sendToBack", key4);
                     }
-                    var index = this.getIndex(key4);
-                    if (index !== -1 && index > 0) {
+                    var index2 = this.getIndex(key4);
+                    if (index2 !== -1 && index2 > 0) {
                       var scene = this.getScene(key4);
-                      this.scenes.splice(index, 1);
+                      this.scenes.splice(index2, 1);
                       this.scenes.unshift(scene);
                     }
                     return this;
@@ -113786,10 +113786,10 @@ var require_phaser = __commonJS({
                    * @return {boolean} True if the sound was removed successfully, otherwise false.
                    */
                   remove: function(sound) {
-                    var index = this.sounds.indexOf(sound);
-                    if (index !== -1) {
+                    var index2 = this.sounds.indexOf(sound);
+                    if (index2 !== -1) {
                       sound.destroy();
-                      this.sounds.splice(index, 1);
+                      this.sounds.splice(index2, 1);
                       return true;
                     }
                     return false;
@@ -114050,9 +114050,9 @@ var require_phaser = __commonJS({
                    */
                   forEachActiveSound: function(callback2, scope) {
                     var _this = this;
-                    this.sounds.forEach(function(sound, index) {
+                    this.sounds.forEach(function(sound, index2) {
                       if (sound && !sound.pendingRemove) {
-                        callback2.call(scope || _this, sound, index, _this.sounds);
+                        callback2.call(scope || _this, sound, index2, _this.sounds);
                       }
                     });
                   },
@@ -117003,11 +117003,11 @@ var require_phaser = __commonJS({
                    *
                    * @return {*} The List's underlying array.
                    */
-                  addAt: function(child, index, skipCallback) {
+                  addAt: function(child, index2, skipCallback) {
                     if (skipCallback) {
-                      return ArrayUtils3.AddAt(this.list, child, index);
+                      return ArrayUtils3.AddAt(this.list, child, index2);
                     } else {
-                      return ArrayUtils3.AddAt(this.list, child, index, 0, this.addCallback, this);
+                      return ArrayUtils3.AddAt(this.list, child, index2, 0, this.addCallback, this);
                     }
                   },
                   /**
@@ -117022,8 +117022,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {*} The retrieved item, or `undefined` if it's outside the List's bounds.
                    */
-                  getAt: function(index) {
-                    return this.list[index];
+                  getAt: function(index2) {
+                    return this.list[index2];
                   },
                   /**
                    * Locates an item within the List and returns its index.
@@ -117190,8 +117190,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {*} The item that was moved.
                    */
-                  moveTo: function(child, index) {
-                    return ArrayUtils3.MoveTo(this.list, child, index);
+                  moveTo: function(child, index2) {
+                    return ArrayUtils3.MoveTo(this.list, child, index2);
                   },
                   /**
                    * Moves an item above another one in the List.
@@ -117256,11 +117256,11 @@ var require_phaser = __commonJS({
                    *
                    * @return {*} The item that was removed.
                    */
-                  removeAt: function(index, skipCallback) {
+                  removeAt: function(index2, skipCallback) {
                     if (skipCallback) {
-                      return ArrayUtils3.RemoveAt(this.list, index);
+                      return ArrayUtils3.RemoveAt(this.list, index2);
                     } else {
-                      return ArrayUtils3.RemoveAt(this.list, index, this.removeCallback, this);
+                      return ArrayUtils3.RemoveAt(this.list, index2, this.removeCallback, this);
                     }
                   },
                   /**
@@ -118159,7 +118159,7 @@ var require_phaser = __commonJS({
                   },
                   remove: function(item, equalsFn) {
                     if (!item) return this;
-                    var node = this.data, bbox = this.toBBox(item), path = [], indexes = [], i, parent, index, goingUp;
+                    var node = this.data, bbox = this.toBBox(item), path = [], indexes = [], i, parent, index2, goingUp;
                     while (node || path.length) {
                       if (!node) {
                         node = path.pop();
@@ -118168,9 +118168,9 @@ var require_phaser = __commonJS({
                         goingUp = true;
                       }
                       if (node.leaf) {
-                        index = findItem(item, node.children, equalsFn);
-                        if (index !== -1) {
-                          node.children.splice(index, 1);
+                        index2 = findItem(item, node.children, equalsFn);
+                        if (index2 !== -1) {
+                          node.children.splice(index2, 1);
                           path.push(node);
                           this._condense(path);
                           return this;
@@ -118296,7 +118296,7 @@ var require_phaser = __commonJS({
                     calcBBox(this.data, this.toBBox);
                   },
                   _chooseSplitIndex: function(node, m, M) {
-                    var i, bbox1, bbox2, overlap, area, minOverlap, minArea, index;
+                    var i, bbox1, bbox2, overlap, area, minOverlap, minArea, index2;
                     minOverlap = minArea = Infinity;
                     for (i = m; i <= M - m; i++) {
                       bbox1 = distBBox(node, 0, i, this.toBBox);
@@ -118305,16 +118305,16 @@ var require_phaser = __commonJS({
                       area = bboxArea(bbox1) + bboxArea(bbox2);
                       if (overlap < minOverlap) {
                         minOverlap = overlap;
-                        index = i;
+                        index2 = i;
                         minArea = area < minArea ? area : minArea;
                       } else if (overlap === minOverlap) {
                         if (area < minArea) {
                           minArea = area;
-                          index = i;
+                          index2 = i;
                         }
                       }
                     }
-                    return index;
+                    return index2;
                   },
                   // sorts node children by the best axis for split
                   _chooseSplitAxis: function(node, m, M) {
@@ -118528,9 +118528,9 @@ var require_phaser = __commonJS({
                    * @return {Phaser.Structs.Set} This Set object.
                    */
                   delete: function(value) {
-                    var index = this.entries.indexOf(value);
-                    if (index > -1) {
-                      this.entries.splice(index, 1);
+                    var index2 = this.entries.indexOf(value);
+                    if (index2 > -1) {
+                      this.entries.splice(index2, 1);
                     }
                     return this;
                   },
@@ -119498,8 +119498,8 @@ var require_phaser = __commonJS({
                     }
                     x = Math.abs(Math.floor(x));
                     y = Math.abs(Math.floor(y));
-                    var index = this.getIndex(x, y);
-                    if (index > -1) {
+                    var index2 = this.getIndex(x, y);
+                    if (index2 > -1) {
                       var imageData = this.context.getImageData(x, y, 1, 1);
                       imageData.data[0] = red2;
                       imageData.data[1] = green;
@@ -119582,13 +119582,13 @@ var require_phaser = __commonJS({
                     if (!out2) {
                       out2 = new Color6();
                     }
-                    var index = this.getIndex(x, y);
-                    if (index > -1) {
+                    var index2 = this.getIndex(x, y);
+                    if (index2 > -1) {
                       var data = this.data;
-                      var r = data[index + 0];
-                      var g = data[index + 1];
-                      var b = data[index + 2];
-                      var a = data[index + 3];
+                      var r = data[index2 + 0];
+                      var g = data[index2 + 1];
+                      var b = data[index2 + 2];
+                      var a = data[index2 + 3];
                       out2.setTo(r, g, b, a);
                     }
                     return out2;
@@ -124519,9 +124519,9 @@ var require_phaser = __commonJS({
                     Components6.Flip,
                     Components6.Visible
                   ],
-                  initialize: function Tile2(layer, index, x, y, width, height, baseWidth, baseHeight) {
+                  initialize: function Tile2(layer, index2, x, y, width, height, baseWidth, baseHeight) {
                     this.layer = layer;
-                    this.index = index;
+                    this.index = index2;
                     this.x = x;
                     this.y = y;
                     this.width = width;
@@ -124764,12 +124764,12 @@ var require_phaser = __commonJS({
                    *
                    * @return {boolean} True if the Tile is interesting, otherwise false.
                    */
-                  isInteresting: function(collides, faces) {
-                    if (collides && faces) {
+                  isInteresting: function(collides, faces2) {
+                    if (collides && faces2) {
                       return this.canCollide || this.hasInterestingFace;
                     } else if (collides) {
                       return this.collides;
-                    } else if (faces) {
+                    } else if (faces2) {
                       return this.hasInterestingFace;
                     }
                     return false;
@@ -125198,12 +125198,12 @@ var require_phaser = __commonJS({
                       return null;
                     }
                     var texture = textureManager.get(key4);
-                    var index = this.getTilesetIndex(tilesetName);
-                    if (index === null && this.format === Formats.TILED_JSON) {
+                    var index2 = this.getTilesetIndex(tilesetName);
+                    if (index2 === null && this.format === Formats.TILED_JSON) {
                       console.warn('Tilemap has no tileset "%s". Its tilesets are %o', tilesetName, this.tilesets);
                       return null;
                     }
-                    var tileset = this.tilesets[index];
+                    var tileset = this.tilesets[index2];
                     if (tileset) {
                       if (tileWidth || tileHeight) {
                         tileset.setTileSize(tileWidth, tileHeight);
@@ -125315,8 +125315,8 @@ var require_phaser = __commonJS({
                     if (tileHeight === void 0) {
                       tileHeight = this.tileHeight;
                     }
-                    var index = this.getLayerIndex(name2);
-                    if (index !== null) {
+                    var index2 = this.getLayerIndex(name2);
+                    if (index2 !== null) {
                       console.warn("Invalid Tilemap Layer ID: " + name2);
                       return null;
                     }
@@ -125365,27 +125365,27 @@ var require_phaser = __commonJS({
                    * @return {?Phaser.Tilemaps.TilemapLayer} Returns the new layer was created, or null if it failed.
                    */
                   createLayer: function(layerID, tileset, x, y) {
-                    var index = this.getLayerIndex(layerID);
-                    if (index === null) {
+                    var index2 = this.getLayerIndex(layerID);
+                    if (index2 === null) {
                       console.warn("Invalid Tilemap Layer ID: " + layerID);
                       if (typeof layerID === "string") {
                         console.warn("Valid tilelayer names: %o", this.getTileLayerNames());
                       }
                       return null;
                     }
-                    var layerData = this.layers[index];
+                    var layerData = this.layers[index2];
                     if (layerData.tilemapLayer) {
                       console.warn("Tilemap Layer ID already exists:" + layerID);
                       return null;
                     }
-                    this.currentLayerIndex = index;
+                    this.currentLayerIndex = index2;
                     if (x === void 0) {
                       x = layerData.x;
                     }
                     if (y === void 0) {
                       y = layerData.y;
                     }
-                    var layer = new TilemapLayer(this.scene, this, index, tileset, x, y);
+                    var layer = new TilemapLayer(this.scene, this, index2, tileset, x, y);
                     layer.setRenderOrder(this.renderOrder);
                     this.scene.sys.displayList.add(layer);
                     return layer;
@@ -125680,7 +125680,7 @@ var require_phaser = __commonJS({
                    *
                    * @return {?Phaser.Tilemaps.Tilemap} Returns this, or null if the layer given was invalid.
                    */
-                  fill: function(index, tileX, tileY, width, height, recalculateFaces, layer) {
+                  fill: function(index2, tileX, tileY, width, height, recalculateFaces, layer) {
                     if (recalculateFaces === void 0) {
                       recalculateFaces = true;
                     }
@@ -125688,7 +125688,7 @@ var require_phaser = __commonJS({
                     if (layer === null) {
                       return null;
                     }
-                    TilemapComponents.Fill(index, tileX, tileY, width, height, recalculateFaces, layer);
+                    TilemapComponents.Fill(index2, tileX, tileY, width, height, recalculateFaces, layer);
                     return this;
                   },
                   /**
@@ -125910,8 +125910,8 @@ var require_phaser = __commonJS({
                    * @return {?Phaser.Tilemaps.LayerData} The corresponding `LayerData` within `this.layers`, or null.
                    */
                   getLayer: function(layer) {
-                    var index = this.getLayerIndex(layer);
-                    return index !== null ? this.layers[index] : null;
+                    var index2 = this.getLayerIndex(layer);
+                    return index2 !== null ? this.layers[index2] : null;
                   },
                   /**
                    * Gets the ObjectLayer from `this.objects` that has the given `name`, or null if no ObjectLayer is found with that name.
@@ -125924,8 +125924,8 @@ var require_phaser = __commonJS({
                    * @return {?Phaser.Tilemaps.ObjectLayer} The corresponding `ObjectLayer` within `this.objects`, or null.
                    */
                   getObjectLayer: function(name2) {
-                    var index = this.getIndex(this.objects, name2);
-                    return index !== null ? this.objects[index] : null;
+                    var index2 = this.getIndex(this.objects, name2);
+                    return index2 !== null ? this.objects[index2] : null;
                   },
                   /**
                    * Return a list of all valid objectgroup names loaded in this Tilemap.
@@ -126125,8 +126125,8 @@ var require_phaser = __commonJS({
                    * @return {?Phaser.Tilemaps.Tileset} The Tileset, or `null` if no matching named tileset was found.
                    */
                   getTileset: function(name2) {
-                    var index = this.getIndex(this.tilesets, name2);
-                    return index !== null ? this.tilesets[index] : null;
+                    var index2 = this.getIndex(this.tilesets, name2);
+                    return index2 !== null ? this.tilesets[index2] : null;
                   },
                   /**
                    * Gets the index of the Tileset within this.tilesets that has the given `name`, or null if an
@@ -126385,15 +126385,15 @@ var require_phaser = __commonJS({
                    * @return {?Phaser.Tilemaps.Tilemap} Returns this, or null if the layer given was invalid.
                    */
                   removeLayer: function(layer) {
-                    var index = this.getLayerIndex(layer);
-                    if (index !== null) {
-                      SpliceOne4(this.layers, index);
-                      for (var i = index; i < this.layers.length; i++) {
+                    var index2 = this.getLayerIndex(layer);
+                    if (index2 !== null) {
+                      SpliceOne4(this.layers, index2);
+                      for (var i = index2; i < this.layers.length; i++) {
                         if (this.layers[i].tilemapLayer) {
                           this.layers[i].tilemapLayer.layerIndex--;
                         }
                       }
-                      if (this.currentLayerIndex === index) {
+                      if (this.currentLayerIndex === index2) {
                         this.currentLayerIndex = 0;
                       }
                       return this;
@@ -126414,12 +126414,12 @@ var require_phaser = __commonJS({
                    * @return {?Phaser.Tilemaps.Tilemap} Returns this, or null if the layer given was invalid.
                    */
                   destroyLayer: function(layer) {
-                    var index = this.getLayerIndex(layer);
-                    if (index !== null) {
-                      layer = this.layers[index];
+                    var index2 = this.getLayerIndex(layer);
+                    if (index2 !== null) {
+                      layer = this.layers[index2];
                       layer.tilemapLayer.destroy();
-                      SpliceOne4(this.layers, index);
-                      if (this.currentLayerIndex === index) {
+                      SpliceOne4(this.layers, index2);
+                      if (this.currentLayerIndex === index2) {
                         this.currentLayerIndex = 0;
                       }
                       return this;
@@ -126847,9 +126847,9 @@ var require_phaser = __commonJS({
                    * @return {this} This Tilemap object.
                    */
                   setLayer: function(layer) {
-                    var index = this.getLayerIndex(layer);
-                    if (index !== null) {
-                      this.currentLayerIndex = index;
+                    var index2 = this.getLayerIndex(layer);
+                    if (index2 !== null) {
+                      this.currentLayerIndex = index2;
                     }
                     return this;
                   },
@@ -127495,8 +127495,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Tilemap Layer object.
                    */
-                  fill: function(index, tileX, tileY, width, height, recalculateFaces) {
-                    TilemapComponents.Fill(index, tileX, tileY, width, height, recalculateFaces, this.layer);
+                  fill: function(index2, tileX, tileY, width, height, recalculateFaces) {
+                    TilemapComponents.Fill(index2, tileX, tileY, width, height, recalculateFaces, this.layer);
                     return this;
                   },
                   /**
@@ -129070,11 +129070,11 @@ var require_phaser = __commonJS({
                 var GetTilesWithin = __webpack_require__2(7386);
                 var CalculateFacesWithin = __webpack_require__2(42573);
                 var SetTileCollision = __webpack_require__2(20576);
-                var Fill2 = function(index, tileX, tileY, width, height, recalculateFaces, layer) {
-                  var doesIndexCollide = layer.collideIndexes.indexOf(index) !== -1;
+                var Fill2 = function(index2, tileX, tileY, width, height, recalculateFaces, layer) {
+                  var doesIndexCollide = layer.collideIndexes.indexOf(index2) !== -1;
                   var tiles = GetTilesWithin(tileX, tileY, width, height, null, layer);
                   for (var i = 0; i < tiles.length; i++) {
-                    tiles[i].index = index;
+                    tiles[i].index = index2;
                     SetTileCollision(tiles[i], doesIndexCollide);
                   }
                   if (recalculateFaces) {
@@ -129672,7 +129672,7 @@ var require_phaser = __commonJS({
                     tileWidth *= tilemapLayer.scaleX;
                     tileHeight *= tilemapLayer.scaleY;
                   }
-                  var center = HexagonalTileToWorldXY(tileX, tileY, tempVec, camera, layer);
+                  var center2 = HexagonalTileToWorldXY(tileX, tileY, tempVec, camera, layer);
                   var corners = [];
                   var b0 = 0.5773502691896257;
                   var hexWidth;
@@ -129686,7 +129686,7 @@ var require_phaser = __commonJS({
                   }
                   for (var i = 0; i < 6; i++) {
                     var angle = 2 * Math.PI * (0.5 - i) / 6;
-                    corners.push(new Vector23(center.x + hexWidth * Math.cos(angle), center.y + hexHeight * Math.sin(angle)));
+                    corners.push(new Vector23(center2.x + hexWidth * Math.cos(angle), center2.y + hexHeight * Math.sin(angle)));
                   }
                   return corners;
                 };
@@ -129993,7 +129993,7 @@ var require_phaser = __commonJS({
                   if (!IsInLayerBounds(tileX, tileY, layer)) {
                     return null;
                   }
-                  var index;
+                  var index2;
                   var oldTile = layer.data[tileY][tileX];
                   var oldTileCollides = oldTile && oldTile.collides;
                   if (tile instanceof Tile) {
@@ -130002,23 +130002,23 @@ var require_phaser = __commonJS({
                     }
                     layer.data[tileY][tileX].copy(tile);
                   } else {
-                    index = tile;
+                    index2 = tile;
                     if (layer.data[tileY][tileX] === null) {
-                      layer.data[tileY][tileX] = new Tile(layer, index, tileX, tileY, layer.tileWidth, layer.tileHeight);
+                      layer.data[tileY][tileX] = new Tile(layer, index2, tileX, tileY, layer.tileWidth, layer.tileHeight);
                     } else {
-                      layer.data[tileY][tileX].index = index;
+                      layer.data[tileY][tileX].index = index2;
                     }
                   }
                   var newTile = layer.data[tileY][tileX];
                   var collides = layer.collideIndexes.indexOf(newTile.index) !== -1;
-                  index = tile instanceof Tile ? tile.index : tile;
-                  if (index === -1) {
+                  index2 = tile instanceof Tile ? tile.index : tile;
+                  if (index2 === -1) {
                     newTile.width = layer.tileWidth;
                     newTile.height = layer.tileHeight;
                   } else {
                     var tilemap = layer.tilemapLayer.tilemap;
                     var tiles = tilemap.tiles;
-                    var sid = tiles[index][2];
+                    var sid = tiles[index2][2];
                     var set = tilemap.tilesets[sid];
                     newTile.width = set.tileWidth;
                     newTile.height = set.tileHeight;
@@ -130341,8 +130341,8 @@ var require_phaser = __commonJS({
                   if (start > stop) {
                     return;
                   }
-                  for (var index = start; index <= stop; index++) {
-                    SetLayerCollisionIndex(index, collides, layer);
+                  for (var index2 = start; index2 <= stop; index2++) {
+                    SetLayerCollisionIndex(index2, collides, layer);
                   }
                   if (updateLayer) {
                     for (var ty = 0; ty < layer.height; ty++) {
@@ -131288,10 +131288,10 @@ var require_phaser = __commonJS({
                     var tileGrid = [];
                     for (var y = 0; y < layer.data.length; y++) {
                       for (var x = 0; x < layer.data[y].length; x++) {
-                        var index = layer.data[y][x] - 1;
+                        var index2 = layer.data[y][x] - 1;
                         var tile;
-                        if (index > -1) {
-                          tile = new Tile(layerData, index, x, y, layer.tilesize, layer.tilesize);
+                        if (index2 > -1) {
+                          tile = new Tile(layerData, index2, x, y, layer.tilesize, layer.tilesize);
                         } else {
                           tile = insertNull ? null : new Tile(layerData, -1, x, y, layer.tilesize, layer.tilesize);
                         }
@@ -132346,9 +132346,9 @@ var require_phaser = __commonJS({
                     var event;
                     for (i = 0; i < toRemove; i++) {
                       event = this._pendingRemoval[i];
-                      var index = this._active.indexOf(event);
-                      if (index > -1) {
-                        this._active.splice(index, 1);
+                      var index2 = this._active.indexOf(event);
+                      if (index2 > -1) {
+                        this._active.splice(index2, 1);
                       }
                       event.destroy();
                     }
@@ -134361,10 +134361,10 @@ var require_phaser = __commonJS({
                   }
                   var easeFunction = ease ? GetEaseFunction2(ease) : null;
                   if (grid) {
-                    result = function(target, key4, value3, index) {
+                    result = function(target, key4, value3, index2) {
                       var gridSpace = 0;
-                      var toX2 = index % gridWidth;
-                      var toY2 = Math.floor(index / gridWidth);
+                      var toX2 = index2 % gridWidth;
+                      var toY2 = Math.floor(index2 / gridWidth);
                       if (toX2 >= 0 && toX2 < gridWidth && toY2 >= 0 && toY2 < gridHeight) {
                         gridSpace = gridValues[toY2][toX2];
                       }
@@ -134384,17 +134384,17 @@ var require_phaser = __commonJS({
                       return output + start;
                     };
                   } else {
-                    result = function(target, key4, value3, index, total) {
+                    result = function(target, key4, value3, index2, total) {
                       total--;
                       var fromIndex;
                       if (fromFirst) {
-                        fromIndex = index;
+                        fromIndex = index2;
                       } else if (fromCenter) {
-                        fromIndex = Math.abs(total / 2 - index);
+                        fromIndex = Math.abs(total / 2 - index2);
                       } else if (fromLast) {
-                        fromIndex = total - index;
+                        fromIndex = total - index2;
                       } else if (fromValue) {
-                        fromIndex = Math.abs(from - index);
+                        fromIndex = Math.abs(from - index2);
                       }
                       var output;
                       if (isRange) {
@@ -135824,13 +135824,13 @@ var require_phaser = __commonJS({
                    *
                    * @return {number|null} The value of the requested Tween Data, or `null` if this Tween has been destroyed.
                    */
-                  getValue: function(index) {
-                    if (index === void 0) {
-                      index = 0;
+                  getValue: function(index2) {
+                    if (index2 === void 0) {
+                      index2 = 0;
                     }
                     var value = null;
                     if (this.data) {
-                      value = this.data[index].current;
+                      value = this.data[index2].current;
                     }
                     return value;
                   },
@@ -136604,9 +136604,9 @@ var require_phaser = __commonJS({
                    *
                    * @param {number} index - The index of the Tween to be made current.
                    */
-                  setCurrentTween: function(index) {
-                    this.currentIndex = index;
-                    this.currentTween = this.data[index];
+                  setCurrentTween: function(index2) {
+                    this.currentIndex = index2;
+                    this.currentTween = this.data[index2];
                     this.currentTween.setActiveState();
                   },
                   /**
@@ -137357,9 +137357,9 @@ var require_phaser = __commonJS({
             51067: (
               /***/
               ((module2) => {
-                var AddAt = function(array, item, index, limit, callback2, context) {
-                  if (index === void 0) {
-                    index = 0;
+                var AddAt = function(array, item, index2, limit, callback2, context) {
+                  if (index2 === void 0) {
+                    index2 = 0;
                   }
                   if (context === void 0) {
                     context = array;
@@ -137372,7 +137372,7 @@ var require_phaser = __commonJS({
                   }
                   if (!Array.isArray(item)) {
                     if (array.indexOf(item) === -1) {
-                      array.splice(index, 0, item);
+                      array.splice(index2, 0, item);
                       if (callback2) {
                         callback2.call(context, item);
                       }
@@ -137398,7 +137398,7 @@ var require_phaser = __commonJS({
                   }
                   for (var i = itemLength - 1; i >= 0; i--) {
                     var entry = item[i];
-                    array.splice(index, 0, entry);
+                    array.splice(index2, 0, entry);
                     if (callback2) {
                       callback2.call(context, entry);
                     }
@@ -137708,14 +137708,14 @@ var require_phaser = __commonJS({
             69693: (
               /***/
               ((module2) => {
-                var MoveTo2 = function(array, item, index) {
+                var MoveTo2 = function(array, item, index2) {
                   var currentIndex = array.indexOf(item);
-                  if (currentIndex === -1 || index < 0 || index >= array.length) {
+                  if (currentIndex === -1 || index2 < 0 || index2 >= array.length) {
                     throw new Error("Supplied index out of bounds");
                   }
-                  if (currentIndex !== index) {
+                  if (currentIndex !== index2) {
                     array.splice(currentIndex, 1);
-                    array.splice(index, 0, item);
+                    array.splice(index2, 0, item);
                   }
                   return item;
                 };
@@ -137943,11 +137943,11 @@ var require_phaser = __commonJS({
                   if (context === void 0) {
                     context = array;
                   }
-                  var index;
+                  var index2;
                   if (!Array.isArray(item)) {
-                    index = array.indexOf(item);
-                    if (index !== -1) {
-                      SpliceOne4(array, index);
+                    index2 = array.indexOf(item);
+                    if (index2 !== -1) {
+                      SpliceOne4(array, index2);
                       if (callback2) {
                         callback2.call(context, item);
                       }
@@ -137960,9 +137960,9 @@ var require_phaser = __commonJS({
                   var removed = [];
                   while (itemLength >= 0) {
                     var entry = item[itemLength];
-                    index = array.indexOf(entry);
-                    if (index !== -1) {
-                      SpliceOne4(array, index);
+                    index2 = array.indexOf(entry);
+                    if (index2 !== -1) {
+                      SpliceOne4(array, index2);
                       removed.push(entry);
                       if (callback2) {
                         callback2.call(context, entry);
@@ -137980,14 +137980,14 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var SpliceOne4 = __webpack_require__2(19133);
-                var RemoveAt = function(array, index, callback2, context) {
+                var RemoveAt = function(array, index2, callback2, context) {
                   if (context === void 0) {
                     context = array;
                   }
-                  if (index < 0 || index > array.length - 1) {
+                  if (index2 < 0 || index2 > array.length - 1) {
                     throw new Error("Index out of bounds");
                   }
-                  var item = SpliceOne4(array, index);
+                  var item = SpliceOne4(array, index2);
                   if (callback2) {
                     callback2.call(context, item);
                   }
@@ -138191,13 +138191,13 @@ var require_phaser = __commonJS({
             19133: (
               /***/
               ((module2) => {
-                var SpliceOne4 = function(array, index) {
-                  if (index >= array.length) {
+                var SpliceOne4 = function(array, index2) {
+                  if (index2 >= array.length) {
                     return;
                   }
                   var len = array.length - 1;
-                  var item = array[index];
-                  for (var i = index; i < len; i++) {
+                  var item = array[index2];
+                  for (var i = index2; i < len; i++) {
                     array[i] = array[i + 1];
                   }
                   array.length = len;
@@ -139070,11 +139070,11 @@ var require_phaser = __commonJS({
             33628: (
               /***/
               ((module2) => {
-                var RemoveAt = function(string, index) {
-                  if (index === 0) {
+                var RemoveAt = function(string, index2) {
+                  if (index2 === 0) {
                     return string.slice(1);
                   } else {
-                    return string.slice(0, index) + string.slice(index + 1);
+                    return string.slice(0, index2) + string.slice(index2 + 1);
                   }
                 };
                 module2.exports = RemoveAt;
@@ -140266,6 +140266,8 @@ var TERRAIN = Object.freeze({
   PLAIN: "PLAIN",
   FOREST: "FOREST",
   ROCK: "ROCK",
+  IRON_REEF: "IRON_REEF",
+  AMBER_GROVE: "AMBER_GROVE",
   CRYSTAL: "CRYSTAL",
   SPRING: "SPRING",
   MARKET: "MARKET",
@@ -140293,6 +140295,8 @@ var SWAPPABLE_RESOURCE_TERRAINS = Object.freeze([
 var HARVESTABLE_TERRAINS = Object.freeze([
   TERRAIN.FOREST,
   TERRAIN.ROCK,
+  TERRAIN.IRON_REEF,
+  TERRAIN.AMBER_GROVE,
   TERRAIN.CRYSTAL,
   TERRAIN.SPRING
 ]);
@@ -140339,6 +140343,8 @@ var FORT_TIER_PRESETS = Object.freeze({
 var DEFAULT_TILE_PRESETS = Object.freeze({
   FOREST: Object.freeze({ primary: 4, seeds: 0 }),
   ROCK: Object.freeze({ primary: 4, seeds: 0 }),
+  IRON_REEF: Object.freeze({ primary: 4, seeds: 0 }),
+  AMBER_GROVE: Object.freeze({ primary: 4, seeds: 0 }),
   CRYSTAL: Object.freeze({ primary: 4, seeds: 0 }),
   SPRING: Object.freeze({ primary: 16, seeds: 0 }),
   FORT: FORT_TIER_PRESETS.outer,
@@ -141608,48 +141614,80 @@ var GRAND_GLYPHS = Object.freeze({
   "~": TERRAIN.WATER_BORDER,
   ".": TERRAIN.PLAIN,
   F: TERRAIN.FOREST,
+  G: TERRAIN.AMBER_GROVE,
   R: TERRAIN.ROCK,
+  I: TERRAIN.IRON_REEF,
   K: TERRAIN.CRYSTAL,
-  S: TERRAIN.SPRING,
   M: TERRAIN.MARKET,
   X: TERRAIN.FORT,
-  C: TERRAIN.CITADEL,
-  B: TERRAIN.BEACON
+  C: TERRAIN.CITADEL
 });
 var GRAND_BASE_TEMPLATES = Object.freeze([
   [
+    //01234567890123456789012345678
     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-    "~~~FM..F~R.F..M..F..K..F.M~~~",
-    "~~F..F..F...F..X...R..F..R~~~",
-    "~MF..R..K..R..B..R..K..X..F~~",
-    "~F...F..R..F..R..F..R..F..R~~",
-    "~..F..R....M..R..F....R..X.~~",
-    "~F..R..X..F..R..X..K..XCX..~~",
-    "~..M..F..R..K..F..R..F.X..F~~",
-    "~F..R..F..M..R..F..M..R..K.~~",
-    "~..K..R..F..K..X..R..K..F..~~",
-    "~MF..K..F..R..K..F..K..X..R~~",
-    "~~R..K..M..K..F..K..R..F..M~~",
-    "~~~F...K..F...K..M..K..R..~~~",
-    "~~~~RM..F..K...R..F..K..~~~~~",
+    // 0
+    "~~~F~G~M~~F~R~~G~F~~M~K~~~~~~",
+    // 1  North outer shoals & ports
+    "~~.........~.........~.....~~",
+    // 2  North Monopoly highway (with lagoon bridge breaks at c11,c21 -> detour via r4/r3!)
+    "~~.~~I~~~.~~~F~~~X~~~.~~F~.~~",
+    // 3  Inland lagoon piers + Shocker lane + Iron Reef shortcut!
+    "~~.~~R~~.......~.....~....~.~",
+    // 4  Upper canal loop
+    "~F.~~~~~.~I~~~.~~~R~~.~~I~~.~",
+    // 5  Deep inland canals separating North & Iron Cut (I = mineable shortcuts!)
+    "~R.~G~~M.~K~~X.~~~M~~.~X~~X.~",
+    // 6  Mid-sea reefs, Powder Baron bastion & gate approach
+    "~.........~~......~~....XCX.~",
+    // 7  Center Iron Cut corridor -> single Citadel at (7,25)!
+    "~F.~I~~~.~R~~~.~~~I~~.~K~~X.~",
+    // 8  South-facing inland sea & Iron Reef shortcuts
+    "~~.~~M~~.~~~~~.~G~~~~.~~R~~.~",
+    // 9  Lagoon bridges & Amber islands
+    "~~.~~K~~.......~......~...~.~",
+    // 10 Lower Arcane loop
+    "~~.~~~G~~.~~~K~~~X~~~.~~K~.~~",
+    // 11 Arcane lagoon + Dredge Warden lane
+    "~~.........~.........~.....~~",
+    // 12 South Arcane Bay highway
+    "~~~~F~K~~M~~G~K~~R~M~~K~G~~~~",
+    // 13 Southern fishing bays & crystal outer reefs
     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    // 14
   ],
   [
+    //01234567890123456789012345678
     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-    "~~~RF..M..F.K..R..M..F.K.~~~~",
-    "~~F..M..F..R..X..F..R..F..M~~",
-    "~F...R..F..K..F..R..B..X..F~~",
-    "~M..F..K..R..M..F..K..F..R.~~",
-    "~F..R..F....R..F..R....X..F~~",
-    "~..F..X..R..K..X..R..XCX..R~~",
-    "~F..M..R..F..R..F..K..X..F.~~",
-    "~..R..F..K..M..R..F..M..K..~~",
-    "~F..K..R..F..K..X..K..R..F.~~",
-    "~M..F..K..M..R..K..F..X..K.~~",
-    "~~F..K..R..K..F..R..K..F..M~~",
-    "~~~R..F..K..M..K..F..R..K.~~~",
-    "~~~~FM..K..R...F..K..M..~~~~~",
+    // 0
+    "~~~~G~F~~M~~R~G~~F~M~~K~F~~~~",
+    // 1
+    "~~.......~...........~.....~~",
+    // 2
+    "~~.~~F~~.~I~~~G~~X~~~.~~R~.~~",
+    // 3
+    "~~.~~R~~.....~.......~....~.~",
+    // 4
+    "~F.~~~~~.~M~~.~~~I~~~.~~K~~.~",
+    // 5
+    "~I.~G~~R.~K~~.~X~~~M~.~X~~X.~",
+    // 6
+    "~.........~~......~~....XCX.~",
+    // 7
+    "~F.~R~~~.~I~~~.~~~G~~.~I~~X.~",
+    // 8
+    "~~.~~M~~.~~~~~.~K~~~~.~~R~~.~",
+    // 9
+    "~~.~~K~~.....~........~...~.~",
+    // 10
+    "~~.~~~G~~.~~~X~~~K~~~.~~G~.~~",
+    // 11
+    "~~.......~...........~.....~~",
+    // 12
+    "~~~K~G~M~~K~F~~G~K~~M~R~~~~~~",
+    // 13
     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    // 14
   ]
 ]);
 function generateGrandArchipelago(opts = {}) {
@@ -141663,35 +141701,39 @@ function generateGrandArchipelago(opts = {}) {
     const line3 = tpl[srcR];
     return Array.from({ length: GRAND_COLS }, (_2, c) => GRAND_GLYPHS[line3[c]] || TERRAIN.WATER_BORDER);
   });
-  const clearLine = (r, c0, c1) => {
-    for (let c = c0; c <= c1; c++) {
-      if (grid[r][c] !== TERRAIN.CITADEL) grid[r][c] = TERRAIN.PLAIN;
+  for (let r = 0; r < GRAND_ROWS; r++) {
+    for (let c = 0; c < GRAND_COLS; c++) {
+      if (grid[r][c] === TERRAIN.CITADEL) grid[r][c] = TERRAIN.PLAIN;
     }
-  };
-  const clearCol = (c, r0, r1) => {
-    for (let r = r0; r <= r1; r++) {
-      if (grid[r][c] !== TERRAIN.CITADEL) grid[r][c] = TERRAIN.PLAIN;
-    }
-  };
-  clearLine(2, 3, 25);
-  clearLine(7, 1, 22);
-  clearLine(12, 4, 25);
-  clearCol(3, 2, 12);
-  clearCol(9, 2, 12);
-  clearCol(16, 2, 12);
-  clearCol(22, 2, 12);
-  clearCol(25, 2, 12);
-  const citadel = { row: 7, col: 24 };
-  grid[citadel.row][citadel.col] = TERRAIN.CITADEL;
-  grid[7][23] = TERRAIN.FORT;
-  grid[6][24] = TERRAIN.FORT;
-  grid[8][24] = TERRAIN.FORT;
-  grid[7][25] = TERRAIN.PLAIN;
-  grid[5][24] = TERRAIN.PLAIN;
-  grid[9][24] = TERRAIN.PLAIN;
+  }
+  const citadel = { row: 7, col: 25 };
+  grid[7][25] = TERRAIN.CITADEL;
+  grid[7][24] = TERRAIN.FORT;
+  grid[6][25] = TERRAIN.FORT;
+  grid[8][25] = TERRAIN.FORT;
+  grid[7][26] = TERRAIN.PLAIN;
+  for (let r = 2; r <= 12; r++) {
+    if (grid[r][26] !== TERRAIN.CITADEL && grid[r][26] !== TERRAIN.FORT) grid[r][26] = TERRAIN.PLAIN;
+  }
+  grid[2][25] = TERRAIN.PLAIN;
+  grid[12][25] = TERRAIN.PLAIN;
+  grid[7][23] = TERRAIN.PLAIN;
+  grid[7][22] = TERRAIN.PLAIN;
+  for (let r = 2; r <= 12; r++) {
+    if (grid[r][21] !== TERRAIN.FORT && grid[r][21] !== TERRAIN.CITADEL) grid[r][21] = TERRAIN.PLAIN;
+  }
+  grid[7][10] = TERRAIN.PLAIN;
+  grid[7][11] = TERRAIN.PLAIN;
+  grid[7][18] = TERRAIN.PLAIN;
+  grid[7][19] = TERRAIN.PLAIN;
+  grid[7][20] = TERRAIN.PLAIN;
+  for (let r = 2; r <= 12; r++) {
+    if (grid[r][9] !== TERRAIN.FORT) grid[r][9] = TERRAIN.PLAIN;
+    if (grid[r][15] !== TERRAIN.FORT) grid[r][15] = TERRAIN.PLAIN;
+  }
   const starts = {
     west: { id: "west", row: 7, col: 1, label: "West Timber Coast" },
-    south: { id: "south", row: 12, col: 6, label: "South Arcane Coast" }
+    south: { id: "south", row: 12, col: 5, label: "South Arcane Coast" }
   };
   grid[starts.west.row][starts.west.col] = TERRAIN.PLAIN;
   grid[starts.south.row][starts.south.col] = TERRAIN.PLAIN;
@@ -141699,35 +141741,72 @@ function generateGrandArchipelago(opts = {}) {
   grid[8][1] = TERRAIN.WATER_BORDER;
   grid[7][0] = TERRAIN.WATER_BORDER;
   grid[7][2] = TERRAIN.PLAIN;
-  grid[6][2] = TERRAIN.FOREST;
-  grid[8][2] = TERRAIN.ROCK;
-  const northBossCol = 13 + Math.floor(rng2() * 3) * 2;
-  const centerBossCol = 13 + Math.floor(rng2() * 3) * 2;
-  const southBossCol = 13 + Math.floor(rng2() * 3) * 2;
+  grid[6][2] = TERRAIN.ROCK;
+  grid[8][2] = TERRAIN.WATER_BORDER;
+  grid[7][3] = TERRAIN.PLAIN;
+  grid[6][3] = TERRAIN.AMBER_GROVE;
+  grid[8][3] = TERRAIN.IRON_REEF;
+  grid[12][4] = TERRAIN.PLAIN;
+  grid[12][6] = TERRAIN.PLAIN;
+  grid[13][5] = TERRAIN.CRYSTAL;
+  grid[11][5] = TERRAIN.WATER_BORDER;
+  grid[13][6] = TERRAIN.IRON_REEF;
+  grid[13][4] = TERRAIN.AMBER_GROVE;
+  const keepPlain = /* @__PURE__ */ new Set([
+    coordKey(starts.west.row, starts.west.col),
+    coordKey(starts.south.row, starts.south.col),
+    "7,2",
+    "7,3",
+    "7,23",
+    "7,26"
+  ]);
+  for (let pass = 0; pass < 3; pass++) {
+    for (let r = 1; r < GRAND_ROWS - 2; r++) {
+      for (let c = 1; c < GRAND_COLS - 2; c++) {
+        if (grid[r][c] === TERRAIN.PLAIN && grid[r][c + 1] === TERRAIN.PLAIN && grid[r + 1][c] === TERRAIN.PLAIN && grid[r + 1][c + 1] === TERRAIN.PLAIN) {
+          const corners = [[r + 1, c + 1], [r, c + 1], [r + 1, c], [r, c]];
+          for (const [kr, kc] of corners) {
+            if (keepPlain.has(coordKey(kr, kc))) continue;
+            const prev = grid[kr][kc];
+            grid[kr][kc] = rng2() < 0.65 ? TERRAIN.WATER_BORDER : kr >= 10 ? TERRAIN.CRYSTAL : TERRAIN.IRON_REEF;
+            const seen = /* @__PURE__ */ new Set([coordKey(7, 1)]);
+            const q = [[7, 1]];
+            while (q.length) {
+              const [qr, qc] = q.shift();
+              for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+                const nr = qr + dr, nc = qc + dc;
+                const nk = coordKey(nr, nc);
+                if (nr >= 0 && nr < GRAND_ROWS && nc >= 0 && nc < GRAND_COLS && !seen.has(nk) && grid[nr][nc] === TERRAIN.PLAIN) {
+                  seen.add(nk);
+                  q.push([nr, nc]);
+                }
+              }
+            }
+            if (seen.has("12,5") && seen.has("7,23") && seen.has("7,26")) break;
+            grid[kr][kc] = prev;
+          }
+        }
+      }
+    }
+  }
+  const bossCandidates = {
+    shocker: [[3, 17], [3, 13], [1, 17]].find(([r, c]) => grid[r]?.[c] !== TERRAIN.PLAIN) || [3, 17],
+    powder_baron: [[6, 13], [6, 17], [8, 17]].find(([r, c]) => grid[r]?.[c] !== TERRAIN.PLAIN) || [6, 13],
+    dredge_warden: [[11, 17], [11, 13], [13, 17]].find(([r, c]) => grid[r]?.[c] !== TERRAIN.PLAIN) || [11, 17]
+  };
   const miniBosses = [
-    { id: "shocker", row: 3, col: northBossCol, label: "\u26A1 The Shocker \xB7 Storm Spire", dropId: "storm_coil" },
-    { id: "powder_baron", row: 6, col: centerBossCol, label: "\u{1F4A3} The Powder Baron \xB7 Iron Keep", dropId: "siege_mortar" },
-    { id: "dredge_warden", row: 11, col: southBossCol, label: "\u{1FA9D} The Dredge Warden \xB7 Reef Tower", dropId: "harpoon_dredge" }
+    { id: "shocker", row: bossCandidates.shocker[0], col: bossCandidates.shocker[1], label: "\u26A1 The Shocker \xB7 Storm Spire", dropId: "storm_coil" },
+    { id: "powder_baron", row: bossCandidates.powder_baron[0], col: bossCandidates.powder_baron[1], label: "\u{1F4A3} The Powder Baron \xB7 Iron Keep", dropId: "siege_mortar" },
+    { id: "dredge_warden", row: bossCandidates.dredge_warden[0], col: bossCandidates.dredge_warden[1], label: "\u{1FA9D} The Dredge Warden \xB7 Reef Tower", dropId: "harpoon_dredge" }
   ];
   for (const mb of miniBosses) {
     grid[mb.row][mb.col] = TERRAIN.FORT;
   }
-  const crystalAnchors = [
-    [11, 5],
-    [13, 7],
-    [11, 10],
-    [13, 13],
-    [10, 17],
-    [13, 19],
-    [11, 21],
-    [4, 11],
-    [8, 14],
-    [3, 19],
-    [9, 20]
-  ];
-  for (const [r, c] of crystalAnchors) {
-    if (grid[r]?.[c] && grid[r][c] !== TERRAIN.PLAIN && grid[r][c] !== TERRAIN.FORT && grid[r][c] !== TERRAIN.CITADEL) {
-      grid[r][c] = TERRAIN.CRYSTAL;
+  for (const mb of miniBosses) {
+    const hasPlainAdj = [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dr, dc]) => grid[mb.row + dr]?.[mb.col + dc] === TERRAIN.PLAIN);
+    if (!hasPlainAdj) {
+      const berthR = mb.row <= 4 ? 2 : mb.row >= 10 ? 12 : 7;
+      grid[berthR][mb.col] = TERRAIN.PLAIN;
     }
   }
   const protectedCoords = /* @__PURE__ */ new Set([
@@ -141738,24 +141817,67 @@ function generateGrandArchipelago(opts = {}) {
     "6,1",
     "8,1",
     "6,2",
-    "8,2"
+    "8,2",
+    "6,3",
+    "8,3",
+    "7,24",
+    "6,25",
+    "8,25",
+    "13,5",
+    "13,6",
+    "13,4"
   ]);
+  const shortcutSpots = [[5, 11], [9, 11], [5, 19], [9, 19], [3, 6], [8, 12]];
+  for (const [r, c] of shortcutSpots) {
+    if (!protectedCoords.has(coordKey(r, c)) && grid[r][c] !== TERRAIN.PLAIN && grid[r][c] !== TERRAIN.FORT && grid[r][c] !== TERRAIN.CITADEL) {
+      grid[r][c] = TERRAIN.IRON_REEF;
+    }
+  }
   for (let r = 1; r < GRAND_ROWS - 1; r++) {
     for (let c = 1; c < GRAND_COLS - 1; c++) {
       const k = coordKey(r, c);
-      if (protectedCoords.has(k) || grid[r][c] === TERRAIN.PLAIN || grid[r][c] === TERRAIN.WATER_BORDER || grid[r][c] === TERRAIN.CITADEL) continue;
-      if (grid[r][c] === TERRAIN.FORT || grid[r][c] === TERRAIN.MARKET) continue;
+      if (protectedCoords.has(k)) continue;
+      const t = grid[r][c];
+      if (![TERRAIN.FOREST, TERRAIN.ROCK, TERRAIN.CRYSTAL, TERRAIN.IRON_REEF, TERRAIN.AMBER_GROVE].includes(t)) continue;
       const roll = rng2();
-      if (r >= 10 && roll < 0.36) grid[r][c] = TERRAIN.CRYSTAL;
-      else if (c >= 8 && c <= 19 && roll < 0.45) grid[r][c] = TERRAIN.ROCK;
-      else if (roll < 0.55) grid[r][c] = TERRAIN.FOREST;
+      if (r >= 10) {
+        if (roll < 0.42) grid[r][c] = TERRAIN.CRYSTAL;
+        else if (roll < 0.65) grid[r][c] = TERRAIN.AMBER_GROVE;
+        else if (roll < 0.85) grid[r][c] = TERRAIN.IRON_REEF;
+      } else if (r <= 4) {
+        if (roll < 0.36) grid[r][c] = TERRAIN.FOREST;
+        else if (roll < 0.66) grid[r][c] = TERRAIN.AMBER_GROVE;
+        else if (roll < 0.84) grid[r][c] = TERRAIN.ROCK;
+        else grid[r][c] = TERRAIN.IRON_REEF;
+      } else {
+        if (roll < 0.35) grid[r][c] = TERRAIN.IRON_REEF;
+        else if (roll < 0.68) grid[r][c] = TERRAIN.ROCK;
+        else if (roll < 0.84) grid[r][c] = TERRAIN.CRYSTAL;
+      }
     }
   }
-  for (const [r, c] of [[4, 6], [5, 6], [9, 6], [10, 6], [4, 18], [5, 18], [9, 18]]) {
-    if (grid[r][c] !== TERRAIN.PLAIN && !protectedCoords.has(coordKey(r, c))) {
-      grid[r][c] = TERRAIN.WATER_BORDER;
+  const ensureMinTerrain = (targetTerrain, minCount, preferredRows) => {
+    let count = 0;
+    for (let r = 1; r < GRAND_ROWS - 1; r++) {
+      for (let c = 1; c < GRAND_COLS - 1; c++) {
+        if (grid[r][c] === targetTerrain) count++;
+      }
     }
-  }
+    if (count >= minCount) return;
+    for (const r of preferredRows) {
+      for (let c = 2; c < GRAND_COLS - 3 && count < minCount; c++) {
+        const k = coordKey(r, c);
+        if (protectedCoords.has(k)) continue;
+        if ([TERRAIN.FOREST, TERRAIN.ROCK].includes(grid[r][c])) {
+          grid[r][c] = targetTerrain;
+          count++;
+        }
+      }
+    }
+  };
+  ensureMinTerrain(TERRAIN.CRYSTAL, 6, [13, 11, 10, 8, 6]);
+  ensureMinTerrain(TERRAIN.IRON_REEF, 6, [8, 6, 5, 3, 9]);
+  ensureMinTerrain(TERRAIN.AMBER_GROVE, 6, [1, 3, 4, 13, 11]);
   const boardSpaces = {};
   const plainCandidates = [];
   for (let r = 1; r < GRAND_ROWS - 1; r++) {
@@ -141774,16 +141896,21 @@ function generateGrandArchipelago(opts = {}) {
   const placedSpaces = [];
   const tooClose = (r, c, minDist) => placedSpaces.some((p) => Math.abs(p.r - r) + Math.abs(p.c - c) < minDist);
   const tierForCol = (c) => c >= 18 ? 3 : c >= 9 ? 2 : 1;
-  boardSpaces["7,3"] = { kind: "card", tier: 1, claimed: false, label: "Charter Card Tile (Tier I)" };
-  placedSpaces.push({ r: 7, c: 3 });
-  boardSpaces["5,3"] = { kind: "gold_pot", tier: 1, claimed: false, label: "Sunken Gold Pot" };
-  placedSpaces.push({ r: 5, c: 3 });
+  if (grid[7][3] === TERRAIN.PLAIN) {
+    boardSpaces["7,3"] = { kind: "card", tier: 1, claimed: false, label: "Charter Card Tile (Tier I)" };
+    placedSpaces.push({ r: 7, c: 3 });
+  }
+  if (grid[2][5] === TERRAIN.PLAIN) {
+    boardSpaces["2,5"] = { kind: "observatory", tier: 1, claimed: false, label: "Ancient Observatory (+Aether & Blueprint)" };
+    placedSpaces.push({ r: 2, c: 5 });
+  }
   const spacePlan = [
-    { kind: "card", count: 10, minDist: 4, label: (t) => `Charter Card Tile (Tier ${"I".repeat(t)})` },
-    { kind: "gold_pot", count: 8, minDist: 4, label: () => "Treasure Coin Pot" },
-    { kind: "wind_current", count: 5, minDist: 5, label: () => "Tailwind Surge (+1 Move)" },
-    { kind: "shrine", count: 5, minDist: 5, label: () => "Mystery Wreck Shrine" },
-    { kind: "drydock", count: 4, minDist: 6, label: () => "Drydock Repair Spring" }
+    { kind: "card", count: 10, minDist: 3, label: (t) => `Charter Card Tile (Tier ${"I".repeat(t)})` },
+    { kind: "gold_pot", count: 8, minDist: 3, label: () => "Treasure Coin Pot" },
+    { kind: "observatory", count: 5, minDist: 4, label: () => "Ancient Observatory (+Aether & Blueprint)" },
+    { kind: "wind_current", count: 6, minDist: 4, label: () => "Tailwind Surge (+1 Move)" },
+    { kind: "shrine", count: 5, minDist: 4, label: () => "Mystery Wreck Shrine" },
+    { kind: "drydock", count: 4, minDist: 5, label: () => "Drydock Repair Spring" }
   ];
   for (const spec of spacePlan) {
     let placed = 0;
@@ -141797,21 +141924,19 @@ function generateGrandArchipelago(opts = {}) {
       placed++;
     }
   }
-  const portals = [
-    {
-      pairId: "A",
-      a: { row: 2, col: 11, label: "North Tidegate" },
-      b: { row: 12, col: 18, label: "Arcane Tidegate" }
-    }
-  ];
-  delete boardSpaces["2,11"];
-  delete boardSpaces["12,18"];
+  const portalA = grid[2][9] === TERRAIN.PLAIN ? { row: 2, col: 9, label: "North Tidegate" } : { row: 2, col: 8, label: "North Tidegate" };
+  const portalB = grid[12][15] === TERRAIN.PLAIN ? { row: 12, col: 15, label: "Arcane Tidegate" } : { row: 12, col: 16, label: "Arcane Tidegate" };
+  grid[portalA.row][portalA.col] = TERRAIN.PLAIN;
+  grid[portalB.row][portalB.col] = TERRAIN.PLAIN;
+  const portals = [{ pairId: "A", a: portalA, b: portalB }];
+  delete boardSpaces[coordKey(portalA.row, portalA.col)];
+  delete boardSpaces[coordKey(portalB.row, portalB.col)];
   const biomes = Array.from(
     { length: GRAND_ROWS },
     (_, r) => Array.from({ length: GRAND_COLS }, (_2, c) => {
       if (Math.hypot(c - citadel.col, r - citadel.row) <= 3.2) return "citadel";
       if (r >= 10) return "arcane";
-      if (c >= 9 && c <= 19) return "quarry";
+      if (r >= 5 && r <= 9 && c >= 8) return "quarry";
       return "timber";
     })
   );
@@ -141831,8 +141956,9 @@ function generateGrandArchipelago(opts = {}) {
     fireCrate: null,
     seedBushForests: {},
     landmarks: {
-      northPass: { row: 2, col: 13, label: "Storm Sea" },
-      southPass: { row: 12, col: 13, label: "Arcane Bay" }
+      northPass: { row: 2, col: 14, label: "Storm Sea" },
+      centerPass: { row: 7, col: 14, label: "Iron Cut" },
+      southPass: { row: 12, col: 14, label: "Arcane Bay" }
     },
     portals,
     beacons: [],
@@ -145016,13 +145142,13 @@ function buildMarketPriceTable(scene, basePrices = {}, inflationMultipliers = nu
   );
 }
 function getNightHordeSettings(hordeIndex = 1) {
-  const index = Math.max(1, Math.floor(toWholeNumber(hordeIndex, 1)));
-  const cappedIndex = Math.min(index, NIGHT_HORDE_TOTALS.length);
+  const index2 = Math.max(1, Math.floor(toWholeNumber(hordeIndex, 1)));
+  const cappedIndex = Math.min(index2, NIGHT_HORDE_TOTALS.length);
   const totalEnemies = NIGHT_HORDE_TOTALS[cappedIndex - 1];
   const laneCount = NIGHT_HORDE_LANES[cappedIndex - 1];
-  const hunterRatio = index >= 2 ? Math.min(0.42, 0.16 + (index - 2) * 0.04) : 0;
-  const bomberRatio = index >= 3 ? Math.min(0.28, 0.08 + (index - 3) * 0.04) : 0;
-  const guaranteedBomberCount = index === 4 ? 1 : index === 5 ? 2 : 0;
+  const hunterRatio = index2 >= 2 ? Math.min(0.42, 0.16 + (index2 - 2) * 0.04) : 0;
+  const bomberRatio = index2 >= 3 ? Math.min(0.28, 0.08 + (index2 - 3) * 0.04) : 0;
+  const guaranteedBomberCount = index2 === 4 ? 1 : index2 === 5 ? 2 : 0;
   return { totalEnemies, laneCount, hunterRatio, bomberRatio, guaranteedBomberCount };
 }
 function distributeAcrossLanes(totalEnemies = 0, laneCount = 1) {
@@ -145073,7 +145199,7 @@ function buildPressureSpawnerProfile(scene, difficulty = 1, modifier = null) {
   };
   const spawnerEnemyTypes = Array.from(
     { length: spawnerCount },
-    (_, index) => getPressureSpawnerEnemyType(day, diff, index, spawnerCount)
+    (_, index2) => getPressureSpawnerEnemyType(day, diff, index2, spawnerCount)
   );
   return {
     day,
@@ -146629,8 +146755,8 @@ var _Teams = class _Teams {
     return null;
   }
   static getTownCenterTile(teamNumber) {
-    const center = this.getTeam(teamNumber)?.center;
-    return this._normalizeGridTile(center);
+    const center2 = this.getTeam(teamNumber)?.center;
+    return this._normalizeGridTile(center2);
   }
   static _isOccupiedTile(x, y) {
     return Player.troops.some((troop) => {
@@ -146711,7 +146837,7 @@ var _Teams = class _Teams {
   static getTownRoadTiles(teamNumber) {
     const roads = townRoads[`${teamNumber}`] ?? townRoads[teamNumber] ?? [];
     if (!Array.isArray(roads) || roads.length === 0) return [];
-    const center = this.getTownCenterTile(teamNumber);
+    const center2 = this.getTownCenterTile(teamNumber);
     const seen = /* @__PURE__ */ new Set();
     const valid = [];
     for (const road2 of roads) {
@@ -146723,10 +146849,10 @@ var _Teams = class _Teams {
       if (!this.isTownRoadTile(teamNumber, point.x, point.y)) continue;
       valid.push(point);
     }
-    if (!center) return valid;
+    if (!center2) return valid;
     valid.sort((a, b) => {
-      const da = (a.x - center.x) ** 2 + (a.y - center.y) ** 2;
-      const db = (b.x - center.x) ** 2 + (b.y - center.y) ** 2;
+      const da = (a.x - center2.x) ** 2 + (a.y - center2.y) ** 2;
+      const db = (b.x - center2.x) ** 2 + (b.y - center2.y) ** 2;
       if (da !== db) return da - db;
       if (a.y !== b.y) return a.y - b.y;
       return a.x - b.x;
@@ -146934,7 +147060,7 @@ var _Teams = class _Teams {
       arr.push(val);
     }
   }
-  static addFarmSpots(block, x, y) {
+  static addFarmSpots(block2, x, y) {
     const team3 = _Teams.teamLists["1"];
     if (!team3.TeamFarmSpots) {
       throw new Error(`No such Team: 1`);
@@ -146944,16 +147070,16 @@ var _Teams = class _Teams {
     if (idx2 !== -1) {
       spots.splice(idx2, 1);
     }
-    spots.push({ block, x, y, assigned: 0 });
+    spots.push({ block: block2, x, y, assigned: 0 });
   }
   static addCropSpots(teamNumber, cropList) {
     _Teams.teamLists[`${teamNumber}`].cropList = cropList;
   }
-  static addSeedSpots(teamNumber, x, y, block) {
+  static addSeedSpots(teamNumber, x, y, block2) {
     const list = _Teams.teamLists[`${teamNumber}`].seedList;
     const exists = list.some((e) => e.x === x && e.y === y);
     if (!exists) {
-      list.push({ x, y, assigned: 0, block });
+      list.push({ x, y, assigned: 0, block: block2 });
     }
   }
   static removeSeedSpot(teamNumber, val) {
@@ -147935,7 +148061,7 @@ var VisibilitySystem = class {
     const maxx = Math.max(gx0, gx1);
     const miny = Math.min(gy0, gy1);
     const maxy = Math.max(gy0, gy1);
-    const inside = (s) => {
+    const inside2 = (s) => {
       if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return false;
       const sx = Math.floor(s.x);
       const sy = Math.floor(s.y);
@@ -147944,12 +148070,12 @@ var VisibilitySystem = class {
     const removedLightIds = /* @__PURE__ */ new Set();
     const removedVisionIds = /* @__PURE__ */ new Set();
     this.lightSources = (this.lightSources || []).filter((s) => {
-      const hit = inside(s);
+      const hit = inside2(s);
       if (hit) removedLightIds.add(s.id);
       return !hit;
     });
     this.visionBubbles = (this.visionBubbles || []).filter((s) => {
-      const hit = inside(s);
+      const hit = inside2(s);
       if (hit) removedVisionIds.add(s.id);
       return !hit;
     });
@@ -148038,9 +148164,9 @@ var VisibilitySystem = class {
     const gx = Math.floor(sprite2.x / SQUARESIZE);
     const gy = Math.floor(sprite2.y / SQUARESIZE);
     const isVisible = this.pointInAnyVision(gx, gy);
-    const inView = Map2.cameraBounds?.contains(sprite2.x, sprite2.y);
-    sprite2.setVisible(inView);
-    if (!inView || !isVisible) {
+    const inView2 = Map2.cameraBounds?.contains(sprite2.x, sprite2.y);
+    sprite2.setVisible(inView2);
+    if (!inView2 || !isVisible) {
       sprite2.setVisible(false);
     } else {
       sprite2.setVisible(true);
@@ -148797,14 +148923,14 @@ var _ClayOven = class _ClayOven {
     _ClayOven.scene.events.emit("oven:updated", this);
     return inserted;
   }
-  removeItemFromSlot(index, fromOutput = true) {
+  removeItemFromSlot(index2, fromOutput = true) {
     const slots = fromOutput ? this.outputSlots : this.cookingSlots;
-    if (index < 0 || index >= slots.length) return null;
-    const slot = slots[index];
+    if (index2 < 0 || index2 >= slots.length) return null;
+    const slot = slots[index2];
     if (!slot || slot.amount <= 0) return null;
     slot.amount--;
     if (slot.amount === 0) {
-      slots[index] = null;
+      slots[index2] = null;
     }
     const icon2 = GHOST_ITEM_ICONS[slot.item.name];
     const text = `-1 ${icon2}`;
@@ -151049,9 +151175,9 @@ var AudioManager = class {
     const maxDistance = Math.max(1, Math.hypot(worldView.width, worldView.height) * this.MOVE_SOUND_DISTANCE_SCREENS);
     const normalized = this._clamp(1 - distance / maxDistance, 0, 1);
     if (normalized <= 0) return 0;
-    const inView = sprite2.x >= worldView.x && sprite2.x <= worldView.x + worldView.width && sprite2.y >= worldView.y && sprite2.y <= worldView.y + worldView.height;
+    const inView2 = sprite2.x >= worldView.x && sprite2.x <= worldView.x + worldView.width && sprite2.y >= worldView.y && sprite2.y <= worldView.y + worldView.height;
     const proximityGain = 0.28 + 0.72 * Math.pow(normalized, 1.2);
-    const visibilityGain = inView ? 1 : this.OFFSCREEN_MOVE_FACTOR;
+    const visibilityGain = inView2 ? 1 : this.OFFSCREEN_MOVE_FACTOR;
     return baseVolume * proximityGain * visibilityGain;
   }
   static stopAll() {
@@ -153582,28 +153708,28 @@ var seedManager = class {
     sprite2.task = null;
     Player.clearPoseLock(sprite2, sprite2.idle);
   }
-  static makeClickable(x, y, block) {
-    const scene = block.scene;
+  static makeClickable(x, y, block2) {
+    const scene = block2.scene;
     const size = SQUARESIZE;
     let outline;
-    block.setInteractive();
-    block.on("pointerover", () => {
+    block2.setInteractive();
+    block2.on("pointerover", () => {
       outline = scene.add.graphics();
       outline.setDepth(UIDEPTH);
       outline.lineStyle(2, 0, 1);
       outline.strokeRect(x * size, y * size, size, size);
     });
-    block.on("pointerdown", () => {
-      Teams.teamLists["1"].foragerQueue.push({ x, y, block, forageType: "seed", assigned: 0 });
-      if (!block.queuedOutline) {
+    block2.on("pointerdown", () => {
+      Teams.teamLists["1"].foragerQueue.push({ x, y, block: block2, forageType: "seed", assigned: 0 });
+      if (!block2.queuedOutline) {
         const size2 = SQUARESIZE;
-        block.queuedOutline = scene.add.graphics();
-        block.queuedOutline.setDepth(UIDEPTH);
-        block.queuedOutline.lineStyle(2, 16776960, 1);
-        block.queuedOutline.strokeRect(x * size2, y * size2, size2, size2);
+        block2.queuedOutline = scene.add.graphics();
+        block2.queuedOutline.setDepth(UIDEPTH);
+        block2.queuedOutline.lineStyle(2, 16776960, 1);
+        block2.queuedOutline.strokeRect(x * size2, y * size2, size2, size2);
       }
     });
-    block.on("pointerout", () => {
+    block2.on("pointerout", () => {
       if (outline) {
         outline.destroy();
         outline = null;
@@ -155539,13 +155665,13 @@ var OrderRunner = class {
     const nodes2 = this._resourceNodesForType(order.resourceType);
     const radiusPx = (order.radiusTiles ?? this.DEFAULT_AREA_RADIUS_TILES) * SQUARESIZE;
     const radiusSq = radiusPx * radiusPx;
-    const center = order.center || { x: 0, y: 0 };
+    const center2 = order.center || { x: 0, y: 0 };
     return nodes2.filter((node) => {
       if (!this._nodeActive(node)) return false;
       if (order.resourceType && this._nodeResourceKind(node) !== order.resourceType) return false;
       const { x, y } = this._nodeWorldCenter(node);
-      const dx = x - center.x;
-      const dy = y - center.y;
+      const dx = x - center2.x;
+      const dy = y - center2.y;
       return dx * dx + dy * dy <= radiusSq;
     });
   }
@@ -155594,9 +155720,9 @@ var OrderRunner = class {
   }
   static _taskTownPriority(task, teamNumber) {
     const team3 = Teams.teamLists?.[`${teamNumber}`];
-    const center = team3?.center;
-    if (!Array.isArray(center) || center.length < 2) return 0;
-    return Math.hypot((task.x ?? 0) - center[0], (task.y ?? 0) - center[1]);
+    const center2 = team3?.center;
+    if (!Array.isArray(center2) || center2.length < 2) return 0;
+    return Math.hypot((task.x ?? 0) - center2[0], (task.y ?? 0) - center2[1]);
   }
   static _taskWorldCenter(task) {
     if (task?.value) return this._nodeWorldCenter(task.value);
@@ -155732,9 +155858,9 @@ var OrderRunner = class {
   }
   static _compareCandidateScores(a = [], b = []) {
     const length = Math.max(a.length, b.length);
-    for (let index = 0; index < length; index += 1) {
-      const aValue = Number(a[index] ?? 0);
-      const bValue = Number(b[index] ?? 0);
+    for (let index2 = 0; index2 < length; index2 += 1) {
+      const aValue = Number(a[index2] ?? 0);
+      const bValue = Number(b[index2] ?? 0);
       if (aValue === bValue) continue;
       return aValue - bValue;
     }
@@ -156084,7 +156210,7 @@ var OrderRunner = class {
       Number(automation.waterCommittedCount || 0) - Math.max(0, Number(keepCommitted || 0) || 0)
     );
     if (removableUnits <= 0) return 0;
-    const jobs = Array.isArray(team3.ovenJobs) ? team3.ovenJobs.map((job, index) => ({ job, index })).filter(({ job }) => job?.directOrderId === orderId && job?.item?.name === UI_ITEM_TYPES.unclean_water.name && Number(job?.assigned || 0) <= 0).sort((a, b) => {
+    const jobs = Array.isArray(team3.ovenJobs) ? team3.ovenJobs.map((job, index2) => ({ job, index: index2 })).filter(({ job }) => job?.directOrderId === orderId && job?.item?.name === UI_ITEM_TYPES.unclean_water.name && Number(job?.assigned || 0) <= 0).sort((a, b) => {
       const byAssigned = Number(a.job?.assigned || 0) - Number(b.job?.assigned || 0);
       if (byAssigned !== 0) return byAssigned;
       return a.index - b.index;
@@ -156787,9 +156913,9 @@ var _Fireman = class _Fireman {
     if (!team3?.firemanList) return;
     OrderRunner.handleTroopDestroyed(troop);
     Player._destroyMiniBars(troop);
-    const index = team3.firemanList.indexOf(troop);
-    if (index !== -1) {
-      team3.firemanList.splice(index, 1);
+    const index2 = team3.firemanList.indexOf(troop);
+    if (index2 !== -1) {
+      team3.firemanList.splice(index2, 1);
     }
     let plIndex = team3.playerList.indexOf(troop);
     if (plIndex !== -1) {
@@ -158361,15 +158487,15 @@ var _StorageBuilding = class _StorageBuilding {
     }
     return remaining <= 0;
   }
-  removeItemFromSlot(index, amount = 1) {
-    const slot = this.storageItems?.[index];
+  removeItemFromSlot(index2, amount = 1) {
+    const slot = this.storageItems?.[index2];
     if (!slot?.item || amount <= 0) return 0;
     const removed = Math.min(slot.amount, Math.max(0, Number(amount) || 0));
     if (removed <= 0) return 0;
     const itemName = slot.item.name;
     slot.amount -= removed;
     if (slot.amount <= 0) {
-      this.storageItems[index] = null;
+      this.storageItems[index2] = null;
     }
     this.compactItems();
     const icon2 = GHOST_ITEM_ICONS[itemName];
@@ -162512,10 +162638,10 @@ var WallPlacementController = class _WallPlacementController {
   }
   _segmentDoorAngle(seg, doorCell) {
     if (!Array.isArray(seg) || !doorCell) return 0;
-    const index = seg.findIndex((cell) => cell.x === doorCell.x && cell.y === doorCell.y);
-    if (index <= 0 || index >= seg.length - 1) return 0;
-    const prev = seg[index - 1];
-    const next = seg[index + 1];
+    const index2 = seg.findIndex((cell) => cell.x === doorCell.x && cell.y === doorCell.y);
+    if (index2 <= 0 || index2 >= seg.length - 1) return 0;
+    const prev = seg[index2 - 1];
+    const next = seg[index2 + 1];
     const verticalThrough = prev?.x === doorCell.x && next?.x === doorCell.x;
     return verticalThrough ? 90 : 0;
   }
@@ -163617,9 +163743,9 @@ var _Builder = class _Builder {
     const team3 = Teams.teamLists[teamNumber];
     Player._destroyMiniBars(troop);
     if (team3?.builderList) {
-      const index = team3.builderList.indexOf(troop);
-      if (index !== -1) {
-        team3.builderList.splice(index, 1);
+      const index2 = team3.builderList.indexOf(troop);
+      if (index2 !== -1) {
+        team3.builderList.splice(index2, 1);
       }
     }
     let plIndex = team3.playerList.indexOf(troop);
@@ -164206,8 +164332,8 @@ var SiegePlanner = class {
     const targets = [];
     for (let ty = y - 1; ty <= y + lenY; ty++) {
       for (let tx = x - 1; tx <= x + lenX; tx++) {
-        const inside = tx >= x && tx < x + lenX && ty >= y && ty < y + lenY;
-        if (inside) continue;
+        const inside2 = tx >= x && tx < x + lenX && ty >= y && ty < y + lenY;
+        if (inside2) continue;
         if (tx < 0 || ty < 0 || tx >= gridW || ty >= gridH) continue;
         targets.push({ x: tx, y: ty });
       }
@@ -164243,9 +164369,9 @@ var SiegePlanner = class {
   _resolveWalkableStartPoint(wx, wy) {
     if (!Number.isFinite(wx) || !Number.isFinite(wy)) return null;
     const tile = this._worldToTile(wx, wy);
-    const center = (tx, ty) => this._worldCenterOfTile(tx, ty);
+    const center2 = (tx, ty) => this._worldCenterOfTile(tx, ty);
     if (this._regionIdForWalkableTile(tile.x, tile.y) !== -1) {
-      return center(tile.x, tile.y);
+      return center2(tile.x, tile.y);
     }
     let best = null;
     let bestDist = Infinity;
@@ -164255,7 +164381,7 @@ var SiegePlanner = class {
         const nx = tile.x + dx;
         const ny = tile.y + dy;
         if (this._regionIdForWalkableTile(nx, ny) === -1) continue;
-        const candidate = center(nx, ny);
+        const candidate = center2(nx, ny);
         const dist = Math.hypot(wx - candidate.x, wy - candidate.y);
         if (dist < bestDist) {
           best = candidate;
@@ -164985,8 +165111,8 @@ var _Raider = class _Raider {
       }
       if (best) return best;
     }
-    const center = troop?.scene?._getMainIslandCenterWorld?.();
-    if (center && Number.isFinite(center.x) && Number.isFinite(center.y)) return center;
+    const center2 = troop?.scene?._getMainIslandCenterWorld?.();
+    if (center2 && Number.isFinite(center2.x) && Number.isFinite(center2.y)) return center2;
     return {
       x: WORLD_DIMENSIONX * SQUARESIZE / 2,
       y: WORLD_DIMENSIONY * SQUARESIZE / 2
@@ -165070,9 +165196,9 @@ var _Raider = class _Raider {
     troop._raidMissionTask = null;
   }
   static _distanceFromMission(troop) {
-    const center = _Raider._taskWorldCenter(troop?._raidMissionTask);
-    if (!center) return 0;
-    return Phaser.Math.Distance.Between(troop.x, troop.y, center.x, center.y);
+    const center2 = _Raider._taskWorldCenter(troop?._raidMissionTask);
+    if (!center2) return 0;
+    return Phaser.Math.Distance.Between(troop.x, troop.y, center2.x, center2.y);
   }
   static _distanceToTaskFootprint(troop, task) {
     const fp = _Raider._taskToFootprint(task);
@@ -165751,8 +165877,8 @@ var _Brawler = class _Brawler {
     const team3 = Teams.teamLists[teamNumber];
     Player._destroyMiniBars(troop);
     if (team3?.fighterList) {
-      const index = team3.fighterList.indexOf(troop);
-      if (index !== -1) team3.fighterList.splice(index, 1);
+      const index2 = team3.fighterList.indexOf(troop);
+      if (index2 !== -1) team3.fighterList.splice(index2, 1);
     }
     const plIndex = team3.playerList.indexOf(troop);
     if (plIndex !== -1) team3.playerList.splice(plIndex, 1);
@@ -165906,8 +166032,8 @@ var _Blademaster = class _Blademaster {
     const team3 = Teams.teamLists[teamNumber];
     Player._destroyMiniBars(troop);
     if (team3?.fighterList) {
-      const index = team3.fighterList.indexOf(troop);
-      if (index !== -1) team3.fighterList.splice(index, 1);
+      const index2 = team3.fighterList.indexOf(troop);
+      if (index2 !== -1) team3.fighterList.splice(index2, 1);
     }
     const plIndex = team3.playerList.indexOf(troop);
     if (plIndex !== -1) team3.playerList.splice(plIndex, 1);
@@ -166103,9 +166229,9 @@ var _Gunslinger = class _Gunslinger {
     const teamNumber = troop.body.team;
     const team3 = Teams.teamLists[teamNumber];
     if (team3?.fighterList) {
-      const index = team3.fighterList.indexOf(troop);
-      if (index !== -1) {
-        team3.fighterList.splice(index, 1);
+      const index2 = team3.fighterList.indexOf(troop);
+      if (index2 !== -1) {
+        team3.fighterList.splice(index2, 1);
       }
     }
     Player._destroyMiniBars(troop);
@@ -166301,9 +166427,9 @@ var _buildingManager = class _buildingManager {
     };
   }
   static _sortedBuildersForTask(builders, task) {
-    const center = this._taskCenterWorld(task);
+    const center2 = this._taskCenterWorld(task);
     return [...builders].sort(
-      (a, b) => Phaser.Math.Distance.Between(a.x, a.y, center.x, center.y) - Phaser.Math.Distance.Between(b.x, b.y, center.x, center.y)
+      (a, b) => Phaser.Math.Distance.Between(a.x, a.y, center2.x, center2.y) - Phaser.Math.Distance.Between(b.x, b.y, center2.x, center2.y)
     );
   }
   static _releaseBuildersOnTask(task, keepIds = /* @__PURE__ */ new Set()) {
@@ -166657,9 +166783,9 @@ var _buildingManager = class _buildingManager {
     const originX = Number(troop?.body?.x ?? troop?.x);
     const originY = Number(troop?.body?.y ?? troop?.y);
     const distanceScore = (task) => {
-      const center = this._taskCenterWorld(task);
-      const dx = center.x - originX;
-      const dy = center.y - originY;
+      const center2 = this._taskCenterWorld(task);
+      const dx = center2.x - originX;
+      const dy = center2.y - originY;
       return dx * dx + dy * dy;
     };
     return [...taskList].sort((a, b) => {
@@ -167990,13 +168116,13 @@ var _buildingManager = class _buildingManager {
   }
   static _createSiteClearDestroyJobForBuild(task, wallTiles, teamNumber = 1) {
     if (!task?.pendingDestroyJobId || !Array.isArray(wallTiles) || !wallTiles.length) return false;
-    const destroyTasks = wallTiles.map((tile, index) => ({
+    const destroyTasks = wallTiles.map((tile, index2) => ({
       x: tile.x,
       y: tile.y,
       type: tile.type,
       originalGridVal: tile.originalGridVal,
       destroyJobId: task.pendingDestroyJobId,
-      destroyJobOrder: index,
+      destroyJobOrder: index2,
       linkedBuildTaskId: task.buildTaskId,
       siteClearForBuild: true
     }));
@@ -168390,10 +168516,10 @@ var _buildingManager = class _buildingManager {
       this.prepareQueuedWallJobPlans(teamNumber);
       if (this._deferWallTaskIfUnsafe(task, teamNumber)) return null;
     }
-    const directions = this._wallApproachDirections();
+    const directions2 = this._wallApproachDirections();
     const { navGrid } = Player._getNavForTroop(troop);
     const candidates = [];
-    for (const [dx, dy] of directions) {
+    for (const [dx, dy] of directions2) {
       const tx = buildX + dx;
       const ty = buildY + dy;
       if (tx < 0 || ty < 0 || ty >= navGrid.length || tx >= navGrid[0].length) continue;
@@ -168662,8 +168788,8 @@ var _buildingManager = class _buildingManager {
       for (let dx = -1; dx <= type2.lenX; dx++) {
         const tx = x + dx;
         const ty = y + dy;
-        const inside = dx >= 0 && dx < type2.lenX && dy >= 0 && dy < type2.lenY;
-        if (inside) continue;
+        const inside2 = dx >= 0 && dx < type2.lenX && dy >= 0 && dy < type2.lenY;
+        if (inside2) continue;
         if (ty < 0 || tx < 0 || ty >= Map2.navGrid.length || tx >= Map2.navGrid[0].length) continue;
         if (Map2.navGrid[ty][tx]) {
           return true;
@@ -168737,8 +168863,8 @@ var _buildingManager = class _buildingManager {
       for (let dx = -1; dx <= type2.lenX; dx++) {
         const tx = startX + dx;
         const ty = startY + dy;
-        const inside = dx >= 0 && dx < type2.lenX && dy >= 0 && dy < type2.lenY;
-        if (inside) continue;
+        const inside2 = dx >= 0 && dx < type2.lenX && dy >= 0 && dy < type2.lenY;
+        if (inside2) continue;
         if (tx < 0 || ty < 0 || ty >= navGrid.length || tx >= navGrid[0].length) continue;
         if (!navGrid[ty][tx]) continue;
         const worldX = tx * SQUARESIZE + SQUARESIZE / 2;
@@ -170414,8 +170540,8 @@ var _Farmer = class _Farmer {
   static destroy(farmer) {
     const teamList = Teams.teamLists[farmer.body.team];
     Player._destroyMiniBars(farmer);
-    const index = teamList.farmerList.indexOf(farmer);
-    if (index !== -1) teamList.farmerList.splice(index, 1);
+    const index2 = teamList.farmerList.indexOf(farmer);
+    if (index2 !== -1) teamList.farmerList.splice(index2, 1);
     let plIndex = teamList.playerList.indexOf(farmer);
     if (plIndex !== -1) {
       teamList.playerList.splice(plIndex, 1);
@@ -170619,9 +170745,9 @@ var _Forager = class _Forager {
     if (scene?.playerTab?.onPlayerDestroyed) {
       scene.playerTab.onPlayerDestroyed(troop);
     }
-    const index = team3.foragerList.indexOf(troop);
-    if (index !== -1) {
-      team3.foragerList.splice(index, 1);
+    const index2 = team3.foragerList.indexOf(troop);
+    if (index2 !== -1) {
+      team3.foragerList.splice(index2, 1);
     }
     if (troop.timer) {
       troop.timer.remove(false);
@@ -171095,8 +171221,8 @@ var _Player = class _Player {
       player.scene.physics.world.remove(player.body);
       player.body.destroy();
     }
-    const index = this.troops.indexOf(player);
-    if (index !== -1) this.troops.splice(index, 1);
+    const index2 = this.troops.indexOf(player);
+    if (index2 !== -1) this.troops.splice(index2, 1);
     player.destroy?.();
   }
   static _releaseTaskAssignment(troop) {
@@ -171712,10 +171838,10 @@ var _Player = class _Player {
         const nx = tx + dx;
         const ny = ty + dy;
         if (navGrid?.[ny]?.[nx] !== 1) continue;
-        const center = toCenter(nx, ny);
-        const dist = import_phaser11.default.Math.Distance.Between(worldX, worldY, center.x, center.y);
+        const center2 = toCenter(nx, ny);
+        const dist = import_phaser11.default.Math.Distance.Between(worldX, worldY, center2.x, center2.y);
         if (dist < bestDist) {
-          best = center;
+          best = center2;
           bestDist = dist;
         }
       }
@@ -171931,7 +172057,7 @@ var _Player = class _Player {
   }
   static findBestStartPos(sprite2, sx, sy) {
     const { navMesh, navGrid } = _Player._getNavForTroop(sprite2);
-    const directions = [
+    const directions2 = [
       [-1, -1],
       [0, -1],
       [1, -1],
@@ -171941,7 +172067,7 @@ var _Player = class _Player {
       [0, 1],
       [1, 1]
     ];
-    for (let [dx, dy] of directions) {
+    for (let [dx, dy] of directions2) {
       const nx = sx + dx;
       const ny = sy + dy;
       if (ny < 0 || ny >= navGrid.length || nx < 0 || nx >= navGrid[0].length) {
@@ -172628,7 +172754,7 @@ var _Player = class _Player {
   static computeFleeDestination(troop, threatBody) {
     const gx = Math.floor(troop.x / SQUARESIZE);
     const gy = Math.floor(troop.y / SQUARESIZE);
-    const directions = [
+    const directions2 = [
       [-1, -1],
       [0, -1],
       [1, -1],
@@ -172640,7 +172766,7 @@ var _Player = class _Player {
     ];
     let best = null;
     let bestScore = -Infinity;
-    for (const [dx, dy] of directions) {
+    for (const [dx, dy] of directions2) {
       const nx = gx + dx;
       const ny = gy + dy;
       if (ny < 0 || ny >= Map2.navGrid.length) continue;
@@ -173193,9 +173319,9 @@ var _Player = class _Player {
     }
     this._cleanupBreachTicketsForTarget(teamNumber, target);
   }
-  static _removeEnemyDestroyTileTask(team3, list, index) {
-    const task = list[index];
-    list.splice(index, 1);
+  static _removeEnemyDestroyTileTask(team3, list, index2) {
+    const task = list[index2];
+    list.splice(index2, 1);
     if (task?.breachPlanId && team3?._breachSeen) {
       team3._breachSeen.delete(`${task.x},${task.y}`);
     }
@@ -174961,8 +175087,8 @@ function sailingPreview(scene, row, col) {
   const jump = partner && partner.row === row && partner.col === col;
   const p = jump ? scene.harbourCommands?.previewPortalJump?.() ?? b.previewPortalJump(scene.clock, { nightCleared: isNightCleared(scene) }) : scene.harbourCommands?.previewMove?.(row, col) ?? b.previewMove(row, col, scene.clock, { nightCleared: isNightCleared(scene) });
   if (!b.v08 || !["move", "portal"].includes(p.action)) return p;
-  const block = sailingBlock(scene);
-  return block ? { ...p, allowed: false, reason: block } : p;
+  const block2 = sailingBlock(scene);
+  return block2 ? { ...p, allowed: false, reason: block2 } : p;
 }
 function findName(find) {
   if (!find || find.claimed) return "";
@@ -174988,6 +175114,15 @@ function fortName(fort) {
 
 // UI/Harbour/CrateArt.js
 var art = {
+  iron: `<path fill="#445970" d="M2 24L7 13L24 5L30 9L34 21L15 31Z"/>
+  <path fill="#c3ddea" d="M7 13L24 5L30 9L13 18Z"/>
+  <path fill="#7995ad" d="M2 24L7 13L13 18L15 31Z"/>
+  <path stroke="#f2fcff" d="M11 13L22 8M18 18L29 12"/>
+  <path fill="#ffcc66" stroke-width="1.6" d="M18 22h4v4h-4Zm9-5h4v4h-4Z"/>`,
+  speed: `<path fill="#ffcc37" d="M20 2L5 21h11l-2 13 17-21H20l5-11Z"/>
+  <path stroke="#fff4b2" d="M18 10l-6 8h7"/>`,
+  fire: `<path fill="#ff6b33" d="M16 2Q29 11 25 17L30 13Q39 34 18 34Q2 33 5 18L10 21Q8 13 16 2Z"/>
+  <path fill="#ffe678" stroke="none" d="M18 15Q32 30 18 32Q7 30 18 15Z"/>`,
   aether: `<path fill="#8043d9" d="M4 16L15 2l12 6 4 14-13 12-11-6Z"/>
   <path fill="#c797ff" d="M4 16L15 2l2 13-6 6Z"/>
   <path fill="#fbccff" d="M15 2l12 6-10 7Z"/>
@@ -175082,12 +175217,13 @@ var crestStyle = `
 #survey #chart button.waiting:after{background:#fff2c7;color:#633818}
 #survey.small #chart button.waiting:after{display:block;content:attr(data-time);max-width:100%;font-size:11px;top:0;bottom:auto;padding:1px 3px}
 `;
-function placeMarks(scene, grid, tile, cell, here, world) {
+function placeMarks(scene, grid, tile, cell, here, world, unified = false) {
   const find = !cell.find?.claimed && cell.find?.kind;
-  const tag = [find, here, world].join("/");
+  const tag = [find, here, world, unified].join("/");
   if (tile._mark === tag) return;
   tile._mark = tag;
   for (const n of tile.querySelectorAll(".cache,.roofs")) n.remove();
+  if (unified) return;
   if (here) {
     const canvas = document.createElement("canvas");
     canvas.className = "roofs";
@@ -175163,10 +175299,12 @@ function paintRoofs(scene, canvas) {
 }
 
 // overworld/IslandGrid.js
-var labels = { WATER_BORDER: "Sea", PLAIN: "Plain", BEACON: "Signal Beacon", FOREST: "Forest", ROCK: "Quarry", CRYSTAL: "Crystal Isle", SPRING: "Spring", MARKET: "Trading Port", FORT: "Fort", CITADEL: "Citadel" };
-var marks = { WATER_BORDER: "", PLAIN: "\xB7", BEACON: "\u2600", FOREST: "\u2660", ROCK: "\u25C6", CRYSTAL: "\u2726", SPRING: "\u2248", MARKET: "$", FORT: "\u2691", CITADEL: "\u265C" };
+var labels = { WATER_BORDER: "Sea", PLAIN: "Plain", BEACON: "Signal Beacon", FOREST: "Forest", ROCK: "Quarry", CRYSTAL: "Crystal Isle", IRON_REEF: "Iron Reef", AMBER_GROVE: "Amber Grove", SPRING: "Spring", MARKET: "Trading Port", FORT: "Fort", CITADEL: "Citadel" };
+var marks = { WATER_BORDER: "", PLAIN: "\xB7", BEACON: "\u2600", FOREST: "\u2660", ROCK: "\u25C6", CRYSTAL: "\u2726", IRON_REEF: "\u2693", AMBER_GROVE: "\u2663", SPRING: "\u2248", MARKET: "$", FORT: "\u2691", CITADEL: "\u265C" };
 function mapSymbol(scene, button2, terrain2, here) {
-  const [key4, frame] = here ? ["tower"] : {
+  const [key4, frame] = here ? [Number(scene.overworldBoard?.rulesVersion || 0) >= 30 ? "v30_keep" : "tower"] : {
+    IRON_REEF: ["v30_iron_node"],
+    AMBER_GROVE: ["v30_amber_tree"],
     FOREST: ["pine3"],
     ROCK: ["rock3"],
     CRYSTAL: ["v30_crystal_node"],
@@ -175199,7 +175337,7 @@ function paintIslandGrid(scene, grid, board, { fresh = false, target = null, wor
   grid.dataset.layer = world ? "world" : "sheet";
   const isV30 = Number(board.rulesVersion || 0) >= 30;
   const reachableV30 = !fresh && isV30 && typeof board.getReachableMoves === "function" ? scene.harbourCommands?.v30GetReachableMoves?.() || board.getReachableMoves(scene.clock, { maxSteps: 1, backtrackSteps: 2 }) : null;
-  let index = 0;
+  let index2 = 0;
   for (const line3 of board.cells) for (const cell of line3) {
     const { row: r, col: c, terrain: terrain2 } = cell;
     const here = r === row && c === col;
@@ -175209,7 +175347,7 @@ function paintIslandGrid(scene, grid, board, { fresh = false, target = null, wor
     const move = reachInfo ? { allowed: true, action: "move", steps: reachInfo.steps } : side ? board.previewMove(r, c, scene.clock, { nightCleared: isNightCleared(scene) }) : null;
     const action = move?.allowed ? move.action : coast2 && !here ? "move" : "";
     const selected = target?.r === r && target?.c === c;
-    let tile = grid.children[index++];
+    let tile = grid.children[index2++];
     if (!tile) {
       tile = document.createElement("button");
       tile.type = "button";
@@ -175231,6 +175369,10 @@ function paintIslandGrid(scene, grid, board, { fresh = false, target = null, wor
     tile.toggleAttribute("data-multi", Boolean(reachInfo && reachInfo.steps > 1));
     tile.toggleAttribute("data-danger", Boolean(isV30 && terrain2 === "PLAIN" && typeof board.isInEnemyZoneOfControl === "function" && board.isInEnemyZoneOfControl(r, c)));
     tile.toggleAttribute("data-space", Boolean(cell.space && !cell.space.claimed));
+    if (cell.space && !cell.space.claimed) tile.dataset.spaceLabel = cell.space.label || cell.space.kind;
+    else delete tile.dataset.spaceLabel;
+    tile.toggleAttribute("data-iron", terrain2 === "IRON_REEF");
+    tile.toggleAttribute("data-amber", terrain2 === "AMBER_GROVE");
     tile.toggleAttribute("data-crystal", terrain2 === "CRYSTAL");
     tile.toggleAttribute("data-miniboss", Boolean(cell.fort && !cell.fort.defeated && cell.fort.miniBoss));
     tile.toggleAttribute("data-current", !!cell.portal);
@@ -175242,7 +175384,7 @@ function paintIslandGrid(scene, grid, board, { fresh = false, target = null, wor
     if (shoal && shoal.remaining > 0) tile.dataset.shoal = String(shoal.remaining);
     else delete tile.dataset.shoal;
     const label = (here ? "Town" : shoal ? shoal.remaining > 0 ? "Fishing Coast \xB7 " + shoal.remaining + " hauls" : "Fished Coast" : cell.portal ? "Whirlpool \xB7 " + cell.portal.label : labels[terrain2]) + " (" + r + ", " + c + ")";
-    if (board.v08) placeMarks(scene, grid, tile, cell, here, world);
+    if (board.v08 || isV30) placeMarks(scene, grid, tile, cell, here, world, isV30);
     if (world && here && Number(board.rulesVersion || 0) >= 20 && Number(board.rulesVersion || 0) < 30) {
       const rims = scene.harbourBridge?.fortress?.getAllRims?.();
       const rimStamp = rims ? ["N", "E", "S", "W"].map((sd) => rims[sd] ? sd + ":" + rims[sd].icon : "").join("|") : "";
@@ -175262,7 +175404,7 @@ function paintIslandGrid(scene, grid, board, { fresh = false, target = null, wor
       tile._rimStamp = "";
       for (const old of tile.querySelectorAll(".rim-edge-pip")) old.remove();
     }
-    const find = cell.find && !cell.find.claimed ? " \xB7 " + cell.find.label : "";
+    const find = (cell.find && !cell.find.claimed ? " \xB7 " + cell.find.label : "") + (tile.dataset.spaceLabel ? " \xB7 " + tile.dataset.spaceLabel : "");
     tile.setAttribute("aria-label", label + find);
     if (!world) {
       tile.title = label + find;
@@ -175322,7 +175464,7 @@ function titleSlots(chart, b) {
     land.push([2, 10, "Mountain Cut"], [8, 11, "Merchant Lock"], [0, 16, "Citadel"]);
   } else if (b.seedCode) {
     const used = [];
-    for (const m of [labels2.northPass, labels2.southPass, { ...b.citadel, label: "Citadel" }]) {
+    for (const m of [labels2.northPass, labels2.centerPass, labels2.southPass, { ...b.citadel, label: "Citadel" }]) {
       if (!m) continue;
       const width = Math.ceil(m.label.length / 10);
       let best, score = Infinity;
@@ -175426,7 +175568,7 @@ function createGuide(survey, chart, inspect) {
       titlesOn = b;
     }
     const point = (p) => p.col * 100 + 50 + " " + (p.row * 100 + 50);
-    const route = b.v08 ? b.moveHistory.filter((m) => m.kind !== "portal").map((m) => "M" + point(m.from) + "L" + point(m.to)).join("") : "";
+    const route = b.v08 && Number(b.rulesVersion || 0) < 30 ? b.moveHistory.filter((m) => m.kind !== "portal").map((m) => "M" + point(m.from) + "L" + point(m.to)).join("") : "";
     if (route !== lastRoute) {
       lastRoute = route;
       trail.replaceChildren();
@@ -175471,6 +175613,8 @@ var PARCEL_TERRAIN = Object.freeze({
   PLAIN: "PLAIN",
   FOREST: "FOREST",
   ROCK: "ROCK",
+  IRON_REEF: "IRON_REEF",
+  AMBER_GROVE: "AMBER_GROVE",
   CRYSTAL: "CRYSTAL",
   SPRING: "SPRING",
   BEACON: "BEACON",
@@ -175480,8 +175624,10 @@ var PARCEL_TERRAIN = Object.freeze({
 });
 var PARCEL_OBJECT_FOOTPRINTS = Object.freeze({
   pine: Object.freeze({ width: 2, height: 2, blocksMovement: true }),
+  amberTree: Object.freeze({ width: 2, height: 2, blocksMovement: true }),
   rock: Object.freeze({ width: 2, height: 2, blocksMovement: true }),
   goldOre: Object.freeze({ width: 2, height: 2, blocksMovement: true }),
+  ironNode: Object.freeze({ width: 2, height: 2, blocksMovement: true }),
   crystalNode: Object.freeze({ width: 2, height: 2, blocksMovement: true }),
   seedBush: Object.freeze({ width: 1, height: 1, blocksMovement: false }),
   well: Object.freeze({ width: 4, height: 4, blocksMovement: true }),
@@ -175497,7 +175643,9 @@ var PARCEL_GROUND_KEYS = Object.freeze({
   WATER_BORDER: Object.freeze({ base: "water", accent: "water", approach: "water", group: "water_border" }),
   PLAIN: Object.freeze({ base: "grass", accent: "dark_grass", approach: "road", group: "plain" }),
   FOREST: Object.freeze({ base: "dark_grass", accent: "dirt", approach: "road", group: "forest" }),
+  AMBER_GROVE: Object.freeze({ base: "grass", accent: "road", approach: "road", group: "amber_grove" }),
   ROCK: Object.freeze({ base: "dirt", accent: "dirt", approach: "road", group: "quarry" }),
+  IRON_REEF: Object.freeze({ base: "fort_floor", accent: "dirt", approach: "road", group: "iron_reef" }),
   CRYSTAL: Object.freeze({ base: "dark_grass", accent: "dirt", approach: "road", group: "crystal" }),
   SPRING: Object.freeze({ base: "grass", accent: "dark_grass", approach: "road", group: "spring" }),
   BEACON: Object.freeze({ base: "grass", accent: "dirt", approach: "road", group: "beacon" }),
@@ -176036,12 +176184,13 @@ function buildOverworldParcelLayout({
     const combined = [...rocks, ...golds];
     primarySlots = selectSurvivingSlots(combined, remTotal, cell.resource?.depletedPrimarySlots);
     objects = primarySlots.filter((s) => s.alive);
-  } else if (terrain2 === PARCEL_TERRAIN.CRYSTAL) {
+  } else if (terrain2 === PARCEL_TERRAIN.CRYSTAL || terrain2 === PARCEL_TERRAIN.IRON_REEF || terrain2 === PARCEL_TERRAIN.AMBER_GROVE) {
     const maxTotal = Math.max(0, toInt2(cell.resource?.max ?? cell.resource?.remaining ?? 4, 4));
     const remTotal = clamp3(toInt2(cell.resource?.remaining ?? maxTotal, maxTotal), 0, maxTotal);
-    const crystals = placeDeterministicSlots({
+    const kind = terrain2 === PARCEL_TERRAIN.CRYSTAL ? "crystalNode" : terrain2 === PARCEL_TERRAIN.IRON_REEF ? "ironNode" : "amberTree";
+    const nodes2 = placeDeterministicSlots({
       count: maxTotal,
-      kind: "crystalNode",
+      kind,
       category: "primary_resource",
       identity,
       origin: resolvedOrigin,
@@ -176054,7 +176203,7 @@ function buildOverworldParcelLayout({
       padding: 1,
       nearSide: clusterNearTown ? normalizedSide : null
     });
-    primarySlots = selectSurvivingSlots(crystals, remTotal, cell.resource?.depletedPrimarySlots);
+    primarySlots = selectSurvivingSlots(nodes2, remTotal, cell.resource?.depletedPrimarySlots);
     objects = primarySlots.filter((s) => s.alive);
   } else if (terrain2 === PARCEL_TERRAIN.SPRING) {
     const maxCharges = Math.max(1, toInt2(cell.resource?.max ?? 16, 16));
@@ -176219,9 +176368,9 @@ function islandGeometry(board, mainOrigin, tilePixels) {
   };
 }
 var clamp4 = (v, min, max) => Math.min(max, Math.max(min, v));
-function axis(center, start, length, span) {
+function axis(center2, start, length, span) {
   if (span >= length) return start + length / 2;
-  return clamp4(center, start + span / 2, start + length - span / 2);
+  return clamp4(center2, start + span / 2, start + length - span / 2);
 }
 function islandPose(g, viewport, level, focus = null) {
   const { width, height, header, footer } = viewport;
@@ -176275,6 +176424,7 @@ var TAU = Math.PI * 2;
 var ink = "#173d48";
 var cream = "#fff0be";
 var water = (t) => !t || t.terrain === "WATER_BORDER";
+var illustrated = (b) => Number(b.rulesVersion || 0) >= 30;
 var steps = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 function dice(x, y) {
   let n = (Math.imul(x + 63, 17597) ^ Math.imul(y + 93, 454277)) >>> 0;
@@ -176406,9 +176556,19 @@ function ocean(c, b, coast2) {
     if (!water(b.cells[Math.floor(y / 100)]?.[Math.floor(x / 100)])) continue;
     at(c, x, y, 0.45 + rand() * 0.6, () => line(c, "M-21 0q7 5 14 0q7 5 14 0q7 5 14 0M-8 9H8", "#bcf4df62", 2.4));
   }
+  const canals = illustrated(b);
+  if (canals) for (const row of b.cells) for (const cell of row) {
+    if (!water(cell)) continue;
+    const { col: x, row: y } = cell;
+    if (steps.filter(([u, v]) => !water(b.cells[y + v]?.[x + u])).length < 2 || dice(x, y)() > 0.19) continue;
+    at(c, x * 100 + 50, y * 100 + 50, 0.83, () => {
+      line(c, "M-21 0Q-22 12 5 10M9 -10Q25 -9 23 2M-8 17Q14 19 21 12", "#9aede1", 2.5);
+      shape(c, "M-6 0Q0 -8 9 -1L14 -5V4L9 1Q4 7 -6 0Z", "#66c5c6");
+    });
+  }
   c.save();
   c.scale(100, 100);
-  for (const [width, col] of [[1.17, "#88dcca3a"], [1.11, "#1e8e99"], [0.75, "#65cbbc"], [0.69, "#32a9ad"], [0.39, "#82dacf"], [0.29, "#d9f9dd"], [0.21, "#176374"]]) line(c, coast2, col, width);
+  for (const [width, col] of [[1.17, "#88dcca3a"], [1.11, "#1e8e99"], [0.75, "#65cbbc"], [0.69, "#32a9ad"], [0.39, "#82dacf"], [0.29, "#d9f9dd"], [0.21, "#176374"]]) line(c, coast2, col, width * (canals ? 0.56 : 1));
   c.translate(8e-3, 0.055);
   shape(c, coast2, "#a76d43", ink, 0.105);
   c.restore();
@@ -176685,6 +176845,88 @@ function drydock(c) {
   line(c, "M-20 10L7 -14L8 -24", "#bbffdf", 4);
   oval(c, -19, 16, 4, 4, ink);
 }
+function ironReef(c) {
+  shape(c, "M-43 16L-33 -13L-6 -24L19 -13L37 -15L45 18L21 36L-17 38Z", "#385568", ink, 4);
+  shape(c, "M-39 16L-21 -8L4 -10L-18 24Z", "#6e8794");
+  for (const x of [2, 16, 30]) at(c, x, 3 - x * 0.46, 1, () => {
+    const rib = "M-8 19Q4 12 3 -8L-1 -14";
+    line(c, rib, ink, 12);
+    line(c, rib, "#a7bac1", 6);
+    line(c, "M-1 -12L2 -7", "#fff6d5", 3);
+  });
+  shape(c, "M-39 -37L-5 -25L-9 6L5 12L-9 26L-29 7Z", "#ac5233", ink, 4);
+  line(c, "M-36 -33L-10 -24M-32 -23L-25 4", "#fa9a4f", 4);
+  oval(c, -20, -12, 6, 6, ink, "#ffd569", 3);
+  shape(c, "M-21 28L-12 9L19 4L31 20L22 31L-9 37Z", "#8297a6", ink, 4);
+  shape(c, "M-12 10L18 6L23 15L-5 21Z", "#d4ebec", ink, 2.6);
+  shape(c, "M-5 22L24 16L21 27L-9 33Z", "#536b7a");
+  sparkle(c, 21, 9, 1.09, "#f5ffff");
+}
+function amberGrove(c) {
+  for (const [x, y, s] of [[-19, -7, 0.84], [18, -9, 0.87], [1, 8, 1.06]]) at(c, x, y, s, () => {
+    shape(c, "M-5 10L-10 31L0 28L9 30L5 8Z", "#b55c2b", ink, 3.3);
+    shape(c, "M-26 -6Q-30 -22 -13 -22Q-6 -42 12 -27Q27 -25 24 -10Q35 7 16 13Q4 22 -8 13Q-31 14 -26 -6Z", "#dc7623", ink, 3.6);
+    shape(c, "M-22 3Q-33 -16 -10 -19Q-2 -35 11 -23Q24 -20 17 -8Q6 -11 3 -1L-9 -4Z", "#ffc331");
+    line(c, "M-18 -9L-13 -12M-6 -18L0 -22", "#fff391", 4.5);
+    for (const [u, v] of [[13, 3], [-10, 7], [1, -11]]) oval(c, u, v, 3.6, 3.5, "#ffea68");
+  });
+  sparkle(c, 29, 9, 0.9, "#fffa9a");
+  sparkle(c, -32, -26, 0.79, "#fffbc1");
+}
+function observatory(c) {
+  oval(c, 0, 24, 38, 13, "#393b69", ink, 4);
+  shape(c, "M-29 23V-4H29V23Q0 35 -29 23Z", "#8468ae", ink, 4);
+  shape(c, "M-33 -2A33 31 0 0 1 33 -2Z", "#efa73a", ink, 4);
+  line(c, "M-24 -9Q-20 -26 -3 -28M-32 -2H31", "#ffeb8b", 5);
+  for (const x of [-19, 0, 19]) line(c, "M" + x + " 10v8", ink, 6);
+  at(c, 8, -15, 1, () => {
+    c.rotate(-0.61);
+    shape(c, "M-11 -5L29 -11V11L-11 5Z", "#d88432", ink, 4);
+    shape(c, "M22 -14H36V14H22Z", "#ffda5e", ink, 4);
+    oval(c, 35, 0, 5, 13, "#8ff5ff", ink, 3);
+    line(c, "M-5 -2L16 -5", "#fff1a2", 3);
+  });
+  shape(c, "M-25 -44L-20 -33L-8 -32L-17 -24L-15 -12L-25 -18L-36 -12L-34 -24L-42 -32L-30 -33Z", "#9546cf", ink, 6);
+  line(c, "M-25 -44L-20 -33L-8 -32L-17 -24L-15 -12L-25 -18L-36 -12L-34 -24L-42 -32L-30 -33Z", "#ffe26a", 3);
+  sparkle(c, 19, 21, 0.69, "#ffdd72");
+}
+function harbourKeep(c) {
+  const badge = "M-43 -31L-30 -43H30L43 -31V20Q34 40 0 46Q-34 40 -43 20Z";
+  shape(c, badge, "#103b57", "#112c42", 9);
+  line(c, badge, "#ffbf26", 5);
+  line(c, "M-39 -28L-28 -39H26", "#fff7ad", 2.4);
+  shape(c, "M-17 24V-9H17V24Z", "#fff0bc", ink, 3);
+  shape(c, "M-21 -8A21 20 0 0 1 21 -8Z", "#22b4a6", ink, 3);
+  line(c, "M-14 -14Q-12 -20 -5 -21", "#adf7d6", 4);
+  line(c, "M-19 -8H19M0 -28V-37", "#ffd558", 4);
+  shape(c, "M3 -37L19 -33L3 -29Z", "#ff7040");
+  for (const x of [-24, 24]) at(c, x, 6, 1, () => {
+    shape(c, "M-7 15L-9 -4H-11V-15H-4V-10H4V-15H11V-4H9L7 15Z", "#fff0c0", ink, 3);
+    line(c, "M-8 -4H8", "#c28a48", 3);
+    line(c, "M0 2V6", ink, 4);
+  });
+  shape(c, "M-8 24V12Q0 -1 8 12V24Z", ink);
+  line(c, "M-22 25H22M-11 31H11", "#ffc743", 4);
+}
+function causeway(c, b, cell) {
+  if (cell.terrain !== "PLAIN") return;
+  const { row: r, col: x } = cell;
+  const [n, e, s, w] = steps.map(([dx, dy]) => b.cells[r + dy]?.[x + dx]?.terrain);
+  const horizontal = n === "WATER_BORDER" && s === n && e === "PLAIN" && w === e;
+  if (!horizontal && !(e === "WATER_BORDER" && w === e && n === "PLAIN" && s === n)) return;
+  const rock = b.biomes?.[r]?.[x] === "quarry";
+  at(c, x * 100 + 50, r * 100 + 50, 1, () => {
+    if (!horizontal) c.rotate(Math.PI / 2);
+    c.lineCap = "butt";
+    line(c, "M-49 0H49", rock ? "#405566" : "#714630", 28);
+    c.lineCap = "round";
+    for (let i = -4; i <= 4; i++) at(c, i * 11, 0, 1, () => {
+      shape(c, "M-5 -12H5V12H-5Z", rock ? i % 2 ? "#acb5af" : "#879da3" : i % 2 ? "#d99452" : "#ebae65");
+      line(c, "M-4 9V-11H4", rock ? "#d7ded6" : "#ffda87", 1.5);
+    });
+    for (const a of [-36, 36]) for (const d of [-13, 13]) oval(c, a, d, 4.4, 4, rock ? "#d3d3bb" : "#e6a258", ink, 2);
+  });
+}
 function boardSpace(c, space) {
   oval(c, 1, 15, 37, 19, "#694d3861");
   at(c, 0, -2, 0.86, () => {
@@ -176703,6 +176945,9 @@ function boardSpace(c, space) {
         break;
       case "drydock":
         drydock(c);
+        break;
+      case "observatory":
+        observatory(c);
         break;
       default:
         oval(c, 0, 0, 10, 9, cream, "#796344", 3);
@@ -176727,6 +176972,8 @@ function drawEmblem(c, cell) {
     at(c, -23, 21, 0.63, () => ridge(c, false));
     shape(c, "M-9 29L-2 18L10 19L13 28L1 35Z", "#fdd55d", ink, 3);
   } else if (t === "CRYSTAL") aetherIsle(c);
+  else if (t === "IRON_REEF") ironReef(c);
+  else if (t === "AMBER_GROVE") amberGrove(c);
   else if (t === "SPRING") spring(c);
   else if (t === "MARKET") market(c);
   else if (t === "CITADEL" || t === "FORT") {
@@ -176760,11 +177007,17 @@ function drawEmblem(c, cell) {
   }
   c.restore();
 }
-function paintAtlas(c, b, pitch, includeSymbols = true) {
+function inView(cell, view) {
+  return !view || cell.row >= view.row - 1 && cell.row <= view.row + view.rows && cell.col >= view.col - 1 && cell.col <= view.col + view.cols;
+}
+function chartTransform(c, pitch, view) {
+  c.setTransform(pitch / 100, 0, 0, pitch / 100, -(view?.col || 0) * pitch, -(view?.row || 0) * pitch);
+}
+function paintAtlas(c, b, pitch, includeSymbols = true, view = null) {
   c.save();
-  c.setTransform(pitch / 100, 0, 0, pitch / 100, 0, 0);
+  chartTransform(c, pitch, view);
   c.lineJoin = c.lineCap = "round";
-  const coast2 = coastPath(b), land = b.cells.flat().filter((cell) => !water(cell));
+  const coast2 = coastPath(b), land = b.cells.flat().filter((cell) => !water(cell) && inView(cell, view));
   ocean(c, b, coast2);
   c.save();
   c.scale(100, 100);
@@ -176780,20 +177033,25 @@ function paintAtlas(c, b, pitch, includeSymbols = true) {
     oval(c, x, y, 33, 29, "#ffe1ffb0");
   }
   for (const cell of land) road(c, b, cell);
+  if (illustrated(b)) for (const cell of land) causeway(c, b, cell);
   c.scale(100, 100);
   for (const [w, col] of [[0.21, "#82894888"], [0.14, "#ffdb86"], [0.053, "#f9ebac"]]) line(c, coast2, col, w);
   c.restore();
   c.restore();
-  if (includeSymbols) paintLandmarks(c, b, pitch, false);
+  if (includeSymbols) paintLandmarks(c, b, pitch, false, view);
 }
-function paintLandmarks(c, b, pitch, near) {
+function paintLandmarks(c, b, pitch, near, view = null) {
+  const unified = illustrated(b);
+  if (unified) near = false;
   c.save();
-  c.setTransform(pitch / 100, 0, 0, pitch / 100, 0, 0);
+  chartTransform(c, pitch, view);
+  c.lineJoin = c.lineCap = "round";
   c.globalAlpha = near ? 0.89 : 1;
   for (const row of b.cells) for (const cell of row) {
-    if (water(cell)) continue;
+    if (water(cell) || !inView(cell, view)) continue;
     const scale = near ? cell.terrain === "PLAIN" && !cell.portal ? 0.76 : 0.55 : 1;
-    at(c, cell.col * 100 + 50, cell.row * 100 + 50, scale, () => drawEmblem(c, cell));
+    const home = unified && cell.row === b.town?.row && cell.col === b.town?.col;
+    at(c, cell.col * 100 + 50, cell.row * 100 + 50, scale, () => home ? harbourKeep(c) : drawEmblem(c, cell));
   }
   c.restore();
 }
@@ -176909,6 +177167,9 @@ var base = {
   FOREST: "#679f60",
   ROCK: "#bcb295",
   SPRING: "#7bbda2",
+  CRYSTAL: "#af94cf",
+  IRON_REEF: "#839399",
+  AMBER_GROVE: "#e4b854",
   MARKET: "#eac47c",
   FORT: "#c08c69",
   CITADEL: "#a36359",
@@ -176922,7 +177183,7 @@ var palette = [
 function material(cell, board) {
   if (cell.beacon) return "#acbb71";
   const r = Math.hypot(cell.row - board.citadel.row, cell.col - board.citadel.col);
-  return palette[r < 2.15 ? 2 : r < 3.95 ? 1 : 0][cell.terrain];
+  return palette[r < 2.15 ? 2 : r < 3.95 ? 1 : 0][cell.terrain] ?? base.PLAIN;
 }
 function rng(row, col) {
   let seed2 = ((row + 1) * 374761393 ^ (col + 1) * 668265263) >>> 0;
@@ -176947,6 +177208,20 @@ function landmark(scene, c, cell, random) {
   const pine2 = (x, y, size) => sprite(scene, c, "pine3", x, y, size);
   const rock = (x, y, size) => sprite(scene, c, "rock3", x, y, size);
   switch (t) {
+    case "IRON_REEF":
+    case "AMBER_GROVE":
+    case "CRYSTAL": {
+      const key4 = { IRON_REEF: "v30_iron_node", AMBER_GROVE: "v30_amber_tree", CRYSTAL: "v30_crystal_node" }[t];
+      if (scene.textures.exists(key4)) sprite(scene, c, key4, 88, 88, 125);
+      else {
+        c.save();
+        c.translate(88, 88);
+        c.scale(1.2, 1.2);
+        drawEmblem(c, cell);
+        c.restore();
+      }
+      break;
+    }
     case "FOREST":
     case "ROCK": {
       const forest = t === "FOREST";
@@ -177172,6 +177447,7 @@ function drawDistantShore(scene, ctx, board, cell, side) {
   ctx.restore();
 }
 function createIslandSurface(scene, board) {
+  const unified = Number(board.rulesVersion || 0) >= 30;
   const key4 = "survey-ground";
   const rows = board.cells.length, cols = board.cells[0].length;
   const compactTex = typeof window !== "undefined" && (window.innerWidth <= 900 || window.matchMedia?.("(pointer: coarse)")?.matches);
@@ -177188,12 +177464,47 @@ function createIslandSurface(scene, board) {
   const layer = scene.add.container(0, 0).setDepth(9.75).setVisible(false);
   const edge3 = scene.add.graphics();
   layer.add(edge3);
-  const pieces = Array.from({ length: 8 }, () => {
+  const pieces = Array.from({ length: unified ? 1 : 8 }, () => {
     const image = scene.add.image(0, 0, key4).setOrigin(0).setVisible(false);
     layer.add(image);
     return image;
   });
   let terrainKey = "", windowKey = "", pathKey = "", paintedNear = null, changed = false;
+  let detail, detailImage, detailKey = "";
+  function focusChart(b, g, moving) {
+    const cam = scene.cameras?.main, step = g.pitch * cam?.zoom;
+    if (!cam) return;
+    if (moving || step <= Math.max(72, pitch)) {
+      detailImage?.setVisible(false);
+      return;
+    }
+    const span = Math.min(maxTex, compactTex ? 1024 : 1600);
+    const wide = Math.min(cols, Math.ceil(cam.width / step) + 2);
+    const tall = Math.min(rows, Math.ceil(cam.height / step) + 2);
+    const px = Math.min(224, Math.floor(span / Math.max(wide, tall)));
+    if (!(px > pitch)) {
+      detailImage?.setVisible(false);
+      return;
+    }
+    const start = (mid, n, total) => Math.max(0, Math.min(total - n, Math.round(mid - n / 2)));
+    const x = start((cam.scrollX + cam.width / 2 - g.left) / g.pitch, wide, cols);
+    const y = start((cam.scrollY + cam.height / 2 - g.top) / g.pitch, tall, rows);
+    const next = [x, y, wide, tall, px].join("/");
+    if (detailKey !== next) {
+      if (!detail) {
+        detail = scene.textures.createCanvas(key4 + "-focus", wide * px, tall * px);
+        detailImage = scene.add.image(0, 0, key4 + "-focus").setOrigin(0);
+        layer.add(detailImage);
+      } else if (detail.width !== wide * px || detail.height !== tall * px) {
+        detail.setSize(wide * px, tall * px);
+      }
+      paintAtlas(detail.getContext(), b, px, true, { col: x, row: y, cols: wide, rows: tall });
+      detail.refresh();
+      detailImage.setDisplaySize(wide * g.pitch, tall * g.pitch).setPosition(x * g.pitch, y * g.pitch);
+      detailKey = next;
+    }
+    detailImage.setVisible(true);
+  }
   function beyond(g) {
     const pad = g.width * 3, w = g.width, h = g.height;
     edge3.clear().fillStyle(1535880, 1);
@@ -177202,14 +177513,14 @@ function createIslandSurface(scene, board) {
     edge3.fillRect(-pad, 0, pad, h);
     edge3.fillRect(w, 0, pad, h);
   }
-  function paint(current, g) {
+  function paint2(current, g) {
     if (!terrainKey) {
       beyond(g);
       for (const image of pieces) image.setDisplaySize(g.width, g.height);
     }
     const cells = current.cells.flat();
-    const next = (current.seedCode || "") + cells.map((c) => current.v08 ? c.terrain + (c.beacon?.lit ? "*" : "") + (c.resource?.seedsRemaining > 0 ? "+" : "") : c.terrain + "-" + (c.resource?.remaining ?? "") + "-" + (c.resource?.seedsRemaining ?? "")).join("/");
-    const route = current.v08 ? "" : current.moveHistory.map((m) => m.from.row + "," + m.from.col + ">" + m.to.row + "," + m.to.col).join("/");
+    const next = (current.seedCode || "") + cells.map((c) => unified || current.v08 ? c.terrain + (c.beacon?.lit ? "*" : "") + (c.resource?.seedsRemaining > 0 ? "+" : "") + (c.space ? c.space.kind + ":" + c.space.tier + ":" + Number(!!c.space?.claimed) : "") + (c.fort?.miniBoss || "") + (c.find?.claimed ? "!" : "") : c.terrain + "-" + (c.resource?.remaining ?? "") + "-" + (c.resource?.seedsRemaining ?? "")).join("/");
+    const route = unified ? current.town.row + "," + current.town.col : current.v08 ? "" : current.moveHistory.map((m) => m.from.row + "," + m.from.col + ">" + m.to.row + "," + m.to.col).join("/");
     windowKey = "";
     if (terrainKey === next && pathKey === route) return;
     if (terrainKey !== next) {
@@ -177217,6 +177528,7 @@ function createIslandSurface(scene, board) {
       terrainKey = next;
     }
     pathKey = route;
+    detailKey = "";
     changed = true;
   }
   function composite(current, near) {
@@ -177224,12 +177536,12 @@ function createIslandSurface(scene, board) {
     changed = false;
     paintedNear = near;
     output.drawImage(coastSheet, 0, 0, cols * SIZE, rows * SIZE);
-    if (current.v08) paintLandmarks(output, current, pitch, near);
+    if (unified || current.v08) paintLandmarks(output, current, pitch, near);
     else voyageLine(output, current);
     tex.refresh();
   }
   function repaintTerrain(current, cells) {
-    if (current.v08) return paintAtlas(ctx, current, pitch, false);
+    if (unified || current.v08) return paintAtlas(ctx, current, pitch, false);
     const origins = /* @__PURE__ */ new Map();
     for (const m of current.moveHistory) if (m.kind === "swap") {
       origins.set(m.from.row + "," + m.from.col, m.swappedTerrain);
@@ -177252,6 +177564,13 @@ function createIslandSurface(scene, board) {
     }
   }
   function place(board2, g, near, dx = 0, dy = 0, nearArt = null, deferComposite = false) {
+    if (unified) {
+      if (changed) composite(board2, false);
+      layer.setPosition(g.left + dx, g.top + dy);
+      pieces[0].setVisible(true);
+      focusChart(board2, g, deferComposite || dx || dy);
+      return;
+    }
     if (!deferComposite) composite(board2, nearArt ?? (near || g.pitch * scene.cameras.main.zoom >= 92));
     else if (changed) composite(board2, nearArt ?? near);
     const col = board2.town.col - dx / g.pitch, row = board2.town.row - dy / g.pitch;
@@ -177260,18 +177579,19 @@ function createIslandSurface(scene, board) {
     windowKey = next;
     layer.setPosition(g.left + dx, g.top + dy);
     const regions = islandStrips(board2, col, row, near);
-    pieces.forEach((image, index) => {
-      const area = regions[index];
+    pieces.forEach((image, index2) => {
+      const area = regions[index2];
       image.setVisible(!!area);
       if (area) image.setCrop(area.x * pitch, area.y * pitch, area.w * pitch, area.h * pitch);
     });
   }
   return {
-    paint,
+    paint: paint2,
     place,
     layer,
     destroy() {
       layer.destroy();
+      if (detail && scene.textures.exists(key4 + "-focus")) scene.textures.remove(key4 + "-focus");
       coastSheet.width = coastSheet.height = 0;
       if (scene.textures.exists(key4)) scene.textures.remove(key4);
     }
@@ -177299,7 +177619,7 @@ var overviewStyle = guideCSS + crestStyle + `
   #survey #chart button{background:none;color:inherit;outline:0;box-shadow:none;filter:none;
     border:0;border-right:1px solid #21393273;border-bottom:1px solid #21393273;border-radius:0;cursor:pointer}
   #survey #chart button:disabled{opacity:1;border-color:transparent;cursor:grab}
-  #survey:not(.small) #chart[data-layer=world] button:enabled:not(.here,[data-shore]):not(:hover,:focus-visible,.selected){
+  #survey:not(.small,.illustrated) #chart[data-layer=world] button:enabled:not(.here,[data-shore]):not(:hover,:focus-visible,.selected){
     background:repeating-linear-gradient(125deg,#76b9c51a 0 1px,transparent 1px 7px),#abd6dd40}
   #survey:not(.small) #chart button[data-shore]:enabled{outline:2px solid #17374580;outline-offset:-1px}
   #survey #chart button:not(:disabled):is(:focus-visible,.selected){
@@ -177332,6 +177652,13 @@ var overviewStyle = guideCSS + crestStyle + `
   #survey.small #chart button.swap{box-shadow:inset 0 0 0 2px #ffbf36}
   #survey.small #chart button[data-shocker],#survey.small #chart button[data-miniboss]{outline:2px solid #74f7ff;outline-offset:-1px;z-index:2}
   #survey.small #chart button[data-crystal]{outline:2px solid #d8b4fe;outline-offset:-1px;z-index:2}
+  #survey.small #chart button[data-iron]{outline:1.5px solid #bcd9e3;outline-offset:-1px}
+  #survey.small #chart button[data-amber]{outline:1.5px solid #ffa048;outline-offset:-1px}
+  #survey:not(.illustrated) .world-key .v31{display:none}
+  #survey.illustrated.small #chart button.here[data-caption]::after,
+  #survey.illustrated.small #chart [data-shore]:is(.move,.swap)::after{display:none}
+  #survey.illustrated #chart button.here{background:transparent}
+  #survey.illustrated .world-key{max-width:96vw;flex-wrap:wrap;justify-content:center;width:max-content}
   #survey.small #chart button[data-firecrate],#survey.small #chart button[data-space]{outline:1.5px solid #ffd85e;outline-offset:-1px;z-index:2}
   #survey.small #chart button.CITADEL{outline:2px solid #ff6f52;outline-offset:-1px;z-index:2}
   #survey.small #chart button[data-fresh-spring]{box-shadow:inset 0 0 0 1.5px #9efaffcc}
@@ -177383,6 +177710,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       <div class="tip" hidden></div>
       <div class="world-key" aria-hidden="true">
         <i><b style="background:#d8b4fe"></b>Crystal</i>
+        <i class="v31"><b style="background:#bcd9e3"></b>Iron</i>
+        <i class="v31"><b style="background:#ffa048"></b>Amber</i>
         <i><b style="background:#ffd85e"></b>Card/Loot</i>
         <i><b style="background:#74f7ff"></b>Mini-Boss</i>
         <i><b style="background:#ff6f52"></b>Citadel</i>
@@ -177458,13 +177787,20 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   function refresh() {
     const board = scene.overworldBoard;
     const { row, col } = board.town;
+    const unified = Number(board.rulesVersion || 0) >= 30;
     let terrainKey = row + "," + col;
+    if (unified) {
+      for (const line3 of board.cells) for (const cell of line3) {
+        if (cell.space) terrainKey += "/" + cell.id + cell.space.kind + Number(!!cell.space.claimed);
+      }
+    }
     for (const { dr, dc } of edges) {
       const n = board.cells[row + dr]?.[col + dc];
       terrainKey += "/" + (n?.beacon?.lit ?? "") + n?.terrain + "-" + (n?.resource?.remaining ?? "") + "-" + (n?.resource?.seedsRemaining ?? "");
     }
     if (board !== current || terrainKey !== groundKey) {
       current = board;
+      survey.classList.toggle("illustrated", unified);
       geometry = measure();
       groundKey = terrainKey;
       surface ?? (surface = createIslandSurface(scene, board));
@@ -177487,7 +177823,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       tv30?.activeSailBonus || 0,
       edges.map(({ dr, dc }) => board.getFishingShoal?.(row + dr, col + dc)?.remaining ?? "").join(",")
     ].join("/");
-    if (voyage && performance.now() > nextRoofCheck) {
+    if (voyage && !unified && performance.now() > nextRoofCheck) {
       nextRoofCheck = performance.now() + 480;
       paintRoofs(scene, chart.querySelector(".here .roofs"));
     }
@@ -177504,7 +177840,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
         if (tile.classList.contains("here")) caption = townName() || "Your town";
         else if (shore && !tile.disabled) {
           const shoal = terrain2 === "WATER_BORDER" ? board.getFishingShoal?.(+r, +c) : null;
-          caption = shoal ? shore + " \xB7 " + (shoal.remaining > 0 ? "Fish (" + shoal.remaining + ")" : "Fished") : shore + "  \xB7  " + (tile.classList.contains("move") ? "Move" : labels[terrain2]);
+          caption = shoal ? shore + " \xB7 " + (shoal.remaining > 0 ? "Fish (" + shoal.remaining + ")" : "Fished") : shore + "  \xB7  " + (tile.dataset.spaceLabel || (tile.classList.contains("move") ? "Move" : labels[terrain2]));
           if (tile.classList.contains("swap")) caption += "  \u21C4";
         } else if (terrain2 === "CITADEL") caption = "Citadel";
         if (caption) tile.dataset.caption = caption;
@@ -177531,13 +177867,13 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
         const preview = sailingPreview(scene, r, c), ready = preview.travelReadiness;
         const tile = chart.children[r * board.cols + c];
         const wait = preview.reason === "docking_not_ready", caption = preview.allowed ? cell.portal ? "Whirlpool" : "Sail now" : sailNote(preview.reason, ready);
-        tile.classList.toggle("move", preview.allowed);
+        if (!unified) tile.classList.toggle("move", preview.allowed);
         tile.classList.toggle("waiting", wait);
         if (wait) tile.dataset.time = Math.ceil(ready.waitSec) + "s";
         else delete tile.dataset.time;
-        tile.dataset.caption = dir.id + " \xB7 " + caption;
+        tile.dataset.caption = dir.id + " \xB7 " + (tile.dataset.spaceLabel || caption);
         tile.dataset.action = caption;
-        tile.setAttribute("aria-label", [dir.id, caption, cell.portal?.label, findName(cell.find)].filter(Boolean).join(" \xB7 "));
+        tile.setAttribute("aria-label", [dir.id, caption, tile.dataset.spaceLabel, cell.portal?.label, findName(cell.find)].filter(Boolean).join(" \xB7 "));
         const seconds = preview.allowed ? 0 : wait ? ready.waitSec : Infinity;
         if (!soonest || seconds < soonest.seconds) soonest = { seconds, caption };
         if (hover === tile && !tip.hidden) describeTile(tile);
@@ -177562,11 +177898,11 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   function project(dx = 0, dy = 0) {
     scene.harbourFX?.project(dx, dy);
     const turning = !!animation;
-    const targetNear = level !== "full";
+    const targetNear = level !== "full" && Number(current.rulesVersion || 0) < 30;
     if (!turning) {
       const m = canvasMetrics();
       const pitch = geometry.pitch * cam.zoom * m.sx;
-      if (level === "full") nearLive = false;
+      if (!targetNear) nearLive = false;
       else if (pitch > 92) nearLive = true;
       else if (pitch < 78) nearLive = false;
       surface.place(current, geometry, nearLive && !dx && !dy, dx, dy, nearLive, false);
@@ -177827,7 +178163,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     const forecast = tile.dataset.shore ? scene.harbourCommands?.previewMove?.(+r, +c) : null;
     const night = forecast?.nightForecast;
     const raid = night ? " \xB7 " + (night.totalEnemies ? night.totalEnemies + " tonight" + (night.pursuingEnemies ? " (" + night.pursuingEnemies + " pursuing from " + night.pursuingFromSides.join("/") + ")" : "") : "Quiet tonight") : "";
-    setText(tip, home ? "Enter town" : (mark ? mark.label + " \xB7 " : "") + (fortName(cell.fort) || labels[cell.terrain]) + amount + (findName(cell.find) ? " \xB7 " + findName(cell.find) : "") + action + raid);
+    setText(tip, home ? "Enter town" : (mark ? mark.label + " \xB7 " : "") + (tile.dataset.spaceLabel || fortName(cell.fort) || labels[cell.terrain]) + amount + (findName(cell.find) ? " \xB7 " + findName(cell.find) : "") + action + raid);
   }
   function pinchDistance() {
     if (activePointers.size < 2) return 0;
@@ -178167,6 +178503,12 @@ function workingShore({ info, scene, side, cell, render, look }, heading, view) 
   if (cell.terrain === "WATER_BORDER") {
     const shoal = state?.shoalsBySide?.[side] || scene.overworldBoard?.getFishingShoal?.(cell.row, cell.col);
     const left = Number(shoal?.remaining || 0), max = Number(shoal?.max || 4);
+    if (Number(state?.rulesVersion || 0) >= 30) {
+      const badge2 = left > 0 ? `Coastal Fish Shoal \xB7 ${left}/${max} catches` : "Shoal fished out";
+      info.innerHTML = heading + `<div class="stock">${badge2}</div><div class="trait-pills"><span>Auto-Fished by Dock Crane</span><span>+Gold \xB7 +Wood \xB7 +Stone \xB7 +Aether</span><span class="loot">Salvage Yard \u2192 +1 Iron!</span></div><p class="note">${left > 0 ? "Build a Dock Crane in your town to automatically reel in fish & canal salvage!" : "Sail along another canal edge for fresh shoals."}</p>` + view;
+      find("viewShore").onclick = look;
+      return;
+    }
     const activeFishers = (state?.activeFishing || []).filter((j) => j.side === side);
     const assignment2 = left > 0 ? jobControls(api, state.crewAssignment, "shore:" + side, true) : "";
     const badge = left > 0 ? shoal?.isCove ? `Sheltered Cove \xB7 ${left}/${max} hauls` : `Fishing Shoal \xB7 ${left}/${max} hauls` : "Shoal fished out";
@@ -178189,10 +178531,12 @@ function workingShore({ info, scene, side, cell, render, look }, heading, view) 
             <button id="pCard" class="choose sail-go" ${gold < 60 ? "disabled" : ""}>Draft Charter \xB7 $60</button></section>
           <section class="stall"><div class="stall-head"><b>Aether Crate</b><small>+3 Aether</small></div>
             <button id="pAether" class="choose" ${gold < 75 ? "disabled" : ""}>Buy \xB7 $75</button></section>
+          <section class="stall"><div class="stall-head"><b>Iron Ingots</b><small>+3 Iron</small></div>
+            <button id="pIron" class="choose" ${gold < 65 ? "disabled" : ""}>Buy \xB7 $65</button></section>
           <section class="stall"><div class="stall-head"><b>Timber &amp; Stone</b><small>+6 Wood \xB7 +4 Stone</small></div>
             <button id="pMats" class="choose" ${gold < 50 ? "disabled" : ""}>Buy \xB7 $50</button></section>
-          <section class="stall wide"><div class="stall-head"><b>Harbour Drydock</b><small>Repair All Buildings +45 Keep HP</small></div>
-            <button id="pFix" class="choose" ${gold < 45 ? "disabled" : ""}>Full Repair \xB7 $45</button></section>
+          <section class="stall"><div class="stall-head"><b>Harbour Drydock</b><small>Repair All +45 Keep</small></div>
+            <button id="pFix" class="choose" ${gold < 45 ? "disabled" : ""}>Repair \xB7 $45</button></section>
         </div>` + view;
       find("viewShore").onclick = look;
       if (find("pCard")) find("pCard").onclick = () => {
@@ -178201,6 +178545,7 @@ function workingShore({ info, scene, side, cell, render, look }, heading, view) 
         else finish(r, scene, render, "");
       };
       if (find("pAether")) find("pAether").onclick = () => finish(api.v30PortBuy(side, "aether_crate"), scene, render, "+3 Aether loaded!");
+      if (find("pIron")) find("pIron").onclick = () => finish(api.v30PortBuy(side, "iron_ingots"), scene, render, "+3 Iron ingots loaded!");
       if (find("pMats")) find("pMats").onclick = () => finish(api.v30PortBuy(side, "materials"), scene, render, "+6 Wood & +4 Stone loaded!");
       if (find("pFix")) find("pFix").onclick = () => finish(api.v30PortBuy(side, "full_repair"), scene, render, "Town fully repaired!");
       return;
@@ -178430,6 +178775,7 @@ var cargo2 = [
   ["money", "coin", "Gold", "Build, upgrade & trade", "all"],
   ["wood", "wood", "Wood", "Lumber for buildings", "legacy_v30"],
   ["stone", "stone", "Stone", "Masonry for fortifications", "legacy_v30"],
+  ["iron", "iron", "Iron", "Salvage for siege weapons and upgrades", "v30"],
   ["aether", "aether", "Aether", "Crystal energy for magic", "v30"],
   ["seeds", "seed", "Seeds", "Seed pouch", "legacy"],
   ["rawGrain", "grain", "Grain", "Food and farming", "legacy"],
@@ -178438,7 +178784,7 @@ var cargo2 = [
   ["squads", "recruit", "Squads", "Combat companies & Relics", "v20"],
   ["crew", "crew", "Crew", "Housing and villagers", "legacy"]
 ];
-var opens = { keepHp: "log", hullHp: "rims", salvage: "rims", wood: "cash", stone: "cash", aether: "log", seeds: "food", rawGrain: "food", localMeals: "food", water: "water", money: "rims", squads: "hire", crew: "crew" };
+var opens = { keepHp: "log", hullHp: "rims", salvage: "rims", wood: "cash", stone: "cash", iron: "cash", aether: "log", seeds: "food", rawGrain: "food", localMeals: "food", water: "water", money: "rims", squads: "hire", crew: "crew" };
 var crates = cargo2.map(([key4, art2, label, tip, scope]) => `<button id="${key4 === "localMeals" ? "food" : key4 === "money" ? "cash" : key4 === "hullHp" ? "hull" : key4 === "keepHp" ? "keep" : key4}" class="crate" data-count="${key4}" data-scope="${scope}" data-do="${opens[key4]}" title="${label} \xB7 ${tip}">${safeTally(art2)}<span><b></b><small>${label}</small></span></button>`).join("");
 function watchStock(root) {
   const items = Array.from(root.querySelectorAll(".crate"), (el) => ({
@@ -178474,7 +178820,7 @@ function watchStock(root) {
         el.hidden = !keep;
         if (!keep) continue;
         const tv = d.townV30;
-        const n2 = key4 === "keepHp" ? Math.floor(tv.keepHp) : key4 === "money" ? Math.floor(tv.resources.gold) : key4 === "wood" ? Math.floor(tv.resources.wood) : key4 === "stone" ? Math.floor(tv.resources.stone) : Math.floor(tv.resources.aether || 0);
+        const n2 = Math.floor(key4 === "keepHp" ? tv.keepHp : tv.resources[key4 === "money" ? "gold" : key4] || 0);
         const text2 = key4 === "keepHp" ? `${n2}/${tv.keepMaxHp}` : key4 === "money" ? `$${n2}` : String(n2);
         if (key4 === "keepHp") {
           const lbl = `Lv.${tv.townLevel} (${tv.townXp}/${tv.xpForNext})`;
@@ -178559,6 +178905,8 @@ button.crate.low{background:#ffd1a4}button.crate.low small{color:#97291e}
 #wood,#hull,#keep{border-radius:11px 0 0 8px}#crew,#squads,#aether{border-radius:0 9px 13px 0;border:0;margin-right:.26em}
 #water{flex:1.28}#cash,#crew,#hull,#squads,#keep{flex:1.21}
 #aether{background:#f4e8ff}#aether small{color:#6b21a8}
+#iron{background:#e2edf4}#iron small{color:#355471}
+header.v30-bar #cash,header.v30-bar #cash svg{display:flex}
 header.v20-bar #militia,header.v30-bar #militia,header.v30-bar #trip{display:none!important}
 header.v30-bar #clock{display:none!important}
 header.v30-bar #wood{border-radius:0}
@@ -178609,7 +178957,7 @@ aside h2,dialog h2{font-family:var(--hand);line-height:1.34}
 :host([data-tight]) button.crate svg{width:1.65em;height:1.65em}
 :host([data-tight]) #tray nav button{padding:.3em .68em}
 :host([data-compact]) button.crate small,:host([data-compact]) #clock small,:host([data-compact]) #town b,:host([data-compact]) #trip svg,:host([data-compact]) #pause+svg{display:none}
-:host([data-compact]) button.crate{display:flex;flex-direction:column;justify-content:center;min-height:0;gap:0;font-size:.78em}
+:host([data-compact]) header:not(.v30-bar) button.crate{display:flex;flex-direction:column;justify-content:center;min-height:0;gap:0;font-size:.78em}
 :host([data-compact]) button.crate svg{height:23px;width:23px;max-width:none}
 :host([data-compact]) #trip{margin:0;padding:2px .4em}
 :host([data-compact]) #clock b{white-space:normal;max-width:5em;font-size:.85em}
@@ -178621,13 +178969,19 @@ aside h2,dialog h2{font-family:var(--hand);line-height:1.34}
   header.v10-bar{grid-template-columns:repeat(7,minmax(0,1fr))}
   header.v20-bar{grid-template-columns:repeat(4,minmax(0,1fr))}
   header.v30-bar{grid-template-columns:repeat(5,minmax(0,1fr));padding:3px;gap:2px}
-  header.v30-bar #town{display:inline-flex!important;grid-column:1 / span 3;grid-row:1;height:30px;min-height:30px;padding:0 6px}
-  header.v30-bar #town b{display:inline!important;max-width:44vw;font-size:12.5px}
+  header.v30-bar #town{display:inline-flex!important;grid-column:1 / span 2;grid-row:1;height:30px;min-height:30px;padding:0 3px;width:100%;gap:3px}
+  header.v30-bar #town b{display:block!important;max-width:100%;font-size:clamp(11px,3.2vw,13px)}
+  header.v30-bar #town svg{width:16px;flex:none}
+  header.v30-bar #keep{grid-column:3;grid-row:1;height:30px;min-height:30px;gap:2px;flex-direction:row;padding:0}
+  header.v30-bar #keep b{font-size:clamp(10px,2.9vw,13px)}
+  header.v30-bar #keep svg{width:16px;height:16px}
   header.v30-bar #speed{grid-column:4;grid-row:1;height:30px;min-height:30px}
   header.v30-bar #pause{grid-column:5;grid-row:1;height:30px;min-height:30px}
-  header.v30-bar button.crate{grid-row:2;height:36px;min-height:36px;padding:2px 2px}
-  header.v30-bar button.crate b{font-size:11px}
-  header.v30-bar button.crate svg{width:16px;height:16px}
+  header.v30-bar button.crate{grid-row:2;height:36px;min-height:36px;padding:2px;flex-direction:row;justify-content:center;gap:3px}
+  header.v30-bar button.crate b{font-size:clamp(11px,3.3vw,14px)}
+  header.v30-bar button.crate svg{width:clamp(16px,5vw,22px);height:22px;flex:none}
+  header.v30-bar button.crate span{flex-direction:column;gap:1px}
+  header.v30-bar button.crate:not(#keep) small{display:block!important;font-size:10px;line-height:1}
   header.v20-bar #clock{grid-column:1 / span 2;grid-row:1}
   header.v20-bar #trip{grid-column:3;grid-row:1;display:none!important}
   header.v20-bar #speed{grid-column:3;grid-row:1}
@@ -178668,6 +179022,9 @@ aside h2,dialog h2{font-family:var(--hand);line-height:1.34}
   #sail-night{flex-wrap:wrap;justify-content:center}
 }
 @media(max-width:380px){
+  header.v30-bar #town svg{display:none}
+  header.v30-bar #keep svg{width:13px}
+  header.v30-bar button.crate{gap:1px}
   header #militia small{display:none!important}
   button.crate b{font-size:10.5px}
 }
@@ -178739,7 +179096,7 @@ function print(board, h, town) {
     g.fillStyle = col;
     g.fillRect(x, y2, w, a);
   };
-  const ink2 = (line3, x, y2, size, bold = 700, col = navy, family = "Source Sans 3", limit = 540) => {
+  const ink3 = (line3, x, y2, size, bold = 700, col = navy, family = "Source Sans 3", limit = 540) => {
     g.fillStyle = col;
     g.font = bold + " " + size + 'px "' + family + '",serif';
     g.fillText(line3, x, y2, limit);
@@ -178754,13 +179111,13 @@ function print(board, h, town) {
   rect(11, 11, 1298, 818, ivory);
   rect(23, 23, 1274, 794, "#bf9151");
   rect(26, 26, 1268, 788, ivory);
-  ink2("P E R M I T   A P P R O V E D !     /     M U N I C I P A L   F L E E T", 67, 89, 21);
-  ink2("Ship Registration", 64, 161, 59, 820, navy, "Bitter", 640);
-  ink2(h.townName || "Tidewatch", 66, 242, 57, 760, red, "Bitter", 598);
+  ink3("P E R M I T   A P P R O V E D !     /     M U N I C I P A L   F L E E T", 67, 89, 21);
+  ink3("Ship Registration", 64, 161, 59, 820, navy, "Bitter", 640);
+  ink3(h.townName || "Tidewatch", 66, 242, 57, 760, red, "Bitter", 598);
   rect(67, 274, 593, 2, "#c39a58");
   const moves = board.moveHistory;
-  ink2("Day " + board.victoryDay + "    /    " + moves.length + (moves.length === 1 ? " relocation" : " relocations") + "    /    " + h.crew + " crew", 67, 324, 30);
-  ink2(board.seedCode ? "Archipelago    /    " + board.seedCode : "Cleared for passage through the Citadel", 67, 368, 25, 600);
+  ink3("Day " + board.victoryDay + "    /    " + moves.length + (moves.length === 1 ? " relocation" : " relocations") + "    /    " + h.crew + " crew", 67, 324, 30);
+  ink3(board.seedCode ? "Archipelago    /    " + board.seedCode : "Cleared for passage through the Citadel", 67, 368, 25, 600);
   const k = Math.min(286 / board.cols, 273 / board.rows), cx = 68, cy = 418;
   const chart = paper(board.cols * 36, board.rows * 36);
   paintAtlas(chart.getContext("2d"), board, 36);
@@ -178787,11 +179144,11 @@ function print(board, h, town) {
   circle(...pt(board.town), k * 0.41, ivory);
   circle(...pt(board.town), k * 0.31, red);
   if (board.seedCode) {
-    ink2(board.starts[board.startId]?.label || "Coastal start", cx, 600, 21, 760, navy, "Bitter", 286);
+    ink3(board.starts[board.startId]?.label || "Coastal start", cx, 600, 21, 760, navy, "Bitter", 286);
     const rides = moves.filter((m) => m.kind === "portal").length;
-    ink2(rides + " current ride" + (rides === 1 ? "" : "s") + (board.beacons?.some((b) => b.lit) ? "   /   Beacon lit" : ""), cx, 632, 20, 650, navy, "Source Sans 3", 286);
+    ink3(rides + " current ride" + (rides === 1 ? "" : "s") + (board.beacons?.some((b) => b.lit) ? "   /   Beacon lit" : ""), cx, 632, 20, 650, navy, "Source Sans 3", 286);
   }
-  ink2("Log of passage", 382, 450, 29, 780, navy, "Bitter");
+  ink3("Log of passage", 382, 450, 29, 780, navy, "Bitter");
   let y = 494;
   const history2 = h.deeds?.length ? h.deeds.slice(-3) : [{ label: "Citadel captured on day " + board.victoryDay }];
   g.font = '600 22px "Source Sans 3"';
@@ -178799,19 +179156,19 @@ function print(board, h, town) {
     let line3 = "";
     for (const word2 of String(event.label || event.text || event).replace(/Cleared outer fort at \(undefined,undefined\)/, "Captured the Citadel").split(" ")) {
       if (line3 && g.measureText(line3 + " " + word2).width > 285) {
-        if (y < 702) ink2(line3, 382, y, 22, 600, navy, "Source Sans 3", 280);
+        if (y < 702) ink3(line3, 382, y, 22, 600, navy, "Source Sans 3", 280);
         y += 26;
         line3 = "";
       }
       line3 += (line3 ? " " : "") + word2;
     }
-    if (y < 702) ink2(line3, 382, y, 22, 600, navy, "Source Sans 3", 280);
+    if (y < 702) ink3(line3, 382, y, 22, 600, navy, "Source Sans 3", 280);
     y += 44;
   }
   rect(698, 79, 555, 555, navy);
   rect(704, 85, 543, 543, "#eabb65");
   g.drawImage(town, 710, 91, 531, 531);
-  ink2("Registered as a vessel under the Floating Towns Act", 68, 765, 22, 600, navy, "Source Sans 3", 660);
+  ink3("Registered as a vessel under the Floating Towns Act", 68, 765, 22, 600, navy, "Source Sans 3", 660);
   g.save();
   g.translate(966, 712);
   g.rotate(-0.055);
@@ -178819,7 +179176,7 @@ function print(board, h, town) {
   g.strokeStyle = red;
   g.strokeRect(-243, -40, 498, 80);
   g.textAlign = "center";
-  ink2("PERMIT APPROVED", 6, 16, 44, 870, red, "Bitter", 465);
+  ink3("PERMIT APPROVED", 6, 16, 44, 870, red, "Bitter", 465);
   g.restore();
   return page.toDataURL("image/png");
 }
@@ -179237,6 +179594,7 @@ function createTideFX(scene) {
   const activeCoins = [];
   const activeFlashes = [];
   const activeArrows = [];
+  const activeBallistas = [];
   const activeHarpoons = [];
   const activeSplinters = [];
   let plazaKey = "", pierKey = "", rimKey = "", nextCoilDraw = 0, nextFishDraw = 0, nextV30Draw = 0;
@@ -179520,8 +179878,22 @@ function createTideFX(scene) {
       coilGfx.lineStyle(2, ready ? 7009791 : 5799820, 1).strokeCircle(cx - 1, cy - 2, 7);
       coilGfx.fillStyle(ready ? 10418687 : 4943994, ready ? pulse : 0.65).fillCircle(cx - 1, cy - 2, 5);
     }
-    if (activeBolts.length || activeTelegraphs.length || activeArcs.length || activeWaves.length || activeCoins.length || activeFlashes.length || activeArrows.length || activeHarpoons.length || activeSplinters.length) {
+    if (activeBolts.length || activeTelegraphs.length || activeArcs.length || activeWaves.length || activeCoins.length || activeFlashes.length || activeArrows.length || activeBallistas.length || activeHarpoons.length || activeSplinters.length) {
       boltGfx.clear();
+      for (let i = activeBallistas.length - 1; i >= 0; i--) {
+        const bl = activeBallistas[i], p = (now - bl.at) / bl.dur;
+        if (p >= 1) {
+          activeBallistas.splice(i, 1);
+          continue;
+        }
+        const a = 1 - p;
+        const glowCol = bl.flaming ? 16743209 : 8246268;
+        boltGfx.lineStyle(6.5, glowCol, 0.35 * a).lineBetween(bl.x0, bl.y0, bl.x1, bl.y1);
+        boltGfx.lineStyle(3.2, bl.flaming ? 16707722 : 16317180, 0.95 * a).lineBetween(bl.x0, bl.y0, bl.x1, bl.y1);
+        const tipX = bl.x0 + (bl.x1 - bl.x0) * Math.min(1, p * 1.8);
+        const tipY = bl.y0 + (bl.y1 - bl.y0) * Math.min(1, p * 1.8);
+        boltGfx.fillStyle(bl.flaming ? 16758605 : 14870768, a).fillCircle(tipX, tipY, 4.5);
+      }
       for (let i = activeArrows.length - 1; i >= 0; i--) {
         const ar = activeArrows[i], p = (now - ar.at) / ar.dur;
         if (p >= 1) {
@@ -179864,6 +180236,9 @@ function createTideFX(scene) {
     },
     arrowVolley(x0, y0, x1, y1, flaming = false) {
       if (!media()) activeArrows.push({ x0, y0, x1, y1, flaming, dur: 210, at: performance.now() });
+    },
+    ballistaBolt(x0, y0, x1, y1, flaming = false) {
+      if (!media()) activeBallistas.push({ x0, y0, x1, y1, flaming, dur: 260, at: performance.now() });
     },
     harpoonLine(x0, y0, x1, y1) {
       if (!media()) activeHarpoons.push({ x0, y0, x1, y1, dur: 290, at: performance.now() });
@@ -180311,17 +180686,24 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 #v30Tabs button.on{background:#ffd766;color:#11313e!important;border-color:#102c38}
 #v30Tabs .prog{margin-left:auto;font:700 11px/1 "Source Sans 3",sans-serif;color:#a8d5dc;white-space:nowrap;padding-left:6px}
 #v30Shelf{display:flex;align-items:stretch;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-color:#d8b36d #0d2f3b;scrollbar-width:thin;padding:2px 1px 3px}
-.v30-tile{flex:none;width:82px;min-height:84px;padding:4px 4px 5px;border-radius:11px;border:2px solid #bc9553;background:linear-gradient(180deg,#fff6d8,#f1d99e);color:#133644;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;position:relative;text-align:center;box-shadow:0 2px #09212c88;transition:transform .1s}
+.v30-tile{flex:none;min-width:104px;width:max-content;min-height:102px;padding:3px 5px 5px;border-radius:11px;border:2px solid #bc9553;background:linear-gradient(180deg,#fff6d8,#f1d99e);color:#133644;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;position:relative;text-align:center;box-shadow:0 2px #09212c88;transition:transform .1s}
 .v30-tile:hover{transform:translateY(-2px);background:#ffefb8}
 .v30-tile.sel{border-color:#22c55e;background:#e2fce9;box-shadow:0 0 0 2px #22c55e,0 3px #09212c88}
-.v30-tile.dim{opacity:.66}
+.v30-tile.dim{border-color:#c47c64;background:linear-gradient(#fff3dc,#e8d2af)}
 .v30-tile.locked{background:linear-gradient(180deg,#1d3d4a,#112934);border-color:#446976;color:#b8d7dd}
 .v30-tile.locked:hover{background:#234a5a}
 .v30-tile .thumb{width:40px;height:40px;object-fit:contain;display:block;pointer-events:none}
 .v30-tile.locked .thumb{width:34px;height:34px;filter:brightness(0) contrast(1.4) opacity(.85)}
-.v30-tile .tname{font:800 11px/1.08 "Source Sans 3",sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.v30-tile .tcost{font:780 10px/1.05 "Source Sans 3",sans-serif;color:#7a4510;display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
-.v30-tile.locked .tcost{color:#ffd877}
+.v30-tile .tname{font:820 12px/1.08 "Source Sans 3",sans-serif;white-space:nowrap}
+.v30-tile .tcost,.v30-costs{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.v30-tile .tcost{font:840 12px/1 "Source Sans 3",sans-serif;color:#4c341d}
+.v30-price,.v30-role{display:inline-flex;gap:1px;align-items:center;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.v30-price svg,.v30-role svg{display:block;width:15px;height:15px;flex:none}
+.v30-price.short{color:#ae101b;background:#ffe2d4;box-shadow:0 0 0 1px #c44135;border-radius:4px}
+.v30-role,.v30-clue{background:#165555;color:#edfff5;border-radius:99px;font:800 11px/1 "Source Sans 3",sans-serif;padding:1px 6px;min-height:17px;gap:3px}
+.v30-role.war{background:#73382c;color:#fff2cf}
+.v30-role.magic{background:#503773;color:#fbecff}
+.v30-clue{color:#ffe3a2;background:#0a2631;white-space:nowrap;display:flex;align-items:center}
 .v30-tile .tcnt{position:absolute;top:2px;right:3px;font:850 9.5px/1 "Source Sans 3",sans-serif;padding:2px 4px;border-radius:99px;background:#143e4c;color:#ffe699}
 .v30-tile.locked .tcnt{position:static;align-self:stretch;background:#0b2029;color:#a8dce6;font-size:9px;padding:2px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v30-card{flex:none;width:136px;min-height:84px;padding:6px 8px;border-radius:11px;border:2px solid #ebc786;background:linear-gradient(160deg,#fff8e2,#f6dd9c);color:#133644;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;box-shadow:0 2px #09212c88}
@@ -180333,7 +180715,22 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 #v30MapBtn:hover{filter:brightness(1.07)}
 #v30MapBtn svg{width:26px;height:26px;color:#12323f}
 #v30MapBtn .sail-pip{font:850 10px/1 "Source Sans 3",sans-serif;padding:2px 6px;border-radius:99px;background:#0e5a70;color:#aef8ff;white-space:nowrap}
-#v30Float{position:fixed;left:50%;bottom:calc(132px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;max-width:min(95vw,520px);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+#v30Float,#v30HoverTip{position:absolute;bottom:calc(100% + 8px);z-index:7;width:max-content;max-width:min(96vw,560px)}
+#v30Float{left:50%;transform:translateX(-50%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+#v30HoverTip{pointer-events:none;width:318px;padding:11px 14px;background:#11394afc;color:#fff7de;border:2px solid #eac372;border-radius:12px;box-shadow:0 5px 18px #06213272;font:620 14px/1.27 "Source Sans 3",sans-serif;z-index:8}
+#v30HoverTip strong{color:#ffe494;font:820 16px Bitter,Georgia,serif}
+#v30HoverTip p{margin:5px 0}
+#v30HoverTip .link-note{color:#9becde;font-size:13px}
+#v30HoverTip .v30-costs{display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;margin-top:7px;border-top:1px solid #60868c;font-weight:800}
+#v30HoverTip .v30-price{gap:3px;font-size:13px}
+#v30HoverTip .v30-price.short{padding:2px 4px}
+#v30HoverTip svg,.v30-missing svg{width:18px;height:18px}
+.v30-pill.v30-info{width:100%;flex-direction:column;gap:5px;text-align:center;padding:7px 10px}
+.v30-info .syn-row,.v30-info .actions,.v30-missing{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap}
+.v30-info .syn-row:empty{display:none}
+.v30-missing .v30-price{padding:1px 4px;gap:3px}
+.v30-info .summary{font-size:13px;font-weight:650}
+.v30-info button:disabled{background:#e6dec8;color:#615847;border-color:#9b8a6a;cursor:default}
 #v30Float[hidden]{display:none}
 .v30-pill{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px;padding:7px 11px;border-radius:12px;border:2.5px solid #133645;background:linear-gradient(180deg,#fff6d8,#f4dda6);color:#133644;box-shadow:0 6px 20px #061c2799;font:740 13px/1.2 "Source Sans 3",sans-serif}
 .v30-pill b{font:840 13.5px/1.1 Bitter,Georgia,serif}
@@ -180350,10 +180747,15 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 @media(max-width:760px){
   #v30Bar{padding:0 5px;gap:4px}
   #v30Dock{padding:4px 5px 5px}
-  .v30-tile{width:72px;min-height:78px}
+  .v30-tile{min-width:92px;min-height:94px;padding-inline:4px}
+  .v30-tile .tname{font-size:11.5px}
+  .v30-tile .tcost{gap:3px;font-size:11.5px}
+  .v30-tile .v30-price svg{width:14px;height:14px}
   .v30-tile .thumb{width:34px;height:34px}
   #v30MapBtn{width:64px;font-size:12.5px}
-  #v30Float{bottom:calc(124px + env(safe-area-inset-bottom))}
+  .v30-info .summary{font-size:12.5px}
+  .v30-info button{min-height:38px;padding:4px 8px}
+  #v30HoverTip{display:none}
 }
 @media(max-height:510px){#tray{bottom:5px}:host{--nav:3.6em}aside{bottom:calc(var(--nav) + 4px);max-height:calc(100% - var(--bar) - var(--nav) - 13px)}#unit{display:none}}
 `;
@@ -180407,8 +180809,9 @@ function createHarbourHUD(s, saves, open, overview) {
  <button id="miniShow" data-do="mini:toggle" aria-label="Show minimap" hidden>Radar</button>
  <div id="cue" class="flex paper" hidden></div><button data-do="defend" id="edge" hidden></button><div id="drawerScrim" data-do="scrim" hidden></div><aside class="paper" hidden></aside><div id="v20Modal" hidden></div>
  <div id="v30Banner" hidden></div>
- <div id="v30Float" hidden></div>
  <div id="v30Bar" hidden>
+   <div id="v30Float" hidden aria-live="polite"></div>
+   <div id="v30HoverTip" hidden role="tooltip"></div>
    <div id="v30Dock">
      <div id="v30Tabs"></div>
      <div id="v30Shelf"></div>
@@ -180422,7 +180825,7 @@ function createHarbourHUD(s, saves, open, overview) {
   document.body.append(host);
   let dismissed = "", miniCollapsed = false, nextMiniPaint = 0;
   const miniCanvas = q("#miniMap"), miniCtx = miniCanvas?.getContext?.("2d");
-  const terrainTint = { PLAIN: "#b5d980", FOREST: "#4b8958", ROCK: "#b4a286", SPRING: "#5ac6bb", MARKET: "#f2c35f", FORT: "#c84b36", CITADEL: "#a72f22" };
+  const terrainTint = { PLAIN: "#92b96b", FOREST: "#4b8958", ROCK: "#b4a286", IRON_REEF: "#839399", AMBER_GROVE: "#e4b854", CRYSTAL: "#af94cf", SPRING: "#5ac6bb", MARKET: "#f2c35f", FORT: "#c84b36", CITADEL: "#a72f22" };
   function jumpFromMini(e) {
     const rect = miniCanvas.getBoundingClientRect();
     const o = s.parcelManager?.mainIslandOrigin, t = s.overworldParcels?.squareSize || 32;
@@ -180472,7 +180875,7 @@ function createHarbourHUD(s, saves, open, overview) {
       const c = nbrs[dir];
       if (!c || c.terrain === "WATER_BORDER") continue;
       const isShocker = c.fort?.miniBoss === "shocker" || c.fort?.archetype === "shocker_spire";
-      miniCtx.fillStyle = isShocker ? "#5743a8" : terrainTint[c.terrain] || "#9dc868";
+      miniCtx.fillStyle = isShocker ? "#5743a8" : terrainTint[c.terrain] || "#92b96b";
       miniCtx.fillRect(gx * cellPx + 1, gy * cellPx + 1, cellPx - 2, cellPx - 2);
       if (isShocker) {
         miniCtx.strokeStyle = "#6cf2ff";
@@ -180568,10 +180971,12 @@ function createHarbourHUD(s, saves, open, overview) {
   }
   let page = "", selected = null, noticeTimer, next = 0, data, raid, layoutMode = null, pressingPanel = false, rimFocusSide = "E", modalDismissedId = "", v30Clue = null, v30ClueTimer = null;
   const v30ThumbCache = /* @__PURE__ */ new Map();
-  function getV30Thumb(spriteKey, fallbackKey) {
+  function getV30Thumb(spriteKey, fallbackKey, bladesKey) {
     const key5 = spriteKey && s.textures?.exists(spriteKey) ? spriteKey : fallbackKey && s.textures?.exists(fallbackKey) ? fallbackKey : s.textures?.exists("house1") ? "house1" : "";
     if (!key5) return "";
-    if (v30ThumbCache.has(key5)) return v30ThumbCache.get(key5);
+    const rotor = key5 === spriteKey && bladesKey && s.textures.exists(bladesKey) ? bladesKey : null;
+    const cacheKey = rotor ? key5 + "+" + rotor : key5;
+    if (v30ThumbCache.has(cacheKey)) return v30ThumbCache.get(cacheKey);
     try {
       const tex = s.textures.get(key5);
       const img = tex?.getSourceImage?.();
@@ -180580,24 +180985,72 @@ function createHarbourHUD(s, saves, open, overview) {
         const cvs = document.createElement("canvas");
         cvs.width = 64;
         cvs.height = 64;
-        cvs.getContext("2d").drawImage(img, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, 0, 0, 64, 64);
+        const ctx = cvs.getContext("2d");
+        ctx.drawImage(img, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, 0, 0, 64, 64);
+        if (rotor) ctx.drawImage(s.textures.get(rotor).getSourceImage(), 0, 0, 64, 64);
         const url = cvs.toDataURL("image/png");
-        v30ThumbCache.set(key5, url);
+        v30ThumbCache.set(cacheKey, url);
         return url;
       }
     } catch {
     }
     return "";
   }
-  const fmtV30Cost = (cost) => {
-    if (!cost) return "";
-    const parts = [];
-    if (cost.gold) parts.push(`$${cost.gold}`);
-    if (cost.wood) parts.push(`${cost.wood}w`);
-    if (cost.stone) parts.push(`${cost.stone}s`);
-    if (cost.aether) parts.push(`${cost.aether}\u2726`);
-    return parts.join(" ");
+  const resourceNames = { gold: "Gold", wood: "Wood", stone: "Stone", iron: "Iron", aether: "Aether" };
+  const priceIcons = { gold: tally("coin"), wood: tally("wood"), stone: tally("stone"), iron: tally("iron"), aether: tally("aether") };
+  function v30Costs(cost, resources, mode = "compact") {
+    return Object.entries(resourceNames).map(([key5, name2]) => {
+      const need = Number(cost?.[key5] || 0);
+      if (!need) return "";
+      const short = Math.max(0, need - Math.floor(resources?.[key5] || 0));
+      if (mode === "missing" && !short) return "";
+      const amount = mode === "missing" ? short : need;
+      const label = `${amount} ${name2}${short && mode !== "missing" ? ", insufficient stock" : ""}`;
+      return `<span class="v30-price${short ? " short" : ""}" data-resource="${key5}" aria-label="${label}">${priceIcons[key5]}${amount}${mode === "compact" ? "" : " " + name2}</span>`;
+    }).join("");
+  }
+  function linkNote(item) {
+    if (item.synergyNote) return item.synergyNote;
+    if (item.synergyRadius) return `Link range \xB7 ${item.synergyRadius} tiles from the centre`;
+    if (item.role === "tower") return "Links with a Wall, Blacksmith or Windmill";
+    if (item.role === "spawner") return "Links with a Windmill or Blacksmith";
+    if (item.id === "dock_crane") return "Links with a Salvage Yard or Windmill";
+    if (item.id === "cottage") return "Place within 4 tiles of a Windmill or 3.8 of a Royal Mint";
+    return "Links with a Windmill for faster work";
+  }
+  function buildTile(item, town) {
+    const thumb = getV30Thumb(item.sprite, item.fallbackSprite, item.bladesSprite);
+    const sel = town.placementTypeId === item.id;
+    const cls = ["v30-tile", !item.unlocked && "locked", sel && "sel", item.unlocked && !item.affordable && "dim"].filter(Boolean).join(" ");
+    const count = item.unlocked && item.placedCount > 0 ? `<span class="tcnt">\xD7${item.placedCount}</span>` : "";
+    const art2 = item.roleIcon === "war" ? "blade" : item.roleIcon;
+    const detail2 = item.unlocked ? `<span class="v30-role ${esc(item.category)}">${art2 ? tally(art2) : ""}${esc(item.roleBadge || item.shortStat)}</span>
+        <span class="tcost">${v30Costs(item.cost, town.resources)}</span>` : `<span class="v30-clue">\u{1F512} ${esc(item.unlockBadge)}</span>`;
+    return `<button class="${cls}" data-do="v30tile:${esc(item.id)}" aria-pressed="${sel}">
+     ${count}${thumb ? `<img class="thumb" src="${thumb}" alt="">` : '<div class="thumb"></div>'}
+     <span class="tname">${esc(item.name)}</span>${detail2}</button>`;
+  }
+  const shelf = q("#v30Shelf"), hoverTip = q("#v30HoverTip");
+  const closeHover = () => {
+    hoverTip.hidden = true;
   };
+  function showHover(event) {
+    if (event.pointerType === "touch" || !matchMedia("(min-width:761px) and (hover:hover)").matches) return;
+    const tile = event.target.closest(".v30-tile"), town = data?.townV30;
+    if (!tile || !town) return closeHover();
+    const item = town.allCatalog.find((v) => tile.dataset.do === "v30tile:" + v.id);
+    if (!item) return closeHover();
+    const body = item.unlocked ? (item.summaryLines || [item.blurb]).map((t) => `<p>${esc(t)}</p>`).join("") + `<p class="link-note">${esc(linkNote(item))}</p><div class="v30-costs">${v30Costs(item.cost, town.resources, "full")}</div>` : `<p>${esc(item.unlockHint)}</p>`;
+    setHTML(hoverTip, `<strong>${esc(item.name)}</strong>${body}`);
+    hoverTip.hidden = false;
+    const bounds = tile.getBoundingClientRect(), width = hoverTip.offsetWidth;
+    hoverTip.style.left = Math.max(8, Math.min(innerWidth - width - 8, bounds.left + (bounds.width - width) / 2)) + "px";
+  }
+  shelf.addEventListener("pointerover", showHover);
+  shelf.addEventListener("focusin", (event) => {
+    if (event.target.matches(":focus-visible")) showHover(event);
+  });
+  for (const event of ["pointerleave", "pointerdown", "focusout", "scroll"]) shelf.addEventListener(event, closeHover);
   panel.addEventListener("pointerdown", () => {
     pressingPanel = true;
   });
@@ -181252,6 +181705,8 @@ function createHarbourHUD(s, saves, open, overview) {
     if (a === "v30tile") {
       const res = c.v30EnterPlace(k);
       if (res?.locked) {
+        c.v30CancelPlace();
+        c.v30SelectBuilding(null);
         v30Clue = { name: res.name, badge: res.badge, hint: res.hint };
         clearTimeout(v30ClueTimer);
         v30ClueTimer = setTimeout(() => {
@@ -181590,6 +182045,12 @@ function createHarbourHUD(s, saves, open, overview) {
     tap.firstElementChild.style.bottom = top < 165 ? "auto" : "calc(100% + 10px)";
     tap.firstElementChild.style.top = top < 165 ? "calc(100% + 10px)" : "auto";
   }
+  let choicePause = false;
+  function syncChoicePause(open2) {
+    if (open2 === choicePause || open2 && s.isSimulationPaused()) return;
+    choicePause = open2;
+    s.setSimulationPause("harbour-choice", open2);
+  }
   function sync(live, dialog) {
     if (live) {
       effects.sync();
@@ -181599,6 +182060,7 @@ function createHarbourHUD(s, saves, open, overview) {
     if (pause.open) return;
     const ui = s.uiScene, b = s.overworldBoard;
     const hasV30Popup = Boolean(s.harbourBridge?.townCtrl?.hasPendingPopup?.());
+    syncChoicePause(hasV30Popup && live && !dialog.open);
     host.hidden = !live || !b || !ui?._hudBuilt || dialog.open || b.victory || ui?.pauseMenu?.isOpen || s._townTowerLossInProgress || !layoutMode && !hasV30Popup && s.isSimulationPaused();
     if (host.hidden) return;
     const now = performance.now();
@@ -181737,40 +182199,35 @@ function createHarbourHUD(s, saves, open, overview) {
            </button>`).join("");
           }
         } else {
-          shelfHtml = tv30.catalog.map((item) => {
-            const thumb = getV30Thumb(item.sprite, item.fallbackSprite);
-            const sel = tv30.placementTypeId === item.id;
-            const cls = ["v30-tile", !item.unlocked && "locked", sel && "sel", item.unlocked && !item.affordable && "dim"].filter(Boolean).join(" ");
-            const badge = item.unlocked ? item.placedCount > 0 ? `\xD7${item.placedCount}` : "" : `\u{1F512} ${item.unlockBadge}`;
-            const costLine = item.unlocked ? fmtV30Cost(item.cost) : "Locked";
-            return `<button class="${cls}" data-do="v30tile:${esc(item.id)}" title="${esc(item.unlocked ? item.blurb : item.unlockHint)}">
-             ${badge ? `<span class="tcnt">${esc(badge)}</span>` : ""}
-             ${thumb ? `<img class="thumb" src="${thumb}" alt="">` : '<div class="thumb"></div>'}
-             <span class="tname">${esc(item.name)}</span>
-             <span class="tcost">${esc(costLine)}</span>
-           </button>`;
-          }).join("");
+          shelfHtml = tv30.catalog.map((item) => buildTile(item, tv30)).join("");
         }
-        setHTML(q("#v30Shelf"), shelfHtml);
+        if (setHTML(shelf, shelfHtml)) closeHover();
         const mapBtnHtml = `${icon("chart")}<span>${board ? "Town" : "Map"}</span>${tv30.activeSailBonus ? `<span class="sail-pip">\u26F5 ${tv30.maxSailSteps} Tiles</span>` : ""}`;
         setHTML(q("#v30MapBtn"), mapBtnHtml);
       }
       if (v30Clue && tv30.allCatalog?.some((x) => x.name === v30Clue.name && x.unlocked)) v30Clue = null;
       let floatHtml = "";
-      if (!board && tv30.placementTypeId && tv30.placementPreview) {
+      if (board || tv30.activePopup) closeHover();
+      if (!board && tv30.placementTypeId) {
         const pp = tv30.placementPreview;
         const def = tv30.allCatalog.find((x) => x.id === tv30.placementTypeId);
-        const linksText = pp.links?.length ? pp.links.map((l) => `<span class="syn">\u26A1 ${esc(l.label)}</span>`).join("") : "";
-        floatHtml = `<div class="v30-pill"><b>${esc(def?.name || tv30.placementTypeId)}</b>${linksText}${!pp.ok ? `<span class="err">${esc(pp.reason || "Blocked")}</span>` : ""}
-         <button class="ok" data-do="v30place" ${pp.ok ? "" : "disabled"}>\u2713 Build Here</button>
-         <button data-do="v30auto">\u26A1 Auto-Place</button>
-         <button class="ghost" data-do="v30cancel">\u2715</button></div>`;
+        const missing = v30Costs(def?.cost, tv30.resources, "missing");
+        const links = /* @__PURE__ */ new Map();
+        for (const { label } of pp?.links || []) links.set(label, (links.get(label) || 0) + 1);
+        const linksText = Array.from(links, ([label, n]) => `<span class="syn">\u26A1 ${esc(label)}${n > 1 ? " \xD7" + n : ""}</span>`).join("");
+        const warning2 = missing ? `<div class="v30-missing err">Missing ${missing}</div>` : !pp?.ok ? `<span class="err">${esc(pp?.reason || "Choose an open spot")}</span>` : "";
+        floatHtml = `<div class="v30-pill v30-info"><b>${esc(def?.name || tv30.placementTypeId)}</b>
+         <span class="summary">${esc(def?.summaryLines?.[0] || def?.blurb)}</span>
+         <div class="syn-row">${linksText}</div>${warning2}
+         <div class="actions"><button class="ok" data-do="v30place" ${pp?.ok && !missing ? "" : "disabled"}>\u2713 Build Here</button>
+         <button data-do="v30auto" ${missing ? "disabled" : ""}>\u26A1 Auto-Place</button>
+         <button class="ghost" data-do="v30cancel" aria-label="Cancel placement">\u2715</button></div></div>`;
       } else if (!board && tv30.selectedBuilding) {
         const sb = tv30.selectedBuilding;
         const boosts = sb.boostedBy?.length ? sb.boostedBy.map((n) => `<span class="syn">\u26A1 ${esc(n)}</span>`).join("") : "";
         floatHtml = `<div class="v30-pill"><b>${esc(sb.name)} \xB7 Lv.${sb.level}</b><span>HP ${sb.hp}/${sb.maxHp}</span>${boosts}
-         ${sb.upgradeCost ? `<button data-do="v30up:${esc(sb.id)}" ${sb.canUpgrade ? "" : "disabled"}>\u2B06 Lv.${sb.level + 1} (${esc(fmtV30Cost(sb.upgradeCost))})</button>` : '<span class="syn">MAX</span>'}
-         ${sb.hp < sb.maxHp ? `<button class="ok" data-do="v30fix:${esc(sb.id)}" ${sb.canRepair ? "" : "disabled"}>\u{1F527} Fix (${esc(fmtV30Cost(sb.repairCost))})</button>` : ""}
+         ${sb.upgradeCost ? `<button data-do="v30up:${esc(sb.id)}" ${sb.canUpgrade ? "" : "disabled"}>\u2B06 Lv.${sb.level + 1} <span class="v30-costs">${v30Costs(sb.upgradeCost, tv30.resources)}</span></button>` : '<span class="syn">MAX</span>'}
+         ${sb.hp < sb.maxHp ? `<button class="ok" data-do="v30fix:${esc(sb.id)}" ${sb.canRepair ? "" : "disabled"}>\u{1F527} Fix <span class="v30-costs">${v30Costs(sb.repairCost, tv30.resources)}</span></button>` : ""}
          <button class="bad" data-do="v30sell:${esc(sb.id)}">Sell</button>
          <button class="ghost" data-do="v30cancel">\u2715</button></div>`;
       } else if (!board && v30Clue) {
@@ -181971,12 +182428,14 @@ function createHarbourHUD(s, saves, open, overview) {
   }, get bundles() {
     return data?.droppedBundles;
   }, sync, notice, detail, register, togglePause, arrange: () => change("layout"), close: () => change(), destroy() {
+    syncChoicePause(false);
     effects.destroy();
     removeEventListener("pointerup", releasePress, true);
     removeEventListener("pointercancel", releasePress, true);
     for (const kind of ["pointerdown", "keydown", "wheel"]) document.removeEventListener(kind, interrupt, true);
     document.removeEventListener("keydown", key4, true);
     clearTimeout(noticeTimer);
+    clearTimeout(v30ClueTimer);
     host.remove();
   } };
 }
@@ -182311,14 +182770,14 @@ function attachRouteTrial(scene, saves, team3, townName) {
     } else if (voyage && onward && Number(board.rulesVersion || 0) >= 30) {
       const tv = scene.getHarbourState?.()?.townV30;
       const sp = cell?.space && !cell.space.claimed ? cell.space : null;
-      const spLabels = { card: "\u{1F0CF} Card Tile \xB7 Pauses for 1-of-3 Draft!", gold_pot: "\u{1F4B0} Gold Pot \xB7 Instant Gold burst!", wind_current: "\u{1F4A8} Tailwind \xB7 Next sail reaches 2 tiles!", shrine: "\u26E9 Sea Shrine \xB7 Paused risk/reward choice!", drydock: "\u{1F527} Drydock \xB7 Free repair & +35 Keep HP!" };
+      const spLabels = { card: "\u{1F0CF} Card Tile \xB7 Pauses for 1-of-3 Draft!", gold_pot: "\u{1F4B0} Gold Pot \xB7 Instant Gold burst!", wind_current: "\u{1F4A8} Tailwind \xB7 Next sail reaches 2 tiles!", shrine: "\u26E9 Sea Shrine \xB7 Paused risk/reward choice!", drydock: "\u{1F527} Drydock \xB7 Free repair & +35 Keep HP!", observatory: "\u{1F52D} Observatory \xB7 +2 Aether & Free Blueprint!" };
       const steps2 = Number(p.steps || 1);
       const jumpTag = jump ? esc(cell.portal.label) : steps2 > 1 ? p.backtrack ? `Free Backtrack (${steps2} tiles)` : `Sail ${steps2} Tiles!` : "Sail " + (compass2[side] || "Here");
       const dangerForts = Object.entries(next).filter(([, n]) => n?.fort && !n.fort.defeated);
       const rows = ["N", "E", "S", "W"].map((sd) => {
         const n = next[sd];
         const isFort = Boolean(n?.fort && !n.fort.defeated);
-        const isRes = n && ["FOREST", "ROCK", "CRYSTAL"].includes(n.terrain);
+        const isRes = n && ["FOREST", "ROCK", "CRYSTAL", "IRON_REEF", "AMBER_GROVE"].includes(n.terrain);
         const isMarket = n?.terrain === "MARKET";
         const tone = isFort ? "danger" : isMarket ? "gold" : isRes ? "good" : "";
         const modText = isFort ? fortName(n.fort) : isMarket ? "Trading Port" : n ? labels[n.terrain] : "Sea";
@@ -182374,8 +182833,8 @@ function attachRouteTrial(scene, saves, team3, townName) {
       const forecast = cell.resource, discovery = findName(cell.find);
       const mark = Object.values(board.landmarks || {}).find((m) => m.row === cell.row && m.col === cell.col);
       const detail = cell.portal ? "Whirlpool \u2192 " + cell.portal.partnerLabel + " (1 ride/day)" : forecast ? forecast.remaining + " left" + (forecast.seedsRemaining ? " \xB7 " + forecast.seedsRemaining + " seeds" : "") : cell.fort ? cell.fort.hp + " HP \xB7 " + (cell.fort.miniBoss === "shocker" ? "Drops Storm Coil trophy" : cell.fort.archetype === "bandit_camp" ? "Patrol or paid truce" : cell.terrain === "CITADEL" ? "Destroy tower to win" : "Mortar battery") : cell.market ? "Trade & buy supplies when adjacent" : cell.visited ? "Visited plain" : "Unexplored plain";
-      const directions = Object.entries(board.getCardinalNeighbors(cell.row, cell.col)).filter(([, n]) => n?.terrain === "PLAIN").map(([d]) => compass2[d]);
-      const approach = directions.length ? "Open from " + directions.join(", ") : "Clear a route to reach.";
+      const directions2 = Object.entries(board.getCardinalNeighbors(cell.row, cell.col)).filter(([, n]) => n?.terrain === "PLAIN").map(([d]) => compass2[d]);
+      const approach = directions2.length ? "Open from " + directions2.join(", ") : "Clear a route to reach.";
       info.innerHTML = `<small>Scout \xB7 (${cell.row}, ${cell.col})</small><h2>${esc(cell.portal?.label || mark?.label || fortName(cell.fort) || labels[cell.terrain])}</h2>
             <p class="stock">${esc(detail)}</p>${discovery ? '<p class="reason">\u2605 ' + esc(discovery) + "</p>" : ""}
             <p class="note">${esc(approach)}</p>`;
@@ -182407,13 +182866,13 @@ function attachRouteTrial(scene, saves, team3, townName) {
         const attacking = risk?.ok && fort.canAttack;
         const response = wave + (attacking ? risk.addedEnemies : 0);
         const totals = attacking ? risk.totalEnemies : raid.totalEnemies;
-        const directions = [
+        const directions2 = [
           base2?.totalEnemies ? base2.totalEnemies + " from " + compass2[base2.side] : null,
           ...waves.filter((w) => w.totalEnemies).map((w) => w.totalEnemies + (w.pursuing ? " pursuing from " : " from ") + compass2[w.side]),
           attacking && risk.addedEnemies ? risk.addedEnemies + " from " + compass2[side] : null
         ].filter(Boolean);
         const detail = fort.duskCutoffPassed ? "Waves locked in." : response && attacking ? "Destroy by dusk or survivors pursue." : "";
-        const warning = '<div class="meta-strip"><span><b>' + (attacking ? "If attacked: " : "Tonight: ") + totals + "</b>" + (directions.length ? " \xB7 " + directions.join(" + ") : "") + "</span>" + (detail ? "<small>" + detail + "</small>" : "") + "</div>";
+        const warning = '<div class="meta-strip"><span><b>' + (attacking ? "If attacked: " : "Tonight: ") + totals + "</b>" + (directions2.length ? " \xB7 " + directions2.join(" + ") : "") + "</span>" + (detail ? "<small>" + detail + "</small>" : "") + "</div>";
         const isV10Fort = Number(board.rulesVersion || 0) >= 10;
         const isShocker = cell.fort?.miniBoss === "shocker" || cell.fort?.archetype === "shocker_spire";
         const hpPct = Math.max(0, Math.min(100, Math.round(fort.hp / Math.max(1, fort.maxHp) * 100)));
@@ -183182,6 +183641,14 @@ function groundPatch(layout, cell) {
     const crys = layout.resourceSlots.primary.some((slot) => Math.hypot(x - slot.lx - 0.5, y - slot.ly - 0.5) < 3.2);
     return crys || length > 1 + field && field < 1.3 ? "quarry" : "dark_grass";
   }
+  if (terrain2 === "IRON_REEF") {
+    const reef = layout.resourceSlots.primary.some((slot) => Math.hypot(x - slot.lx - 0.5, y - slot.ly - 0.5) < 3.2);
+    return reef || length > 1 + field && field < 1.35 ? "fort_floor" : "quarry";
+  }
+  if (terrain2 === "AMBER_GROVE") {
+    const tree = layout.resourceSlots.primary.some((slot) => Math.hypot(x - slot.lx - 0.5, y - slot.ly - 0.5) < 3.1);
+    return tree || length > 1 + field && field < 1.1 ? "dark_grass" : "grass";
+  }
   return field > 1.42 && length > 2 ? "dark_grass" : "grass";
 }
 function planNeighbours(board, manager) {
@@ -183314,6 +183781,30 @@ var v30_boss_harpoon_default = "./assets/v30_boss_harpoon-6AW5B56A.png";
 // asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\v30\v30_crystal_node.png
 var v30_crystal_node_default = "./assets/v30_crystal_node-RMXGX77M.png";
 
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\v30\v30_watchtower.png
+var v30_watchtower_default = "./assets/v30_watchtower-SPJE23W3.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\v30\v30_keep.png
+var v30_keep_default = "./assets/v30_keep-77RGQ3W7.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\v30\v30_cottage.png
+var v30_cottage_default = "./assets/v30_cottage-KA236YBT.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\v30\v30_ballista.png
+var v30_ballista_default = "./assets/v30_ballista-A6LOYPPM.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\v30\v30_salvage_yard.png
+var v30_salvage_yard_default = "./assets/v30_salvage_yard-J7LDJVA5.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\v30\v30_iron_node.png
+var v30_iron_node_default = "./assets/v30_iron_node-RR4PQHTE.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\v30\v30_amber_tree.png
+var v30_amber_tree_default = "./assets/v30_amber_tree-2VVW3WE4.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\v30\v30_storm_coil.png
+var v30_storm_coil_default = "./assets/v30_storm_coil-IY2WKFKK.png";
+
 // UI/Harbour/V30Art.js
 var V30_SPRITES = Object.freeze({
   v30_sawmill: v30_sawmill_default,
@@ -183331,7 +183822,15 @@ var V30_SPRITES = Object.freeze({
   v30_golem_sanctum: v30_golem_sanctum_default,
   v30_boss_mortar: v30_boss_mortar_default,
   v30_boss_harpoon: v30_boss_harpoon_default,
-  v30_crystal_node: v30_crystal_node_default
+  v30_crystal_node: v30_crystal_node_default,
+  v30_watchtower: v30_watchtower_default,
+  v30_keep: v30_keep_default,
+  v30_cottage: v30_cottage_default,
+  v30_ballista: v30_ballista_default,
+  v30_salvage_yard: v30_salvage_yard_default,
+  v30_iron_node: v30_iron_node_default,
+  v30_amber_tree: v30_amber_tree_default,
+  v30_storm_coil: v30_storm_coil_default
 });
 var pending = /* @__PURE__ */ new WeakMap();
 function addAtRuntime(textures, key4, url) {
@@ -185073,15 +185572,15 @@ var _Shocker = class _Shocker {
       unique.push(entry);
     });
     const from = { x: troop.x, y: troop.y - 8 };
-    unique.forEach((entry, index) => {
+    unique.forEach((entry, index2) => {
       const to = _Shocker._targetPoint(entry);
-      const primaryArc = index === 0;
-      AudioManager.playShockerZap(index, {
+      const primaryArc = index2 === 0;
+      AudioManager.playShockerZap(index2, {
         volume: primaryArc ? 0.29 + Math.random() * 0.05 : 0.16 + Math.random() * 0.07,
         rate: 0.94 + Math.random() * 0.12
       });
-      _Shocker._drawElectricArc(troop.scene, from, to, index);
-      _Shocker._applyShockDamage(troop, entry, index === 0, unique.length);
+      _Shocker._drawElectricArc(troop.scene, from, to, index2);
+      _Shocker._applyShockDamage(troop, entry, index2 === 0, unique.length);
     });
   }
   static _damageScaleForTargetCount(targetCount = 1) {
@@ -185836,8 +186335,8 @@ var PhaserCombat = class {
   spawnNightRaider(entry) {
     const slot = this.parcels.slots.get(entry.side);
     const saved = this.restoring?.[entry.id];
-    const center = this.scene.parcelManager.mainIslandOrigin;
-    const targetPoint = { x: (center.x + 12.5) * SQUARESIZE, y: (center.y + 12.5) * SQUARESIZE };
+    const center2 = this.scene.parcelManager.mainIslandOrigin;
+    const targetPoint = { x: (center2.x + 12.5) * SQUARESIZE, y: (center2.y + 12.5) * SQUARESIZE };
     const sea2 = slot?.layout.terrain === "WATER_BORDER";
     const shore = entry.side;
     let u;
@@ -185855,8 +186354,8 @@ var PhaserCombat = class {
       const Class = entry.enemyType === "hunter" ? Hunter : entry.enemyType === "bomber" ? Bomber : Raider;
       const lane = Number(entry.id.split(":").at(-1)) % 3 - 1;
       for (let i = 11; i >= 1 && !u; i--) for (const offset of [lane, 0, 1, -1, 2, -2]) {
-        const x = center.x + 12 + dir[0] * (12 + i) + dir[1] * offset;
-        const y = center.y + 12 + dir[1] * (12 + i) + dir[0] * offset;
+        const x = center2.x + 12 + dir[0] * (12 + i) + dir[1] * offset;
+        const y = center2.y + 12 + dir[1] * (12 + i) + dir[0] * offset;
         if (Map2.enemyNavGrid[y]?.[x] === 1) {
           u = new Class(x, y, 0);
           break;
@@ -185894,9 +186393,9 @@ var PhaserCombat = class {
     const shore = String(side || "").toUpperCase();
     if (!edge2[shore]) return [];
     const slot = this.parcels.slots.get(shore);
-    const center = this.scene.parcelManager?.mainIslandOrigin;
-    if (!center) return [];
-    const targetPoint = { x: (center.x + 12.5) * SQUARESIZE, y: (center.y + 12.5) * SQUARESIZE };
+    const center2 = this.scene.parcelManager?.mainIslandOrigin;
+    if (!center2) return [];
+    const targetPoint = { x: (center2.x + 12.5) * SQUARESIZE, y: (center2.y + 12.5) * SQUARESIZE };
     const sea2 = slot?.layout?.terrain === "WATER_BORDER";
     const total = Math.max(1, Math.min(4, Math.floor(Number(count || 2))));
     const dir = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] }[shore];
@@ -185920,8 +186419,8 @@ var PhaserCombat = class {
         const lane = k % 3 - 1;
         for (let i = 10; i >= 1 && !u; i--) {
           for (const offset of [lane, 0, 1, -1, 2, -2]) {
-            const x = center.x + 12 + dir[0] * (12 + i) + dir[1] * offset;
-            const y = center.y + 12 + dir[1] * (12 + i) + dir[0] * offset;
+            const x = center2.x + 12 + dir[0] * (12 + i) + dir[1] * offset;
+            const y = center2.y + 12 + dir[1] * (12 + i) + dir[0] * offset;
             if (Map2.enemyNavGrid[y]?.[x] === 1) {
               u = new Raider(x, y, 0);
               break;
@@ -186062,6 +186561,27 @@ function styleCrystal(scene, node) {
     node.sprite.setTexture("v30_crystal_node").setDisplaySize(size, size).clearTint();
   } else {
     node.sprite.setTexture("harbourMarks", 4).setDisplaySize(size, size).setTint(12610559);
+  }
+}
+function styleIron(scene, node) {
+  const size = 58 + Math.max(0, Number(node.health || 1)) * 4;
+  if (scene?.textures?.exists("v30_iron_node")) {
+    node.sprite.setTexture("v30_iron_node").setDisplaySize(size, size).clearTint();
+  } else {
+    node.sprite.setTexture("harbourMarks", 4).setDisplaySize(size, size).setTint(9741240);
+  }
+}
+function styleAmberTree(scene, node) {
+  const target = node?.sprite || node?.base;
+  if (!target) return;
+  const size = 60 + Math.max(0, Number(node.health || 1)) * 3;
+  if (scene?.textures?.exists("v30_amber_tree")) {
+    target.setTexture("v30_amber_tree").setDisplaySize(size, size).clearTint();
+    if (node.trunk && node.trunk !== target) node.trunk.setVisible?.(false);
+    if (node.canopy && node.canopy !== target) node.canopy.setVisible?.(false);
+  } else {
+    target.setTint?.(16765530);
+    node.canopy?.setTint?.(16765530);
   }
 }
 var LiveParcels = class {
@@ -186312,12 +186832,14 @@ var LiveParcels = class {
       if (kind === "seedBush") {
         node = new FarmBushNode(x, y, "seed");
       } else {
-        const type2 = kind === "crystalNode" ? TILE_TYPES.rock : TILE_TYPES[kind];
+        const type2 = kind === "crystalNode" || kind === "ironNode" ? TILE_TYPES.rock : kind === "amberTree" ? TILE_TYPES.pine : TILE_TYPES[kind];
         for (let gy = y; gy < y + height; ++gy) for (let gx = x; gx < x + width; ++gx)
           Map2.grid[gy][gx] = [Map2.grid[gy][gx], type2.grid];
-        node = kind === "pine" ? new PineTree(x, y) : new RockNode(x, y, 1, { tileType: type2 });
+        node = kind === "pine" || kind === "amberTree" ? new PineTree(x, y) : new RockNode(x, y, 1, { tileType: type2 });
         if (kind === "crystalNode") node._isCrystalNode = true;
-        (kind === "pine" ? Map2.worldPines : Map2.worldStones).push(node);
+        if (kind === "ironNode") node._isIronNode = true;
+        if (kind === "amberTree") node._isAmberTree = true;
+        (kind === "pine" || kind === "amberTree" ? Map2.worldPines : Map2.worldStones).push(node);
       }
       node.active = true;
       node.slotId = layout.side;
@@ -186328,6 +186850,8 @@ var LiveParcels = class {
       if (saved?.hp > 0 && saved.hp < node.health) node.applyBlockDamage(saved.hp);
       if (kind === "goldOre") styleOre(node);
       if (kind === "crystalNode") styleCrystal(this.scene, node);
+      if (kind === "ironNode") styleIron(this.scene, node);
+      if (kind === "amberTree") styleAmberTree(this.scene, node);
       if (kind === "goldOre" && Number.isFinite(saved?.money))
         node.moneyRewardRemaining = Math.max(0, Math.min(node.moneyReward, saved.money));
       const apply = node.applyBlockDamage.bind(node);
@@ -186336,6 +186860,8 @@ var LiveParcels = class {
         apply(hp);
         if (hp > 0 && kind === "goldOre") styleOre(node);
         if (hp > 0 && kind === "crystalNode") styleCrystal(this.scene, node);
+        if (hp > 0 && kind === "ironNode") styleIron(this.scene, node);
+        if (hp > 0 && kind === "amberTree") styleAmberTree(this.scene, node);
         if (!recordGatherStep(board, layout, entry, hp, node.moneyRewardRemaining)) return;
         queueMicrotask(() => this.repaint(slot, board));
       };
@@ -190464,7 +190990,7 @@ var FortressController = class {
 var V30_RULES_VERSION = 30;
 var TOWN_GRID_SIZE = 25;
 var KEEP_RECT = Object.freeze({ x: 11, y: 11, w: 3, h: 3 });
-var RESOURCE_KEYS = Object.freeze(["gold", "wood", "stone", "aether"]);
+var RESOURCE_KEYS = Object.freeze(["gold", "wood", "stone", "iron", "aether"]);
 var BUILDING_CATEGORIES = Object.freeze(["all", "eco", "war", "magic", "cards"]);
 var TOWN_BUILDINGS = Object.freeze({
   // â”€â”€ STARTER UNLOCKED (6) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -190473,14 +190999,21 @@ var TOWN_BUILDINGS = Object.freeze({
     name: "Cottage",
     category: "eco",
     role: "income",
-    sprite: "house1",
+    sprite: "v30_cottage",
+    fallbackSprite: "house1",
     size: 2,
     maxHp: 90,
     maxLevel: 3,
-    cost: { gold: 30, wood: 3, stone: 0, aether: 0 },
+    cost: { gold: 30, wood: 3, stone: 0, iron: 0, aether: 0 },
     goldPerMove: 20,
     blurb: "+20 Gold each sail. Boosted by Windmill & Mint.",
     shortStat: "+20g/sail",
+    roleBadge: "+20g/sail",
+    roleIcon: "coin",
+    summaryLines: [
+      "Pays +20 Gold every time your town sails.",
+      "Links with Windmill (+50% Gold) & Royal Mint (2x Gold)."
+    ],
     starterUnlocked: true,
     unlockBadge: "Starter",
     unlockHint: "Available from the start."
@@ -190490,17 +191023,23 @@ var TOWN_BUILDINGS = Object.freeze({
     name: "Sawmill",
     category: "eco",
     role: "harvester",
-    harvests: "FOREST",
+    harvests: ["FOREST", "AMBER_GROVE"],
     sprite: "v30_sawmill",
     fallbackSprite: "house1",
     size: 2,
     maxHp: 100,
     maxLevel: 3,
-    cost: { gold: 35, wood: 4, stone: 0, aether: 0 },
+    cost: { gold: 35, wood: 4, stone: 0, iron: 0, aether: 0 },
     cycleSec: 2.5,
     yieldAmount: 1,
-    blurb: "Auto-cuts nearby Forests via zip-line.",
+    blurb: "Auto-cuts nearby Forests & Amber Groves via zip-line.",
     shortStat: "Auto Wood",
+    roleBadge: "+Wood",
+    roleIcon: "wood",
+    summaryLines: [
+      "Auto-cuts adjacent Forests & Golden Amber Groves.",
+      "Amber Groves yield Wood + 22 bonus Gold per cut!"
+    ],
     starterUnlocked: true,
     unlockBadge: "Starter",
     unlockHint: "Available from the start."
@@ -190510,17 +191049,23 @@ var TOWN_BUILDINGS = Object.freeze({
     name: "Dock Crane",
     category: "eco",
     role: "harvester",
-    harvests: "WATER_BORDER",
+    harvests: ["WATER_BORDER"],
     sprite: "v30_dock_crane",
     fallbackSprite: "warehouse",
     size: 2,
     maxHp: 105,
     maxLevel: 3,
-    cost: { gold: 40, wood: 4, stone: 0, aether: 0 },
+    cost: { gold: 40, wood: 4, stone: 0, iron: 0, aether: 0 },
     cycleSec: 3,
     yieldAmount: 1,
-    blurb: "Auto-fishes open coast for Gold, Wood & loot.",
+    blurb: "Auto-fishes open coast & canals for Gold, Wood & loot.",
     shortStat: "Auto Fish",
+    roleBadge: "Fish Loot",
+    roleIcon: "coin",
+    summaryLines: [
+      "Auto-fishes adjacent water canals for Gold, Wood & Stone.",
+      "Link beside a Salvage Yard to haul +1 Iron every catch!"
+    ],
     starterUnlocked: true,
     unlockBadge: "Starter",
     unlockHint: "Available from the start."
@@ -190530,16 +191075,22 @@ var TOWN_BUILDINGS = Object.freeze({
     name: "Timber Wall",
     category: "war",
     role: "wall",
-    sprite: "woodWall_edge",
-    fallbackSprite: "woodWall_interior",
+    sprite: "v30_wall_lv1_m0",
+    fallbackSprite: "woodWall_edge",
     size: 1,
     maxHp: 120,
     maxLevel: 3,
-    cost: { gold: 12, wood: 2, stone: 0, aether: 0 },
+    cost: { gold: 12, wood: 2, stone: 0, iron: 0, aether: 0 },
     synergyKind: "range",
     synergyRadius: 2.8,
-    blurb: "Blocks raiders. Adjacent Towers gain +25% range.",
-    shortStat: "Shield +Rng",
+    blurb: "Auto-connects & blocks raiders. Nearby Towers +25% range.",
+    shortStat: "Wall +Rng",
+    roleBadge: "Blocks",
+    roleIcon: "shield",
+    summaryLines: [
+      "Connects to nearby walls & physically blocks raiders.",
+      "Nearby Towers +25% range \xB7 Lv.2 Sandstone \xB7 Lv.3 Iron!"
+    ],
     starterUnlocked: true,
     unlockBadge: "Starter",
     unlockHint: "Available from the start."
@@ -190550,17 +191101,23 @@ var TOWN_BUILDINGS = Object.freeze({
     category: "war",
     role: "tower",
     projectile: "arrow",
-    sprite: "image7",
+    sprite: "v30_watchtower",
     fallbackSprite: "v30_guardhouse",
     size: 2,
     maxHp: 130,
     maxLevel: 3,
-    cost: { gold: 45, wood: 4, stone: 2, aether: 0 },
+    cost: { gold: 45, wood: 4, stone: 2, iron: 0, aether: 0 },
     damage: 18,
     rangeTiles: 10.5,
     fireSec: 1.05,
     blurb: "Fires rapid arrows at raiders & nearby forts.",
     shortStat: "18 Arrow",
+    roleBadge: "18 Arrow",
+    roleIcon: "war",
+    summaryLines: [
+      "Fires rapid arrows at raiders & enemy fort gates.",
+      "Lv.2+ fires twin arrows \xB7 Blacksmith adds Flame!"
+    ],
     starterUnlocked: true,
     unlockBadge: "Starter",
     unlockHint: "Available from the start."
@@ -190576,38 +191133,79 @@ var TOWN_BUILDINGS = Object.freeze({
     size: 2,
     maxHp: 140,
     maxLevel: 3,
-    cost: { gold: 55, wood: 5, stone: 2, aether: 0 },
+    cost: { gold: 55, wood: 5, stone: 2, iron: 0, aether: 0 },
     squadCap: 2,
     retrainSec: 9.5,
     unitHp: 145,
     unitDmg: 17,
     blurb: "Auto-trains 2 Shield Knights to guard & storm forts.",
     shortStat: "2 Knights",
+    roleBadge: "2 Knights",
+    roleIcon: "war",
+    summaryLines: [
+      "Auto-trains 2 Shield Knights that auto-retrain on death.",
+      "Blacksmith link grants +40% Dmg & Gold Armor."
+    ],
     starterUnlocked: true,
     unlockBadge: "Starter",
     unlockHint: "Available from the start."
   },
-  // â”€â”€ SILHOUETTED DISCOVERY BUILDINGS (12) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // â”€â”€ SILHOUETTED DISCOVERY BUILDINGS (11) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   mining_rig: {
     id: "mining_rig",
     name: "Mining Rig",
     category: "eco",
     role: "harvester",
-    harvests: "ROCK",
+    harvests: ["ROCK", "IRON_REEF"],
     sprite: "v30_miner",
     fallbackSprite: "warehouse",
     size: 2,
     maxHp: 115,
     maxLevel: 3,
-    cost: { gold: 45, wood: 4, stone: 2, aether: 0 },
+    cost: { gold: 45, wood: 4, stone: 2, iron: 0, aether: 0 },
     cycleSec: 2.6,
     yieldAmount: 1,
-    blurb: "Auto-mines nearby Quarries for Stone & Gold Ore.",
-    shortStat: "Auto Stone",
+    blurb: "Auto-mines nearby Quarries (Stone) & Iron Reefs (Iron).",
+    shortStat: "Auto Mine",
+    roleBadge: "+Stone/Iron",
+    roleIcon: "stone",
+    summaryLines: [
+      "Auto-mines adjacent Stone Quarries & Rusted Iron Reefs.",
+      "Quarries pay Stone + Gold; Iron Reefs yield Iron & open cuts!"
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "terrain", terrain: "ROCK" },
     unlockBadge: "Quarry",
     unlockHint: "Sail beside a Stone Quarry to unlock."
+  },
+  salvage_yard: {
+    id: "salvage_yard",
+    name: "Salvage Yard",
+    category: "eco",
+    role: "booster",
+    harvests: ["IRON_REEF"],
+    sprite: "v30_salvage_yard",
+    fallbackSprite: "warehouse",
+    size: 2,
+    maxHp: 120,
+    maxLevel: 3,
+    cost: { gold: 55, wood: 5, stone: 0, iron: 2, aether: 0 },
+    cycleSec: 2.2,
+    yieldAmount: 1,
+    synergyKind: "salvage",
+    synergyRadius: 4,
+    blurb: "Salvages Iron Reefs & links Dock Cranes (+1 Iron per fish haul).",
+    shortStat: "+Iron \xB7 Fish",
+    roleBadge: "+Iron",
+    roleIcon: "iron",
+    summaryLines: [
+      "Fast-salvages adjacent Iron Reefs into Iron ingots.",
+      "Linked Dock Cranes dredge +1 bonus Iron on every fish catch!"
+    ],
+    starterUnlocked: false,
+    unlockRule: { kind: "terrain", terrain: "IRON_REEF" },
+    unlockBadge: "Iron Reef",
+    unlockHint: "Sail beside a Rusted Iron Reef to unlock."
   },
   windmill: {
     id: "windmill",
@@ -190620,11 +191218,17 @@ var TOWN_BUILDINGS = Object.freeze({
     size: 2,
     maxHp: 110,
     maxLevel: 3,
-    cost: { gold: 60, wood: 6, stone: 3, aether: 0 },
+    cost: { gold: 60, wood: 6, stone: 3, iron: 0, aether: 0 },
     synergyKind: "speed",
     synergyRadius: 4,
     blurb: "Links nearby buildings: +40% speed & +50% Cottage Gold.",
     shortStat: "+40% Speed",
+    roleBadge: "+40% Spd",
+    roleIcon: "speed",
+    summaryLines: [
+      "Boosts all linked buildings within 4 tiles by +40% speed.",
+      "Also gives linked Cottages +50% Gold every sail!"
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "level_or_region", level: 2, minCol: 9 },
     unlockBadge: "Lv.2",
@@ -190640,12 +191244,18 @@ var TOWN_BUILDINGS = Object.freeze({
     size: 2,
     maxHp: 120,
     maxLevel: 3,
-    cost: { gold: 75, wood: 4, stone: 5, aether: 0 },
+    cost: { gold: 75, wood: 4, stone: 5, iron: 0, aether: 0 },
     goldPerMove: 15,
     synergyKind: "gold",
     synergyRadius: 3.8,
     blurb: "Doubles Gold from linked Cottages + 15g/sail.",
     shortStat: "2x Cottage",
+    roleBadge: "2x Gold",
+    roleIcon: "coin",
+    summaryLines: [
+      "Doubles sail Gold from every linked Cottage nearby.",
+      "Also mints +15 Gold on its own every time you sail."
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "terrain_or_level", terrain: "MARKET", level: 2 },
     unlockBadge: "Port",
@@ -190661,15 +191271,50 @@ var TOWN_BUILDINGS = Object.freeze({
     size: 2,
     maxHp: 135,
     maxLevel: 3,
-    cost: { gold: 65, wood: 4, stone: 5, aether: 0 },
+    cost: { gold: 65, wood: 4, stone: 5, iron: 0, aether: 0 },
     synergyKind: "damage",
     synergyRadius: 4,
     blurb: "Linked Towers & Spawners: +40% Dmg, Flaming & Armored.",
     shortStat: "+40% Flame",
+    roleBadge: "+40% Dmg",
+    roleIcon: "fire",
+    summaryLines: [
+      "Linked Towers & Spawners deal +40% Flaming damage.",
+      "Linked Spawners deploy armored troops (+30% HP)!"
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "terrain_or_forts", terrain: "ROCK", forts: 1 },
     unlockBadge: "Quarry",
     unlockHint: "Visit a Stone Quarry or defeat 1 Fort."
+  },
+  ballista: {
+    id: "ballista",
+    name: "Siege Ballista",
+    category: "war",
+    role: "tower",
+    projectile: "ballista",
+    sprite: "v30_ballista",
+    fallbackSprite: "v30_watchtower",
+    size: 2,
+    maxHp: 145,
+    maxLevel: 3,
+    cost: { gold: 70, wood: 4, stone: 0, iron: 3, aether: 0 },
+    damage: 34,
+    pierceCount: 3,
+    rangeTiles: 13.5,
+    fireSec: 1.8,
+    blurb: "Fires heavy iron bolts piercing up to 3 enemies in a line.",
+    shortStat: "3x Pierce",
+    roleBadge: "3x Pierce",
+    roleIcon: "iron",
+    summaryLines: [
+      "Fires a piercing iron bolt through up to 3 foes in a line.",
+      "Long 13.5-tile reach shreds raiding lanes & fort doors!"
+    ],
+    starterUnlocked: false,
+    unlockRule: { kind: "terrain_or_region", terrain: "IRON_REEF", minCol: 9 },
+    unlockBadge: "Iron Reef",
+    unlockHint: "Visit an Iron Reef or sail into Mid-Sea."
   },
   cannon_bastion: {
     id: "cannon_bastion",
@@ -190682,13 +191327,19 @@ var TOWN_BUILDINGS = Object.freeze({
     size: 2,
     maxHp: 165,
     maxLevel: 3,
-    cost: { gold: 80, wood: 4, stone: 6, aether: 0 },
+    cost: { gold: 80, wood: 4, stone: 6, iron: 0, aether: 0 },
     damage: 44,
     splashRadius: 2.2,
     rangeTiles: 12,
     fireSec: 2.25,
     blurb: "Fires smoking Blast shells that shatter enemy walls.",
     shortStat: "44 Blast",
+    roleBadge: "44 Blast",
+    roleIcon: "fire",
+    summaryLines: [
+      "Lobs heavy Blast cannonballs with 2.2-tile splash AoE.",
+      "Shatters clustered raiders and fort masonry gates."
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "region_or_forts", minCol: 9, forts: 1 },
     unlockBadge: "Mid-Sea",
@@ -190705,13 +191356,19 @@ var TOWN_BUILDINGS = Object.freeze({
     size: 2,
     maxHp: 130,
     maxLevel: 3,
-    cost: { gold: 70, wood: 6, stone: 3, aether: 0 },
+    cost: { gold: 70, wood: 6, stone: 3, iron: 0, aether: 0 },
     squadCap: 2,
     retrainSec: 8.5,
     unitHp: 115,
     unitDmg: 24,
     blurb: "Auto-trains 2 Fast Raiders that dive enemy walls & towers.",
     shortStat: "2 Raiders",
+    roleBadge: "2 Raiders",
+    roleIcon: "war",
+    summaryLines: [
+      "Auto-trains 2 swift Raiders that rush enemy fort gates.",
+      "Fast retrain & high melee DPS tear down towers quickly."
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "region_or_forts", minCol: 9, forts: 1 },
     unlockBadge: "Mid-Sea",
@@ -190728,13 +191385,19 @@ var TOWN_BUILDINGS = Object.freeze({
     size: 2,
     maxHp: 125,
     maxLevel: 3,
-    cost: { gold: 85, wood: 6, stone: 4, aether: 0 },
+    cost: { gold: 85, wood: 6, stone: 4, iron: 0, aether: 0 },
     squadCap: 1,
     retrainSec: 10.5,
     unitHp: 85,
     unitDmg: 145,
     blurb: "Rolls out Explosive Bomb-Carts into enemy gates (145 Blast).",
     shortStat: "Bomb-Cart",
+    roleBadge: "145 Bomb",
+    roleIcon: "fire",
+    summaryLines: [
+      "Rolls an Explosive Bomb-Cart straight into enemy gates.",
+      "Detonates for massive 145 Blast AoE damage!"
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "card_or_region", minCol: 9 },
     unlockBadge: "Card",
@@ -190746,13 +191409,13 @@ var TOWN_BUILDINGS = Object.freeze({
     category: "magic",
     role: "tower",
     projectile: "lightning",
-    harvests: "CRYSTAL",
+    harvests: ["CRYSTAL"],
     sprite: "v30_arcane_spire",
     fallbackSprite: "turret",
     size: 2,
     maxHp: 140,
     maxLevel: 3,
-    cost: { gold: 85, wood: 0, stone: 4, aether: 3 },
+    cost: { gold: 85, wood: 0, stone: 4, iron: 0, aether: 3 },
     damage: 34,
     chainTargets: 3,
     rangeTiles: 12.5,
@@ -190760,6 +191423,12 @@ var TOWN_BUILDINGS = Object.freeze({
     cycleSec: 2.3,
     blurb: "Zaps 3 enemies with Violet Lightning & siphons Crystals.",
     shortStat: "3x Zap",
+    roleBadge: "3x Zap",
+    roleIcon: "aether",
+    summaryLines: [
+      "Chains Violet Lightning across 3 enemies per volley.",
+      "Also auto-siphons adjacent Purple Crystal Isles for Aether!"
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "terrain", terrain: "CRYSTAL" },
     unlockBadge: "Crystal",
@@ -190776,13 +191445,19 @@ var TOWN_BUILDINGS = Object.freeze({
     size: 2,
     maxHp: 175,
     maxLevel: 3,
-    cost: { gold: 100, wood: 0, stone: 6, aether: 4 },
+    cost: { gold: 100, wood: 0, stone: 6, iron: 0, aether: 4 },
     squadCap: 1,
     retrainSec: 13,
     unitHp: 290,
     unitDmg: 36,
     blurb: "Auto-manifests an Arcane Golem tank with shockwave slams.",
     shortStat: "Golem Tank",
+    roleBadge: "Golem Tank",
+    roleIcon: "aether",
+    summaryLines: [
+      "Manifests a massive 290 HP Arcane Golem frontline tank.",
+      "Soaks heavy boss attacks while your towers crush forts."
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "terrain", terrain: "CRYSTAL" },
     unlockBadge: "Crystal",
@@ -190796,18 +191471,24 @@ var TOWN_BUILDINGS = Object.freeze({
     role: "tower",
     projectile: "storm_chain",
     trophy: true,
-    sprite: "v30_arcane_spire",
-    fallbackSprite: "turret",
+    sprite: "v30_storm_coil",
+    fallbackSprite: "v30_arcane_spire",
     size: 2,
     maxHp: 185,
     maxLevel: 3,
-    cost: { gold: 110, wood: 0, stone: 6, aether: 2 },
+    cost: { gold: 110, wood: 0, stone: 6, iron: 0, aether: 2 },
     damage: 46,
     chainTargets: 5,
     rangeTiles: 14,
     fireSec: 2.1,
     blurb: "Boss Trophy: Unleashes 5-target Cyan Storm Lightning.",
     shortStat: "5x Storm",
+    roleBadge: "5x Storm",
+    roleIcon: "aether",
+    summaryLines: [
+      "Boss Trophy: Fires 5-target Cyan Storm Chain Lightning.",
+      "Earned by defeating The Shocker in the North Storm Sea."
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "miniboss", miniBoss: "shocker" },
     unlockBadge: "Shocker",
@@ -190825,13 +191506,19 @@ var TOWN_BUILDINGS = Object.freeze({
     size: 2,
     maxHp: 195,
     maxLevel: 3,
-    cost: { gold: 115, wood: 5, stone: 8, aether: 0 },
+    cost: { gold: 115, wood: 5, stone: 8, iron: 2, aether: 0 },
     damage: 85,
     splashRadius: 3.4,
     rangeTiles: 16,
     fireSec: 3.1,
     blurb: "Boss Trophy: Lobs giant incendiary shells across entire forts.",
     shortStat: "85 Mortar",
+    roleBadge: "85 Mortar",
+    roleIcon: "fire",
+    summaryLines: [
+      "Boss Trophy: 16-tile range Mortar with huge 3.4-tile Blast.",
+      "Earned by defeating Powder Baron in the Center Iron Cut."
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "miniboss", miniBoss: "powder_baron" },
     unlockBadge: "Baron",
@@ -190849,12 +191536,18 @@ var TOWN_BUILDINGS = Object.freeze({
     size: 2,
     maxHp: 185,
     maxLevel: 3,
-    cost: { gold: 105, wood: 6, stone: 6, aether: 0 },
+    cost: { gold: 105, wood: 6, stone: 4, iron: 2, aether: 0 },
     damage: 42,
     rangeTiles: 13.5,
     fireSec: 2,
     blurb: "Boss Trophy: Yanks & stuns foes + dredges +10 Gold per kill.",
     shortStat: "Yank +10g",
+    roleBadge: "Yank +10g",
+    roleIcon: "iron",
+    summaryLines: [
+      "Boss Trophy: Harpoons & yanks foes, paying +10 Gold per kill.",
+      "Earned by defeating Dredge Warden in South Arcane Bay."
+    ],
     starterUnlocked: false,
     unlockRule: { kind: "miniboss", miniBoss: "dredge_warden" },
     unlockBadge: "Warden",
@@ -190996,7 +191689,7 @@ var STARTER_CHARTERS_V30 = Object.freeze({
     id: "timberwright",
     name: "Harbour Guild",
     subtitle: "Balanced Engine \xB7 Starts with Full Sail card",
-    resources: { gold: 130, wood: 14, stone: 4, aether: 0 },
+    resources: { gold: 130, wood: 14, stone: 4, iron: 0, aether: 0 },
     starterBuildings: [
       { typeId: "cottage", lx: 8, ly: 11 },
       { typeId: "sawmill", lx: 11, ly: 7 },
@@ -191009,7 +191702,7 @@ var STARTER_CHARTERS_V30 = Object.freeze({
     id: "ironclad",
     name: "Iron Bastion",
     subtitle: "Heavy Firepower \xB7 Starts with Watchtowers & Broadside Volley",
-    resources: { gold: 115, wood: 12, stone: 8, aether: 0 },
+    resources: { gold: 115, wood: 12, stone: 8, iron: 0, aether: 0 },
     starterBuildings: [
       { typeId: "cottage", lx: 8, ly: 11 },
       { typeId: "guardhouse", lx: 15, ly: 11 },
@@ -191024,7 +191717,7 @@ var STARTER_CHARTERS_V30 = Object.freeze({
     id: "arcane_voyager",
     name: "Merchant Clipper",
     subtitle: "Fast Wealth \xB7 Starts with Dock Crane, Cottages & Trade Winds",
-    resources: { gold: 165, wood: 12, stone: 4, aether: 0 },
+    resources: { gold: 165, wood: 12, stone: 4, iron: 0, aether: 0 },
     starterBuildings: [
       { typeId: "cottage", lx: 8, ly: 10 },
       { typeId: "cottage", lx: 8, ly: 13 },
@@ -191070,6 +191763,7 @@ var TownEngine = class _TownEngine {
       gold: Math.max(0, Math.floor(Number(opts.resources?.gold ?? charter.resources.gold))),
       wood: Math.max(0, Math.floor(Number(opts.resources?.wood ?? charter.resources.wood))),
       stone: Math.max(0, Math.floor(Number(opts.resources?.stone ?? charter.resources.stone))),
+      iron: Math.max(0, Math.floor(Number(opts.resources?.iron ?? charter.resources.iron ?? 0))),
       aether: Math.max(0, Math.floor(Number(opts.resources?.aether ?? charter.resources.aether)))
     };
     this.keepMaxHp = Math.max(60, Math.floor(Number(opts.keepMaxHp ?? 120)));
@@ -191202,6 +191896,10 @@ var TownEngine = class _TownEngine {
   getUpgradeCost(building) {
     const def = TOWN_BUILDINGS[building?.typeId];
     if (!def || building.level >= (def.maxLevel || 3)) return null;
+    if (building.typeId === "wall") {
+      if (building.level === 1) return { gold: 20, wood: 0, stone: 3, iron: 0, aether: 0 };
+      return { gold: 30, wood: 0, stone: 4, iron: 2, aether: 0 };
+    }
     const mult = building.level === 1 ? 1.15 : 1.65;
     const cost = {};
     for (const k of RESOURCE_KEYS) {
@@ -191211,14 +191909,29 @@ var TownEngine = class _TownEngine {
     return cost;
   }
   getRepairCost(building) {
-    if (!building || building.hp >= building.maxHp) return { gold: 0, wood: 0, stone: 0, aether: 0 };
+    if (!building || building.hp >= building.maxHp) return { gold: 0, wood: 0, stone: 0, iron: 0, aether: 0 };
     const missingFrac = Math.max(0.15, (building.maxHp - building.hp) / Math.max(1, building.maxHp));
     return {
       gold: Math.max(8, Math.round(20 * missingFrac)),
       wood: Math.max(1, Math.round(2 * missingFrac)),
       stone: 0,
+      iron: 0,
       aether: 0
     };
+  }
+  /**
+   * 4-bit cardinal connectivity mask for 1x1 walls (N=1, E=2, S=4, W=8).
+   */
+  getWallMask(lx, ly) {
+    const x = Math.floor(Number(lx));
+    const y = Math.floor(Number(ly));
+    const hasWallAt = (tx, ty) => this.buildings.some((b) => b.typeId === "wall" && b.lx === tx && b.ly === ty);
+    let mask = 0;
+    if (hasWallAt(x, y - 1)) mask |= 1;
+    if (hasWallAt(x + 1, y)) mask |= 2;
+    if (hasWallAt(x, y + 1)) mask |= 4;
+    if (hasWallAt(x - 1, y)) mask |= 8;
+    return mask;
   }
   // â”€â”€ PLACEMENT, UPGRADE, REPAIR, SELL, ROTATE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   isUnlocked(typeId) {
@@ -191317,7 +192030,7 @@ var TownEngine = class _TownEngine {
     const b = this.buildings.find((item) => item.id === id);
     if (!b) return { ok: false, reason: "Building not found." };
     if (b.hp >= b.maxHp && !b.damaged) return { ok: false, reason: "Already intact." };
-    const cost = free ? { gold: 0, wood: 0, stone: 0, aether: 0 } : this.getRepairCost(b);
+    const cost = free ? { gold: 0, wood: 0, stone: 0, iron: 0, aether: 0 } : this.getRepairCost(b);
     if (!free && !this.canAfford(cost)) return { ok: false, reason: "Not enough resources.", cost };
     if (!free) this.spendResources(cost);
     b.hp = b.maxHp;
@@ -191408,6 +192121,7 @@ var TownEngine = class _TownEngine {
         dmgMult: (1 + molten * 0.3) * (isMagic ? 1 + resonance * 0.3 : 1),
         goldMult: merchant,
         rangeMult: 1,
+        salvageBoost: 0,
         flaming: molten > 0,
         armored: false,
         boostedBy: [],
@@ -191476,6 +192190,20 @@ var TownEngine = class _TownEngine {
             color: 16767324,
             label: "2x Gold"
           });
+        } else if (sDef.synergyKind === "salvage" && dDef.id === "dock_crane") {
+          m.salvageBoost += 1 + (lv >= 3 ? 1 : 0);
+          m.boostedBy.push("Salvage Yard");
+          links.push({
+            fromId: src.id,
+            toId: dst.id,
+            fromLx: sc.cx,
+            fromLy: sc.cy,
+            toLx: dc.cx,
+            toLy: dc.cy,
+            kind: "salvage",
+            color: 9741240,
+            label: "+1 Iron/Fish"
+          });
         } else if (sDef.synergyKind === "range" && dDef.role === "tower") {
           if (!m.boostedBy.includes("Wall")) {
             m.rangeMult += 0.25;
@@ -191527,10 +192255,11 @@ var TownEngine = class _TownEngine {
       for (let dr = -1; dr <= 1; dr++) {
         for (let dc = -1; dc <= 1; dc++) {
           const cell = board.cells?.[r0 + dr]?.[c0 + dc];
-          if (cell?.terrain && Math.abs(dr) + Math.abs(dc) <= 2) {
-            if (cell.terrain === "CRYSTAL" && Math.abs(dr) + Math.abs(dc) === 1) {
-              this.seenTerrains.add("CRYSTAL");
-            } else if (cell.terrain !== "CRYSTAL") {
+          const dist = Math.abs(dr) + Math.abs(dc);
+          if (cell?.terrain && dist <= 2) {
+            if (cell.terrain === "CRYSTAL" || cell.terrain === "IRON_REEF") {
+              if (dist === 1) this.seenTerrains.add(cell.terrain);
+            } else {
               this.seenTerrains.add(cell.terrain);
             }
           }
@@ -191550,6 +192279,8 @@ var TownEngine = class _TownEngine {
         ok = this.townLevel >= rule.level || this.maxColReached >= rule.minCol;
       } else if (rule.kind === "terrain_or_level") {
         ok = this.seenTerrains.has(rule.terrain) || this.townLevel >= rule.level;
+      } else if (rule.kind === "terrain_or_region") {
+        ok = this.seenTerrains.has(rule.terrain) || this.maxColReached >= rule.minCol;
       } else if (rule.kind === "terrain_or_forts") {
         ok = this.seenTerrains.has(rule.terrain) || this.fortsDefeated >= rule.forts;
       } else if (rule.kind === "region_or_forts") {
@@ -191713,8 +192444,9 @@ var TownEngine = class _TownEngine {
     const goldReward = fort?.tier === "citadel" ? 250 : isBoss ? 140 : 75;
     const woodReward = isBoss ? 8 : 4;
     const stoneReward = isBoss ? 8 : 4;
+    const ironReward = isBoss ? 3 : 1;
     const aetherReward = isBoss ? 3 : 0;
-    this.addResources({ gold: goldReward, wood: woodReward, stone: stoneReward, aether: aetherReward });
+    this.addResources({ gold: goldReward, wood: woodReward, stone: stoneReward, iron: ironReward, aether: aetherReward });
     if (fort?.miniBoss) {
       this.defeatedMiniBosses.add(fort.miniBoss);
     }
@@ -191729,7 +192461,7 @@ var TownEngine = class _TownEngine {
         subtitle: newlyUnlocked.length ? `Unlocked ${newlyUnlocked.map((id) => TOWN_BUILDINGS[id]?.name).join(", ")}! Pick a bonus card.` : "Choose 1 reward for your growing town."
       });
     }
-    return { goldReward, woodReward, stoneReward, aetherReward, xpGain, newlyUnlocked };
+    return { goldReward, woodReward, stoneReward, ironReward, aetherReward, xpGain, newlyUnlocked };
   }
   // â”€â”€ POPUP QUEUE (CARD DRAFTS + SEA SHRINES) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   hasPendingPopup() {
@@ -191803,6 +192535,7 @@ var TownEngine = class _TownEngine {
       const goldBonus = 50 + tier * 25;
       const woodBonus = 5 + tier * 2;
       const stoneBonus = 3 + tier * 2;
+      const ironBonus = tier >= 2 ? 2 : 0;
       const aetherBonus = tier >= 2 ? tier : 0;
       options.push({
         uid: `opt_${seq}_2`,
@@ -191810,8 +192543,8 @@ var TownEngine = class _TownEngine {
         name: tier >= 2 ? "Arcane Charter Chest" : "Timber & Bullion Chest",
         tag: "LOOT",
         accent: "#fbbf24",
-        rewards: { gold: goldBonus, wood: woodBonus, stone: stoneBonus, aether: aetherBonus },
-        blurb: `+${goldBonus} Gold, +${woodBonus} Wood, +${stoneBonus} Stone${aetherBonus ? `, +${aetherBonus} Aether` : ""}.`
+        rewards: { gold: goldBonus, wood: woodBonus, stone: stoneBonus, iron: ironBonus, aether: aetherBonus },
+        blurb: `+${goldBonus} Gold, +${woodBonus} Wood, +${stoneBonus} Stone${ironBonus ? `, +${ironBonus} Iron` : ""}${aetherBonus ? `, +${aetherBonus} Aether` : ""}.`
       });
     }
     return this.queuePopup({
@@ -191978,6 +192711,20 @@ var TownEngine = class _TownEngine {
       this.addXp(12);
       return { kind: "drydock", repaired, healed, label: `Drydock! +${healed} Keep HP` };
     }
+    if (space.kind === "observatory") {
+      this.addResources({ aether: 2 });
+      this.addXp(15);
+      const lockedPool = BUILDING_ORDER.filter((id) => !TOWN_BUILDINGS[id].trophy && !this.unlockedBuildings.has(id));
+      if (lockedPool.length) {
+        const rng2 = makeRng(`${this.seed}:obs:${cell.row},${cell.col}`);
+        const pick = lockedPool[Math.floor(rng2() * lockedPool.length)];
+        this.unlockBuildingDirectly(pick);
+        const name2 = TOWN_BUILDINGS[pick]?.name || pick;
+        return { kind: "observatory", unlocked: pick, aether: 2, label: `Observatory! +2 Aether & ${name2} unlocked!` };
+      }
+      this.addResources({ gold: 65 });
+      return { kind: "observatory", aether: 2, gold: 65, label: "Observatory! +2 Aether & +65 Gold!" };
+    }
     if (space.kind === "shrine") {
       this.queueShrineEncounter(cell.row, cell.col, tier);
       return { kind: "shrine", label: "Sea Shrine!", pausedPopup: true };
@@ -192042,6 +192789,326 @@ var TownEngine = class _TownEngine {
   }
 };
 
+// UI/Harbour/TownGround.js
+var SIDE = 25;
+var TILE = 32;
+var WIDTH = SIDE * TILE;
+var DPI = 2;
+var eco = /* @__PURE__ */ new Set(["cottage", "sawmill", "windmill", "mint"]);
+var docks = /* @__PURE__ */ new Set(["dock_crane", "salvage_yard"]);
+var magic = /* @__PURE__ */ new Set(["arcane_spire", "golem_sanctum", "storm_coil"]);
+var serial = 0;
+function noise(x, y) {
+  let n = Math.imul(x + 41, 374761393) ^ Math.imul(y + 53, 668265263);
+  n = Math.imul(n ^ n >>> 13, 1274126177);
+  return ((n ^ n >>> 16) >>> 0) / 4294967296;
+}
+function block(c, x, y, w, h, fill, r = 1) {
+  c.fillStyle = fill;
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+  c.fill();
+}
+function dot(c, x, y, r, color) {
+  c.fillStyle = color;
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+  c.fill();
+}
+function foundation(c, { lx, ly, size, typeId }) {
+  const keep = typeId === "keep", earth = eco.has(typeId), deck = docks.has(typeId);
+  const rune = magic.has(typeId), w = size * TILE, seed2 = lx + ly * SIDE;
+  const rand = (i) => noise(seed2, i);
+  c.save();
+  c.translate(lx * TILE, ly * TILE);
+  const path = new Path2D();
+  for (let s = 0; s < 4; s++) {
+    for (let j = 0; j <= 8; j++) {
+      const a = 4 + j * (w - 8) / 8, b = keep ? 1 : rand(s * 11 + j) * 2 + 0.6;
+      const x = [a, w - b, w - a, b][s], y = [b, a, w - b, w - a][s];
+      if (!j && !s) path.moveTo(x, y);
+      else path.lineTo(x, y);
+    }
+  }
+  path.closePath();
+  c.lineJoin = "round";
+  c.strokeStyle = "#50362860";
+  c.lineWidth = 2.5;
+  c.stroke(path);
+  c.clip(path);
+  c.fillStyle = earth ? "#c6925a" : deck ? "#664938" : keep ? "#b09063" : rune ? "#504760" : "#4a5962";
+  c.fill(path);
+  if (earth) {
+    for (let i = 0; i < 65; i++) dot(c, rand(50 + i) * w, rand(200 + i) * w, 0.5 + rand(300 + i) * 1.35, i % 3 ? "#e4b771" : "#a87349");
+    for (let side = 0; side < 4; side++) {
+      for (let j = 0; j < 3; j++) {
+        if (side === 2 && j === 1) continue;
+        const span = (w - 6) / 3, x = 3 + j * span;
+        block(c, x, 2, span - 1, 5, "#785034");
+        block(c, x + 0.6, 2.4, span - 2, 3.1, j % 2 ? "#daa264" : "#ebb979");
+        dot(c, x + 2.2, 4, 0.75, "#5b4d42");
+      }
+      c.translate(w, 0);
+      c.rotate(Math.PI / 2);
+    }
+  } else if (deck) {
+    for (let i = 0; i < w; i += 8) {
+      block(c, 1, i + 0.45, w - 2, 7, ["#aa7352", "#ba895d", "#a97d5a"][i / 8 % 3]);
+      block(c, 2, i + 0.45, w - 4, 0.9, "#f4c78b");
+      block(c, 5 + rand(i) * w * 0.42, i + 3, w * 0.33, 0.75, "#7b543b87");
+      for (const x of [5, w - 5]) {
+        dot(c, x, i + 4, 1.48, "#684932");
+        dot(c, x - 0.22, i + 3.75, 0.96, "#ffda79");
+      }
+    }
+  } else {
+    const stones = keep ? ["#edcf9b", "#ffe7bb", "#f6dba9"] : rune ? ["#907d9e", "#776a89", "#a18caa"] : ["#879598", "#778b93", "#97a2a0"];
+    for (let y = 0; y < w; y += 8) for (let x = y % 16 ? -8 : 0; x < w; x += 16) {
+      block(c, x + 0.4, y + 0.45, 15, 7.1, stones[Math.floor(rand(x + y * 32) * 3)], 1.5);
+      block(c, x + 2, y + 0.6, 11, 0.86, keep ? "#fff7d8" : "#e1e8e56b");
+    }
+    if (keep) {
+      for (const [inset, color, width] of [[5, "#173d51", 7], [5, "#edb351", 2], [10, "#fff5d1", 1.4]]) {
+        c.lineWidth = width;
+        c.strokeStyle = color;
+        c.strokeRect(inset, inset, w - 2 * inset, w - 2 * inset);
+      }
+      for (const x of [6, w - 6]) for (const y of [6, w - 6]) {
+        dot(c, x, y, 4.4, "#18374b");
+        dot(c, x, y, 3.2, "#efaf42");
+        dot(c, x - 0.6, y - 0.7, 1.65, "#fff0a6");
+      }
+      for (let i = 0; i < 3; i++) block(c, w / 2 - 13 - i, w - 11 + 4 * i, 26 + i * 2, 3.2, "#fff0c9");
+    } else if (rune) {
+      c.strokeStyle = "#e6bcff";
+      c.lineWidth = 1.4;
+      c.shadowBlur = 5 * DPI;
+      c.shadowColor = "#9f39ff";
+      for (let i = 0; i < 4; i++) {
+        c.stroke(new Path2D("M 5 19 V 12 L 12 5 H 19 M 5 5 L 9 5 L 5 9 Z M 9 9 L 13 13"));
+        c.translate(w, 0);
+        c.rotate(Math.PI / 2);
+      }
+    } else if (typeId === "blacksmith") {
+      const soot = c.createRadialGradient(w * 0.62, w * 0.87, 1, w * 0.62, w * 0.87, w * 0.34);
+      soot.addColorStop(0, "#592f28bf");
+      soot.addColorStop(0.55, "#b0593085");
+      soot.addColorStop(1, "#98532a00");
+      c.fillStyle = soot;
+      c.fill(path);
+    }
+  }
+  c.restore();
+}
+var inside = (x, y) => x >= 0 && x < SIDE && y >= 0 && y < SIDE;
+var index = (x, y) => y * SIDE + x;
+var center = (i) => [(i % SIDE + 0.5) * TILE, (Math.floor(i / SIDE) + 0.5) * TILE];
+var directions = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+function footpaths(c, buildings, keep, roads) {
+  const occupied = /* @__PURE__ */ new Set(), network = new Set(roads), paths2 = new Path2D();
+  const cover = (x, y, w, h, set) => {
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set.add(index(i, j));
+  };
+  cover(keep.x, keep.y, keep.w, keep.h, network);
+  for (const b of buildings) cover(b.lx, b.ly, b.size, b.size, occupied);
+  const distance = (b) => Math.abs(b.lx + b.size / 2 - keep.x - keep.w / 2) + Math.abs(b.ly + b.size - keep.y - keep.h / 2);
+  const lots = buildings.filter((b) => b.typeId !== "wall").sort((a, b) => distance(a) - distance(b) || a.ly - b.ly || a.lx - b.lx);
+  const point = (i) => center(i).map((v, k) => v + (noise(i, k) - 0.5) * 5);
+  for (const { lx, ly, size } of lots) {
+    const queue = [], parent = /* @__PURE__ */ new Map(), doors = /* @__PURE__ */ new Map();
+    for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+      for (let k = 0; k < size; k++) {
+        const x = lx + (dx > 0 ? size : dx < 0 ? -1 : k), y = ly + (dy > 0 ? size : dy < 0 ? -1 : k);
+        const i = index(x, y);
+        if (!inside(x, y) || occupied.has(i)) continue;
+        queue.push(i);
+        parent.set(i, null);
+        doors.set(i, [(lx + size / 2 + dx * size / 2) * TILE, (ly + size / 2 + dy * size / 2) * TILE]);
+      }
+      if (queue.length) break;
+    }
+    let end;
+    for (let q = 0; q < queue.length; q++) {
+      const i = queue[q];
+      if (network.has(i)) {
+        end = i;
+        break;
+      }
+      for (const [dx, dy] of directions) {
+        const x = i % SIDE + dx, y = Math.floor(i / SIDE) + dy, j = index(x, y);
+        if (!inside(x, y) || occupied.has(j) || parent.has(j)) continue;
+        queue.push(j);
+        parent.set(j, i);
+      }
+    }
+    if (end == null) continue;
+    let prev = point(end);
+    paths2.moveTo(...prev);
+    for (let i = end; i != null; i = parent.get(i)) {
+      const next = doors.get(i) ?? point(parent.get(i));
+      paths2.quadraticCurveTo(...prev, (prev[0] + next[0]) / 2, (prev[1] + next[1]) / 2);
+      network.add(i);
+      prev = next;
+    }
+    paths2.lineTo(...prev);
+  }
+  c.lineCap = c.lineJoin = "round";
+  for (const [w, color] of [[12, "#71654075"], [10, "#cf9c60"], [7.8, "#edc182"]]) {
+    c.lineWidth = w;
+    c.strokeStyle = color;
+    c.stroke(paths2);
+  }
+  c.setLineDash([1.2, 6, 3, 9]);
+  c.lineWidth = 1.6;
+  c.strokeStyle = "#fff1b989";
+  c.stroke(paths2);
+  c.setLineDash([]);
+}
+function createTownGround(scene) {
+  const key4 = "v30_town_floor_" + ++serial;
+  let image, texture, signature, disposed = false;
+  function clearLegacyStarterDirt(origin) {
+    if (!origin || disposed) return;
+    scene.repaintTownGrass?.(origin);
+    signature = null;
+  }
+  function sync(origin, buildings, keepRect = { x: 11, y: 11, w: 3, h: 3 }) {
+    if (!origin || disposed) return;
+    if (!texture) {
+      texture = scene.textures.createCanvas(key4, WIDTH * DPI, WIDTH * DPI);
+      image = scene.add.image(0, 0, key4).setOrigin(0).setDepth(1.85).setDisplaySize(WIDTH, WIDTH);
+      Map2.worldStaticLayer?.add(image);
+      clearLegacyStarterDirt(origin);
+    }
+    image.setPosition(origin.x * TILE, origin.y * TILE);
+    const { x, y, w, h } = keepRect;
+    const next = [origin.x, origin.y, x, y, w, h, ...buildings.map((b) => [b.typeId, b.lx, b.ly, b.size].join(","))].join("/");
+    if (signature === next) return;
+    const c = texture.getContext();
+    c.setTransform(DPI, 0, 0, DPI, 0, 0);
+    c.clearRect(0, 0, WIDTH, WIDTH);
+    const roads = [];
+    for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) {
+      if (scene.overworldParcels?.groundAt?.(origin.x + i, origin.y + j) === "road") roads.push(index(i, j));
+    }
+    footpaths(c, buildings, keepRect, roads);
+    foundation(c, { lx: x, ly: y, size: w, typeId: "keep" });
+    for (const b of buildings) if (b.typeId !== "wall") foundation(c, b);
+    texture.refresh();
+    signature = next;
+  }
+  function destroy() {
+    if (disposed) return;
+    disposed = true;
+    image?.destroy();
+    if (texture && scene.textures.exists(key4)) scene.textures.remove(key4);
+  }
+  return { sync, clearLegacyStarterDirt, destroy };
+}
+
+// UI/Harbour/WallArt.js
+var ink2 = "#142d40";
+var faces = [
+  null,
+  ["#75402b", "#b66e3d", "#df9754", "#ffce85"],
+  ["#916046", "#bd8761", "#e6b57c", "#fff0bd"],
+  ["#1b324a", "#344961", "#607b8c", "#b1c6c8"]
+];
+function wallTextureKey(level, mask) {
+  return "v30_wall_lv" + Math.max(1, Math.min(3, level | 0)) + "_m" + (mask & 15);
+}
+function paint(c, level, mask) {
+  const [shadow, side, top, light2] = faces[level];
+  const rect = (x, y, w, h, color) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  function block2(x, y, w, h, cap = top) {
+    rect(x, y, w, h, ink2);
+    rect(x + 2, y + 2, w - 4, h - 4, shadow);
+    rect(x + 2, y + 2, w - 5, h - 7, cap);
+    rect(x + 3, y + 2, w - 6, 2, light2);
+    rect(x + 2, y + 4, 2, h - 9, side);
+  }
+  function rivet(x, y) {
+    rect(x - 2, y - 2, 5, 5, ink2);
+    rect(x - 1, y - 1, 3, 3, "#e1a344");
+    rect(x - 1, y - 1, 2, 1, "#fff1a3");
+  }
+  for (const [bit, vertical, positive] of [[1, true, false], [2, false, true], [4, true, true], [8, false, false]]) {
+    if (!(mask & bit)) continue;
+    const start = positive ? 32 : 0;
+    const strip2 = (offset, width, color) => {
+      if (vertical) rect(offset, start, width, 32, color);
+      else rect(start, offset, 32, width, color);
+    };
+    strip2(20, 24, ink2);
+    strip2(22, 20, shadow);
+    strip2(22, 16, side);
+    strip2(23, 12, top);
+    strip2(23, 2, light2);
+    const p = positive ? 51 : 3;
+    if (level === 1) {
+      strip2(31, 3, ink2);
+      strip2(34, 3, top);
+      strip2(34, 1, light2);
+      if (vertical) block2(18, p, 28, 10);
+      else block2(p, 18, 10, 28);
+    } else {
+      strip2(37, 2, shadow);
+      if (vertical) block2(19, p, 26, 11);
+      else block2(p, 19, 11, 26);
+      if (level === 3) {
+        strip2(25, 3, ink2);
+        strip2(35, 3, ink2);
+        for (const k of [26, 36]) rivet(vertical ? k : p + 5, vertical ? p + 5 : k);
+      }
+    }
+  }
+  if (level === 1) {
+    block2(17, 16, 30, 34, side);
+    rect(19, 38, 26, 6, ink2);
+    rect(19, 39, 26, 2, "#617481");
+    for (const x of [23, 39]) rivet(x, 41);
+    for (const [r, color] of [[15, ink2], [12, light2], [10, top], [7, side], [5, top]]) {
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i + 0.5) * Math.PI / 4;
+        c.lineTo(32 + Math.cos(a) * r, 28 + Math.sin(a) * r);
+      }
+      c.closePath();
+      c.fillStyle = color;
+      c.fill();
+    }
+    rect(32, 17, 2, 8, shadow);
+  } else {
+    block2(13, 13, 38, 39);
+    rect(17, 18, 30, 25, ink2);
+    rect(19, 20, 26, 21, shadow);
+    for (const x of [12, 35]) for (const y of [11, 34]) {
+      block2(x, y, 17, 18);
+      if (level === 3) rivet(x + 8, y + 7);
+    }
+    if (level === 3) {
+      rect(28, 22, 8, 20, ink2);
+      rect(22, 28, 20, 8, ink2);
+      rect(30, 24, 4, 16, "#cb8830");
+      rect(24, 30, 16, 4, "#f9c557");
+      rivet(32, 32);
+    } else block2(26, 25, 12, 14, side);
+  }
+}
+function ensureWallTextures(scene) {
+  const { textures } = scene;
+  for (let level = 1; level <= 3; level++) for (let mask = 0; mask < 16; mask++) {
+    const key4 = wallTextureKey(level, mask);
+    if (textures.exists(key4)) continue;
+    const texture = textures.createCanvas(key4, 64, 64);
+    paint(texture.getContext(), level, mask);
+    texture.refresh();
+  }
+}
+
 // overworld/TownController.js
 var TILE_FALLBACK2 = 32;
 var CARDINAL_SIDES = ["N", "E", "S", "W"];
@@ -192079,6 +193146,8 @@ var TownController = class {
     this.activeWorkLines = [];
     this.spawnerRings = [];
     this.bombCarts = [];
+    this.townGround = null;
+    this._blockedWallCells = /* @__PURE__ */ new Set();
     this.placementTypeId = null;
     this.placementPreview = null;
     this.selectedBuildingId = null;
@@ -192137,12 +193206,23 @@ var TownController = class {
       });
     }
     this._clearLegacyTownClutter();
+    this._resetLegacyStarterDirt(origin);
+    this._centerAndSkinKeep(origin);
     this._keepSurvivalNeutral();
     this._syncGoldToScene();
     this._bindScenePointer();
     if (s.textures) {
+      ensureWallTextures(s);
+      if (!this.townGround) {
+        this.townGround = createTownGround(s);
+        s.events?.once?.("shutdown", () => {
+          this.townGround?.destroy?.();
+          this.townGround = null;
+        });
+      }
       loadV30Sprites(s).then(() => {
         if (this.isActive) {
+          this._skinKeepSprite();
           this.syncBuildingVisuals();
           this.bridge.emitUpdate();
         }
@@ -192155,6 +193235,122 @@ var TownController = class {
     this._kickAdjacentFortCombat(true);
     this.bridge.emitUpdate();
     return true;
+  }
+  _resetLegacyStarterDirt(origin) {
+    if (!origin || !Array.isArray(Map2.grid)) return;
+    const grassCode = TILE_TYPES.grass?.grid ?? 1;
+    const collectCodes = (def) => {
+      const codes = /* @__PURE__ */ new Set();
+      if (!def) return codes;
+      for (const k of ["grid", "interior", "island"]) {
+        if (Number.isFinite(def[k])) codes.add(def[k]);
+      }
+      for (const group of ["sides", "corners", "innerCorners", "diagJoins"]) {
+        for (const v of Object.values(def[group] || {})) {
+          if (Number.isFinite(v)) codes.add(v);
+        }
+      }
+      return codes;
+    };
+    const clearable = /* @__PURE__ */ new Set([...collectCodes(TILE_TYPES.dirt), ...collectCodes(TILE_TYPES.road)]);
+    let changed = false;
+    for (let ly = 1; ly < TOWN_GRID_SIZE - 1; ly++) {
+      const gy = origin.y + ly;
+      const row = Map2.grid[gy];
+      if (!row) continue;
+      for (let lx = 1; lx < TOWN_GRID_SIZE - 1; lx++) {
+        const gx = origin.x + lx;
+        const cell = row[gx];
+        const base2 = Array.isArray(cell) ? cell[0] : cell;
+        if (clearable.has(base2)) {
+          if (Array.isArray(cell)) row[gx] = [grassCode, ...cell.slice(1)];
+          else row[gx] = grassCode;
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      try {
+        Map2.redrawRect?.(origin.x, origin.y, TOWN_GRID_SIZE, TOWN_GRID_SIZE, 1);
+      } catch {
+      }
+    }
+    this.townGround?.clearLegacyStarterDirt?.(origin);
+  }
+  _getLivingTownKeep() {
+    const towers = getTeam12()?.townTowerList || [];
+    return towers.find((tw) => tw && !tw._destroyed && Number(tw.health || 0) > 0 && !tw.overworldCombat) || null;
+  }
+  _centerAndSkinKeep(origin) {
+    const keep = this._getLivingTownKeep();
+    if (!keep || !origin) return;
+    const t = SQUARESIZE || TILE_FALLBACK2;
+    const targetGx = origin.x + KEEP_RECT.x;
+    const targetGy = origin.y + KEEP_RECT.y;
+    const lenX = keep.tileType?.lenX || KEEP_RECT.w;
+    const lenY = keep.tileType?.lenY || KEEP_RECT.h;
+    if (keep.x !== targetGx || keep.y !== targetGy) {
+      const oldX = keep.x;
+      const oldY = keep.y;
+      for (let dy = 0; dy < lenY; dy++) {
+        for (let dx = 0; dx < lenX; dx++) {
+          const ox = oldX + dx;
+          const oy = oldY + dy;
+          if (Map2.navGrid?.[oy]?.[ox] !== void 0) Map2.navGrid[oy][ox] = 1;
+          if (Map2.enemyNavGrid?.[oy]?.[ox] !== void 0) Map2.enemyNavGrid[oy][ox] = 1;
+          const cur = Map2.grid?.[oy]?.[ox];
+          if (Array.isArray(cur) && cur[1] === TILE_TYPES.tower?.grid) {
+            Map2.grid[oy][ox] = cur[0];
+          }
+        }
+      }
+      keep.x = targetGx;
+      keep.y = targetGy;
+      const cx = (targetGx + lenX / 2) * t;
+      const cy = (targetGy + lenY / 2) * t;
+      keep.sprite?.setPosition?.(cx, cy);
+      if (keep.collider) {
+        keep.collider.setPosition?.(cx, cy);
+        keep.collider.body?.updateFromGameObject?.();
+      }
+      const list = getTeam12()?.buildings;
+      if (Array.isArray(list)) {
+        for (const entry of list) {
+          if (entry && entry[3] === keep.sprite) {
+            entry[0] = targetGx;
+            entry[1] = targetGy;
+          }
+        }
+      }
+      for (let dy = 0; dy < lenY; dy++) {
+        for (let dx = 0; dx < lenX; dx++) {
+          const nx = targetGx + dx;
+          const ny = targetGy + dy;
+          if (Map2.enemyNavGrid?.[ny]?.[nx] !== void 0) Map2.enemyNavGrid[ny][nx] = 0;
+        }
+      }
+      Map2.bumpNavGridRevision?.("v31_center_keep");
+    }
+    this._skinKeepSprite();
+  }
+  _skinKeepSprite() {
+    const s = this.scene;
+    const keep = this._getLivingTownKeep();
+    if (!s?.textures || !keep?.sprite) return;
+    if (s.textures.exists("v30_keep")) {
+      const t = SQUARESIZE || TILE_FALLBACK2;
+      keep.sprite.anims?.stop?.();
+      keep.sprite.setTexture("v30_keep");
+      keep.sprite.setDisplaySize(Math.round(KEEP_RECT.w * t * 1.12), Math.round(KEEP_RECT.h * t * 1.12));
+      keep.sprite.setDepth(4.3);
+    }
+  }
+  _getKeepWorldCenter(origin, tileSize = SQUARESIZE || TILE_FALLBACK2) {
+    const keep = this._getLivingTownKeep();
+    if (keep?.sprite?.active && Number.isFinite(keep.sprite.x) && Number.isFinite(keep.sprite.y)) {
+      return { x: keep.sprite.x, y: keep.sprite.y };
+    }
+    return localToWorld(origin, KEEP_RECT.x, KEEP_RECT.y, KEEP_RECT.w, tileSize);
   }
   _clearLegacyTownClutter() {
     const team3 = getTeam12();
@@ -192217,19 +193413,60 @@ var TownController = class {
     }
   }
   // â”€â”€ BUILDING SPRITE VISUALS ON TOWN GRASS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  _resolveBuildingTexture(def) {
+  _resolveBuildingTexture(def, building = null) {
     const s = this.scene;
     if (!s?.textures) return null;
+    if (def.id === "wall") {
+      ensureWallTextures(s);
+      const lv = building?.level || 1;
+      const mask = building ? this.engine.getWallMask(building.lx, building.ly) : 0;
+      const key4 = wallTextureKey(lv, mask);
+      if (s.textures.exists(key4)) return key4;
+    }
     if (def.sprite && s.textures.exists(def.sprite)) return def.sprite;
     if (def.fallbackSprite && s.textures.exists(def.fallbackSprite)) return def.fallbackSprite;
     if (s.textures.exists("house1")) return "house1";
     return null;
+  }
+  _syncPhysicalWallNav(origin) {
+    if (!origin || !Array.isArray(Map2.enemyNavGrid)) return;
+    const nextBlocked = /* @__PURE__ */ new Set();
+    for (const b of this.engine.buildings) {
+      if (b.typeId === "wall" && b.hp > 0) {
+        const gx = origin.x + b.lx;
+        const gy = origin.y + b.ly;
+        nextBlocked.add(`${gx},${gy}`);
+      }
+    }
+    let dirty = false;
+    for (const key4 of this._blockedWallCells) {
+      if (!nextBlocked.has(key4)) {
+        const [gx, gy] = key4.split(",").map(Number);
+        if (Map2.enemyNavGrid?.[gy]?.[gx] !== void 0 && Map2.enemyNavGrid[gy][gx] !== 1) {
+          Map2.enemyNavGrid[gy][gx] = 1;
+          dirty = true;
+        }
+      }
+    }
+    for (const key4 of nextBlocked) {
+      const [gx, gy] = key4.split(",").map(Number);
+      if (Map2.enemyNavGrid?.[gy]?.[gx] !== void 0 && Map2.enemyNavGrid[gy][gx] !== 0) {
+        Map2.enemyNavGrid[gy][gx] = 0;
+        dirty = true;
+      }
+    }
+    this._blockedWallCells = nextBlocked;
+    if (dirty) Map2.bumpNavGridRevision?.("v31_wall_nav");
   }
   syncBuildingVisuals() {
     const s = this.scene;
     const origin = s?.parcelManager?.mainIslandOrigin;
     if (!s || !origin) return;
     const t = SQUARESIZE || TILE_FALLBACK2;
+    if (this.townGround) {
+      this.townGround.sync(origin, this.engine.buildings, KEEP_RECT);
+    }
+    this._syncPhysicalWallNav(origin);
     const liveIds = new Set(this.engine.buildings.map((b) => b.id));
     for (const [id, vis] of [...this.buildingVisuals.entries()]) {
       if (!liveIds.has(id)) {
@@ -192241,12 +193478,13 @@ var TownController = class {
       const def = TOWN_BUILDINGS[b.typeId];
       if (!def) continue;
       const pos = localToWorld(origin, b.lx, b.ly, b.size, t);
-      const pxSize = Math.round(b.size * t * (b.size === 1 ? 1.12 : 1.08));
+      const pxSize = b.typeId === "wall" ? t : Math.round(b.size * t * 1.08);
       let vis = this.buildingVisuals.get(b.id);
-      const texKey = this._resolveBuildingTexture(def);
+      const texKey = this._resolveBuildingTexture(def, b);
+      const hasBakedShadow = Boolean(texKey && String(texKey).startsWith("v30_"));
       if (!vis) {
-        const shadow = s.add.ellipse(pos.x, pos.y + pxSize * 0.28, pxSize * 0.88, pxSize * 0.42, 728873, 0.32).setDepth(3.1);
-        const sprite2 = texKey ? s.add.image(pos.x, pos.y, texKey).setDisplaySize(pxSize, pxSize).setDepth(4.2) : s.add.rectangle(pos.x, pos.y, pxSize * 0.85, pxSize * 0.85, 13073723).setStrokeStyle(2, 1063753).setDepth(4.2);
+        const shadow = hasBakedShadow ? null : s.add.ellipse(pos.x, pos.y + pxSize * 0.28, pxSize * 0.88, pxSize * 0.42, 728873, 0.26).setDepth(3.1);
+        const sprite2 = texKey ? s.add.image(pos.x, pos.y, texKey).setDisplaySize(pxSize, pxSize).setDepth(b.typeId === "wall" ? 4.15 : 4.2) : s.add.rectangle(pos.x, pos.y, pxSize * 0.85, pxSize * 0.85, 13073723).setStrokeStyle(2, 1063753).setDepth(4.2);
         sprite2.setInteractive({ useHandCursor: true });
         sprite2.on("pointerdown", (ptr) => {
           if (this.placementTypeId) return;
@@ -192274,18 +193512,22 @@ var TownController = class {
       if (texKey && vis.texKey !== texKey && typeof vis.sprite.setTexture === "function") {
         vis.sprite.setTexture(texKey).setDisplaySize(pxSize, pxSize);
         vis.texKey = texKey;
+        if (String(texKey).startsWith("v30_") && vis.shadow) {
+          vis.shadow.destroy();
+          vis.shadow = null;
+        }
       }
       if (!vis.blades && def.bladesSprite && s.textures.exists(def.bladesSprite)) {
         vis.blades = s.add.image(pos.x, pos.y, def.bladesSprite).setDisplaySize(pxSize, pxSize).setDepth(4.35);
       }
-      vis.shadow.setPosition(pos.x, pos.y + pxSize * 0.28);
+      if (vis.shadow) vis.shadow.setPosition(pos.x, pos.y + pxSize * 0.28);
       vis.sprite.setPosition(pos.x, pos.y);
       if (vis.blades) vis.blades.setPosition(pos.x, pos.y);
       vis.badge.setPosition(pos.x + pxSize * 0.28, pos.y - pxSize * 0.34);
       vis.hpBg.setPosition(pos.x, pos.y + pxSize * 0.44);
       vis.hpBar.setPosition(pos.x - pxSize * 0.36, pos.y + pxSize * 0.44);
-      vis.badge.setText(b.hp <= 0 ? "FIX" : b.level > 1 ? `\u2605${b.level}` : "");
-      vis.badge.setVisible(b.hp <= 0 || b.level > 1);
+      vis.badge.setText(b.hp <= 0 ? "FIX" : b.level > 1 && b.typeId !== "wall" ? `\u2605${b.level}` : "");
+      vis.badge.setVisible(b.hp <= 0 || b.level > 1 && b.typeId !== "wall");
       if (b.hp <= 0) {
         vis.badge.setStyle({ backgroundColor: "#b91c1c", color: "#fff" });
         vis.sprite.setTint?.(5985616);
@@ -192293,9 +193535,8 @@ var TownController = class {
       } else {
         vis.badge.setStyle({ backgroundColor: "#143f4d", color: "#ffea99" });
         vis.sprite.setAlpha(1);
-        if (b.typeId === "storm_coil") vis.sprite.setTint?.(8120575);
-        else if (b.typeId === "wall" && b.level >= 2) vis.sprite.setTint?.(13358561);
-        else if (b.id === this.selectedBuildingId) vis.sprite.setTint?.(16774064);
+        if (b.id === this.selectedBuildingId) vis.sprite.setTint?.(16774064);
+        else if (b.typeId === "storm_coil" && vis.texKey !== "v30_storm_coil") vis.sprite.setTint?.(8120575);
         else vis.sprite.clearTint?.();
       }
       const showHp = b.hp < b.maxHp;
@@ -192365,10 +193606,11 @@ var TownController = class {
     }
     this.selectedBuildingId = null;
     this.placementTypeId = typeId;
+    const affordable = this.engine.canAfford(def.cost);
     const spot2 = this.engine.findAutoPlaceSpot(typeId);
     if (spot2) this._updateGhostAtLocal(spot2.lx, spot2.ly);
     this.bridge.emitUpdate();
-    return { ok: true, typeId, spot: spot2 };
+    return { ok: true, typeId, spot: spot2, affordable };
   }
   cancelPlacement() {
     this.placementTypeId = null;
@@ -192391,11 +193633,19 @@ var TownController = class {
     const preview = this.engine.previewPlacementSynergies(typeId, lx, ly);
     const def = TOWN_BUILDINGS[typeId];
     const affordable = this.engine.canAfford(def.cost);
+    const missing = {};
+    for (const [k, need] of Object.entries(def.cost || {})) {
+      const n = Math.max(0, Math.floor(Number(need || 0)));
+      const have = Math.max(0, Math.floor(Number(this.engine.resources[k] || 0)));
+      if (n > have) missing[k] = n - have;
+    }
     this.placementPreview = {
       typeId,
       lx,
       ly,
       size: def.size,
+      affordable,
+      missing,
       ok: preview.ok && affordable,
       reason: !preview.ok ? preview.reason : !affordable ? "Not enough resources" : "",
       links: preview.links || []
@@ -192428,14 +193678,15 @@ var TownController = class {
       this._ghostGfx.lineBetween(fx, fy, tx, ty);
       this._ghostGfx.fillStyle(link.color || 6220500, 1).fillCircle(tx, ty, 5);
     }
-    const texKey = this._resolveBuildingTexture(def);
+    const texKey = this._resolveBuildingTexture(def, def.id === "wall" ? { level: 1, lx: p.lx, ly: p.ly } : null);
     if (texKey) {
+      const spritePx = def.id === "wall" ? t : px * 1.06;
       if (!this._ghostSprite) {
         this._ghostSprite = s.add.image(pos.x, pos.y, texKey).setDepth(9.35);
       } else {
         this._ghostSprite.setTexture(texKey);
       }
-      this._ghostSprite.setPosition(pos.x, pos.y).setDisplaySize(px * 1.06, px * 1.06).setAlpha(0.72).setTint(p.ok ? 14680040 : 16757683).setVisible(true);
+      this._ghostSprite.setPosition(pos.x, pos.y).setDisplaySize(spritePx, spritePx).setAlpha(0.76).setTint(p.ok ? 14680040 : 16757683).setVisible(true);
     }
   }
   _clearGhostVisuals() {
@@ -192538,10 +193789,12 @@ var TownController = class {
     if (wantPause && !this._popupPausedByUs) {
       this._popupPausedByUs = true;
       this._prevSpeedBeforePopup = Number(s._simSpeed || 1);
-      if (!s.isSimulationPaused?.()) s.setSimulationPaused?.(true);
+      if (typeof s.setSimulationPause === "function") s.setSimulationPause("v30-popup", true);
+      else if (!s.isSimulationPaused?.()) s.setSimulationPaused?.(true);
     } else if (!wantPause && this._popupPausedByUs) {
       this._popupPausedByUs = false;
-      if (s.isSimulationPaused?.()) s.setSimulationPaused?.(false);
+      if (typeof s.setSimulationPause === "function") s.setSimulationPause("v30-popup", false);
+      else if (s.isSimulationPaused?.()) s.setSimulationPaused?.(false);
     }
   }
   pickDraft(uid) {
@@ -192631,6 +193884,9 @@ var TownController = class {
     } else if (offerId === "materials") {
       if (!this.engine.spendResources({ gold: 50 })) return { ok: false, reason: "Need 50 Gold." };
       this.engine.addResources({ wood: 6, stone: 4 });
+    } else if (offerId === "iron_ingots") {
+      if (!this.engine.spendResources({ gold: 65 })) return { ok: false, reason: "Need 65 Gold." };
+      this.engine.addResources({ iron: 3 });
     } else if (offerId === "full_repair") {
       if (!this.engine.spendResources({ gold: 45 })) return { ok: false, reason: "Need 45 Gold." };
       this.engine.repairAllBuildings({ free: true });
@@ -192747,37 +194003,49 @@ var TownController = class {
     }
   }
   // â”€â”€ WATERFRONT AUTO-HARVEST WORK-LINES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  _findAdjacentTargetForTerrain(terrain2) {
+  _findAdjacentTargetForTerrain(terrainOrList) {
     const s = this.scene;
     const board = s?.overworldBoard;
     const parcels = s?.overworldParcels;
     if (!board || !parcels) return null;
+    const wanted = Array.isArray(terrainOrList) ? terrainOrList : [terrainOrList];
     const neighbors = board.getCardinalNeighbors();
     const origin = s.parcelManager.mainIslandOrigin;
     const t = SQUARESIZE || TILE_FALLBACK2;
-    for (const side of CARDINAL_SIDES) {
-      const cell = neighbors[side];
-      if (!cell || cell.terrain !== terrain2) continue;
-      if (terrain2 === "WATER_BORDER") {
-        const shoal = board.getFishShoalAt?.(cell.row, cell.col);
-        if (!shoal || shoal.remaining <= 0) continue;
-        const px2 = (origin.x + (side === "W" ? -2.2 : side === "E" ? 27.2 : 12.5)) * t;
-        const py2 = (origin.y + (side === "N" ? -2.2 : side === "S" ? 27.2 : 12.5)) * t;
-        return { side, cell, x: px2, y: py2, kind: "fish" };
+    for (const terrain2 of wanted) {
+      for (const side of CARDINAL_SIDES) {
+        const cell = neighbors[side];
+        if (!cell || cell.terrain !== terrain2) continue;
+        if (terrain2 === "WATER_BORDER") {
+          const shoal = board.getFishingShoal?.(cell.row, cell.col);
+          if (!shoal || shoal.remaining <= 0) continue;
+          const px2 = (origin.x + (side === "W" ? -2.2 : side === "E" ? 27.2 : 12.5)) * t;
+          const py2 = (origin.y + (side === "N" ? -2.2 : side === "S" ? 27.2 : 12.5)) * t;
+          return { side, cell, x: px2, y: py2, kind: "fish" };
+        }
+        if (!cell.resource || cell.resource.remaining <= 0) continue;
+        const kind = terrain2 === "FOREST" ? "wood" : terrain2 === "AMBER_GROVE" ? "amber" : terrain2 === "ROCK" ? "stone" : terrain2 === "IRON_REEF" ? "iron" : "aether";
+        const slot = parcels.slots.get(side);
+        const liveNode = slot?.nodes?.find((n) => n?.active && Number(n.health || 0) > 0 && n.overworldSlot);
+        if (liveNode) {
+          const nx = liveNode.sprite?.x ?? (liveNode.gridX + 0.5) * t;
+          const ny = liveNode.sprite?.y ?? (liveNode.gridY + 0.5) * t;
+          return { side, cell, node: liveNode, slot, x: nx, y: ny, kind };
+        }
+        const px = (origin.x + (side === "W" ? -3.5 : side === "E" ? 28.5 : 12.5)) * t;
+        const py = (origin.y + (side === "N" ? -3.5 : side === "S" ? 28.5 : 12.5)) * t;
+        return { side, cell, slot, x: px, y: py, kind };
       }
-      if (!cell.resource || cell.resource.remaining <= 0) continue;
-      const slot = parcels.slots.get(side);
-      const liveNode = slot?.nodes?.find((n) => n?.active && Number(n.health || 0) > 0 && n.overworldSlot);
-      if (liveNode) {
-        const nx = liveNode.sprite?.x ?? (liveNode.gridX + 0.5) * t;
-        const ny = liveNode.sprite?.y ?? (liveNode.gridY + 0.5) * t;
-        return { side, cell, node: liveNode, slot, x: nx, y: ny, kind: terrain2 === "FOREST" ? "wood" : terrain2 === "ROCK" ? "stone" : "aether" };
-      }
-      const px = (origin.x + (side === "W" ? -3.5 : side === "E" ? 28.5 : 12.5)) * t;
-      const py = (origin.y + (side === "N" ? -3.5 : side === "S" ? 28.5 : 12.5)) * t;
-      return { side, cell, slot, x: px, y: py, kind: terrain2 === "FOREST" ? "wood" : terrain2 === "ROCK" ? "stone" : "aether" };
     }
     return null;
+  }
+  _workLineColor(kind) {
+    if (kind === "wood") return 8843180;
+    if (kind === "amber") return 16498468;
+    if (kind === "stone") return 14862213;
+    if (kind === "iron") return 9741240;
+    if (kind === "aether") return 12616956;
+    return 3718648;
   }
   _stepAutoHarvesters(dtSec, syn) {
     const origin = this.scene?.parcelManager?.mainIslandOrigin;
@@ -192790,13 +194058,14 @@ var TownController = class {
       if (!def?.harvests) continue;
       const target = this._findAdjacentTargetForTerrain(def.harvests);
       if (!target) continue;
-      const mult = (syn.mods[b.id]?.speedMult || 1) * (1 + (b.level - 1) * 0.35);
+      const mod = syn.mods[b.id] || {};
+      const mult = (mod.speedMult || 1) * (1 + (b.level - 1) * 0.35);
       const cycle = Math.max(0.75, (def.cycleSec || 2.6) / mult);
       const next = (this.harvesterTimers.get(b.id) || 0) + dtSec;
       const from = localToWorld(origin, b.lx, b.ly, b.size, t);
       if (next >= cycle) {
         this.harvesterTimers.set(b.id, 0);
-        this._executeAutoHarvest(target, from, b.level);
+        this._executeAutoHarvest(target, from, b.level, mod);
       } else {
         this.harvesterTimers.set(b.id, next);
       }
@@ -192807,19 +194076,19 @@ var TownController = class {
         toY: target.y,
         kind: target.kind,
         progress: Math.min(1, next / cycle),
-        color: target.kind === "wood" ? 8843180 : target.kind === "stone" ? 16498468 : target.kind === "aether" ? 12616956 : 3718648
+        color: this._workLineColor(target.kind)
       });
     }
-    const keepTarget = this._findAdjacentTargetForTerrain("CRYSTAL") || this._findAdjacentTargetForTerrain("ROCK") || this._findAdjacentTargetForTerrain("FOREST");
+    const keepTarget = this._findAdjacentTargetForTerrain(["CRYSTAL", "IRON_REEF", "AMBER_GROVE", "ROCK", "FOREST"]);
     if (keepTarget) {
       const longCrane = 1 + this.engine.getPerkStacks("long_cranes") * 0.4;
       const overclock = this.engine.overclockRemainingSec > 0 ? 2 : 1;
       const cycle = 3.6 / (longCrane * overclock);
       const next = (this.harvesterTimers.get(this._keepHarvesterId) || 0) + dtSec;
-      const from = localToWorld(origin, KEEP_RECT.x, KEEP_RECT.y, KEEP_RECT.w, t);
+      const from = this._getKeepWorldCenter(origin, t);
       if (next >= cycle) {
         this.harvesterTimers.set(this._keepHarvesterId, 0);
-        this._executeAutoHarvest(keepTarget, from, 1);
+        this._executeAutoHarvest(keepTarget, from, 1, null);
       } else {
         this.harvesterTimers.set(this._keepHarvesterId, next);
       }
@@ -192830,12 +194099,12 @@ var TownController = class {
         toY: keepTarget.y,
         kind: keepTarget.kind,
         progress: Math.min(1, next / cycle),
-        color: keepTarget.kind === "wood" ? 8843180 : keepTarget.kind === "stone" ? 16498468 : 12616956
+        color: this._workLineColor(keepTarget.kind)
       });
     }
     this.activeWorkLines = lines;
   }
-  _executeAutoHarvest(target, fromPos, level = 1) {
+  _executeAutoHarvest(target, fromPos, level = 1, mod = null) {
     const board = this.scene?.overworldBoard;
     const parcels = this.scene?.overworldParcels;
     if (!board) return;
@@ -192844,22 +194113,25 @@ var TownController = class {
       const res = board.consumeFishingHaul?.(target.cell.row, target.cell.col);
       if (!res?.ok) return;
       const haul = 1 + (this.engine.getPerkStacks("long_cranes") > 0 ? 1 : 0);
+      const salvageIron = Math.max(0, Number(mod?.salvageBoost || 0));
+      const salvageTag = salvageIron > 0 ? ` \xB7 +${salvageIron} Iron` : "";
+      if (salvageIron > 0) this.engine.addResources({ iron: salvageIron });
       const roll = (this.engine.turn + Number(res.remaining || 0) + level) % 4;
       if (roll === 0) {
         const g = (24 + level * 8) * haul;
         this.engine.addResources({ gold: g + golden });
-        this.scene.harbourFX?.spawnCoins?.(target.x, target.y, 4, `+$${g}`);
+        this.scene.harbourFX?.spawnCoins?.(target.x, target.y, 4, `+$${g}${salvageTag}`);
       } else if (roll === 1) {
         const w = (2 + (level >= 3 ? 1 : 0)) * haul;
         this.engine.addResources({ wood: w, gold: 10 + golden });
-        showGhostText?.(this.scene, fromPos.x, fromPos.y - 20, `+${w} Wood \xB7 +$10`, 1, false, false, "#86efac");
+        showGhostText?.(this.scene, fromPos.x, fromPos.y - 20, `+${w} Wood \xB7 +$10${salvageTag}`, 1, false, false, "#86efac");
       } else if (roll === 2) {
         const st = 2 * haul;
         this.engine.addResources({ stone: st, gold: 14 + golden });
-        showGhostText?.(this.scene, fromPos.x, fromPos.y - 20, `+${st} Stone \xB7 +$14`, 1, false, false, "#fde68a");
+        showGhostText?.(this.scene, fromPos.x, fromPos.y - 20, `+${st} Stone \xB7 +$14${salvageTag}`, 1, false, false, "#fde68a");
       } else {
         this.engine.addResources({ aether: 1, gold: 18 + golden });
-        showGhostText?.(this.scene, fromPos.x, fromPos.y - 20, `+1 Aether \xB7 +$18`, 1, false, false, "#e9d5ff");
+        showGhostText?.(this.scene, fromPos.x, fromPos.y - 20, `+1 Aether \xB7 +$18${salvageTag}`, 1, false, false, "#e9d5ff");
       }
       this.engine.addXp(6);
       this._syncPopupPauseState();
@@ -192883,11 +194155,22 @@ var TownController = class {
       this.engine.addResources({ wood: bonusYield, gold: golden });
       showGhostText?.(this.scene, fromPos.x, fromPos.y - 18, `+${bonusYield} Wood${golden ? ` +$${golden}` : ""}`, 1, false, false, "#86efac");
       this.scene.harbourFX?.splinterBurst?.(target.x, target.y, 10249796, 5);
+    } else if (target.kind === "amber") {
+      const amberGold = 22 + level * 6 + golden;
+      this.engine.addResources({ wood: bonusYield, gold: amberGold });
+      showGhostText?.(this.scene, fromPos.x, fromPos.y - 18, `+${bonusYield} Wood \xB7 +$${amberGold}`, 1, false, false, "#fde047");
+      this.scene.harbourFX?.spawnCoins?.(target.x, target.y, 4);
+      this.scene.harbourFX?.splinterBurst?.(target.x, target.y, 16498468, 6);
     } else if (target.kind === "stone") {
       const oreGold = 12 + level * 4 + golden;
       this.engine.addResources({ stone: bonusYield, gold: oreGold });
       showGhostText?.(this.scene, fromPos.x, fromPos.y - 18, `+${bonusYield} Stone \xB7 +$${oreGold}`, 1, false, false, "#fde68a");
       this.scene.harbourFX?.splinterBurst?.(target.x, target.y, 9741240, 5);
+    } else if (target.kind === "iron") {
+      const ironGold = 10 + level * 3 + golden;
+      this.engine.addResources({ iron: bonusYield, gold: ironGold });
+      showGhostText?.(this.scene, fromPos.x, fromPos.y - 18, `+${bonusYield} Iron \xB7 +$${ironGold}`, 1, false, false, "#cbd5e1");
+      this.scene.harbourFX?.splinterBurst?.(target.x, target.y, 9741240, 6);
     } else if (target.kind === "aether") {
       const extraAether = this.engine.getPerkStacks("aether_resonance");
       const totalAether = bonusYield + extraAether;
@@ -192901,10 +194184,10 @@ var TownController = class {
   _pulseAllAdjacentResources() {
     const origin = this.scene?.parcelManager?.mainIslandOrigin;
     if (!origin) return;
-    const from = localToWorld(origin, KEEP_RECT.x, KEEP_RECT.y, KEEP_RECT.w);
-    for (const terrain2 of ["FOREST", "ROCK", "CRYSTAL", "WATER_BORDER"]) {
+    const from = this._getKeepWorldCenter(origin);
+    for (const terrain2 of ["FOREST", "AMBER_GROVE", "ROCK", "IRON_REEF", "CRYSTAL", "WATER_BORDER"]) {
       const target = this._findAdjacentTargetForTerrain(terrain2);
-      if (target) this._executeAutoHarvest(target, from, 2);
+      if (target) this._executeAutoHarvest(target, from, 2, null);
     }
   }
   // â”€â”€ CAPPED TRINKET SPAWNERS (ROOF RETRAIN RINGS!) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -193175,7 +194458,7 @@ var TownController = class {
     }
     const keepNext = (this.towerTimers.get("__keep__") || 0) + dtSec;
     if (keepNext >= 1.35) {
-      const kc = localToWorld(origin, KEEP_RECT.x, KEEP_RECT.y, KEEP_RECT.w, t);
+      const kc = this._getKeepWorldCenter(origin, t);
       const nearest = targets.filter((tg) => tg.kind === "unit" && Math.hypot(tg.x - kc.x, tg.y - kc.y) <= 13 * t).sort((a, b) => Math.hypot(a.x - kc.x, a.y - kc.y) - Math.hypot(b.x - kc.x, b.y - kc.y))[0];
       if (nearest) {
         this.towerTimers.set("__keep__", 0);
@@ -193223,6 +194506,32 @@ var TownController = class {
       fx?.lightningChain?.(pts, def.projectile === "storm_chain" ? 3718648 : 12616956);
       for (const tg of chain) {
         this._applyDamageToTarget(tg, dmg, { color: def.projectile === "storm_chain" ? "#7ae7ff" : "#e9d5ff" });
+      }
+    } else if (def.projectile === "ballista") {
+      const dx = primary.x - pos.x;
+      const dy = primary.y - (pos.y - 12);
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+      const beamLen = Math.min(rangePx + 48, len + 150);
+      const endX = pos.x + ux * beamLen;
+      const endY = pos.y - 12 + uy * beamLen;
+      const pierceCap = (def.pierceCount || 3) + (b.level >= 3 ? 1 : 0);
+      const pierced = [];
+      for (const item of inRange) {
+        const vx = item.tg.x - pos.x;
+        const vy = item.tg.y - (pos.y - 12);
+        const along = vx * ux + vy * uy;
+        const perp = Math.abs(vx * -uy + vy * ux);
+        if (along >= 0 && along <= beamLen && perp <= 30) {
+          pierced.push({ tg: item.tg, along });
+        }
+      }
+      pierced.sort((a, bItem) => a.along - bItem.along);
+      const hits = pierced.length ? pierced.slice(0, pierceCap).map((x) => x.tg) : [primary];
+      fx?.ballistaBolt?.(pos.x, pos.y - 12, endX, endY, Boolean(mod.flaming));
+      for (const tg of hits) {
+        this._applyDamageToTarget(tg, dmg, { knockFromX: pos.x, knockFromY: pos.y, color: mod.flaming ? "#fb923c" : "#cbd5e1" });
       }
     } else if (def.projectile === "harpoon") {
       fx?.harpoonLine?.(pos.x, pos.y - 12, primary.x, primary.y);
@@ -193292,7 +194601,7 @@ var TownController = class {
         battle.spawnDaytimePatrol(side, cell.fort.miniBoss ? 3 : 2, { source: "v30_fort_wave" });
       }
     }
-    const kc = localToWorld(origin, KEEP_RECT.x, KEEP_RECT.y, KEEP_RECT.w, t);
+    const kc = this._getKeepWorldCenter(origin, t);
     for (const enemy of liveRaiders) {
       const lastHit = this._enemyHitCooldown.get(enemy) || 0;
       if (nowMs - lastHit < 1200) continue;
@@ -193366,7 +194675,11 @@ var TownController = class {
       turn: this.engine.turn,
       fortsDefeated: this.engine.fortsDefeated,
       defeatedMiniBosses: [...this.engine.defeatedMiniBosses],
-      buildings: this.engine.buildings.map((b) => ({ ...b })),
+      buildings: this.engine.buildings.map((b) => ({
+        ...b,
+        wallMask: b.typeId === "wall" ? this.engine.getWallMask(b.lx, b.ly) : 0
+      })),
+      keepRect: KEEP_RECT,
       synergyLinks: syn.links,
       activeWorkLines: this.activeWorkLines,
       spawnerRings: this.spawnerRings,
@@ -194859,9 +196172,9 @@ var HarbourBridge = class {
     }
     const res = this.survival.completeJob(jobId);
     if (res.ok && res.delivered > 0) {
-      const center = getTownCenterWorld(this.scene);
+      const center2 = getTownCenterWorld(this.scene);
       const label = job.kind === "bake_meals" ? `+${res.delivered} Meals` : `+${res.delivered} Water`;
-      showGhostText?.(this.scene, center.x, center.y - 24, label, 1, false, false, job.kind === "bake_meals" ? "#ffd580" : "#7ad7ff");
+      showGhostText?.(this.scene, center2.x, center2.y - 24, label, 1, false, false, job.kind === "bake_meals" ? "#ffd580" : "#7ad7ff");
     }
     this.emitUpdate();
   }
@@ -194915,10 +196228,10 @@ var HarbourBridge = class {
   }
   _stepDefenderAutoRetreat() {
     const crew = getLivingTeam1Crew();
-    const center = getTownCenterWorld(this.scene);
+    const center2 = getTownCenterWorld(this.scene);
     const tileSize = SQUARESIZE || SQUARESIZE_FALLBACK;
-    const homeTileX = Math.floor(center.x / tileSize);
-    const homeTileY = Math.floor(center.y / tileSize);
+    const homeTileX = Math.floor(center2.x / tileSize);
+    const homeTileY = Math.floor(center2.y / tileSize);
     for (const unit of crew) {
       if (!isCombatTroop(unit)) continue;
       const shouldRetreat = this.survival.shouldDefenderAutoRetreat(unit);
@@ -195988,9 +197301,9 @@ var HarbourBridge = class {
       totalMs,
       progress: 0
     };
-    const center = getTownCenterWorld(this.scene);
-    const tx = Math.floor(center.x / (SQUARESIZE || SQUARESIZE_FALLBACK));
-    const ty = Math.floor(center.y / (SQUARESIZE || SQUARESIZE_FALLBACK));
+    const center2 = getTownCenterWorld(this.scene);
+    const tx = Math.floor(center2.x / (SQUARESIZE || SQUARESIZE_FALLBACK));
+    const ty = Math.floor(center2.y / (SQUARESIZE || SQUARESIZE_FALLBACK));
     const path = Player.pathTo?.(worker, tx, ty, true);
     if (path?.length) {
       Player.moveTo?.(worker, path);
@@ -196342,7 +197655,7 @@ var HarbourBridge = class {
   }
   _grantPlainFindReward(find, coord) {
     const s = this.scene;
-    const center = getTownCenterWorld(s);
+    const center2 = getTownCenterWorld(s);
     const day = Math.max(1, Number(s?.clock?.day || 1));
     let label = find.label || "Find collected";
     if (find.kind === "seeds") {
@@ -196361,8 +197674,8 @@ var HarbourBridge = class {
           workerId: "salvage",
           item: "wood",
           amount: wood - addedWood,
-          x: center.x,
-          y: center.y
+          x: center2.x,
+          y: center2.y
         });
       }
       if (stone > addedStone) {
@@ -196371,8 +197684,8 @@ var HarbourBridge = class {
           workerId: "salvage",
           item: "stone",
           amount: stone - addedStone,
-          x: center.x + 16,
-          y: center.y
+          x: center2.x + 16,
+          y: center2.y
         });
       }
       if (cash > 0) s?.updateMoney?.(cash);
@@ -196384,8 +197697,8 @@ var HarbourBridge = class {
     } else if (find.kind === "rescue") {
       const crew = getLivingTeam1Crew();
       if (crew.length < getCrewCap()) {
-        const tx = Math.floor(center.x / (SQUARESIZE || SQUARESIZE_FALLBACK));
-        const ty = Math.floor(center.y / (SQUARESIZE || SQUARESIZE_FALLBACK));
+        const tx = Math.floor(center2.x / (SQUARESIZE || SQUARESIZE_FALLBACK));
+        const ty = Math.floor(center2.y / (SQUARESIZE || SQUARESIZE_FALLBACK));
         const unit = new Forager(tx, ty, 1);
         unit._isVillager = true;
         unit._assignedBucket = "free";
@@ -196409,7 +197722,7 @@ var HarbourBridge = class {
       label = granted.ok ? granted.message : "Firearms Crate recovered";
     }
     this.campaign.recordDeed(`Recovered ${find.label} at (${coord})`, day);
-    showGhostText?.(s, center.x, center.y - 24, label, 1, false, false, "#ffe599");
+    showGhostText?.(s, center2.x, center2.y - 24, label, 1, false, false, "#ffe599");
     showAlert?.(s, `${find.label}: ${label}`, "#a7f3d0", 2600);
   }
   borrowOneLoad(siteId) {
@@ -196497,9 +197810,9 @@ var HarbourBridge = class {
     if (money < cost) {
       return { ok: false, reason: `Need $${cost} to recruit a Villager (have $${money}).`, cost };
     }
-    const center = getTownCenterWorld(s);
-    const tx = Math.floor(center.x / (SQUARESIZE || SQUARESIZE_FALLBACK));
-    const ty = Math.floor(center.y / (SQUARESIZE || SQUARESIZE_FALLBACK));
+    const center2 = getTownCenterWorld(s);
+    const tx = Math.floor(center2.x / (SQUARESIZE || SQUARESIZE_FALLBACK));
+    const ty = Math.floor(center2.y / (SQUARESIZE || SQUARESIZE_FALLBACK));
     if (typeof s.updateMoney === "function") s.updateMoney(-cost);
     else s.money = money - cost;
     const unit = new Forager(tx, ty, 1);
@@ -196523,8 +197836,8 @@ var HarbourBridge = class {
       const res = this.survival.claimSpringAutoRefill(id, { capacityBonus: 2 });
       if (res.ok) {
         totalRefilled += res.refilled;
-        const center = getTownCenterWorld(this.scene);
-        showGhostText?.(this.scene, center.x, center.y - 24, `+${res.refilled} Water \xB7 Cap ${res.capacity}`, 1, false, false, "#7ad7ff");
+        const center2 = getTownCenterWorld(this.scene);
+        showGhostText?.(this.scene, center2.x, center2.y - 24, `+${res.refilled} Water \xB7 Cap ${res.capacity}`, 1, false, false, "#7ad7ff");
         showAlert?.(this.scene, `Spring tapped! Well refilled to ${res.potable}/${res.capacity} (+2 max cap).`, "#7ae7ff", 2800);
         this.emitUpdate();
       }
@@ -196688,9 +198001,9 @@ var HarbourBridge = class {
     if (money < cost) {
       return { ok: false, reason: `Need $${cost} to recruit a Soldier (have $${money}).`, cost };
     }
-    const center = getTownCenterWorld(s);
-    const tx = Math.floor(center.x / (SQUARESIZE || SQUARESIZE_FALLBACK));
-    const ty = Math.floor(center.y / (SQUARESIZE || SQUARESIZE_FALLBACK));
+    const center2 = getTownCenterWorld(s);
+    const tx = Math.floor(center2.x / (SQUARESIZE || SQUARESIZE_FALLBACK));
+    const ty = Math.floor(center2.y / (SQUARESIZE || SQUARESIZE_FALLBACK));
     if (typeof s.updateMoney === "function") s.updateMoney(-cost);
     else s.money = money - cost;
     if (hasCredit) this.armory.consumeReplacementCredit(companyId);
@@ -197192,8 +198505,8 @@ var HarbourBridge = class {
       if (slot) this.scene.overworldParcels.repaint?.(slot, board);
       const day = Math.max(1, Number(this.scene?.clock?.day || 1));
       this.campaign.recordDeed(`Relit ${work.label} at (${work.coord})`, day);
-      const center = getTownCenterWorld(this.scene);
-      showGhostText?.(this.scene, center.x, center.y - 26, "Beacon Lit!", 1, false, false, "#ffe599");
+      const center2 = getTownCenterWorld(this.scene);
+      showGhostText?.(this.scene, center2.x, center2.y - 26, "Beacon Lit!", 1, false, false, "#ffe599");
       showAlert?.(this.scene, `${work.label} lit! Baseline night raids halved within 2 tiles.`, "#fde68a", 3200);
     }
     this._syncCrewAssignment();
@@ -209313,9 +210626,9 @@ var ClearContent = function() {
 var ClearContent_default = ClearContent;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/AddChild.js
-var AddChild2 = function(child, index) {
+var AddChild2 = function(child, index2) {
   var areChildren = Array.isArray(child);
-  if (index === void 0 || index === this.children.length) {
+  if (index2 === void 0 || index2 === this.children.length) {
     if (areChildren) {
       this.children.push(...child);
     } else {
@@ -209323,9 +210636,9 @@ var AddChild2 = function(child, index) {
     }
   } else {
     if (areChildren) {
-      this.children.splice(index, 0, ...child);
+      this.children.splice(index2, 0, ...child);
     } else {
-      this.children.splice(index, 0, child);
+      this.children.splice(index2, 0, child);
     }
   }
   this.lastAppendedChildren.length = 0;
@@ -209630,21 +210943,21 @@ var SetText = function(text, style2) {
 var SetText_default = SetText;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/InsertText.js
-var InsertText = function(index, text, style2) {
+var InsertText = function(index2, text, style2) {
   var children = this.createCharChildren(text, style2);
-  index = this.getCharChildIndex(index, true);
-  this.addChild(children, index);
+  index2 = this.getCharChildIndex(index2, true);
+  this.addChild(children, index2);
   return this;
 };
 var InsertText_default = InsertText;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/RemoveText.js
-var RemoveText = function(index, length) {
+var RemoveText = function(index2, length) {
   if (length === void 0) {
     length = 1;
   }
   for (var i = 0; i < length; i++) {
-    var childIndex = this.getCharChildIndex(index, true);
+    var childIndex = this.getCharChildIndex(index2, true);
     if (childIndex === void 0) {
       break;
     }
@@ -217419,12 +218732,12 @@ var BracketParser = class {
     this.source = source;
     return this;
   }
-  resetIndex(index) {
-    if (index === void 0) {
-      index = 0;
+  resetIndex(index2) {
+    if (index2 === void 0) {
+      index2 = 0;
     }
-    this.progressIndex = index;
-    this.reSplit.lastIndex = index;
+    this.progressIndex = index2;
+    this.reSplit.lastIndex = index2;
     this.lastTagStart = null;
     this.lastTagEnd = null;
     this.lastContent = null;
@@ -222105,9 +223418,9 @@ var GetIndex = function(characterCountOfLines, position) {
   result.position = position;
   return result;
 };
-var GetPosition = function(characterCountOfLines, index) {
+var GetPosition = function(characterCountOfLines, index2) {
   var position = 0;
-  var lineIndex = index.lineIndex;
+  var lineIndex = index2.lineIndex;
   if (lineIndex < 0) {
     return position;
   }
@@ -222116,7 +223429,7 @@ var GetPosition = function(characterCountOfLines, index) {
     if (lineIndex > li) {
       position += characterCount;
     } else if (lineIndex === li) {
-      position += Math.min(index.position, characterCount);
+      position += Math.min(index2.position, characterCount);
     } else {
       break;
     }
@@ -222239,19 +223552,19 @@ var CanvasInput = class extends DynamicText_default {
     }
     this.setText(text);
   }
-  addChild(child, index) {
-    super.addChild(child, index);
+  addChild(child, index2) {
+    super.addChild(child, index2);
     if (Array.isArray(child)) {
       var children = child;
       for (var i = 0, cnt = children.length; i < cnt; i++) {
         var child = children[i];
         if (IsChar(child)) {
-          this.emit("addchar", child, index + i, this);
+          this.emit("addchar", child, index2 + i, this);
         }
       }
     } else {
       if (IsChar(child)) {
-        this.emit("addchar", child, index, this);
+        this.emit("addchar", child, index2, this);
       }
     }
     return this;
@@ -230622,11 +231935,11 @@ var GetElement_default = GetElement;
 // dep:node_modules/phaser3-rex-plugins/templates/ui/basesizer/GetChildIndex.js
 var GetChildIndex = function(child) {
   if (Array.isArray(this.sizerChildren)) {
-    var index = this.sizerChildren.indexOf(child);
-    if (index === -1) {
-      index = null;
+    var index2 = this.sizerChildren.indexOf(child);
+    if (index2 === -1) {
+      index2 = null;
     }
-    return index;
+    return index2;
   } else {
     if (this.getParentSizer(child) !== this) {
       return null;
@@ -235820,8 +237133,8 @@ var TwoPointersTracer = class {
     if (!isInsideBounds) {
       return;
     }
-    var index = this.pointers.indexOf(pointer);
-    if (index !== -1) {
+    var index2 = this.pointers.indexOf(pointer);
+    if (index2 !== -1) {
       return;
     }
     this.movedState[pointer.id] = false;
@@ -235846,12 +237159,12 @@ var TwoPointersTracer = class {
     if (!isInsideBounds) {
       return;
     }
-    var index = this.pointers.indexOf(pointer);
-    if (index === -1) {
+    var index2 = this.pointers.indexOf(pointer);
+    if (index2 === -1) {
       return;
     } else {
       delete this.movedState[pointer.id];
-      SpliceOne(this.pointers, index);
+      SpliceOne(this.pointers, index2);
     }
     switch (this.tracerState) {
       case TOUCH12:
@@ -238041,10 +239354,10 @@ var UpdateShapeMethods_default8 = {
   buildShapes() {
     var cnt = 3;
     for (var i = 0; i < cnt; i++) {
-      var dot = new Circle_default();
-      this.addShape(dot);
+      var dot2 = new Circle_default();
+      this.addShape(dot2);
       var offset = Yoyo_default3(i / (cnt - 1)) / 2;
-      dot.setData("offset", offset);
+      dot2.setData("offset", offset);
     }
   },
   updateShapes() {
@@ -238056,12 +239369,12 @@ var UpdateShapeMethods_default8 = {
     var cellWidth = radius * 2 / cnt;
     var maxDotRadius = cellWidth / 2;
     for (var i = 0; i < cnt; i++) {
-      var dot = shapes[i];
-      var t = (this.value + dot.getData("offset")) % 1;
+      var dot2 = shapes[i];
+      var t = (this.value + dot2.getData("offset")) % 1;
       t = Yoyo_default3(t);
       var dotAlpha = Linear18(0.25, 1, t);
       var dotRadius = Linear18(0.5, 1, t) * maxDotRadius;
-      dot.fillStyle(this.color, dotAlpha).setRadius(dotRadius).setCenterPosition(
+      dot2.fillStyle(this.color, dotAlpha).setRadius(dotRadius).setCenterPosition(
         leftBound + cellWidth * (i + 0.5),
         centerY
       );
@@ -238108,9 +239421,9 @@ var UpdateShapeMethods_default10 = {
   buildShapes() {
     var cnt = RowNum2 * ColNum2;
     for (var i = 0; i < cnt; i++) {
-      var dot = new Circle_default();
-      this.addShape(dot);
-      dot.setData("offset", Math.random());
+      var dot2 = new Circle_default();
+      this.addShape(dot2);
+      dot2.setData("offset", Math.random());
     }
     this.isInitialize = true;
   },
@@ -238130,12 +239443,12 @@ var UpdateShapeMethods_default10 = {
       var rowIdx = Math.floor(i / RowNum2);
       var x = leftBound + cellWidth * (colIdx + 0.5);
       var y = topBound + cellHeight * (rowIdx + 0.5);
-      var dot = shapes[i];
-      var t = (this.value + dot.getData("offset")) % 1;
+      var dot2 = shapes[i];
+      var t = (this.value + dot2.getData("offset")) % 1;
       t = Yoyo_default3(t);
-      dot.fillStyle(this.color, Linear20(0.25, 1, t));
+      dot2.fillStyle(this.color, Linear20(0.25, 1, t));
       if (needLayout) {
-        dot.setRadius(maxDotRadius).setCenterPosition(x, y);
+        dot2.setRadius(maxDotRadius).setCenterPosition(x, y);
       }
     }
     this.isInitialize = false;
@@ -242176,7 +243489,7 @@ var PROPORTIONMODE = {
   min: 0,
   full: -1
 };
-var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, childKey, index, minWidth, minHeight, fitRatio) {
+var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, childKey, index2, minWidth, minHeight, fitRatio) {
   var offsetX, offsetY;
   var offsetOriginX, offsetOriginY;
   AddChild_default4.call(this, gameObject2);
@@ -242194,7 +243507,7 @@ var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, child
     paddingConfig = GetValue122(config2, "padding", 0);
     expand = GetValue122(config2, "expand", false);
     childKey = GetValue122(config2, "key", void 0);
-    index = GetValue122(config2, "index", void 0);
+    index2 = GetValue122(config2, "index", void 0);
     if (!gameObject2.isRexSizer) {
       minWidth = GetValue122(config2, "minWidth", void 0);
       minHeight = GetValue122(config2, "minHeight", void 0);
@@ -242261,10 +243574,10 @@ var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, child
   config2.alignOffsetY = offsetY;
   config2.alignOffsetOriginX = offsetOriginX;
   config2.alignOffsetOriginY = offsetOriginY;
-  if (index === void 0 || index >= this.sizerChildren.length) {
+  if (index2 === void 0 || index2 >= this.sizerChildren.length) {
     this.sizerChildren.push(gameObject2);
   } else {
-    this.sizerChildren.splice(index, 0, gameObject2);
+    this.sizerChildren.splice(index2, 0, gameObject2);
   }
   if (!gameObject2.isRexSizer) {
     if (proportion > 0) {
@@ -242294,7 +243607,7 @@ var AddChildMethods_default3 = {
     this.insertSpace(void 0, proportion);
     return this;
   },
-  insertSpace(index, proportion) {
+  insertSpace(index2, proportion) {
     if (proportion === void 0) {
       proportion = 1;
     }
@@ -242305,24 +243618,24 @@ var AddChildMethods_default3 = {
         proportion,
         minWidth: 0,
         minHeight: 0,
-        index
+        index: index2
       }
     );
     return this;
   },
-  insert(index, gameObject2, proportion, align, paddingConfig, expand, childKey, minSize) {
+  insert(index2, gameObject2, proportion, align, paddingConfig, expand, childKey, minSize) {
     if (IsPlainObject40(proportion)) {
-      proportion.index = index;
+      proportion.index = index2;
     }
-    Add3.call(this, gameObject2, proportion, align, paddingConfig, expand, childKey, index, minSize);
+    Add3.call(this, gameObject2, proportion, align, paddingConfig, expand, childKey, index2, minSize);
     return this;
   },
   insertAtPosition(x, y, gameObject2, proportion, align, paddingConfig, expand, childKey, minSize) {
-    var index = GetNearestChildIndex_default.call(this, x, y);
-    if (index === -1) {
-      index = void 0;
+    var index2 = GetNearestChildIndex_default.call(this, x, y);
+    if (index2 === -1) {
+      index2 = void 0;
     }
-    this.insert(index, gameObject2, proportion, align, paddingConfig, expand, childKey, minSize);
+    this.insert(index2, gameObject2, proportion, align, paddingConfig, expand, childKey, minSize);
     return this;
   }
 };
@@ -242548,8 +243861,8 @@ var Sizer = class extends BaseSizer_default {
     this.space.item = space;
     return this;
   }
-  setStartChildIndex(index) {
-    this.startChildIndex = index;
+  setStartChildIndex(index2) {
+    this.startChildIndex = index2;
     return this;
   }
   setRTL(enable) {
@@ -245114,15 +246427,15 @@ var GridSizer = class extends BaseSizer_default {
     if (!child) {
       return null;
     }
-    var index = this.sizerChildren.indexOf(child);
-    if (index === -1) {
+    var index2 = this.sizerChildren.indexOf(child);
+    if (index2 === -1) {
       return null;
     }
     if (out2 === void 0) {
       out2 = {};
     }
-    out2.x = index % this.columnCount;
-    out2.y = Math.floor(index / this.columnCount);
+    out2.x = index2 % this.columnCount;
+    out2.y = Math.floor(index2 / this.columnCount);
     return out2;
   }
   getColumnWidth(columnIndex) {
@@ -245567,7 +246880,7 @@ var GetNearestChildIndex_default2 = GetNearestChildIndex2;
 var IsPlainObject44 = Phaser.Utils.Objects.IsPlainObject;
 var GetValue139 = Phaser.Utils.Objects.GetValue;
 var ALIGN_CENTER5 = Phaser.Display.Align.CENTER;
-var Add6 = function(gameObject2, paddingConfig, childKey, index) {
+var Add6 = function(gameObject2, paddingConfig, childKey, index2) {
   if (gameObject2 === "\n") {
     this.addNewLine();
     return this;
@@ -245579,7 +246892,7 @@ var Add6 = function(gameObject2, paddingConfig, childKey, index) {
     var config2 = paddingConfig;
     paddingConfig = GetValue139(config2, "padding", 0);
     childKey = GetValue139(config2, "key", void 0);
-    index = GetValue139(config2, "index", void 0);
+    index2 = GetValue139(config2, "index", void 0);
     offsetX = GetValue139(config2, "offsetX", 0);
     offsetY = GetValue139(config2, "offsetY", 0);
     offsetOriginX = GetValue139(config2, "offsetOriginX", 0);
@@ -245607,10 +246920,10 @@ var Add6 = function(gameObject2, paddingConfig, childKey, index) {
   config2.alignOffsetY = offsetY;
   config2.alignOffsetOriginX = offsetOriginX;
   config2.alignOffsetOriginY = offsetOriginY;
-  if (index === void 0 || index >= this.sizerChildren.length) {
+  if (index2 === void 0 || index2 >= this.sizerChildren.length) {
     this.sizerChildren.push(gameObject2);
   } else {
-    this.sizerChildren.splice(index, 0, gameObject2);
+    this.sizerChildren.splice(index2, 0, gameObject2);
   }
   if (childKey !== void 0) {
     this.addChildrenMap(childKey, gameObject2);
@@ -245633,16 +246946,16 @@ var AddChildMethods_default5 = {
     this.sizerChildren.push("\n");
     return this;
   },
-  insert(index, gameObject2, paddingConfig, childKey) {
-    Add6.call(this, gameObject2, paddingConfig, childKey, index);
+  insert(index2, gameObject2, paddingConfig, childKey) {
+    Add6.call(this, gameObject2, paddingConfig, childKey, index2);
     return this;
   },
   insertAtPosition(x, y, gameObject2, paddingConfig, childKey) {
-    var index = GetNearestChildIndex_default2.call(this, x, y);
-    if (index === -1) {
-      index = void 0;
+    var index2 = GetNearestChildIndex_default2.call(this, x, y);
+    if (index2 === -1) {
+      index2 = void 0;
     }
-    this.insert(index, gameObject2, paddingConfig, childKey);
+    this.insert(index2, gameObject2, paddingConfig, childKey);
     return this;
   }
 };
@@ -250900,26 +252213,26 @@ var FireEvent3 = function(eventName, button2, ...args) {
   if (!this.buttons) {
     return;
   }
-  var index;
+  var index2;
   if (typeof button2 === "number") {
-    index = button2;
-    button2 = this.buttons[index];
+    index2 = button2;
+    button2 = this.buttons[index2];
     if (!button2) {
       return;
     }
   } else {
-    index = this.buttons.indexOf(button2);
-    if (index === -1) {
+    index2 = this.buttons.indexOf(button2);
+    if (index2 === -1) {
       return;
     }
   }
   if (this.eventEmitter !== this.parent) {
-    this.parent.emit(eventName, button2, index, ...args);
+    this.parent.emit(eventName, button2, index2, ...args);
   }
   if (this.groupName !== void 0) {
-    this.eventEmitter.emit(eventName, button2, this.groupName, index, ...args);
+    this.eventEmitter.emit(eventName, button2, this.groupName, index2, ...args);
   } else {
-    this.eventEmitter.emit(eventName, button2, index, ...args);
+    this.eventEmitter.emit(eventName, button2, index2, ...args);
   }
 };
 var FireEvent_default = FireEvent3;
@@ -251105,18 +252418,18 @@ var GetGameObjectByName_default2 = GetGameObjectByName_default;
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/utils/buttongroup/ButtonMethods.js
 var ButtonMethods_default = {
-  getButton(index) {
+  getButton(index2) {
     var buttons = this.buttons, button2;
-    var indexType = typeof index;
+    var indexType = typeof index2;
     switch (indexType) {
       case "number":
-        button2 = buttons[index];
+        button2 = buttons[index2];
         break;
       case "string":
-        button2 = GetGameObjectByName_default2(buttons, index);
+        button2 = GetGameObjectByName_default2(buttons, index2);
         break;
       default:
-        button2 = index;
+        button2 = index2;
         if (buttons.indexOf(button2) === -1) {
           button2 = void 0;
         }
@@ -251130,41 +252443,41 @@ var ButtonMethods_default = {
   hasAnyButton() {
     return this.buttons.length > 0;
   },
-  setButtonEnable(index, enabled) {
+  setButtonEnable(index2, enabled) {
     var buttons = this.buttons;
-    if (index === void 0 || typeof index === "boolean") {
-      enabled = index;
+    if (index2 === void 0 || typeof index2 === "boolean") {
+      enabled = index2;
       for (var i = 0, cnt = buttons.length; i < cnt; i++) {
         buttons[i]._click.setEnable(enabled);
       }
     } else {
-      this.getButton(index)._click.setEnable(enabled);
+      this.getButton(index2)._click.setEnable(enabled);
     }
     return this;
   },
-  toggleButtonEnable(index) {
+  toggleButtonEnable(index2) {
     var buttons = this.buttons;
-    if (index === void 0 || typeof index === "boolean") {
+    if (index2 === void 0 || typeof index2 === "boolean") {
       for (var i = 0, cnt = buttons.length; i < cnt; i++) {
         buttons[i]._click.toggleEnable();
       }
     } else {
-      this.getButton(index)._click.toggleEnable();
+      this.getButton(index2)._click.toggleEnable();
     }
     return this;
   },
-  getButtonEnable(index) {
-    if (index === void 0) {
-      index = 0;
+  getButtonEnable(index2) {
+    if (index2 === void 0) {
+      index2 = 0;
     }
-    return this.getButton(index)._click.enable;
+    return this.getButton(index2)._click.enable;
   },
-  emitButtonClick(index) {
+  emitButtonClick(index2) {
     var buttonGroup = this.buttonGroup ? this.buttonGroup : this;
-    buttonGroup.fireEvent("button.click", index);
+    buttonGroup.fireEvent("button.click", index2);
     return this;
   },
-  emitButtonOver(index) {
+  emitButtonOver(index2) {
     var buttonGroup = this.buttonGroup ? this.buttonGroup : this;
     var buttons = this.buttons;
     for (var i = 0, cnt = buttons.length; i < cnt; i++) {
@@ -251175,23 +252488,23 @@ var ButtonMethods_default = {
       button2._click.isOver = false;
       buttonGroup.fireEvent("button.out", button2);
     }
-    var button2 = this.getButton(index);
+    var button2 = this.getButton(index2);
     if (button2) {
       button2._click.isOver = true;
       buttonGroup.fireEvent("button.over", button2);
     }
     return this;
   },
-  showButton(index) {
-    Show(this.getButton(index));
+  showButton(index2) {
+    Show(this.getButton(index2));
     return this;
   },
-  hideButton(index) {
-    Hide(this.getButton(index));
+  hideButton(index2) {
+    Hide(this.getButton(index2));
     return this;
   },
-  isButtonShown(index) {
-    IsShown(this.getButton(index));
+  isButtonShown(index2) {
+    IsShown(this.getButton(index2));
     return this;
   },
   forEachButtton(callback2, scope) {
@@ -251711,133 +253024,133 @@ SetValue_default(window, "RexPlugins.UI.FileSelectorButton", FileSelectorButton_
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/dialog/methods/ButtonMethods.js
 var ButtonMethods_default2 = {
-  getChoice(index) {
+  getChoice(index2) {
     var choicesSizer = this.childrenMap.choicesSizer;
     if (choicesSizer) {
-      return choicesSizer.getButton(index);
+      return choicesSizer.getButton(index2);
     } else {
       return void 0;
     }
   },
-  getAction(index) {
-    return this.childrenMap.actionsSizer.getButton(index);
+  getAction(index2) {
+    return this.childrenMap.actionsSizer.getButton(index2);
   },
-  getToolbar(index) {
-    return this.childrenMap.toolbarSizer.getButton(index);
+  getToolbar(index2) {
+    return this.childrenMap.toolbarSizer.getButton(index2);
   },
-  getLeftToolbar(index) {
-    return this.childrenMap.leftToolbarSizer.getButton(index);
+  getLeftToolbar(index2) {
+    return this.childrenMap.leftToolbarSizer.getButton(index2);
   },
-  setChoiceEnable(index, enabled) {
+  setChoiceEnable(index2, enabled) {
     var choicesSizer = this.childrenMap.choicesSizer;
     if (choicesSizer) {
-      choicesSizer.setButtonEnable(index, enabled);
+      choicesSizer.setButtonEnable(index2, enabled);
     }
     return this;
   },
-  setActionEnable(index, enabled) {
-    this.childrenMap.actionsSizer.setButtonEnable(index, enabled);
+  setActionEnable(index2, enabled) {
+    this.childrenMap.actionsSizer.setButtonEnable(index2, enabled);
     return this;
   },
-  setToolbarEnable(index, enabled) {
-    this.childrenMap.toolbarSizer.setButtonEnable(index, enabled);
+  setToolbarEnable(index2, enabled) {
+    this.childrenMap.toolbarSizer.setButtonEnable(index2, enabled);
     return this;
   },
-  setLeftToolbarEnable(index, enabled) {
-    this.childrenMap.leftToolbarSizer.setButtonEnable(index, enabled);
+  setLeftToolbarEnable(index2, enabled) {
+    this.childrenMap.leftToolbarSizer.setButtonEnable(index2, enabled);
     return this;
   },
-  toggleChoiceEnable(index) {
+  toggleChoiceEnable(index2) {
     var choicesSizer = this.childrenMap.choicesSizer;
     if (choicesSizer) {
-      choicesSizer.toggleButtonEnable(index);
+      choicesSizer.toggleButtonEnable(index2);
     }
     return this;
   },
-  toggleActionEnable(index) {
-    this.childrenMap.actionsSizer.toggleButtonEnable(index);
+  toggleActionEnable(index2) {
+    this.childrenMap.actionsSizer.toggleButtonEnable(index2);
     return this;
   },
-  toggleToolbarEnable(index) {
-    this.childrenMap.toolbarSizer.toggleButtonEnable(index);
+  toggleToolbarEnable(index2) {
+    this.childrenMap.toolbarSizer.toggleButtonEnable(index2);
     return this;
   },
-  toggleLeftToolbarEnable(index) {
-    this.childrenMap.leftToolbarSizer.toggleButtonEnable(index);
+  toggleLeftToolbarEnable(index2) {
+    this.childrenMap.leftToolbarSizer.toggleButtonEnable(index2);
     return this;
   },
-  getChoiceEnable(index) {
+  getChoiceEnable(index2) {
     var choicesSizer = this.childrenMap.choicesSizer;
     if (choicesSizer) {
-      return choicesSizer.getButtonEnable(index);
+      return choicesSizer.getButtonEnable(index2);
     } else {
       return false;
     }
   },
-  getActionEnable(index) {
-    return this.childrenMap.actionsSizer.getButtonEnable(index);
+  getActionEnable(index2) {
+    return this.childrenMap.actionsSizer.getButtonEnable(index2);
   },
-  getToolbarEnable(index) {
-    return this.childrenMap.toolbarSizer.getButtonEnable(index);
+  getToolbarEnable(index2) {
+    return this.childrenMap.toolbarSizer.getButtonEnable(index2);
   },
-  getLeftToolbarEnable(index) {
-    return this.childrenMap.leftToolbarSizer.getButtonEnable(index);
+  getLeftToolbarEnable(index2) {
+    return this.childrenMap.leftToolbarSizer.getButtonEnable(index2);
   },
-  emitChoiceClick(index) {
+  emitChoiceClick(index2) {
     var choicesSizer = this.childrenMap.choicesSizer;
     if (choicesSizer) {
-      choicesSizer.emitButtonClick(index);
+      choicesSizer.emitButtonClick(index2);
     }
     return this;
   },
-  emitActionClick(index) {
-    this.childrenMap.actionsSizer.emitButtonClick(index);
+  emitActionClick(index2) {
+    this.childrenMap.actionsSizer.emitButtonClick(index2);
     return this;
   },
-  emitToolbarClick(index) {
-    this.childrenMap.toolbarSizer.emitButtonClick(index);
+  emitToolbarClick(index2) {
+    this.childrenMap.toolbarSizer.emitButtonClick(index2);
     return this;
   },
-  emitLeftToolbarClick(index) {
-    this.childrenMap.leftToolbarSizer.emitButtonClick(index);
+  emitLeftToolbarClick(index2) {
+    this.childrenMap.leftToolbarSizer.emitButtonClick(index2);
     return this;
   },
-  showChoice(index) {
+  showChoice(index2) {
     var choicesSizer = this.childrenMap.choicesSizer;
     if (choicesSizer) {
-      choicesSizer.showButton(index);
+      choicesSizer.showButton(index2);
     }
     return this;
   },
-  showAction(index) {
-    this.childrenMap.actionsSizer.showButton(index);
+  showAction(index2) {
+    this.childrenMap.actionsSizer.showButton(index2);
     return this;
   },
-  showToolbar(index) {
-    this.childrenMap.toolbarSizer.showButton(index);
+  showToolbar(index2) {
+    this.childrenMap.toolbarSizer.showButton(index2);
     return this;
   },
-  showLeftToolbar(index) {
-    this.childrenMap.leftToolbarSizer.showButton(index);
+  showLeftToolbar(index2) {
+    this.childrenMap.leftToolbarSizer.showButton(index2);
     return this;
   },
-  hideChoice(index) {
+  hideChoice(index2) {
     var choicesSizer = this.childrenMap.choicesSizer;
     if (choicesSizer) {
-      choicesSizer.hideButton(index);
+      choicesSizer.hideButton(index2);
     }
     return this;
   },
-  hideAction(index) {
-    this.childrenMap.actionsSizer.hideButton(index);
+  hideAction(index2) {
+    this.childrenMap.actionsSizer.hideButton(index2);
     return this;
   },
-  hideToolbar(index) {
-    this.childrenMap.toolbarSizer.hideButton(index);
+  hideToolbar(index2) {
+    this.childrenMap.toolbarSizer.hideButton(index2);
     return this;
   },
-  hideLeftToolbar(index) {
-    this.childrenMap.leftToolbarSizer.hideButton(index);
+  hideLeftToolbar(index2) {
+    this.childrenMap.leftToolbarSizer.hideButton(index2);
     return this;
   },
   addChoice(gameObject2) {
@@ -251859,23 +253172,23 @@ var ButtonMethods_default2 = {
     this.childrenMap.leftToolbarSizer.addButton(gameObject2);
     return this;
   },
-  removeChoice(index, destroyChild) {
+  removeChoice(index2, destroyChild) {
     var choicesSizer = this.childrenMap.choicesSizer;
     if (choicesSizer) {
-      choicesSizer.removeButton(index, destroyChild);
+      choicesSizer.removeButton(index2, destroyChild);
     }
     return this;
   },
-  removeAction(index, destroyChild) {
-    this.childrenMap.actionsSizer.removeButton(index, destroyChild);
+  removeAction(index2, destroyChild) {
+    this.childrenMap.actionsSizer.removeButton(index2, destroyChild);
     return this;
   },
-  removeToolbar(index, destroyChild) {
-    this.childrenMap.toolbarSizer.removeButton(index, destroyChild);
+  removeToolbar(index2, destroyChild) {
+    this.childrenMap.toolbarSizer.removeButton(index2, destroyChild);
     return this;
   },
-  removeLeftToolbar(index, destroyChild) {
-    this.childrenMap.leftToolbarSizer.removeButton(index, destroyChild);
+  removeLeftToolbar(index2, destroyChild) {
+    this.childrenMap.leftToolbarSizer.removeButton(index2, destroyChild);
     return this;
   },
   clearChoices(destroyChild) {
@@ -252022,7 +253335,7 @@ var ButtonMethods_default2 = {
 // dep:node_modules/phaser3-rex-plugins/templates/ui/dialog/methods/ModalMethods.js
 var ModalMethods_default2 = {
   onCreateModalBehavior(self) {
-    self.on("button.click", function(button2, groupName, index, pointer, event) {
+    self.on("button.click", function(button2, groupName, index2, pointer, event) {
       var canClose = false;
       switch (groupName) {
         case "actions":
@@ -252038,7 +253351,7 @@ var ModalMethods_default2 = {
         return;
       }
       var closeEventData = {
-        index,
+        index: index2,
         text: button2.text,
         button: button2,
         dialog: self
@@ -252332,11 +253645,11 @@ var ButtonsGroupEventNameMap = {
   leftToolbar: "leftToolbar"
 };
 var EmitButtonEvent = function(dialog, postEventName) {
-  dialog.on(`button.${postEventName}`, function(button2, groupName, index, pointer, event) {
+  dialog.on(`button.${postEventName}`, function(button2, groupName, index2, pointer, event) {
     if (!ButtonsGroupEventNameMap.hasOwnProperty(groupName)) {
       return;
     }
-    dialog.emit(`${ButtonsGroupEventNameMap[groupName]}.${postEventName}`, button2, index, pointer, event);
+    dialog.emit(`${ButtonsGroupEventNameMap[groupName]}.${postEventName}`, button2, index2, pointer, event);
   });
 };
 Object.assign(
@@ -252524,12 +253837,12 @@ var Modal_default2 = Modal3;
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/confirmdialog/methods/SetButtonIndexMethods.js
 var SetButtonIndexMethods_default = {
-  setConfirmButtonIndex(index) {
-    this.confirmButtonIndex = index;
+  setConfirmButtonIndex(index2) {
+    this.confirmButtonIndex = index2;
     return this;
   },
-  setCancelButtonIndex(index) {
-    this.cancelButtonIndex = index;
+  setCancelButtonIndex(index2) {
+    this.cancelButtonIndex = index2;
     return this;
   }
 };
@@ -252556,7 +253869,7 @@ var OnPointerOutCallback = function(button2) {
     button2.setHoverState(false);
   }
 };
-var OnChoiceButtonStateChange = function(button2, groupName, index, value) {
+var OnChoiceButtonStateChange = function(button2, groupName, index2, value) {
   if (button2.setActiveState) {
     button2.setActiveState(value);
   }
@@ -253382,139 +254695,139 @@ var ButtonMethods_default3 = {
   getButtonsSizer(groupName) {
     return this.childrenMap[`${groupName}ButtonsSizer`];
   },
-  getButton(groupName, index) {
+  getButton(groupName, index2) {
     var buttonsSizer = this.getButtonsSizer(groupName);
-    return buttonsSizer ? buttonsSizer.getButton(index) : void 0;
+    return buttonsSizer ? buttonsSizer.getButton(index2) : void 0;
   },
-  setButtonEnable(groupName, index, enabled) {
-    this.getButtonsSizer(groupName).setButtonEnable(index, enabled);
+  setButtonEnable(groupName, index2, enabled) {
+    this.getButtonsSizer(groupName).setButtonEnable(index2, enabled);
     return this;
   },
-  setLeftButtonEnable(index, enabled) {
-    this.childrenMap.leftButtonsSizer.setButtonEnable(index, enabled);
+  setLeftButtonEnable(index2, enabled) {
+    this.childrenMap.leftButtonsSizer.setButtonEnable(index2, enabled);
     return this;
   },
-  setRightButtonEnable(index, enabled) {
-    this.childrenMap.rightButtonsSizer.setButtonEnable(index, enabled);
+  setRightButtonEnable(index2, enabled) {
+    this.childrenMap.rightButtonsSizer.setButtonEnable(index2, enabled);
     return this;
   },
-  setTopButtonEnable(index, enabled) {
-    this.childrenMap.topButtonsSizer.setButtonEnable(index, enabled);
+  setTopButtonEnable(index2, enabled) {
+    this.childrenMap.topButtonsSizer.setButtonEnable(index2, enabled);
     return this;
   },
-  setBottomButtonEnable(index, enabled) {
-    this.childrenMap.bottomButtonsSizer.setButtonEnable(index, enabled);
+  setBottomButtonEnable(index2, enabled) {
+    this.childrenMap.bottomButtonsSizer.setButtonEnable(index2, enabled);
     return this;
   },
-  toggleButtonEnable(groupName, index) {
-    this.getButtonsSizer(groupName).toggleButtonEnable(index);
+  toggleButtonEnable(groupName, index2) {
+    this.getButtonsSizer(groupName).toggleButtonEnable(index2);
     return this;
   },
-  toggleLeftButtonEnable(index) {
-    this.childrenMap.leftButtonsSizer.toggleButtonEnable(index);
+  toggleLeftButtonEnable(index2) {
+    this.childrenMap.leftButtonsSizer.toggleButtonEnable(index2);
     return this;
   },
-  toggleRightButtonEnable(index) {
-    this.childrenMap.rightButtonsSizer.toggleButtonEnable(index);
+  toggleRightButtonEnable(index2) {
+    this.childrenMap.rightButtonsSizer.toggleButtonEnable(index2);
     return this;
   },
-  toggleTopButtonEnable(index) {
-    this.childrenMap.topButtonsSizer.toggleButtonEnable(index);
+  toggleTopButtonEnable(index2) {
+    this.childrenMap.topButtonsSizer.toggleButtonEnable(index2);
     return this;
   },
-  toggleBottomButtonEnable(index) {
-    this.childrenMap.bottomButtonsSizer.toggleButtonEnable(index);
+  toggleBottomButtonEnable(index2) {
+    this.childrenMap.bottomButtonsSizer.toggleButtonEnable(index2);
     return this;
   },
-  getButtonEnable(groupName, index) {
-    return this.getButtonsSizer(groupName).getButtonEnable(index);
+  getButtonEnable(groupName, index2) {
+    return this.getButtonsSizer(groupName).getButtonEnable(index2);
   },
-  getLeftButtonEnable(index) {
-    return this.childrenMap.leftButtonsSizer.getButtonEnable(index);
+  getLeftButtonEnable(index2) {
+    return this.childrenMap.leftButtonsSizer.getButtonEnable(index2);
   },
-  getRightButtonEnable(index) {
-    return this.childrenMap.rightButtonsSizer.getButtonEnable(index);
+  getRightButtonEnable(index2) {
+    return this.childrenMap.rightButtonsSizer.getButtonEnable(index2);
   },
-  getTopButtonEnable(index) {
-    return this.childrenMap.topButtonsSizer.getButtonEnable(index);
+  getTopButtonEnable(index2) {
+    return this.childrenMap.topButtonsSizer.getButtonEnable(index2);
   },
-  getBottomButtonEnable(index) {
-    return this.childrenMap.bottomButtonsSizer.getButtonEnable(index);
+  getBottomButtonEnable(index2) {
+    return this.childrenMap.bottomButtonsSizer.getButtonEnable(index2);
   },
-  emitButtonClick(groupName, index) {
+  emitButtonClick(groupName, index2) {
     var buttonsSizer = this.getButtonsSizer(groupName);
     if (!buttonsSizer) {
       return this;
     }
-    buttonsSizer.emitButtonClick(index);
+    buttonsSizer.emitButtonClick(index2);
     return this;
   },
-  emitLeftButtonClick(index) {
-    this.childrenMap.leftButtonsSizer.emitButtonClick(index);
+  emitLeftButtonClick(index2) {
+    this.childrenMap.leftButtonsSizer.emitButtonClick(index2);
     return this;
   },
-  emitRightButtonClick(index) {
-    this.childrenMap.rightButtonsSizer.emitButtonClick(index);
+  emitRightButtonClick(index2) {
+    this.childrenMap.rightButtonsSizer.emitButtonClick(index2);
     return this;
   },
-  emitTopButtonClick(index) {
-    this.childrenMap.topButtonsSizer.emitButtonClick(index);
+  emitTopButtonClick(index2) {
+    this.childrenMap.topButtonsSizer.emitButtonClick(index2);
     return this;
   },
-  emitBottomButtonClick(index) {
-    this.childrenMap.bottomButtonsSizer.emitButtonClick(index);
+  emitBottomButtonClick(index2) {
+    this.childrenMap.bottomButtonsSizer.emitButtonClick(index2);
     return this;
   },
-  getLeftButton(index) {
-    return this.childrenMap.leftButtonsSizer.getButton(index);
+  getLeftButton(index2) {
+    return this.childrenMap.leftButtonsSizer.getButton(index2);
   },
-  getRightButton(index) {
-    return this.childrenMap.rightButtonsSizer.getButton(index);
+  getRightButton(index2) {
+    return this.childrenMap.rightButtonsSizer.getButton(index2);
   },
-  getTopButton(index) {
-    return this.childrenMap.topButtonsSizer.getButton(index);
+  getTopButton(index2) {
+    return this.childrenMap.topButtonsSizer.getButton(index2);
   },
-  getBottomButton(index) {
-    return this.childrenMap.bottomButtonsSizer.getButton(index);
+  getBottomButton(index2) {
+    return this.childrenMap.bottomButtonsSizer.getButton(index2);
   },
-  showButton(groupName, index) {
-    Show(this.getButton(groupName, index));
+  showButton(groupName, index2) {
+    Show(this.getButton(groupName, index2));
     return this;
   },
-  showLeftButton(index) {
-    Show(this.getLeftButton(index));
+  showLeftButton(index2) {
+    Show(this.getLeftButton(index2));
     return this;
   },
-  showRightButton(index) {
-    Show(this.getRightButton(index));
+  showRightButton(index2) {
+    Show(this.getRightButton(index2));
     return this;
   },
-  showTopButton(index) {
-    Show(this.getTopButton(index));
+  showTopButton(index2) {
+    Show(this.getTopButton(index2));
     return this;
   },
-  showBottomButton(index) {
-    Show(this.getBottomButton(index));
+  showBottomButton(index2) {
+    Show(this.getBottomButton(index2));
     return this;
   },
-  hideButton(groupName, index) {
-    Hide(this.getButton(groupName, index));
+  hideButton(groupName, index2) {
+    Hide(this.getButton(groupName, index2));
     return this;
   },
-  hideLeftButton(index) {
-    Hide(this.getLeftButton(index));
+  hideLeftButton(index2) {
+    Hide(this.getLeftButton(index2));
     return this;
   },
-  hideRightButton(index) {
-    Hide(this.getRightButton(index));
+  hideRightButton(index2) {
+    Hide(this.getRightButton(index2));
     return this;
   },
-  hideTopButton(index) {
-    Hide(this.getTopButton(index));
+  hideTopButton(index2) {
+    Hide(this.getTopButton(index2));
     return this;
   },
-  hideBottomButton(index) {
-    Hide(this.getBottomButton(index));
+  hideBottomButton(index2) {
+    Hide(this.getBottomButton(index2));
     return this;
   },
   addButton(groupName, gameObject2) {
@@ -253533,24 +254846,24 @@ var ButtonMethods_default3 = {
     this.addButton("top", gameObject2);
     return this;
   },
-  removeButton(groupName, index, destroyChild) {
-    this.getButtonsSizer(groupName).removeButton(index, destroyChild);
+  removeButton(groupName, index2, destroyChild) {
+    this.getButtonsSizer(groupName).removeButton(index2, destroyChild);
     return this;
   },
-  removeLeftButton(index, destroyChild) {
-    this.removeButton("left", index, destroyChild);
+  removeLeftButton(index2, destroyChild) {
+    this.removeButton("left", index2, destroyChild);
     return this;
   },
-  removeRightButton(index, destroyChild) {
-    this.removeButton("right", index, destroyChild);
+  removeRightButton(index2, destroyChild) {
+    this.removeButton("right", index2, destroyChild);
     return this;
   },
-  removeTopButton(index, destroyChild) {
-    this.removeButton("top", index, destroyChild);
+  removeTopButton(index2, destroyChild) {
+    this.removeButton("top", index2, destroyChild);
     return this;
   },
-  removeBottomButton(index, destroyChild) {
-    this.removeButton("bottom", index, destroyChild);
+  removeBottomButton(index2, destroyChild) {
+    this.removeButton("bottom", index2, destroyChild);
     return this;
   },
   clearButtons(groupName, destroyChild) {
@@ -255799,32 +257112,32 @@ var CreateButtons_default = CreateButtons;
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/menu/methods/MenuSetInteractive.js
 var MenuSetInteractive = function(menu) {
-  menu.on(menu.root.expandEventName, function(button2, index) {
+  menu.on(menu.root.expandEventName, function(button2, index2) {
     if (this._isPassedEvent) {
       return;
     }
     var childrenKey = this.root.childrenKey;
-    var subItems = this.items[index][childrenKey];
+    var subItems = this.items[index2][childrenKey];
     if (subItems) {
       this.expandSubMenu(button2, subItems);
     } else {
     }
-  }, menu).on("button.click", function(button2, index, pointer, event) {
+  }, menu).on("button.click", function(button2, index2, pointer, event) {
     if (this !== this.root) {
       this.root._isPassedEvent = true;
-      this.root.emit("button.click", button2, index, pointer, event);
+      this.root.emit("button.click", button2, index2, pointer, event);
       this.root._isPassedEvent = false;
     }
-  }, menu).on("button.over", function(button2, index, pointer, event) {
+  }, menu).on("button.over", function(button2, index2, pointer, event) {
     if (this !== this.root) {
       this.root._isPassedEvent = true;
-      this.root.emit("button.over", button2, index, pointer, event);
+      this.root.emit("button.over", button2, index2, pointer, event);
       this.root._isPassedEvent = false;
     }
-  }, menu).on("button.out", function(button2, index, pointer, event) {
+  }, menu).on("button.out", function(button2, index2, pointer, event) {
     if (this !== this.root) {
       this.root._isPassedEvent = true;
-      this.root.emit("button.out", button2, index, pointer, event);
+      this.root.emit("button.out", button2, index2, pointer, event);
       this.root._isPassedEvent = false;
     }
   }, menu);
@@ -256856,12 +258169,12 @@ var CreateListPanel = function() {
     listPanel.setDraggable(true);
   }
   if (listPanel !== buttons) {
-    buttons.on("button.over", function(button3, index, pointer, event) {
-      listPanel.emit("button.over", button3, index, pointer, event);
-    }).on("button.out", function(button3, index, pointer, event) {
-      listPanel.emit("button.out", button3, index, pointer, event);
-    }).on("button.click", function(button3, index, pointer, event) {
-      listPanel.emit("button.click", button3, index, pointer, event);
+    buttons.on("button.over", function(button3, index2, pointer, event) {
+      listPanel.emit("button.over", button3, index2, pointer, event);
+    }).on("button.out", function(button3, index2, pointer, event) {
+      listPanel.emit("button.out", button3, index2, pointer, event);
+    }).on("button.click", function(button3, index2, pointer, event) {
+      listPanel.emit("button.click", button3, index2, pointer, event);
     });
   }
   return listPanel;
@@ -257072,20 +258385,20 @@ var OpenListPanel = function() {
     return this;
   }
   var listPanel = CreateListPanel_default.call(this);
-  listPanel.on("button.over", function(button2, index, pointer, event) {
-    this.currentOverIndex = index;
+  listPanel.on("button.over", function(button2, index2, pointer, event) {
+    this.currentOverIndex = index2;
     if (this.listOnButtonOver) {
-      this.listOnButtonOver.call(this, button2, index, pointer, event);
+      this.listOnButtonOver.call(this, button2, index2, pointer, event);
     }
-    this.emit("button.over", this, listPanel, button2, index, pointer, event);
-  }, this).on("button.out", function(button2, index, pointer, event) {
-    if (this.currentOverIndex === index) {
+    this.emit("button.over", this, listPanel, button2, index2, pointer, event);
+  }, this).on("button.out", function(button2, index2, pointer, event) {
+    if (this.currentOverIndex === index2) {
       this.currentOverIndex = void 0;
     }
     if (this.listOnButtonOut) {
-      this.listOnButtonOut.call(this, button2, index, pointer, event);
+      this.listOnButtonOut.call(this, button2, index2, pointer, event);
     }
-    this.emit("button.out", this, listPanel, button2, index, pointer, event);
+    this.emit("button.out", this, listPanel, button2, index2, pointer, event);
   }, this);
   var alignTargetX;
   if (!this.listAlignMode || this.listAlignMode === "label") {
@@ -257109,11 +258422,11 @@ var OpenListPanel = function() {
     bounds: this.listBounds
     // Close condition        
   }).on("open", function() {
-    listPanel.on("button.click", function(button2, index, pointer, event) {
+    listPanel.on("button.click", function(button2, index2, pointer, event) {
       if (this.listOnButtonClick) {
-        this.listOnButtonClick.call(this, button2, index, pointer, event);
+        this.listOnButtonClick.call(this, button2, index2, pointer, event);
       }
-      this.emit("button.click", this, listPanel, button2, index, pointer, event);
+      this.emit("button.click", this, listPanel, button2, index2, pointer, event);
       this.dropDownBehavior.requestClose();
     }, this);
     this.emit("list.open", this, listPanel);
@@ -257155,30 +258468,30 @@ var ToggleListPanel = function() {
 var ToggleListPanel_default = ToggleListPanel;
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/dropdownlist/methods/EmitButtonClick.js
-var EmitListButtonClick = function(index) {
-  if (index === void 0) {
-    index = this.currentOverIndex;
+var EmitListButtonClick = function(index2) {
+  if (index2 === void 0) {
+    index2 = this.currentOverIndex;
   }
-  if (index === void 0) {
+  if (index2 === void 0) {
     return this;
   }
   var listPanel = this.listPanel;
-  var button2 = listPanel ? listPanel.getButton(index) : this.options[index];
+  var button2 = listPanel ? listPanel.getButton(index2) : this.options[index2];
   if (this.listOnButtonClick) {
-    this.listOnButtonClick.call(this, button2, index);
+    this.listOnButtonClick.call(this, button2, index2);
   }
-  this.emit("button.click", this, listPanel, button2, index);
+  this.emit("button.click", this, listPanel, button2, index2);
   return this;
 };
 var EmitButtonClick_default = EmitListButtonClick;
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/dropdownlist/methods/EmitButtonOver.js
-var EmitButtonOver = function(index) {
+var EmitButtonOver = function(index2) {
   var listPanel = this.listPanel;
   if (!listPanel) {
     return this;
   }
-  listPanel.emitButtonOver(index);
+  listPanel.emitButtonOver(index2);
   return this;
 };
 var EmitButtonOver_default = EmitButtonOver;
@@ -257371,12 +258684,12 @@ var BuildListConfig = function(scene, config2, creators) {
     };
     delete config2.thumb;
   }
-  listConfig.list.onButtonOver = function(button2, index, pointer, event) {
+  listConfig.list.onButtonOver = function(button2, index2, pointer, event) {
     if (button2.setHoverState) {
       button2.setHoverState(true);
     }
   };
-  listConfig.list.onButtonOut = function(button2, index, pointer, event) {
+  listConfig.list.onButtonOut = function(button2, index2, pointer, event) {
     if (button2.setHoverState) {
       button2.setHoverState(false);
     }
@@ -257862,14 +259175,14 @@ var StartTypingFromLine = function(text, lineIndex, speed, offsetIndex, timerSta
   return this.start(text, speed, startIdx, timerStartAt);
 };
 var GetNewLineIndex = function(s, n) {
-  var index = void 0;
+  var index2 = void 0;
   for (var i = 0; i < n; i++) {
-    index = s.indexOf("\n", index + 1);
-    if (index === -1) {
+    index2 = s.indexOf("\n", index2 + 1);
+    if (index2 === -1) {
       break;
     }
   }
-  return index;
+  return index2;
 };
 var StartTypingFromLine_default = StartTypingFromLine;
 
@@ -259119,18 +260432,18 @@ var IsPlainObject52 = Phaser.Utils.Objects.IsPlainObject;
 var GetValue200 = Phaser.Utils.Objects.GetValue;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/mesh/perspective/utils/ForEachFace.js
-var ForEachFace = function(faces, callback2, scope, ignoreInvalid) {
-  if (Array.isArray(faces)) {
+var ForEachFace = function(faces2, callback2, scope, ignoreInvalid) {
+  if (Array.isArray(faces2)) {
     var isBreak = false;
-    for (var i = 0, cnt = faces.length; i < cnt; i++) {
-      var face2 = faces[i];
+    for (var i = 0, cnt = faces2.length; i < cnt; i++) {
+      var face2 = faces2[i];
       if (ignoreInvalid && !face2) {
         continue;
       }
       if (scope) {
-        isBreak = callback2.call(scope, face2, i, faces);
+        isBreak = callback2.call(scope, face2, i, faces2);
       } else {
-        isBreak = callback2(face2, i, faces);
+        isBreak = callback2(face2, i, faces2);
       }
       if (isBreak) {
         return;
@@ -259138,15 +260451,15 @@ var ForEachFace = function(faces, callback2, scope, ignoreInvalid) {
     }
   } else {
     var isBreak = false;
-    for (var name2 in faces) {
-      var face2 = faces[name2];
+    for (var name2 in faces2) {
+      var face2 = faces2[name2];
       if (ignoreInvalid && !face2) {
         continue;
       }
       if (scope) {
-        isBreak = callback2.call(scope, face2, name2, faces);
+        isBreak = callback2.call(scope, face2, name2, faces2);
       } else {
-        isBreak = callback2(face2, name2, faces);
+        isBreak = callback2(face2, name2, faces2);
       }
       if (isBreak) {
         return;
@@ -259160,10 +260473,10 @@ var ForEachFace_default = ForEachFace;
 var RadToDeg14 = Phaser.Math.RadToDeg;
 var DegToRad18 = Phaser.Math.DegToRad;
 var FaceContainer = class extends ContainerLite_default {
-  constructor(scene, x, y, width, height, faces) {
+  constructor(scene, x, y, width, height, faces2) {
     super(scene, x, y, width, height);
-    this.faces = faces;
-    ForEachFace_default(faces, function(face2) {
+    this.faces = faces2;
+    ForEachFace_default(faces2, function(face2) {
       face2.setPosition(x, y);
       this.add(face2);
     }, this, true);
@@ -259293,9 +260606,9 @@ var CreatePerspectiveObject_default = CreatePerspectiveObject;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/mesh/perspective/utils/CreateFaces.js
 var CreateFaces = function(scene, config2, faceNames) {
-  var faces;
+  var faces2;
   if (faceNames === void 0) {
-    faces = [];
+    faces2 = [];
     var face2, faceConfig;
     for (var i = 0, cnt = config2.length; i < cnt; i++) {
       faceConfig = config2[i];
@@ -259304,10 +260617,10 @@ var CreateFaces = function(scene, config2, faceNames) {
       } else {
         face2 = null;
       }
-      faces.push(face2);
+      faces2.push(face2);
     }
   } else {
-    faces = {};
+    faces2 = {};
     var face2, name2;
     for (var i = 0, cnt = faceNames.length; i < cnt; i++) {
       name2 = faceNames[i];
@@ -259316,18 +260629,18 @@ var CreateFaces = function(scene, config2, faceNames) {
       } else {
         face2 = null;
       }
-      faces[name2] = face2;
+      faces2[name2] = face2;
     }
   }
-  return faces;
+  return faces2;
 };
 var CreateFaces_default = CreateFaces;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/mesh/perspective/card/LayoutFaces.js
 var DegToRad19 = Phaser.Math.DegToRad;
 var RAD180 = DegToRad19(180);
-var LayoutFaces = function(parent, faces) {
-  var backFace = faces.back;
+var LayoutFaces = function(parent, faces2) {
+  var backFace = faces2.back;
   if (backFace) {
     if (parent.orientation === 0) {
       backFace.transformVerts(0, 0, 0, 0, RAD180, 0);
@@ -259447,9 +260760,9 @@ var Card = class extends FaceContainer_default {
       x = GetValue202(config2, "x", 0);
       y = GetValue202(config2, "y", 0);
     }
-    var faces = CreateFaces_default(scene, config2, FaceNames);
-    var backFace = faces.back;
-    var frontFace = faces.front;
+    var faces2 = CreateFaces_default(scene, config2, FaceNames);
+    var backFace = faces2.back;
+    var frontFace = faces2.front;
     var width = GetValue202(config2, "width");
     var height = GetValue202(config2, "height");
     if (width === void 0 || height === void 0) {
@@ -259464,12 +260777,12 @@ var Card = class extends FaceContainer_default {
         height = Math.max(frontFaceHeight, backFaceHeight);
       }
     }
-    super(scene, x, y, width, height, faces);
+    super(scene, x, y, width, height, faces2);
     this.type = "rexPerspectiveCard";
     this.frontFaceRotationX = 0;
     this.frontFaceRotationY = 0;
     this.frontFaceRotationZ = 0;
-    ForEachFace_default(faces, function(face2, name2) {
+    ForEachFace_default(faces2, function(face2, name2) {
       this[`${name2}Face`] = face2;
     }, this);
     var flipConfig = GetValue202(config2, "flip", void 0);
@@ -259477,7 +260790,7 @@ var Card = class extends FaceContainer_default {
       this.flip = new Flip_default(this, flipConfig);
     }
     this.setOrientation(GetValue202(config2, "orientation", 0));
-    LayoutFaces_default(this, faces);
+    LayoutFaces_default(this, faces2);
     this.setFace(GetValue202(config2, "face", 0));
   }
   get rotationX() {
@@ -259526,12 +260839,12 @@ var Card = class extends FaceContainer_default {
   get face() {
     return this.currentFaceIndex;
   }
-  set face(index) {
-    if (typeof index === "string") {
-      index = FACEMODE[index];
+  set face(index2) {
+    if (typeof index2 === "string") {
+      index2 = FACEMODE[index2];
     }
-    this.currentFaceIndex = index;
-    var isBackFace = index === 1;
+    this.currentFaceIndex = index2;
+    var isBackFace = index2 === 1;
     var angle = isBackFace ? 180 : 0;
     if (this.orientation === 0) {
       this.angleY = angle;
@@ -259785,12 +261098,12 @@ var PerspectiveCard = class extends OverlapSizer_default {
   get face() {
     return this.perspectiveCard.face;
   }
-  set face(index) {
+  set face(index2) {
     if (this.flip && this.flip.isRunning) {
       return;
     }
-    this.perspectiveCard.face = index;
-    var isFrontFace = index === 0;
+    this.perspectiveCard.face = index2;
+    var isFrontFace = index2 === 0;
     var frontFace = this.childrenMap.front;
     var backFace = this.childrenMap.back;
     this.setChildVisible(frontFace, isFrontFace);
@@ -259891,12 +261204,12 @@ ObjectFactory_default.register("perspectiveCard", function(config2) {
 SetValue_default(window, "RexPlugins.UI.PerspectiveCard", PerspectiveCard_default);
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/tabpages/methods/GetPageKeyByIndex.js
-var GetPageKeyByIndex = function(index) {
+var GetPageKeyByIndex = function(index2) {
   var buttons = this.getElement("tabs.buttons");
-  if (index >= buttons.length) {
+  if (index2 >= buttons.length) {
     return void 0;
   }
-  return buttons[index].name;
+  return buttons[index2].name;
 };
 var GetPageKeyByIndex_default = GetPageKeyByIndex;
 
@@ -259935,19 +261248,19 @@ var AddPage_default = AddPage;
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/tabpages/methods/SwapPageMethods.js
 var SwapPage2 = function(key4, fadeInDuration) {
-  var index;
+  var index2;
   if (typeof key4 === "number") {
-    index = key4;
+    index2 = key4;
   } else {
-    index = this.getPageIndex(key4);
+    index2 = this.getPageIndex(key4);
   }
-  if (index != null) {
+  if (index2 != null) {
     var fadeInDurationSave;
     if (fadeInDuration !== void 0) {
       fadeInDurationSave = this.childrenMap.pages.fadeInDuration;
       this.childrenMap.pages.fadeInDuration = fadeInDuration;
     }
-    this.childrenMap.tabs.emitButtonClick(index);
+    this.childrenMap.tabs.emitButtonClick(index2);
     if (fadeInDurationSave !== void 0) {
       this.childrenMap.pages.fadeInDuration = fadeInDurationSave;
     }
@@ -259959,8 +261272,8 @@ var SwapFirstPage = function(fadeInDuration) {
   return this;
 };
 var SwapLastPage = function(fadeInDuration) {
-  var index = this.getElement("tabs.buttons").length - 1;
-  this.swapPage(index, fadeInDuration);
+  var index2 = this.getElement("tabs.buttons").length - 1;
+  this.swapPage(index2, fadeInDuration);
   return this;
 };
 var SwapPageMethods_default = {
@@ -260007,13 +261320,13 @@ var GetPage_default2 = GetPage2;
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/tabpages/methods/GetTab.js
 var GetTab = function(key4) {
-  var index;
+  var index2;
   if (typeof key4 === "number") {
-    index = key4;
+    index2 = key4;
   } else {
-    index = this.getPageIndex(key4);
+    index2 = this.getPageIndex(key4);
   }
-  return this.getElement("tabs.buttons")[index];
+  return this.getElement("tabs.buttons")[index2];
 };
 var GetTab_default = GetTab;
 
@@ -260171,7 +261484,7 @@ var TabPages = class extends GridSizer_default {
         pages.swapPage(key4);
       }
     });
-    tabs.on("button.statechange", function(tab, index, value, previousValue) {
+    tabs.on("button.statechange", function(tab, index2, value, previousValue) {
       var eventName = value ? "tab.focus" : "tab.blur";
       this.emit(eventName, tab, tab.name);
     }, this);
@@ -260747,7 +262060,7 @@ var AddNodeMethods_default = {
     }
     return this.insertTree(void 0, config2);
   },
-  insertTree(index, config2) {
+  insertTree(index2, config2) {
     var nodeKey2;
     if (typeof config2 === "string") {
       nodeKey2 = config2;
@@ -260761,14 +262074,14 @@ var AddNodeMethods_default = {
     }
     var tree = this.createTree(config2);
     SyncDisplayList_default(this, tree);
-    this.insertNode(index, tree, { expand: true });
+    this.insertNode(index2, tree, { expand: true });
     tree._postAddCallback();
     return tree;
   },
   addNode(gameObject2, config2) {
     return this.insertNode(void 0, gameObject2, config2);
   },
-  insertNode(index, gameObject2, config2) {
+  insertNode(index2, gameObject2, config2) {
     var nodeKey2;
     if (!IsGameObject_default(gameObject2)) {
       config2 = gameObject2;
@@ -260799,7 +262112,7 @@ var AddNodeMethods_default = {
     gameObject2.nodeKey = nodeKey2;
     this.nodesMap[nodeKey2] = gameObject2;
     var childrenSizer = this.childrenMap.child;
-    childrenSizer.insert(index, gameObject2, config2);
+    childrenSizer.insert(index2, gameObject2, config2);
     return gameObject2;
   }
 };
@@ -261084,7 +262397,7 @@ var AddTreeMethods_default = {
     }
     return this.insertTree(void 0, config2);
   },
-  insertTree(index, config2) {
+  insertTree(index2, config2) {
     var nodeKey2;
     if (typeof config2 === "string") {
       nodeKey2 = config2;
@@ -261100,7 +262413,7 @@ var AddTreeMethods_default = {
     SyncDisplayList_default(this, tree);
     tree.nodeKey = nodeKey2;
     this.treesMap[nodeKey2] = tree;
-    this.insert(index, tree, { expand: true });
+    this.insert(index2, tree, { expand: true });
     tree._postAddCallback();
     return tree;
   }
@@ -264336,8 +265649,8 @@ var Columns = class extends Sizer_default {
   getColumns() {
     return this.childrenMap.columns;
   }
-  getColumn(index) {
-    return this.childrenMap.columns[index];
+  getColumn(index2) {
+    return this.childrenMap.columns[index2];
   }
 };
 Object.assign(
@@ -265816,9 +267129,9 @@ var IncDecInputHandler_default = {
     gameObject2.step = 1;
     gameObject2.minValue = void 0;
     gameObject2.maxValue = void 0;
-    buttons.on("button.click", function(button2, index, pointer, event) {
+    buttons.on("button.click", function(button2, index2, pointer, event) {
       var value = gameObject2.value;
-      if (index === 0) {
+      if (index2 === 0) {
         value += gameObject2.step;
       } else {
         value -= gameObject2.step;
@@ -266021,11 +267334,11 @@ var GetOptionIndex = function(options, value) {
   return void 0;
 };
 var GetOption = function(options, value) {
-  var index = GetOptionIndex(options, value);
-  if (index == null) {
+  var index2 = GetOptionIndex(options, value);
+  if (index2 == null) {
     return void 0;
   }
-  return options[index];
+  return options[index2];
 };
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/tweaker/inputhandlers/ListInputHandler.js
@@ -266050,7 +267363,7 @@ var ListInputHandler_default = {
       list,
       { proportion: 1, expand: true, key: "list" }
     );
-    list.on("button.click", function(dropDownList, listPanel, button2, index, pointer, event) {
+    list.on("button.click", function(dropDownList, listPanel, button2, index2, pointer, event) {
       gameObject2.setValue(button2.value);
     });
   },
@@ -266069,13 +267382,13 @@ var ListInputHandler_default = {
 };
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/tweaker/inputhandlers/utils/SetButtonsActiveState.js
-var SetButtonsActiveStateByIndex = function(buttons, index) {
+var SetButtonsActiveStateByIndex = function(buttons, index2) {
   for (var i = 0, cnt = buttons.length; i < cnt; i++) {
     var button2 = buttons[i];
     if (!button2) {
       continue;
     }
-    button2.setActiveState(i === index);
+    button2.setActiveState(i === index2);
   }
 };
 var SetButtonsActiveState_default = SetButtonsActiveStateByIndex;
@@ -266120,12 +267433,12 @@ var ButtonsInputHandler_default = {
       list,
       { proportion: 1, expand: true, key: "list" }
     );
-    list.on("button.click", function(button2, index, pointer, event) {
-      var option = list.options[index];
+    list.on("button.click", function(button2, index2, pointer, event) {
+      var option = list.options[index2];
       if (!option) {
         return;
       }
-      gameObject2._selectedIndex = index;
+      gameObject2._selectedIndex = index2;
       gameObject2.setValue(option.value);
       gameObject2._selectedIndex = void 0;
     });
@@ -266139,11 +267452,11 @@ var ButtonsInputHandler_default = {
   // Callback inside `setValue()`
   displayValue(gameObject2, value) {
     var list = gameObject2.childrenMap.list;
-    var index = gameObject2._selectedIndex;
-    if (index === void 0) {
-      index = GetOptionIndex(list.options, value);
+    var index2 = gameObject2._selectedIndex;
+    if (index2 === void 0) {
+      index2 = GetOptionIndex(list.options, value);
     }
-    SetButtonsActiveState_default(list.childrenMap.buttons, index);
+    SetButtonsActiveState_default(list.childrenMap.buttons, index2);
   }
 };
 
@@ -266577,7 +267890,7 @@ var InitFaces = function(quad) {
   var isNinePointMode = quad.isNinePointMode;
   var pointCount = isNinePointMode ? 9 : 4;
   var vertices = quad.vertices;
-  var faces = quad.faces;
+  var faces2 = quad.faces;
   var controlPoints = quad.controlPoints;
   for (var i = 0; i < pointCount; i++) {
     var vertex = new Vertex();
@@ -266598,7 +267911,7 @@ var InitFaces = function(quad) {
     var vert1 = vertices[indices[i + 0]];
     var vert2 = vertices[indices[i + 1]];
     var vert3 = vertices[indices[i + 2]];
-    faces.push(new Face(vert1, vert2, vert3));
+    faces2.push(new Face(vert1, vert2, vert3));
   }
   if (isNinePointMode) {
     quad.topLeft = controlPoints[0];
@@ -267488,8 +268801,8 @@ var WallDestroyController = class {
     for (const entry of this._buildingEntries()) {
       const lenX = Math.max(1, Number(entry.type?.lenX || 1));
       const lenY = Math.max(1, Number(entry.type?.lenY || 1));
-      const inside = gridX >= entry.x && gridX < entry.x + lenX && gridY >= entry.y && gridY < entry.y + lenY;
-      if (!inside) continue;
+      const inside2 = gridX >= entry.x && gridX < entry.x + lenX && gridY >= entry.y && gridY < entry.y + lenY;
+      if (!inside2) continue;
       if (this._isBuildingQueued(entry)) return null;
       return entry;
     }
@@ -268984,7 +270297,7 @@ function spawnParcelMarketStorefront(scene, {
   loadMarketCardPlaceholderAssets(scene);
   const priceTable = getPriceTable(prices);
   const sold = new Set(soldIds instanceof Set ? Array.from(soldIds) : soldIds || []);
-  const center = parcelCenterWorld ?? {
+  const center2 = parcelCenterWorld ?? {
     x: (origin?.x ?? 0) * SQUARESIZE + 25 * SQUARESIZE / 2,
     y: (origin?.y ?? 0) * SQUARESIZE + 25 * SQUARESIZE / 2
   };
@@ -268998,7 +270311,7 @@ function spawnParcelMarketStorefront(scene, {
   let destroyed = false;
   let currentMode = worldMode(scene);
   const hitZones = [];
-  const container = scene.add.container(center.x, center.y).setDepth(rootDepth).setAlpha(0);
+  const container = scene.add.container(center2.x, center2.y).setDepth(rootDepth).setAlpha(0);
   const shell = scene.add.graphics();
   drawGlassRect(shell, -panelW / 2, -panelH / 2, panelW, panelH, 16, {
     fill: 1060674,
@@ -269054,12 +270367,12 @@ function spawnParcelMarketStorefront(scene, {
         ...section.key === MARKET_CARD_SECTION.RECOVERY ? ["relief_package"] : [],
         ...MARKET_CARDS_BY_SECTION[section.key] || []
       ];
-      offers.forEach((offerDef, index) => {
+      offers.forEach((offerDef, index2) => {
         const offerId = typeof offerDef === "string" ? offerDef : offerDef.id;
         const price = Number(priceTable[offerId] ?? offerDef?.price ?? 0);
         const offer = offerId === "relief_package" ? makeReliefPackageOffer(scene, {
           x: colX + colW / 2,
-          y: topY2 + index * (rowH + 10) + rowH / 2,
+          y: topY2 + index2 * (rowH + 10) + rowH / 2,
           w: colW,
           h: rowH,
           price,
@@ -269073,7 +270386,7 @@ function spawnParcelMarketStorefront(scene, {
           }
         }) : makeCardOffer(scene, offerDef, {
           x: colX + colW / 2,
-          y: topY2 + index * (rowH + 10) + rowH / 2,
+          y: topY2 + index2 * (rowH + 10) + rowH / 2,
           w: colW,
           h: rowH,
           price,
@@ -270796,10 +272109,10 @@ var FunctionTab = class {
       Math.floor((usableWidth - MAIN_BUTTON_GAP * (this.mainButtonOrder.length - 1)) / this.mainButtonOrder.length)
     );
     const mainStartX = -(mainButtonWidth * this.mainButtonOrder.length + MAIN_BUTTON_GAP * (this.mainButtonOrder.length - 1)) / 2 + mainButtonWidth / 2;
-    this.mainButtonOrder.forEach((button2, index) => {
+    this.mainButtonOrder.forEach((button2, index2) => {
       button2.width = mainButtonWidth;
       button2.height = topRowHeight;
-      button2.root.setPosition(mainStartX + index * (mainButtonWidth + MAIN_BUTTON_GAP), row1Y);
+      button2.root.setPosition(mainStartX + index2 * (mainButtonWidth + MAIN_BUTTON_GAP), row1Y);
       button2.hit.setSize(button2.width, button2.height);
       if (button2.key === "water") {
         button2.text.setFontSize("11px");
@@ -271032,9 +272345,9 @@ var FunctionTab = class {
     ];
   }
   _comparePriority(a, b) {
-    for (let index = 0; index < a.length; index += 1) {
-      if (a[index] === b[index]) continue;
-      return a[index] - b[index];
+    for (let index2 = 0; index2 < a.length; index2 += 1) {
+      if (a[index2] === b[index2]) continue;
+      return a[index2] - b[index2];
     }
     return 0;
   }
@@ -273463,7 +274776,7 @@ function emitHealParticles(scene, target, color = 8191922, count = 10) {
   const spreadX = Math.max(10, Number(target.displayWidth ?? target.sprite?.displayWidth ?? SQUARESIZE) * 0.45);
   const spreadY = Math.max(8, Number(target.displayHeight ?? target.sprite?.displayHeight ?? SQUARESIZE) * 0.35);
   for (let i = 0; i < count; i++) {
-    const dot = scene.add.circle(
+    const dot2 = scene.add.circle(
       baseX + import_phaser24.default.Math.Between(-spreadX, spreadX),
       baseY + import_phaser24.default.Math.Between(-spreadY, spreadY),
       import_phaser24.default.Math.Between(2, 4),
@@ -273471,14 +274784,14 @@ function emitHealParticles(scene, target, color = 8191922, count = 10) {
       0.88
     ).setDepth(HEAL_PARTICLE_DEPTH);
     scene.tweens.add({
-      targets: dot,
-      y: dot.y - import_phaser24.default.Math.Between(20, 42),
-      x: dot.x + import_phaser24.default.Math.Between(-8, 8),
+      targets: dot2,
+      y: dot2.y - import_phaser24.default.Math.Between(20, 42),
+      x: dot2.x + import_phaser24.default.Math.Between(-8, 8),
       alpha: 0,
       scale: 0.25,
       duration: import_phaser24.default.Math.Between(520, 820),
       ease: "Sine.easeOut",
-      onComplete: () => dot.destroy()
+      onComplete: () => dot2.destroy()
     });
   }
 }
@@ -273660,10 +274973,10 @@ function computeAutoWallCells(scene) {
   const maxY = Math.floor(bounds.maxY - wallMargin);
   if (minX > maxX || minY > maxY) return [];
   const segments = [
-    Array.from({ length: maxX - minX + 1 }, (_, index) => ({ x: minX + index, y: minY })),
-    Array.from({ length: maxY - minY - 1 }, (_, index) => ({ x: maxX, y: minY + index + 1 })),
-    Array.from({ length: maxX - minX + 1 }, (_, index) => ({ x: minX + index, y: maxY })),
-    Array.from({ length: maxY - minY - 1 }, (_, index) => ({ x: minX, y: minY + index + 1 }))
+    Array.from({ length: maxX - minX + 1 }, (_, index2) => ({ x: minX + index2, y: minY })),
+    Array.from({ length: maxY - minY - 1 }, (_, index2) => ({ x: maxX, y: minY + index2 + 1 })),
+    Array.from({ length: maxX - minX + 1 }, (_, index2) => ({ x: minX + index2, y: maxY })),
+    Array.from({ length: maxY - minY - 1 }, (_, index2) => ({ x: minX, y: minY + index2 + 1 }))
   ];
   const out2 = [];
   for (const seg of segments) {
@@ -273937,7 +275250,7 @@ function applyChainZapper(scene, startEnemy) {
   for (let i = 0; i < chain.length - 1; i++) {
     drawZapSegment(scene, chain[i], chain[i + 1]);
   }
-  chain.forEach((enemy, index) => {
+  chain.forEach((enemy, index2) => {
     scene.tweens.add({
       targets: enemy,
       alpha: 0.45,
@@ -273945,7 +275258,7 @@ function applyChainZapper(scene, startEnemy) {
       yoyo: true,
       repeat: 2
     });
-    damageTroop(scene, enemy, index === 0 ? 145 : 95, {
+    damageTroop(scene, enemy, index2 === 0 ? 145 : 95, {
       sourceTeam: 1,
       slowMultiplier: 0.45,
       slowDurationMs: 1200,
@@ -274842,13 +276155,13 @@ var CardsTab = class {
       const total2 = entries.reduce((sum, entry) => sum + Math.max(0, Number(entry.quantity || 0)), 0);
       return { entries, total: total2 };
     }
-    const handEntries = (getCardHand(this.teamNumber) || []).filter(Boolean).map((card, index) => ({
+    const handEntries = (getCardHand(this.teamNumber) || []).filter(Boolean).map((card, index2) => ({
       card,
-      cardId: card.id ?? card.name ?? `deck-${index}`,
+      cardId: card.id ?? card.name ?? `deck-${index2}`,
       quantity: 1,
       bucket: "hand",
       source: "hand",
-      index
+      index: index2
     }));
     const inventoryEntries = getCardInventoryEntries(this.teamNumber, "deck").map((entry) => ({ ...entry, source: "inventory" }));
     const total = handEntries.length + inventoryEntries.reduce((sum, entry) => sum + Math.max(0, Number(entry.quantity || 0)), 0);
@@ -278399,14 +279712,14 @@ var ContractHud = class {
       return;
     }
     let completed = 0;
-    groups.forEach((group, index) => {
+    groups.forEach((group, index2) => {
       this.scene.tweens.add({
         targets: group,
         scaleX: 0.74,
         scaleY: 0.74,
         alpha: 0,
         duration: 120,
-        delay: index * 24,
+        delay: index2 * 24,
         ease: "Back.easeIn",
         onComplete: () => {
           completed += 1;
@@ -278424,7 +279737,7 @@ var ContractHud = class {
   _playSquareClusterIntro() {
     this._stopClusterTween();
     this.root.setVisible(true);
-    SLOT_ORDER.forEach((slotId, index) => {
+    SLOT_ORDER.forEach((slotId, index2) => {
       const slot = this.squares.get(slotId);
       if (!slot?.group) return;
       slot.group.setScale(0.72);
@@ -278435,7 +279748,7 @@ var ContractHud = class {
         scaleY: 1,
         alpha: 1,
         duration: 220,
-        delay: index * 45,
+        delay: index2 * 45,
         ease: "Back.easeOut"
       });
     });
@@ -278639,9 +279952,9 @@ var ContractHud = class {
     );
     const topY2 = Math.max(132, xpBottom + 16);
     const gap = 94;
-    SLOT_ORDER.forEach((slotId, index) => {
+    SLOT_ORDER.forEach((slotId, index2) => {
       const x = stackX;
-      const y = topY2 + index * gap;
+      const y = topY2 + index2 * gap;
       const slot = this.squares.get(slotId);
       if (!slot) return;
       slot.group.setPosition(x, y);
@@ -279229,10 +280542,10 @@ var ContractHud = class {
       this._setPopupSubtitle(favorHeadline, tone.subtitleColor);
       this.popupBody.setText("");
       const buttons = [];
-      this._getBuyableTypes().forEach((type2, index) => {
+      this._getBuyableTypes().forEach((type2, index2) => {
         const def = CONTRACT_DEFS[type2];
-        const row = Math.floor(index / 2);
-        const col = index % 2;
+        const row = Math.floor(index2 / 2);
+        const col = index2 % 2;
         const x = 74 + col * 132;
         const y = 102 + row * 46;
         const isLockedMilitia = type2 === "LOCKED_MILITIA";
@@ -281908,7 +283221,7 @@ var AchievementBoard = class {
     this.panelBg = scene.add.graphics();
     this.panelShine = scene.add.graphics();
     this.panel.add([this.panelShadow, this.panelBg, this.panelShine]);
-    this.rows = ["build", "economy", "combat"].map((slot, index) => this._createRow(slot, index));
+    this.rows = ["build", "economy", "combat"].map((slot, index2) => this._createRow(slot, index2));
     this.rows.forEach((row) => {
       this.panel.add(row.root);
       this._rowBySlot.set(row.slot, row);
@@ -281927,9 +283240,9 @@ var AchievementBoard = class {
     this.reposition();
     this.refresh(true);
   }
-  _createRow(slot, index) {
+  _createRow(slot, index2) {
     const root = this.scene.add.container(0, 0);
-    root.baseY = HEADER_H + 10 + ROW_H / 2 + index * (ROW_H + ROW_GAP);
+    root.baseY = HEADER_H + 10 + ROW_H / 2 + index2 * (ROW_H + ROW_GAP);
     const bg = this.scene.add.graphics();
     const shine = this.scene.add.graphics();
     const tag = this.scene.add.text(-(BOARD_W / 2) + 26, -17, "", createLabelTextStyle({
@@ -282233,7 +283546,7 @@ var AchievementBoard = class {
     const targetY = hud.y + 14;
     const colors2 = [9431039, 16773288, 12580563];
     for (let i = 0; i < 14; i += 1) {
-      const dot = this.scene.add.circle(
+      const dot2 = this.scene.add.circle(
         originX + import_phaser27.default.Math.Between(-12, 12),
         originY + import_phaser27.default.Math.Between(-8, 8),
         import_phaser27.default.Math.Between(3, 5),
@@ -282241,7 +283554,7 @@ var AchievementBoard = class {
         0.94
       ).setDepth((UIDEPTH ?? 0) + 34);
       this.scene.tweens.add({
-        targets: dot,
+        targets: dot2,
         x: targetX + import_phaser27.default.Math.Between(-8, 10),
         y: targetY + import_phaser27.default.Math.Between(-5, 5),
         alpha: { from: 0.94, to: 0 },
@@ -282250,7 +283563,7 @@ var AchievementBoard = class {
         delay: i * 22,
         duration: 520 + import_phaser27.default.Math.Between(0, 120),
         ease: "Cubic.easeInOut",
-        onComplete: () => dot.destroy()
+        onComplete: () => dot2.destroy()
       });
     }
   }
@@ -282329,8 +283642,8 @@ var AchievementBoard = class {
   _flushQueuedCompletions() {
     if (!this.root || this._hiddenUntilDetailed || !this.root.visible || !this._queuedCompletions.length) return;
     const queued = this._queuedCompletions.splice(0);
-    queued.forEach((payload, index) => {
-      this.scene.time.delayedCall(index * 180, () => this._animateCompletion(payload));
+    queued.forEach((payload, index2) => {
+      this.scene.time.delayedCall(index2 * 180, () => this._animateCompletion(payload));
     });
   }
   reposition() {
@@ -282893,8 +284206,8 @@ var GameUIScene = class extends import_phaser28.default.Scene {
     const relayout = () => {
       const centerX = this.scale.width * 0.5;
       const startY = 50;
-      this._activeAlerts.forEach((entry, index) => {
-        entry.targetY = startY + index * 46;
+      this._activeAlerts.forEach((entry, index2) => {
+        entry.targetY = startY + index2 * 46;
         entry.root.x = centerX;
         if (!entry.isEntering) {
           entry.root.y = entry.targetY;
@@ -284414,8 +285727,8 @@ Emergency storage recovery armed`;
       });
     }
     const storageWarningStates = storages.map((storage) => storage.getStorageWarningState?.() ?? null);
-    const hardFullStorages = storages.filter((storage, index) => storageWarningStates[index] === "full");
-    const slotLockedStorages = storages.filter((storage, index) => storageWarningStates[index] === "slots");
+    const hardFullStorages = storages.filter((storage, index2) => storageWarningStates[index2] === "full");
+    const slotLockedStorages = storages.filter((storage, index2) => storageWarningStates[index2] === "slots");
     const blockedStorageCount = hardFullStorages.length + slotLockedStorages.length;
     if (storages.length > 0 && blockedStorageCount === storages.length) {
       const detailParts = [];
@@ -284455,7 +285768,7 @@ Emergency storage recovery armed`;
     this.townStatusHud = null;
     this._townStatusSignature = "";
   }
-  _createTownStatusEntry(config2, index = 0) {
+  _createTownStatusEntry(config2, index2 = 0) {
     const width = 38;
     const height = 34;
     const root = this.add.container(0, 0);
@@ -284528,7 +285841,7 @@ Emergency storage recovery armed`;
       scaleX: 1,
       scaleY: 1,
       duration: 180,
-      delay: index * 40,
+      delay: index2 * 40,
       ease: "Back.easeOut"
     });
     this.tweens.add({
@@ -284538,7 +285851,7 @@ Emergency storage recovery armed`;
       ease: "Sine.easeInOut",
       yoyo: true,
       repeat: -1,
-      delay: index * 80
+      delay: index2 * 80
     });
     this.tweens.add({
       targets: root,
@@ -284548,7 +285861,7 @@ Emergency storage recovery armed`;
       ease: "Sine.easeInOut",
       yoyo: true,
       repeat: -1,
-      delay: index * 80
+      delay: index2 * 80
     });
     return entry;
   }
@@ -284592,9 +285905,9 @@ Emergency storage recovery armed`;
         entry?.root?.destroy?.(true);
         this.townStatusEntries.delete(key4);
       });
-      configs.forEach((config2, index) => {
+      configs.forEach((config2, index2) => {
         if (this.townStatusEntries?.has?.(config2.key)) return;
-        const entry = this._createTownStatusEntry(config2, index);
+        const entry = this._createTownStatusEntry(config2, index2);
         this.townStatusEntries?.set?.(config2.key, entry);
       });
       this._townStatusSignature = signature;
@@ -284931,8 +286244,8 @@ ${line22}`);
       if (!troop?.active) continue;
       if (!troop?.isRaider && !troop?.isFortGrunt) continue;
       const worldView = cam.worldView;
-      const inView = !!worldView && troop.x >= worldView.x && troop.x <= worldView.x + worldView.width && troop.y >= worldView.y && troop.y <= worldView.y + worldView.height;
-      if (inView) continue;
+      const inView2 = !!worldView && troop.x >= worldView.x && troop.x <= worldView.x + worldView.width && troop.y >= worldView.y && troop.y <= worldView.y + worldView.height;
+      if (inView2) continue;
       const screenX = (troop.x - cam.worldView.x) * cam.zoom;
       const screenY = (troop.y - cam.worldView.y) * cam.zoom;
       const edge3 = projectToEdge(screenX, screenY);
@@ -285264,7 +286577,7 @@ ${line22}`);
       this._getActiveProductionKinds().map((kind) => this._getProductionIndicatorConfig(kind)).filter(Boolean)
     );
   }
-  _createProductionStatusEntry(config2, index = 0) {
+  _createProductionStatusEntry(config2, index2 = 0) {
     const width = Math.max(34, Number(config2.width ?? (config2.timerText ? 78 : 34)));
     const height = 34;
     const halfW = width / 2;
@@ -285316,7 +286629,7 @@ ${line22}`);
       scaleX: 1,
       scaleY: 1,
       duration: 180,
-      delay: index * 40,
+      delay: index2 * 40,
       ease: "Back.easeOut"
     });
     this.tweens.add({
@@ -285326,7 +286639,7 @@ ${line22}`);
       ease: "Sine.easeInOut",
       yoyo: true,
       repeat: -1,
-      delay: index * 80
+      delay: index2 * 80
     });
     this.tweens.add({
       targets: root,
@@ -285336,7 +286649,7 @@ ${line22}`);
       ease: "Sine.easeInOut",
       yoyo: true,
       repeat: -1,
-      delay: index * 80
+      delay: index2 * 80
     });
     return { key: config2.key, root, glow, timerText, width };
   }
@@ -285396,9 +286709,9 @@ ${line22}`);
         entry?.root?.destroy?.(true);
         this.productionStatusEntries.delete(key4);
       });
-      configs.forEach((config2, index) => {
+      configs.forEach((config2, index2) => {
         if (this.productionStatusEntries?.has?.(config2.key)) return;
-        const entry = this._createProductionStatusEntry(config2, index);
+        const entry = this._createProductionStatusEntry(config2, index2);
         this.productionStatusEntries?.set?.(config2.key, entry);
       });
       this._productionStatusSignature = signature;
@@ -285409,7 +286722,7 @@ ${line22}`);
     const anchor2 = this._getProductionStatusAnchor();
     const gap = 8;
     let cursorX = anchor2.x;
-    configs.forEach((config2, index) => {
+    configs.forEach((config2, index2) => {
       const entry = this.productionStatusEntries?.get?.(config2.key);
       if (!entry?.root) return;
       this._updateProductionStatusEntry(entry, config2);
@@ -286298,8 +287611,8 @@ ${line22}`);
       const chest = this.add.sprite(0, visualTop - 4, "reward_treasure_chest", 0).setScale(0.88);
       const contents = Array.isArray(option?.chestContents) ? option.chestContents.slice(0, 3) : [];
       const chipGap = 48;
-      contents.forEach((entry, index) => {
-        const chipX = (index - (contents.length - 1) / 2) * chipGap;
+      contents.forEach((entry, index2) => {
+        const chipX = (index2 - (contents.length - 1) / 2) * chipGap;
         const chipBg = this.add.circle(chipX, visualTop + 60, 15, 860980, 0.96).setStrokeStyle(2, 16777215, 0.12);
         const icon2 = typeof entry?.emoji === "string" && entry.emoji.trim() ? this.add.text(chipX, visualTop + 60, entry.emoji, {
           fontFamily: "Arial",
@@ -286526,8 +287839,8 @@ ${line22}`);
     const startX = -(Math.max(0, options.length - 1) * cardSpacing) / 2;
     const cardWidth = Math.min(maxCardWidth, Math.floor((panelWidth - 140) / Math.max(1, options.length)));
     const cardHeight = Math.min(348, panelHeight - 222);
-    options.forEach((option, index) => {
-      const x = startX + index * cardSpacing;
+    options.forEach((option, index2) => {
+      const x = startX + index2 * cardSpacing;
       const accent = option?.accentColor ?? 9431039;
       const card = this.add.container(x, cardY + 34).setAlpha(0).setScale(0.92);
       const shadow = this.add.graphics();
@@ -286728,7 +288041,7 @@ ${line22}`);
         alpha: 1,
         scaleX: 1,
         scaleY: 1,
-        delay: 120 + index * 90,
+        delay: 120 + index2 * 90,
         duration: 220,
         ease: "Back.Out"
       });
@@ -286817,10 +288130,10 @@ ${line22}`);
           bubbleColors[i % bubbleColors.length],
           0.26
         );
-        const dot = this.add.circle(bubble.x - 3, bubble.y - 4, Math.max(3, bubble.radius * 0.18), 16777215, 0.18);
-        root.add([bubble, dot]);
+        const dot2 = this.add.circle(bubble.x - 3, bubble.y - 4, Math.max(3, bubble.radius * 0.18), 16777215, 0.18);
+        root.add([bubble, dot2]);
         this.tweens.add({
-          targets: [bubble, dot],
+          targets: [bubble, dot2],
           y: bubble.y + import_phaser28.default.Math.Between(-34, -14),
           x: bubble.x + import_phaser28.default.Math.Between(-18, 18),
           scaleX: { from: 0.82, to: 1.18 },
@@ -286830,7 +288143,7 @@ ${line22}`);
           ease: "Cubic.easeOut",
           onComplete: () => {
             bubble.destroy();
-            dot.destroy();
+            dot2.destroy();
           }
         });
       });
@@ -286949,7 +288262,7 @@ ${line22}`);
     });
     return root;
   }
-  _getTownLossUnlockCardStyle(label = "", index = 0) {
+  _getTownLossUnlockCardStyle(label = "", index2 = 0) {
     const normalized = String(label || "").toLowerCase();
     if (normalized.includes("no new") || normalized.includes("none")) {
       return { accent: 10469842, fill: 1912125, symbol: "None", caption: "No card unlock this run" };
@@ -286972,11 +288285,11 @@ ${line22}`);
       { accent: 12891645, fill: 2500682 },
       { accent: 11006928, fill: 1521475 }
     ];
-    const picked = palette2[Math.abs(index) % palette2.length];
+    const picked = palette2[Math.abs(index2) % palette2.length];
     return { ...picked, symbol: "New", caption: "Unlocked for future runs" };
   }
-  _createTownLossUnlockCard(label, index, x, y, width, height, delay2 = 0) {
-    const style2 = this._getTownLossUnlockCardStyle(label, index);
+  _createTownLossUnlockCard(label, index2, x, y, width, height, delay2 = 0) {
+    const style2 = this._getTownLossUnlockCardStyle(label, index2);
     const root = this.add.container(x, y);
     const hasCardFrame = this.textures.exists("reward_mini_card");
     const shadow = hasCardFrame ? this.add.image(5, 9, "reward_mini_card").setTint(200728).setAlpha(0.24) : this.add.graphics();
@@ -287050,7 +288363,7 @@ ${line22}`);
     this.tweens.add({
       targets: root,
       y: y - 6,
-      duration: 1500 + index * 80,
+      duration: 1500 + index2 * 80,
       ease: "Sine.easeInOut",
       yoyo: true,
       repeat: -1,
@@ -287472,12 +288785,12 @@ ${line22}`);
           { featured: true }
         );
         panel.add(heroCard);
-        primaryStats.slice(1, 5).forEach((entry, index) => {
-          const row = Math.floor(index / 2);
-          const col = index % 2;
+        primaryStats.slice(1, 5).forEach((entry, index2) => {
+          const row = Math.floor(index2 / 2);
+          const col = index2 % 2;
           const x = contentLeft + heroWidth + statGapX + tileWidth / 2 + col * (tileWidth + tileGap);
           const y = statsTop + tileHeight / 2 + row * (tileHeight + tileGap);
-          const card = this._createTownLossStatCard(entry, x, y, tileWidth, tileHeight, 190 + index * 70, {
+          const card = this._createTownLossStatCard(entry, x, y, tileWidth, tileHeight, 190 + index2 * 70, {
             compact: true
           });
           panel.add(card);
@@ -287490,14 +288803,14 @@ ${line22}`);
         const cardWidth = Math.floor((contentWidth - gapX * (cols - 1)) / cols);
         const cardHeight = isCompact ? 76 : 108;
         const rows = Math.ceil(primaryStats.length / cols);
-        primaryStats.forEach((entry, index) => {
-          const row = Math.floor(index / cols);
-          const col = index % cols;
+        primaryStats.forEach((entry, index2) => {
+          const row = Math.floor(index2 / cols);
+          const col = index2 % cols;
           const itemsInRow = Math.min(cols, primaryStats.length - row * cols);
           const rowWidth = itemsInRow * cardWidth + (itemsInRow - 1) * gapX;
           const x = -(rowWidth / 2) + cardWidth / 2 + col * (cardWidth + gapX);
           const y = statsTop + cardHeight / 2 + row * (cardHeight + gapY);
-          const card = this._createTownLossStatCard(entry, x, y, cardWidth, cardHeight, 140 + index * 70, {
+          const card = this._createTownLossStatCard(entry, x, y, cardWidth, cardHeight, 140 + index2 * 70, {
             compact: true
           });
           panel.add(card);
@@ -287530,18 +288843,18 @@ ${line22}`);
     const unlockTotalWidth = unlockCardWidth * unlockCardCount + unlockCardGap * Math.max(0, unlockCardCount - 1);
     const unlockCardY = unlockHeaderY + (isCompact ? 52 : 66);
     const unlockStartX = -(unlockTotalWidth / 2) + unlockCardWidth / 2;
-    visibleUnlockLabels.forEach((label, index) => {
+    visibleUnlockLabels.forEach((label, index2) => {
       const card = this._createTownLossUnlockCard(
         label,
-        index,
-        unlockStartX + index * (unlockCardWidth + unlockCardGap),
+        index2,
+        unlockStartX + index2 * (unlockCardWidth + unlockCardGap),
         unlockCardY,
         unlockCardWidth,
         unlockCardHeight,
-        300 + index * 75
+        300 + index2 * 75
       );
       if (!isCompact) {
-        card.setRotation((index - (unlockCardCount - 1) / 2) * 0.035);
+        card.setRotation((index2 - (unlockCardCount - 1) / 2) * 0.035);
       }
       panel.add(card);
     });
@@ -288780,13 +290093,13 @@ function getDisplayEntries(reward) {
   if (!keys.length) {
     return [{ key: null, label: reward.displayLabel ?? "Store Preview", tintColor: reward.imageTint }];
   }
-  return keys.map((key4, index) => ({
+  return keys.map((key4, index2) => ({
     key: key4,
     compositeArt: null,
     portraitKey: null,
     emoji: null,
-    label: keys.length === 1 ? reward.displayLabel ?? "Store Preview" : `Preview ${index + 1}`,
-    tintColor: index === 1 && reward.imageTint2 != null ? reward.imageTint2 : reward.imageTint
+    label: keys.length === 1 ? reward.displayLabel ?? "Store Preview" : `Preview ${index2 + 1}`,
+    tintColor: index2 === 1 && reward.imageTint2 != null ? reward.imageTint2 : reward.imageTint
   }));
 }
 function createArtSlot(scene, {
@@ -288990,9 +290303,9 @@ function openBossUnlockRewardPresentation(scene, { reward, onComplete } = {}) {
   const artSlots = [];
   const displayEntries = getDisplayEntries(rewardDef);
   const slotXs = displayEntries.length === 1 ? [0] : [-118, 118];
-  displayEntries.forEach((entry, index) => {
+  displayEntries.forEach((entry, index2) => {
     const slot = createArtSlot(hostScene, {
-      x: slotXs[index] ?? 0,
+      x: slotXs[index2] ?? 0,
       y: 0,
       key: entry.key,
       compositeArt: entry.compositeArt,
@@ -289082,7 +290395,7 @@ function openBossUnlockRewardPresentation(scene, { reward, onComplete } = {}) {
     delay: 110,
     ease: "Quad.easeOut"
   });
-  artSlots.forEach(({ container }, index) => {
+  artSlots.forEach(({ container }, index2) => {
     addManagedTween(hostScene, ctx, {
       targets: container,
       alpha: 1,
@@ -289090,7 +290403,7 @@ function openBossUnlockRewardPresentation(scene, { reward, onComplete } = {}) {
       scaleX: 1,
       scaleY: 1,
       duration: 300,
-      delay: 180 + index * 80,
+      delay: 180 + index2 * 80,
       ease: "Back.easeOut"
     });
   });
@@ -289194,9 +290507,9 @@ function cloneModifier(modifier) {
   return modifier ? { ...modifier, visual: modifier.visual ? { ...modifier.visual } : null } : null;
 }
 function getHordeModifierForIndex(hordeIndex) {
-  const index = Math.max(1, Number(hordeIndex) || 1);
-  if (index < 3) return null;
-  return cloneModifier(HORDE_MODIFIERS[(index - 3) % HORDE_MODIFIERS.length]);
+  const index2 = Math.max(1, Number(hordeIndex) || 1);
+  if (index2 < 3) return null;
+  return cloneModifier(HORDE_MODIFIERS[(index2 - 3) % HORDE_MODIFIERS.length]);
 }
 
 // achievements/AchievementSystem.js
@@ -289450,16 +290763,16 @@ function nextMilestone(current, milestones = [], fallbackStep = 1) {
 function getScheduledNormalRaiderTotal(normalNightCount = MAX_NORMAL_NIGHTS_SURVIVED_TARGET) {
   const count = Math.max(0, asPositiveInt(normalNightCount, 0));
   let total = 0;
-  for (let index = 1; index <= count; index++) {
-    total += Math.max(0, asPositiveInt(getNightHordeSettings(index)?.totalEnemies, 0));
+  for (let index2 = 1; index2 <= count; index2++) {
+    total += Math.max(0, asPositiveInt(getNightHordeSettings(index2)?.totalEnemies, 0));
   }
   return total;
 }
 function getScheduledNormalRaidersAfterNights(nightsSurvived = 0) {
   const completed = Math.max(0, Math.min(MAX_NORMAL_NIGHTS_SURVIVED_TARGET, asPositiveInt(nightsSurvived, 0)));
   let total = 0;
-  for (let index = completed + 1; index <= MAX_NORMAL_NIGHTS_SURVIVED_TARGET; index++) {
-    total += Math.max(0, asPositiveInt(getNightHordeSettings(index)?.totalEnemies, 0));
+  for (let index2 = completed + 1; index2 <= MAX_NORMAL_NIGHTS_SURVIVED_TARGET; index2++) {
+    total += Math.max(0, asPositiveInt(getNightHordeSettings(index2)?.totalEnemies, 0));
   }
   return total;
 }
@@ -289622,12 +290935,12 @@ var AchievementSystem = class {
     const key4 = String(uniqueKey || "");
     if (!key4) return null;
     const track = FOUNDATION_TRACKS[slot] || [];
-    const index = track.findIndex((entry) => entry?.uniqueKey === key4);
-    if (index < 0) return null;
+    const index2 = track.findIndex((entry) => entry?.uniqueKey === key4);
+    if (index2 < 0) return null;
     return {
-      ...track[index],
+      ...track[index2],
       foundation: true,
-      foundationIndex: index,
+      foundationIndex: index2,
       weight: 99
     };
   }
@@ -290001,15 +291314,15 @@ var AchievementSystem = class {
     const track = FOUNDATION_TRACKS[slot] || [];
     const program = this._getSlotProgram(slot);
     while (program.foundationIndex < track.length) {
-      const index = program.foundationIndex;
-      const config2 = { ...track[index] };
+      const index2 = program.foundationIndex;
+      const config2 = { ...track[index2] };
       if (config2.mode === "delta" && config2.baseline == null) {
         config2.baseline = this.getMetricValue(config2.metric);
       }
       const candidate = this._makeCandidate(slot, {
         ...config2,
         foundation: true,
-        foundationIndex: index,
+        foundationIndex: index2,
         weight: 99
       });
       if (Array.isArray(this.state?.completedKeys) && this.state.completedKeys.includes(candidate.uniqueKey)) {
@@ -291538,42 +292851,42 @@ var TutorialOverlay = class {
   }
   _parseStyledRuns(text) {
     const runs = [];
-    let index = 0;
+    let index2 = 0;
     let plain = "";
     const pushPlain = () => {
       if (!plain) return;
       runs.push({ text: plain, style: null });
       plain = "";
     };
-    while (index < text.length) {
-      const match = this._matchTutorialTerm(text, index);
+    while (index2 < text.length) {
+      const match = this._matchTutorialTerm(text, index2);
       if (match) {
         pushPlain();
         runs.push({
-          text: text.slice(index, index + match.term.length),
+          text: text.slice(index2, index2 + match.term.length),
           style: match.style
         });
-        index += match.term.length;
+        index2 += match.term.length;
         continue;
       }
-      plain += text[index];
-      index += 1;
+      plain += text[index2];
+      index2 += 1;
     }
     pushPlain();
     return runs;
   }
-  _matchTutorialTerm(text, index) {
+  _matchTutorialTerm(text, index2) {
     const lower = text.toLowerCase();
     for (const entry of TUTORIAL_TERMS) {
-      if (!lower.startsWith(entry.lower, index)) continue;
-      if (!this._isTermBoundary(text, index, entry.term.length)) continue;
+      if (!lower.startsWith(entry.lower, index2)) continue;
+      if (!this._isTermBoundary(text, index2, entry.term.length)) continue;
       return entry;
     }
     return null;
   }
-  _isTermBoundary(text, index, length) {
-    const before = index > 0 ? text[index - 1] : "";
-    const after = text[index + length] || "";
+  _isTermBoundary(text, index2, length) {
+    const before = index2 > 0 ? text[index2 - 1] : "";
+    const after = text[index2 + length] || "";
     return !WORD_CHAR_RE.test(before) && !WORD_CHAR_RE.test(after);
   }
   _makeButton(x, y, width, label, color, fill, onClick) {
@@ -293282,9 +294595,9 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
     const lenX = Math.max(1, Number(storageType?.lenX || 1));
     const lenY = Math.max(1, Number(storageType?.lenY || 1));
     const bounds = this._getMainIslandBounds();
-    const center = Teams.getTownCenterRoadTile?.(1) || Teams.getTownCenterTile?.(1) || this._getMainIslandCenterGrid();
-    const anchorX = center.x - Math.floor(lenX / 2);
-    const anchorY = center.y - Math.floor(lenY / 2);
+    const center2 = Teams.getTownCenterRoadTile?.(1) || Teams.getTownCenterTile?.(1) || this._getMainIslandCenterGrid();
+    const anchorX = center2.x - Math.floor(lenX / 2);
+    const anchorY = center2.y - Math.floor(lenY / 2);
     const strictOptions = {
       padding: 1,
       protectFarmSpots: true,
@@ -293308,7 +294621,7 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
         x,
         y,
         metrics,
-        distanceToCenterSq: (candidateCenterX - center.x) ** 2 + (candidateCenterY - center.y) ** 2,
+        distanceToCenterSq: (candidateCenterX - center2.x) ** 2 + (candidateCenterY - center2.y) ** 2,
         distanceToReferenceSq: Number.isFinite(referenceStorage?.x) && Number.isFinite(referenceStorage?.y) ? (candidateCenterX - (Number(referenceStorage.x) + (lenX - 1) * 0.5)) ** 2 + (candidateCenterY - (Number(referenceStorage.y) + (lenY - 1) * 0.5)) ** 2 : Number.POSITIVE_INFINITY
       };
     };
@@ -294514,7 +295827,7 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
     }
     const h = nav.length;
     const w = nav[0].length;
-    const center = this._getMainIslandCenterWorld?.() ?? {
+    const center2 = this._getMainIslandCenterWorld?.() ?? {
       x: w * SQUARESIZE / 2,
       y: h * SQUARESIZE / 2
     };
@@ -294524,10 +295837,10 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
       if (nav[y]?.[x] !== 1) return;
       const worldX = x * SQUARESIZE + SQUARESIZE / 2;
       const worldY = y * SQUARESIZE + SQUARESIZE / 2;
-      if (Map2.enemyRegionSystem?.canReachWorldToWorld && !Map2.enemyRegionSystem.canReachWorldToWorld(worldX, worldY, center.x, center.y)) {
+      if (Map2.enemyRegionSystem?.canReachWorldToWorld && !Map2.enemyRegionSystem.canReachWorldToWorld(worldX, worldY, center2.x, center2.y)) {
         return;
       }
-      const d2 = (worldX - center.x) ** 2 + (worldY - center.y) ** 2;
+      const d2 = (worldX - center2.x) ** 2 + (worldY - center2.y) ** 2;
       candidates.push({ x, y, d2 });
     };
     for (let x = 0; x < w; x++) {
@@ -294740,8 +296053,8 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
       }
       return null;
     };
-    for (let index = 0; index < guaranteedBombers; index++) {
-      const target = Math.round((index + 1) * total / (guaranteedBombers + 1) - 0.5);
+    for (let index2 = 0; index2 < guaranteedBombers; index2++) {
+      const target = Math.round((index2 + 1) * total / (guaranteedBombers + 1) - 0.5);
       const slot = chooseSlot(target);
       if (slot == null) continue;
       sequence[slot] = "bomber";
@@ -294801,22 +296114,22 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
   }
   _getNightHordeLaneTargetWorld(edgeKey = null) {
     const bounds = this._getMainIslandBounds();
-    const center = this._getMainIslandCenterWorld();
+    const center2 = this._getMainIslandCenterWorld();
     const leftX = (bounds.minx + 0.5) * SQUARESIZE;
     const rightX = (bounds.maxx + 0.5) * SQUARESIZE;
     const topY2 = (bounds.miny + 0.5) * SQUARESIZE;
     const bottomY = (bounds.maxy + 0.5) * SQUARESIZE;
     switch (String(edgeKey || "").toLowerCase()) {
       case "top":
-        return { x: center.x, y: topY2 };
+        return { x: center2.x, y: topY2 };
       case "bottom":
-        return { x: center.x, y: bottomY };
+        return { x: center2.x, y: bottomY };
       case "left":
-        return { x: leftX, y: center.y };
+        return { x: leftX, y: center2.y };
       case "right":
-        return { x: rightX, y: center.y };
+        return { x: rightX, y: center2.y };
       default:
-        return center;
+        return center2;
     }
   }
   _getNightHordePlan(hordeIndex = this.getCurrentHordeIndex()) {
@@ -296205,15 +297518,15 @@ ${String(info.statusText || "").toUpperCase()}`);
         const formationSpots = Player.getFormation(posX, posY, Player.selected.length);
         let issuedMoveOrder = false;
         OrderRunner.cancelOrders(Player.selected);
-        Player.selected.forEach((troop, index) => {
+        Player.selected.forEach((troop, index2) => {
           if (!troop.active) {
-            Player.selected.splice(index, 1);
+            Player.selected.splice(index2, 1);
             return;
           }
           Teams.movePlayerState(troop, CONTROL_STATES.USER_MODE);
           let troopX = Math.floor(troop.body.x / SQUARESIZE);
           let troopY = Math.floor(troop.body.y / SQUARESIZE);
-          const spot2 = formationSpots[index];
+          const spot2 = formationSpots[index2];
           if (!spot2) return;
           let [targetX, targetY] = spot2;
           const variance = 4;
@@ -296263,15 +297576,15 @@ ${String(info.statusText || "").toUpperCase()}`);
         const formationSpots = Player.getFormation(posX, posY, Player.selected.length);
         let issuedMoveOrder = false;
         OrderRunner.cancelOrders(Player.selected);
-        Player.selected.forEach((troop, index) => {
+        Player.selected.forEach((troop, index2) => {
           if (!troop.active) {
-            Player.selected.splice(index, 1);
+            Player.selected.splice(index2, 1);
             return;
           }
           Teams.movePlayerState(troop, CONTROL_STATES.USER_MODE);
           let troopX = Math.floor(troop.body.x / SQUARESIZE);
           let troopY = Math.floor(troop.body.y / SQUARESIZE);
-          const spot2 = formationSpots[index];
+          const spot2 = formationSpots[index2];
           if (!spot2) return;
           let [targetX, targetY] = spot2;
           const variance = 4;
@@ -296330,10 +297643,10 @@ ${String(info.statusText || "").toUpperCase()}`);
   getTownDisplacementPx() {
     const cam = this.cameras?.main;
     if (!cam) return 0;
-    const center = this.getTownCenterWorld();
+    const center2 = this.getTownCenterWorld();
     const camX = cam.scrollX + cam.width * 0.5;
     const camY = cam.scrollY + cam.height * 0.5;
-    return Math.hypot(camX - center.x, camY - center.y);
+    return Math.hypot(camX - center2.x, camY - center2.y);
   }
   _clampTownCameraScroll(cam, scrollX, scrollY) {
     if (!cam) return { x: scrollX, y: scrollY };
@@ -297272,12 +298585,12 @@ grid: ${Map2.grid[posY][posX]}`,
         node?.footprintH ?? node?.resourceTileType?.lenY ?? node?.task?.type?.lenY ?? 1
       )));
       if (gridX < gx || gridX >= gx + width || gridY < gy || gridY >= gy + height) return;
-      const center = OrderRunner._nodeWorldCenter?.(node) || {
+      const center2 = OrderRunner._nodeWorldCenter?.(node) || {
         x: (gx + width / 2) * SQUARESIZE,
         y: (gy + height / 2) * SQUARESIZE
       };
-      const dx = worldX - center.x;
-      const dy = worldY - center.y;
+      const dx = worldX - center2.x;
+      const dy = worldY - center2.y;
       const score = dx * dx + dy * dy;
       if (!best || score < best.score) {
         best = { node, type: type2, score };
@@ -298499,16 +299812,16 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
           this.functionTab.updateVisuals();
           let tileType = TILE_TYPES[TILE_MAP(Map2.grabDepth(Map2.grid[y][x], FLOORDEPTH))];
           if (tileType.interactable) {
-            const block = Map2.blocks[y * WORLD_DIMENSIONX + x];
-            const task = { x, y, block, forageType: "seed", assigned: 0 };
+            const block2 = Map2.blocks[y * WORLD_DIMENSIONX + x];
+            const task = { x, y, block: block2, forageType: "seed", assigned: 0 };
             Teams.teamLists["1"].foragerQueue.push(task);
-            if (block && !block.queuedOutline) {
+            if (block2 && !block2.queuedOutline) {
               const size = SQUARESIZE;
               const outline = Map2.scene.add.graphics();
               outline.setDepth(UIDEPTH);
               outline.lineStyle(2, 16776960, 1);
               outline.strokeRect(x * size, y * size, size, size);
-              block.queuedOutline = outline;
+              block2.queuedOutline = outline;
             }
           }
         }
@@ -298927,10 +300240,10 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
     }
     if (this.farmSelectActive && this.farmSelectPhase === 2) {
       const bubbleCount = addedCount + removedCount;
-      for (let index = 0; index < bubbleCount; index++) {
+      for (let index2 = 0; index2 < bubbleCount; index2++) {
         AudioManager.playMenuClick({
           volume: 0.1,
-          rate: removedCount > 0 && index >= addedCount ? 1.04 : 1
+          rate: removedCount > 0 && index2 >= addedCount ? 1.04 : 1
         });
       }
     }
@@ -299102,8 +300415,8 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
       if (!this._isFriendlyFighter(troop)) continue;
       const gx = Math.floor(troop.x / SQUARESIZE);
       const gy = Math.floor(troop.y / SQUARESIZE);
-      const inside = gx >= bounds.minx && gx <= bounds.maxx && gy >= bounds.miny && gy <= bounds.maxy;
-      if (inside) return true;
+      const inside2 = gx >= bounds.minx && gx <= bounds.maxx && gy >= bounds.miny && gy <= bounds.maxy;
+      if (inside2) return true;
     }
     return false;
   }
@@ -299151,8 +300464,8 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
       if (!this._isFriendlyFighter(troop)) continue;
       const gx = Math.floor(troop.x / SQUARESIZE);
       const gy = Math.floor(troop.y / SQUARESIZE);
-      const inside = gx >= bounds.minx && gx <= bounds.maxx && gy >= bounds.miny && gy <= bounds.maxy;
-      if (!inside) continue;
+      const inside2 = gx >= bounds.minx && gx <= bounds.maxx && gy >= bounds.miny && gy <= bounds.maxy;
+      if (!inside2) continue;
       const spawnTile = Teams.getTownSpawnTile?.("1");
       if (!spawnTile) return;
       const px = spawnTile.x * SQUARESIZE + SQUARESIZE / 2;
@@ -299446,25 +300759,25 @@ var _Map = class _Map {
       enemyBlocked: results.filter((entry) => entry.enemy === 0)
     };
   }
-  static _bindCropHover(block, x, y, teamNumber = "1") {
-    if (!block) return;
-    block.cropGridX = Number(x);
-    block.cropGridY = Number(y);
-    block.cropTeamNumber = String(teamNumber ?? "1");
-    block.isHoverOnlyWorldObject = true;
-    if (block._cropHoverBound) return;
-    block._cropHoverBound = true;
-    if (!block.input) {
-      block.setInteractive();
+  static _bindCropHover(block2, x, y, teamNumber = "1") {
+    if (!block2) return;
+    block2.cropGridX = Number(x);
+    block2.cropGridY = Number(y);
+    block2.cropTeamNumber = String(teamNumber ?? "1");
+    block2.isHoverOnlyWorldObject = true;
+    if (block2._cropHoverBound) return;
+    block2._cropHoverBound = true;
+    if (!block2.input) {
+      block2.setInteractive();
     }
-    block.on("pointerover", (pointer) => {
-      block.scene?.showCropHoverCard?.(block, pointer);
+    block2.on("pointerover", (pointer) => {
+      block2.scene?.showCropHoverCard?.(block2, pointer);
     });
-    block.on("pointerout", () => {
-      block.scene?.hideCropHoverCard?.(block);
+    block2.on("pointerout", () => {
+      block2.scene?.hideCropHoverCard?.(block2);
     });
-    block.once?.("destroy", () => {
-      block.scene?.hideCropHoverCard?.(block, { immediate: true });
+    block2.once?.("destroy", () => {
+      block2.scene?.hideCropHoverCard?.(block2, { immediate: true });
     });
   }
   static initMap() {
@@ -300061,11 +301374,11 @@ var _Map = class _Map {
     return false;
   }
   static addSpreadItem(posX, posY, item) {
-    let index;
+    let index2;
     for (let y = posY; y < posY + item.lenY + 1; y++) {
       for (let x = posX; x < posX + item.lenX + 1; x++) {
-        item.depth == FLOORDEPTH ? index = 0 : index = 1;
-        this.addSpreadArr(x, y, item, index);
+        item.depth == FLOORDEPTH ? index2 = 0 : index2 = 1;
+        this.addSpreadArr(x, y, item, index2);
       }
     }
   }
@@ -300233,8 +301546,8 @@ var _Map = class _Map {
       }
     }
   }
-  static placeTile(x, y, tileType, index = -1) {
-    this.determineTileType(x, y, tileType, index);
+  static placeTile(x, y, tileType, index2 = -1) {
+    this.determineTileType(x, y, tileType, index2);
     const depth = TILE_TYPES[tileType].depth;
     const upd = (gx, gy) => {
       if (!this.grid[gy]) return;
@@ -301089,7 +302402,7 @@ var _Map = class _Map {
   static setWaterRect(x, y, w, h, opts = {}) {
     this.fillGroundRect(x, y, w, h, "water", opts);
   }
-  static drawGridValue(x, y, index = -1) {
+  static drawGridValue(x, y, index2 = -1) {
     const cell = this.grid[y]?.[x];
     if (cell == null) return;
     if (this.scene?.zoomMixer?.mode === "overview") {
@@ -301103,7 +302416,7 @@ var _Map = class _Map {
     const baseVal = paired ? cell[0] : cell;
     const topVal = paired ? cell[1] : null;
     const isCrops = (val) => TILE_MAP(val) === "crops";
-    const cropsCandidate = index === 1 ? topVal : index === 0 ? baseVal : paired ? isCrops(topVal) ? topVal : isCrops(baseVal) ? baseVal : null : isCrops(baseVal) ? baseVal : null;
+    const cropsCandidate = index2 === 1 ? topVal : index2 === 0 ? baseVal : paired ? isCrops(topVal) ? topVal : isCrops(baseVal) ? baseVal : null : isCrops(baseVal) ? baseVal : null;
     if (cropsCandidate && isCrops(cropsCandidate)) {
       const key4 = `${x},${y}`;
       if (!this.cropDict[key4]) {
@@ -301113,23 +302426,23 @@ var _Map = class _Map {
         const existingCrop = Teams.getCropAt?.(x, y, "1") || null;
         const hasSeed = existingCrop?.hasSeed === true;
         const growthStage = hasSeed ? Math.max(0, Math.min(MAX_CROP_GROWTH_STAGE, Number(existingCrop?.growthStage || 0))) : 0;
-        const block = this.scene.add.sprite(cx, cy, "crops").setDepth(def.depth);
-        this.addToWorldStatic(block);
-        block.setFrame(hasSeed ? 1 + growthStage : 0);
-        this._bindCropHover(block, x, y, "1");
-        WallPlacementController.bindStructureLightAndVision(block, x, y, {
+        const block2 = this.scene.add.sprite(cx, cy, "crops").setDepth(def.depth);
+        this.addToWorldStatic(block2);
+        block2.setFrame(hasSeed ? 1 + growthStage : 0);
+        this._bindCropHover(block2, x, y, "1");
+        WallPlacementController.bindStructureLightAndVision(block2, x, y, {
           lenX: def.lenX ?? 1,
           lenY: def.lenY ?? 1,
           r: 6,
           boost: 0.12,
           intensity: 1.1
         });
-        block.hasSeed = hasSeed;
-        this.handleGridDelete(block, def, x, y);
+        block2.hasSeed = hasSeed;
+        this.handleGridDelete(block2, def, x, y);
       }
       return;
     }
-    if (index != 0 && Wall.isWallOrDoorCell(cell)) {
+    if (index2 != 0 && Wall.isWallOrDoorCell(cell)) {
       Wall.ensureAt(this.scene, x, y);
       return null;
     }
@@ -301200,12 +302513,12 @@ var _Map = class _Map {
       }
       return node;
     };
-    if (index === 0) {
+    if (index2 === 0) {
       const n = drawOne(baseVal, 0);
       this._storeAt(x, y, 0, n);
       return;
     }
-    if (index === 1 && paired) {
+    if (index2 === 1 && paired) {
       const n = drawOne(topVal, 1);
       this._storeAt(x, y, 1, n);
       return;
@@ -301363,7 +302676,7 @@ var _Map = class _Map {
     }
   }
   // --- /map.js --------------------------------------------------------------
-  static handleGridDelete(block, type2, x, y) {
+  static handleGridDelete(block2, type2, x, y) {
     if (type2.name == "wall" || type2.name == "woodWall" || type2.name == "wall_door" || type2.name == "woodWall_door") {
       const idx2 = y * WORLD_DIMENSIONX + x;
       const slot = this.blocks[idx2];
@@ -301383,13 +302696,13 @@ var _Map = class _Map {
     }
     if (type2.name === "crops") {
       const key4 = `${x},${y}`;
-      _Map.cropDict[key4] = block;
+      _Map.cropDict[key4] = block2;
       let cropState = Teams.getCropAt?.(x, y, "1") || null;
-      const hasSeed = block?.hasSeed === true;
+      const hasSeed = block2?.hasSeed === true;
       const growthStage = hasSeed ? Math.max(0, Math.min(MAX_CROP_GROWTH_STAGE, Number(cropState?.growthStage || 0))) : 0;
       if (!cropState) {
         cropState = {
-          sprite: block,
+          sprite: block2,
           x,
           y,
           teamNumber: "1",
@@ -301400,7 +302713,7 @@ var _Map = class _Map {
         };
         Teams.teamLists["1"].crops.push(cropState);
       } else {
-        cropState.sprite = block;
+        cropState.sprite = block2;
         cropState.teamNumber = cropState.teamNumber ?? "1";
         cropState.hasSeed = hasSeed;
         cropState.growthStage = growthStage;
@@ -301409,22 +302722,22 @@ var _Map = class _Map {
           cropState.harvestsRemaining = 0;
         }
       }
-      _Map._bindCropHover(block, x, y, cropState.teamNumber);
-      block.hasSeed = cropState.hasSeed === true;
-      block.setFrame?.(block.hasSeed ? 1 + cropState.growthStage : 0);
+      _Map._bindCropHover(block2, x, y, cropState.teamNumber);
+      block2.hasSeed = cropState.hasSeed === true;
+      block2.setFrame?.(block2.hasSeed ? 1 + cropState.growthStage : 0);
       const teamRef = Teams.teamLists?.[cropState.teamNumber ?? "1"];
       for (const list of [teamRef?.cropList, teamRef?.wateringList]) {
         if (!Array.isArray(list)) continue;
         for (const task of list) {
           if (task && Number(task.x) === x && Number(task.y) === y && !task.sprite) {
-            task.sprite = block;
+            task.sprite = block2;
           }
         }
       }
       if (cropState.hasSeed && cropState.growthStage < MAX_CROP_GROWTH_STAGE && !cropState.dailyWatered) {
         Teams.setCropForWatering?.(cropState);
       } else if (cropState.hasSeed && cropState.growthStage >= MAX_CROP_GROWTH_STAGE) {
-        Teams.addFarmSpots?.(block, x, y);
+        Teams.addFarmSpots?.(block2, x, y);
         Teams.syncCropWaterIndicator?.(cropState);
       } else {
         Teams.syncCropWaterIndicator?.(cropState);
@@ -301438,7 +302751,7 @@ var _Map = class _Map {
       return;
     } else if (type2.depth == BLOCKDEPTH) {
       if (!Array.isArray(this.blocks[y * WORLD_DIMENSIONX + x])) {
-        this.blocks[y * WORLD_DIMENSIONX + x] = [this.blocks[y * WORLD_DIMENSIONX + x], block];
+        this.blocks[y * WORLD_DIMENSIONX + x] = [this.blocks[y * WORLD_DIMENSIONX + x], block2];
       } else {
         if (Array.isArray(this.blocks[y * WORLD_DIMENSIONX + x][1])) {
           this.blocks[y * WORLD_DIMENSIONX + x][1][0].destroy();
@@ -301446,16 +302759,16 @@ var _Map = class _Map {
         } else {
           this.blocks[y * WORLD_DIMENSIONX + x][1]?.destroy();
         }
-        this.blocks[y * WORLD_DIMENSIONX + x][1] = block;
+        this.blocks[y * WORLD_DIMENSIONX + x][1] = block2;
       }
     } else {
       if (!Array.isArray(this.blocks[y * WORLD_DIMENSIONX + x])) {
         let Sblock = this.blocks[y * WORLD_DIMENSIONX + x];
         this.blocks[y * WORLD_DIMENSIONX + x]?.destroy();
-        this.blocks[y * WORLD_DIMENSIONX + x] = block;
+        this.blocks[y * WORLD_DIMENSIONX + x] = block2;
       } else {
         this.blocks[y * WORLD_DIMENSIONX + x][0]?.destroy();
-        this.blocks[y * WORLD_DIMENSIONX + x][0] = block;
+        this.blocks[y * WORLD_DIMENSIONX + x][0] = block2;
         if (this.blocks[y * WORLD_DIMENSIONX + x]?.[1]?.body) {
           const navChanged = _Map.navGrid?.[y]?.[x] !== void 0 && _Map.navGrid[y][x] !== 0 || _Map.enemyNavGrid?.[y]?.[x] !== void 0 && _Map.enemyNavGrid[y][x] !== 0;
           if (_Map.navGrid?.[y]?.[x] !== void 0) _Map.navGrid[y][x] = 0;
@@ -301465,7 +302778,7 @@ var _Map = class _Map {
       }
     }
     if (type2.interactable) {
-      seedManager.makeClickable(x, y, block);
+      seedManager.makeClickable(x, y, block2);
     }
   }
   static _hasTypeAt(gx, gy, typeName) {
@@ -301542,15 +302855,15 @@ var _Map = class _Map {
       }
     }
   }
-  static determineTileType(x, y, tileType, index = -1, draw = 1) {
+  static determineTileType(x, y, tileType, index2 = -1, draw = 1) {
     const def = TILE_TYPES[tileType];
-    if (index && (TILE_MAP(this.grid[y][x][1]) == "woodWall_door" || TILE_MAP(this.grid[y][x][1]) == "wall_door")) {
+    if (index2 && (TILE_MAP(this.grid[y][x][1]) == "woodWall_door" || TILE_MAP(this.grid[y][x][1]) == "wall_door")) {
       return;
     }
     const write = (val) => {
       const cell = this.grid[y]?.[x];
       if (Array.isArray(cell)) {
-        const targetIndex = index > -1 ? index : def.block ? 1 : 0;
+        const targetIndex = index2 > -1 ? index2 : def.block ? 1 : 0;
         this.grid[y][x][targetIndex] = val;
         if (draw) this.drawGridValue(x, y);
         return val;
@@ -301646,7 +302959,7 @@ var _Map = class _Map {
     }
     return write(def.interior);
   }
-  static addSpreadArr(x, y, newItem, index) {
+  static addSpreadArr(x, y, newItem, index2) {
     if (newItem.block) {
       let navChanged = false;
       if (_Map.navGrid?.[y]?.[x] !== void 0) {
@@ -301660,7 +302973,7 @@ var _Map = class _Map {
       if (navChanged) this.bumpNavGridRevision("spread_block_nav_change");
     }
     if (Array.isArray(this.grid[y][x])) {
-      const targetIndex = index > -1 ? index : newItem.depth === FLOORDEPTH ? 0 : 1;
+      const targetIndex = index2 > -1 ? index2 : newItem.depth === FLOORDEPTH ? 0 : 1;
       this.grid[y][x][targetIndex] = newItem.grid;
       this._refreshRenderCacheAround(x, y);
       return newItem.complex ? this.placeTile(x, y, newItem.name, targetIndex) : this.drawGridValue(x, y, targetIndex);
@@ -301680,9 +302993,9 @@ var _Map = class _Map {
       this.drawGridValue(x, y);
     }
   }
-  static grabIndex(arr, index) {
-    if (Array.isArray(arr) && index > -1) {
-      return arr[index];
+  static grabIndex(arr, index2) {
+    if (Array.isArray(arr) && index2 > -1) {
+      return arr[index2];
     }
     return arr;
   }
@@ -301741,7 +303054,7 @@ var _Map = class _Map {
     }
     this.grid[y][x] = newItem.grid;
   }
-  static handleLoadNonSpread(posX, posY, item, index = -1, teamNumber = null) {
+  static handleLoadNonSpread(posX, posY, item, index2 = -1, teamNumber = null) {
     if (item?.name === TILE_TYPES.pine.name) {
       this.addBlockItem(posX, posY, item);
       return new PineTree(posX, posY);
@@ -301751,10 +303064,10 @@ var _Map = class _Map {
       return new RockNode(posX, posY, 1, { tileType: item });
     }
     if (item?.name === TILE_TYPES.turret.name) {
-      return new Turret(posX, posY, teamNumber ?? buildingArray[index]?.[3] ?? 1);
+      return new Turret(posX, posY, teamNumber ?? buildingArray[index2]?.[3] ?? 1);
     }
     if (item?.name === TILE_TYPES.catapult.name) {
-      return new Catapult(posX, posY, teamNumber ?? buildingArray[index]?.[3] ?? 1);
+      return new Catapult(posX, posY, teamNumber ?? buildingArray[index2]?.[3] ?? 1);
     } else {
       this.placingItem = this.scene.add.sprite(posX * SQUARESIZE + item.lenX / 2 * SQUARESIZE, posY * SQUARESIZE + item.lenY / 2 * SQUARESIZE, item.value).setDepth(item.depth).setInteractive({ cursor: "pointer" });
       this.addBlockItem(posX, posY, item);
@@ -301810,7 +303123,7 @@ var _Map = class _Map {
         });
       }
       if (item == TILE_TYPES.spawn) spawnPoints.push([posX, posY, itemToPlace]);
-      if (index > -1) buildingArray[index][3] = itemToPlace;
+      if (index2 > -1) buildingArray[index2][3] = itemToPlace;
       if (item.name === "pine") {
         itemToPlace.resourceType = item.name;
         itemToPlace.resourceTileType = item;
@@ -301953,11 +303266,11 @@ var _Map = class _Map {
     this.graphics?.setVisible?.(visible);
   }
   static getPixelRGBA(x, y) {
-    const index = (x + y * this.imageData.width) * 4;
-    const r = this.imageData.data[index];
-    const g = this.imageData.data[index + 1];
-    const b = this.imageData.data[index + 2];
-    const a = this.imageData.data[index + 3];
+    const index2 = (x + y * this.imageData.width) * 4;
+    const r = this.imageData.data[index2];
+    const g = this.imageData.data[index2 + 1];
+    const b = this.imageData.data[index2 + 2];
+    const a = this.imageData.data[index2 + 3];
     return { r, g, b, a };
   }
   static colorDistance(color1, color2) {
@@ -302009,22 +303322,22 @@ var Map2 = _Map;
 var import_noisejs = __toESM(require_noisejs());
 var WaveCollapse = class {
   static generateGrid(width, height, ratio = 0.8) {
-    const noise = new import_noisejs.Noise(Math.random());
+    const noise2 = new import_noisejs.Noise(Math.random());
     let grid = Array.from(
       { length: height },
       () => Array.from({ length: width }, () => Object.keys(this.rules))
     );
-    this.seedTerrain(grid, width, height, noise, ratio);
+    this.seedTerrain(grid, width, height, noise2, ratio);
     grid = this.convertToGridValues(grid);
     this.scatterOnGrass(grid, 10, TILE_TYPES.grassCrop.grid);
     this.scatterOnGrass(grid, 10, TILE_TYPES.grassBerry.grid);
     return grid;
   }
-  static seedTerrain(grid, width, height, noise, ratio = 0.8) {
+  static seedTerrain(grid, width, height, noise2, ratio = 0.8) {
     const waterThreshold = 1 - ratio;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        let noiseValue = noise.simplex2(x / 50, y / 50);
+        let noiseValue = noise2.simplex2(x / 50, y / 50);
         if (noiseValue < -waterThreshold) {
           grid[y][x] = ["water"];
           Map2.navGrid[y][x] = 0;
@@ -302148,9 +303461,9 @@ function generateTown(grid, buildings, teamNumber, startX = -1, startY = -1, nav
   }
   const firstIndex = buildingArray.length;
   placeBuilding(grid, townCenterX, townCenterY, buildings[0], teamNumber, navGrid, tag);
-  const center = getValidCenterTile(townCenterX, townCenterY, buildings[0]);
-  Teams.teamLists[`${teamNumber}`].center[0] = center.tx;
-  Teams.teamLists[`${teamNumber}`].center[1] = center.ty;
+  const center2 = getValidCenterTile(townCenterX, townCenterY, buildings[0]);
+  Teams.teamLists[`${teamNumber}`].center[0] = center2.tx;
+  Teams.teamLists[`${teamNumber}`].center[1] = center2.ty;
   townRoads[`${teamNumber}`] = [];
   let outerRoads = [];
   outerRoads.push(expandRoads(grid, townCenterX, townCenterY, buildings[0], teamNumber)[1]);
@@ -303573,17 +304886,17 @@ var Polygon2 = class {
     }
   }
   contains(x, y) {
-    let inside = false;
+    let inside2 = false;
     for (let i = -1, j = this.points.length - 1; ++i < this.points.length; j = i) {
       const ix = this.points[i].x;
       const iy = this.points[i].y;
       const jx = this.points[j].x;
       const jy = this.points[j].y;
       if ((iy <= y && y < jy || jy <= y && y < iy) && x < (jx - ix) * (y - iy) / (jy - iy) + ix) {
-        inside = !inside;
+        inside2 = !inside2;
       }
     }
-    return inside;
+    return inside2;
   }
 };
 
@@ -303625,7 +304938,7 @@ var NavMesh = class {
     this.graph = new navgraph_default(this.getPolygons());
   }
   setPolygons(polys) {
-    this.navPolygons = polys.map((poly, index) => this._coerceToNavPoly(poly, index));
+    this.navPolygons = polys.map((poly, index2) => this._coerceToNavPoly(poly, index2));
     this._syncNextPolyId();
     this._rebuildAllConnections();
   }
@@ -304138,7 +305451,7 @@ var NavMesh = class {
         const activeCandidates = opts.mergeWithActive === true ? this.navPolygons : neighborPolys.filter((poly) => this.navPolygons.includes(poly));
         const candidates = this._uniquePolys([
           ...activeCandidates,
-          ...workingAdded.filter((_, index) => index !== sourceIndex)
+          ...workingAdded.filter((_, index2) => index2 !== sourceIndex)
         ]);
         for (const candidate of candidates) {
           if (!candidate || candidate === sourcePoly) {
@@ -306450,8 +307763,8 @@ var TeamNameInput = class _TeamNameInput {
       if (!rect) return;
       const x = e.clientX;
       const y = e.clientY;
-      const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
-      if (!inside) input.blur();
+      const inside2 = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+      if (!inside2) input.blur();
     };
     scene.input.on("pointerdown", this._outsidePointerHandler);
   }
@@ -307442,13 +308755,13 @@ var DraftStartMenu = class _DraftStartMenu {
       }
     }
     if (!opts.immediate) {
-      targetsToShow.forEach((target, index) => {
+      targetsToShow.forEach((target, index2) => {
         this.scene.tweens.add({
           targets: target,
           alpha: 1,
           y: target._draftPhaseBaseY ?? target.y ?? 0,
           duration: 260,
-          delay: index * 35,
+          delay: index2 * 35,
           ease: "Cubic.easeOut"
         });
       });
@@ -307629,7 +308942,7 @@ var DraftStartMenu = class _DraftStartMenu {
       onType: ({ changedCount, addedCount, removedCount }) => {
         const fallbackCount = (Number(addedCount) || 0) + (Number(removedCount) || 0);
         const playCount = Math.min(6, Math.max(0, Number(changedCount) || fallbackCount));
-        for (let index = 0; index < playCount; index++) {
+        for (let index2 = 0; index2 < playCount; index2++) {
           AudioManager.playUiTextThud({
             volume: 0.15,
             rate: 1.01 + Math.random() * 0.04
@@ -307696,15 +309009,15 @@ var DraftStartMenu = class _DraftStartMenu {
     let x = (width - totalWidth) / 2 + deckWidth / 2;
     const row = this.scene.add.container(0, 0);
     this.ui.deckRefs = [];
-    decks.forEach((deck, index) => {
-      const ref = this._buildDeckCard(deck, x, rowCenterY, deckWidth, deckHeight, index, row);
+    decks.forEach((deck, index2) => {
+      const ref = this._buildDeckCard(deck, x, rowCenterY, deckWidth, deckHeight, index2, row);
       this.ui.deckRefs.push(ref);
       x += deckWidth + gap;
     });
     this.container.add(row);
     this.ui.deckRow = row;
   }
-  _buildDeckCard(deck, x, y, width, height, index, rowContainer = this.container) {
+  _buildDeckCard(deck, x, y, width, height, index2, rowContainer = this.container) {
     const scene = this.scene;
     const layout = this.layout;
     const accent = hexToColorInt(deck.accent, 16777215);
@@ -307942,7 +309255,7 @@ var DraftStartMenu = class _DraftStartMenu {
       alpha: { from: 0.1, to: 0.24 },
       scaleX: { from: 1, to: 1.18 },
       scaleY: { from: 1, to: 1.18 },
-      duration: 1700 + index * 220,
+      duration: 1700 + index2 * 220,
       yoyo: true,
       repeat: -1,
       ease: "Sine.easeInOut"
@@ -307952,7 +309265,7 @@ var DraftStartMenu = class _DraftStartMenu {
       alpha: { from: 0, to: 1 },
       y: { from: y + 40, to: y },
       duration: 520,
-      delay: 100 + index * 110,
+      delay: 100 + index2 * 110,
       ease: "Cubic.easeOut"
     });
     rowContainer.add(container);
@@ -308060,8 +309373,8 @@ var DraftStartMenu = class _DraftStartMenu {
       { key: "house", emoji: "\u{1F3E0}", label: "House", color: BUILDING_META.house1.color, types: ["house1", "house2"] },
       { key: "storage", emoji: "\u{1F4E6}", label: "Storage", color: BUILDING_META.storage.color, types: ["storage"] },
       { key: "clayOven", emoji: "\u{1F525}", label: "Clay Oven", color: BUILDING_META.clayOven.color, types: ["clayOven"] }
-    ].forEach((entry, index) => {
-      const lineY = -legendHeight / 2 + Math.round((78 + index * 50) * scale);
+    ].forEach((entry, index2) => {
+      const lineY = -legendHeight / 2 + Math.round((78 + index2 * 50) * scale);
       const marker = scene.add.circle(-legendWidth / 2 + Math.round(30 * scale), lineY, Math.max(4, Math.round(6 * scale)), hexToColorInt(entry.color, 16777215), 0.95);
       const label = scene.add.text(
         -legendWidth / 2 + Math.round(46 * scale),
@@ -308396,12 +309709,12 @@ var DraftStartMenu = class _DraftStartMenu {
     const chipWidth = Math.floor((deckWidth - Math.round(62 * contentScale)) / REQUIRED_STARTER_TYPES.length);
     const chipHeight = Math.round(72 * contentScale);
     const startX = -((REQUIRED_STARTER_TYPES.length - 1) * chipWidth) / 2;
-    return REQUIRED_STARTER_TYPES.map((typeKey, index) => {
+    return REQUIRED_STARTER_TYPES.map((typeKey, index2) => {
       const unit = createStarterPortraitUnit(typeKey);
       const portraitKey = getPlayerPortraitKey(unit);
       const meta = this._getPlayerMeta(typeKey);
       const accent = hexToColorInt(meta.color, 16777215);
-      const x = startX + index * chipWidth;
+      const x = startX + index2 * chipWidth;
       const chip = this._makeRoundedPanel(chipWidth - 8, chipHeight, {
         fillColor: 16777215,
         fillAlpha: 0.05,
@@ -309443,9 +310756,9 @@ $${moneyCost}`);
   _buildOverviewPressureMenu(cellW, cellH, innerW, innerH) {
     const { cardW, cardH, positions } = this._getOverviewChoiceLayout(innerW, innerH);
     const sizes = this._getOverviewChoiceFontSizes(cardH);
-    const defs = [1, 2, 3].map((difficulty, index) => ({
+    const defs = [1, 2, 3].map((difficulty, index2) => ({
       difficulty,
-      ...positions[index]
+      ...positions[index2]
     }));
     this._overviewPressureCards = [];
     this._overviewPressureObjects = [];
@@ -309547,9 +310860,9 @@ $${moneyCost}`);
   _buildOverviewMilitiaMenu(cellW, cellH, innerW, innerH) {
     const { cardW, cardH, positions } = this._getOverviewChoiceLayout(innerW, innerH);
     const sizes = this._getOverviewChoiceFontSizes(cardH);
-    const defs = [1, 2, 3].map((difficulty, index) => ({
+    const defs = [1, 2, 3].map((difficulty, index2) => ({
       difficulty,
-      ...positions[index]
+      ...positions[index2]
     }));
     this._overviewMilitiaCards = [];
     this._overviewMilitiaObjects = [];
@@ -310588,14 +311901,14 @@ function buildPondCells({ size, rng: rng2, edgeBuffer = 2, pondTiles = 30 }) {
       const base2 = rng2() < 0.62 ? active : body[randInt2(rng2, 0, body.length - 1)];
       const preferred = rng2() < 0.58 && lastDir ? [lastDir] : [];
       const turns = lastDir ? [rotateDir(lastDir, true), rotateDir(lastDir, false)].filter(Boolean) : [];
-      const directions = shuffleInPlace2([
+      const directions2 = shuffleInPlace2([
         ...preferred,
         ...turns,
         ...MACRO_DIRS
       ], rng2);
       let placed = null;
       const seenDirs = /* @__PURE__ */ new Set();
-      for (const dir of directions) {
+      for (const dir of directions2) {
         const dirKey = `${dir.dx},${dir.dy}`;
         if (seenDirs.has(dirKey)) continue;
         seenDirs.add(dirKey);
@@ -310719,20 +312032,20 @@ function delay(scene, ms) {
   });
 }
 function sortRevealCells(cells, slotId, size) {
-  const center = (size - 1) / 2;
+  const center2 = (size - 1) / 2;
   const axisDistance = (cell) => {
     if (slotId === "N") return size - 1 - cell.ly;
     if (slotId === "S") return cell.ly;
     if (slotId === "E") return cell.lx;
     if (slotId === "W") return size - 1 - cell.lx;
-    return Math.abs(cell.lx - center) + Math.abs(cell.ly - center);
+    return Math.abs(cell.lx - center2) + Math.abs(cell.ly - center2);
   };
   return cells.slice().sort((a, b) => {
     const da = axisDistance(a);
     const db = axisDistance(b);
     if (da !== db) return da - db;
-    const ca = Math.abs(slotId === "N" || slotId === "S" ? a.lx - center : a.ly - center);
-    const cb = Math.abs(slotId === "N" || slotId === "S" ? b.lx - center : b.ly - center);
+    const ca = Math.abs(slotId === "N" || slotId === "S" ? a.lx - center2 : a.ly - center2);
+    const cb = Math.abs(slotId === "N" || slotId === "S" ? b.lx - center2 : b.ly - center2);
     if (ca !== cb) return ca - cb;
     return a.y === b.y ? a.x - b.x : a.y - b.y;
   });
@@ -310759,8 +312072,8 @@ var ParcelRevealAnimator = class {
   }
   async play() {
     if (!this.cells.length || this._destroyed) return;
-    for (let index = 0; index < this.cells.length && !this._destroyed; index += this.batchSize) {
-      const batch = this.cells.slice(index, index + this.batchSize);
+    for (let index2 = 0; index2 < this.cells.length && !this._destroyed; index2 += this.batchSize) {
+      const batch = this.cells.slice(index2, index2 + this.batchSize);
       for (const cell of batch) {
         this._addCell(cell);
       }
@@ -311554,10 +312867,10 @@ var ParcelContractInstance = class {
       const j = Math.floor(this.rng() * (i + 1));
       [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
     }
-    return candidates.slice(0, Math.min(18, candidates.length)).map(([x, y], index) => ({
+    return candidates.slice(0, Math.min(18, candidates.length)).map(([x, y], index2) => ({
       x,
       y,
-      kind: index % 2 === 0 ? "seed" : "berry"
+      kind: index2 % 2 === 0 ? "seed" : "berry"
     }));
   }
   _cloneNavGrid(grid) {
@@ -313227,7 +314540,7 @@ var VoyageGround = (() => {
     }
     return { data, layer };
   }
-  const paint = (id) => cache[id] ?? (cache[id] = makePaint(id));
+  const paint2 = (id) => cache[id] ?? (cache[id] = makePaint(id));
   const tab = new Float32Array(16 * 32 * 32);
   for (let u = 0; u < 32; u++) for (let v = 0; v < 32; v++) {
     const x = (u + 0.5) / 2, y = (v + 0.5) / 2, r = 8.25;
@@ -313270,11 +314583,11 @@ var VoyageGround = (() => {
     const gx = (x & 15) * D, gy = (y & 15) * D;
     if (single) {
       const lawn = ns[4] === 1;
-      g.drawImage(paint(ns[4]).layer, lawn ? gx : ox, lawn ? gy : oy, D, D, dx, dy, D, D);
+      g.drawImage(paint2(ns[4]).layer, lawn ? gx : ox, lawn ? gy : oy, D, D, dx, dy, D, D);
       return;
     }
     const tile = g.createImageData(D, D), out2 = tile.data;
-    const grass = paint(1).data, water3 = paint(0).data;
+    const grass = paint2(1).data, water3 = paint2(0).data;
     for (let sy = 0; sy < 2; sy++) for (let sx = 0; sx < 2; sx++) {
       const h = sx ? 1 : -1, v = sy ? 3 : -3;
       const m = [ns[4], ns[4 + h], ns[4 + v], ns[4 + h + v]];
@@ -313284,7 +314597,7 @@ var VoyageGround = (() => {
         bits[id] |= 1 << i;
         if (id !== 0) land |= 1 << i;
       });
-      for (let id = 2; id <= 8; id++) if (bits[id]) layers.push({ id, mask: bits[id], paint: paint(id).data, border: modifiers[id] });
+      for (let id = 2; id <= 8; id++) if (bits[id]) layers.push({ id, mask: bits[id], paint: paint2(id).data, border: modifiers[id] });
       for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) {
         const u = sx ? 63 - i : i, w = sy ? 63 - j : j, k = (w * 64 + u) * 4, q = (oy + w) * sheet + ox + u, src = q * 4;
         const l = (j * 32 + i) * 16, wind = chop[q], f = breeze[q], height = tab[l + land] + wind;
@@ -313362,12 +314675,6 @@ var VoyageGround = (() => {
   }
   return { names: names2, macro, type: type2, describe, draw, localCache, colours };
 })();
-
-// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\buildings-hd.png
-var buildings_hd_default = "./assets/buildings-hd-BZRYLBVK.png";
-
-// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\townTower-hd.png
-var townTower_hd_default = "./assets/townTower-hd-TH6FMNEX.png";
 
 // asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\scenery\nature.png
 var nature_default = "./assets/nature-5JEE555X.png";
@@ -313521,12 +314828,13 @@ figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear in
 var mill = { x: 6.19, y: 4.14, size: 3.51 };
 async function paintHarbour(canvas) {
   const sources = {
-    roofs: buildings_hd_default,
-    tower: townTower_hd_default,
     flora: nature_default,
     farmer: cast.farmer.stride,
     builder: cast.builder.stride,
     forager: cast.forager.stride,
+    keep: V30_SPRITES.v30_keep,
+    cottage: V30_SPRITES.v30_cottage,
+    amber: V30_SPRITES.v30_amber_tree,
     sawmill: V30_SPRITES.v30_sawmill,
     crane: V30_SPRITES.v30_dock_crane,
     mint: V30_SPRITES.v30_mint,
@@ -313564,13 +314872,14 @@ async function paintHarbour(canvas) {
   const draw = (id, x, y, w, n = 256, c = 0) => {
     if (imgs[id]) g.drawImage(imgs[id], n * c, 0, n, n, (x - w / 2) * 64, (y - w / 2) * 64, w * 64, w * 64);
   };
-  for (const [x, y, w] of [[3.7, 3.3, 2.4], [5.1, 2, 2.1], [2.9, 5, 1.9], [7, 1.6, 1.55], [14, 3, 2.3], [15.7, 5, 1.9], [4, 8, 1.9], [5.2, 9.9, 1.6], [13.8, 9.4, 1.8]]) draw("flora", x, y, w, 128);
+  for (const [x, y, w] of [[3.7, 3.3, 2.4], [5.1, 2, 2.1], [2.9, 5, 1.9], [7, 1.6, 1.55], [15.7, 5, 1.9], [4, 8, 1.9], [5.2, 9.9, 1.6], [13.8, 9.4, 1.8]]) draw("flora", x, y, w, 128);
+  draw("amber", 14.14, 2.8, 2.35);
   draw("crystal", 14.65, 7.56, 2.63);
   draw("windmill", mill.x, mill.y, mill.size);
-  draw("tower", 9.47, 3.62, 4.39, 768);
+  draw("keep", 9.47, 3.62, 4.73);
   draw("mint", 12.81, 4.58, 2.76);
   draw("sawmill", 6.34, 8.56, 3.03);
-  draw("roofs", 9.18, 9.52, 3.06, 512);
+  draw("cottage", 9.18, 9.52, 3.06);
   draw("crane", 11.9, 8.39, 3.2);
   draw("farmer", 8.35, 6.62, 1.27, 32);
   draw("builder", 10.16, 6.95, 1.24, 32);
@@ -313688,7 +314997,7 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
         return;
       }
       const size = preview.cols + "\xD7" + preview.rows;
-      el("description").textContent = selected !== chartId ? "Grand chart unavailable \xB7 Using Archipelago" : chartId === grand ? "29\xD715 \xB7 3 Mini-Bosses \xB7 Crystal Isles" : chartId === "archipelago" ? size + " \xB7 Whirlpool crossings \xB7 Signal Beacon" : chartId === "m0" ? size + " \xB7 A short voyage to the Citadel" : size + " \xB7 The Narrows";
+      el("description").textContent = selected !== chartId ? "Grand chart unavailable \xB7 Using Archipelago" : chartId === grand ? size + " \xB7 3 Mini-Bosses \xB7 Iron Reefs & Amber Groves" : chartId === "archipelago" ? size + " \xB7 Whirlpool crossings \xB7 Signal Beacon" : chartId === "m0" ? size + " \xB7 A short voyage to the Citadel" : size + " \xB7 The Narrows";
       for (const b of r.querySelectorAll("[data-coast]")) {
         const side = b.dataset.coast;
         b.querySelector("span").textContent = preview.starts[side].label.replace(/^(West|South) /, "");
@@ -313700,6 +315009,8 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
       const ctx = canvas.getContext("2d");
       paintAtlas(ctx, preview, pitch);
       const { row, col } = preview.starts[coast2];
+      canvas.setAttribute("aria-label", preview.chartTitle + " \xB7 " + preview.starts[coast2].label);
+      if (Number(preview.rulesVersion || 0) >= 30) return;
       ctx.translate((col + 0.5) * pitch, (row + 0.5) * pitch);
       ctx.lineJoin = "round";
       ctx.lineWidth = 6;
@@ -313716,7 +315027,6 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
       ctx.fillStyle = "#102f45";
       ctx.textAlign = "center";
       ctx.fillText(coast2 === "west" ? "W" : "S", 0, -28);
-      canvas.setAttribute("aria-label", preview.chartTitle + " \xB7 " + preview.starts[coast2].label);
     }
     for (const b of r.querySelectorAll("[data-coast],[data-chart]")) b.onclick = () => {
       chartId = b.dataset.chart || chartId;
@@ -314174,11 +315484,11 @@ var _MainMenu = class _MainMenu {
       ease: "Quad.easeOut"
     });
     const chars = Array.from(String(text));
-    let index = 0;
+    let index2 = 0;
     const revealNext = () => {
-      index += 1;
-      const nextChar = chars[index - 1] ?? "";
-      caption.label.setText(chars.slice(0, index).join(""));
+      index2 += 1;
+      const nextChar = chars[index2 - 1] ?? "";
+      caption.label.setText(chars.slice(0, index2).join(""));
       if (/\S/.test(nextChar)) {
         AudioManager.playUiTextThud({
           volume: 0.12,
@@ -314263,9 +315573,9 @@ var _MainMenu = class _MainMenu {
     const minZoomY = centerY > 0 ? viewport.height * 0.5 / centerY : 0;
     return Math.max(0, minZoomX, minZoomY);
   }
-  static _lockStartupCameraCenter(scene, center) {
-    if (!scene || !Number.isFinite(center?.x) || !Number.isFinite(center?.y)) return null;
-    scene._startupCameraCenter = { x: center.x, y: center.y };
+  static _lockStartupCameraCenter(scene, center2) {
+    if (!scene || !Number.isFinite(center2?.x) || !Number.isFinite(center2?.y)) return null;
+    scene._startupCameraCenter = { x: center2.x, y: center2.y };
     return scene._startupCameraCenter;
   }
   static _getDraftCameraPose(scene, overlayScene = scene, snapshot = null) {
@@ -315588,8 +316898,8 @@ var _MainMenu = class _MainMenu {
       };
       scene.tweens.add(tweenConfig);
     } else {
-      const center = draftPose && Number.isFinite(draftPose.centerX) && Number.isFinite(draftPose.centerY) ? { x: draftPose.centerX, y: draftPose.centerY } : _MainMenu._getCameraScrollCenter(cam);
-      _MainMenu._applyCameraPose(cam, _MainMenu._cameraPoseFromCenter(center.x, center.y, targetZoom, overlayScene));
+      const center2 = draftPose && Number.isFinite(draftPose.centerX) && Number.isFinite(draftPose.centerY) ? { x: draftPose.centerX, y: draftPose.centerY } : _MainMenu._getCameraScrollCenter(cam);
+      _MainMenu._applyCameraPose(cam, _MainMenu._cameraPoseFromCenter(center2.x, center2.y, targetZoom, overlayScene));
     }
     scene.zoomMixer = new ZoomMixer();
     scene.zoomMixer.overviewImage = scene.menuPreview;
@@ -316643,7 +317953,7 @@ const TideGround = (()=>{
  const names=['water','grass','dark_grass','quarry','spring','dirt','market','fort_floor','road'];
  const codes=Object.fromEntries(names.map((n,i)=>[n,i]));
  const macro={WATER_BORDER:'water',PLAIN:'grass',FOREST:'dark_grass',ROCK:'quarry',SPRING:'spring',MARKET:'market',FORT:'fort_floor',CITADEL:'fort_floor'};
- const colours=['#187c96','#9dc868','#589562','#b4a48a','#69beb1','#bc8852','#f1c67c','#697e89','#eaba76'];
+ const colours=['#187c96','#92b96b','#589562','#b4a48a','#69beb1','#bc8852','#f1c67c','#697e89','#eaba76'];
  const SIZE=32, D=64, sheet=512, TAU=2*Math.PI;
  const rgb=v=>[(v>>16)&255,(v>>8)&255,v&255];
  const newCanvas=(w,h=w)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
@@ -316662,6 +317972,8 @@ const TideGround = (()=>{
    function line(x,y,w,h,col){
     g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,Math.min(w,h)*.42);g.fill()
    }
+   // Soften only the lawn washes, tuft shadows, highlights and dapple.
+   if(id===1)g.globalAlpha=.7;
    // Repeat every brush stroke that crosses the bounds of the eight-tile patch.
    function brush(count,width,fn){
     for(let k=0;k<count*(side/256)**2;k++){
@@ -316711,6 +318023,7 @@ const TideGround = (()=>{
      line(x,y,1.2+t*2.25,1.22,k%3?'#fcf1a765':'#356e4259');
      if(k%5===0)line(x+3,y-2,1.9,1.1,'#f8eca867')
     });
+    g.globalAlpha=1;
     brush(deep?10:5,10,(x,y,t,k)=>{
      for(let j=0;j<3;j++){
        const u=x+[0,4,-3][j],v=y+[1,-2,-4][j];spot(u,v+1.4,1.85,1.2,'#58924d');
@@ -316751,7 +318064,7 @@ const TideGround = (()=>{
     for(let j=0;j<span;j++)for(let i=0;i<span;i++){
       const u=i*TAU/span,v=j*TAU/span;
       const q=Math.sin(3*u+1.42*Math.sin(5*v))+.8*Math.cos(3*v+.86*Math.cos(u*5))+Math.sin(7*u+5*v)*.38;
-      const delta=2.6*q+Math.round(q*.88)*1.75;
+      const delta=(2.6*q+Math.round(q*.88)*1.75)*(id===1?.7:1);
       const ix=4*(span*j+i);
       data[ix]+=delta;data[ix+1]+=delta*.68;data[ix+2]-=delta*.38
     }
@@ -316872,11 +318185,18 @@ const tideAdapter=(()=>{
  // a few cells onto grass at the town rim, leaving buildings and paths alone.
  const read=(x,y)=>{
    const s=map.scene,p=s?.overworldParcels;
-   const original=p?.groundAt(x,y) ?? map._terrainNameAt(x,y);
+   const parcel=p?.groundAt(x,y),original=parcel??map._terrainNameAt(x,y);
    const o=s?.parcelManager?.mainIslandOrigin;
-   if(!o||!s.overworldBoard||!['grass','dark_grass'].includes(original))return original;
+   if(!o||!s.overworldBoard)return original;
    const u=x-o.x,v=y-o.y;
    if(u<0||u>24||v<0||v>24)return original;
+   // TownGround owns the paths. A starter bed may still be in the render
+   // cache during startup or restoration, before the controller resets it.
+   if(Number(s.overworldBoard.rulesVersion||0)>=30){
+     if(original==='road'&&!parcel)return 'grass';
+     return original==='dirt'||original==='dark_grass'?'grass':original;
+   }
+   if(!['grass','dark_grass'].includes(original))return original;
    // A painted footpath carries the gangway to the town square.
    // Keep the actual navigability, farm plots and foundations unchanged.
    const edge=Math.abs(u-12)>Math.abs(v-12)?(u<12?'W':'E'):(v<12?'N':'S');
@@ -316893,7 +318213,11 @@ const tideAdapter=(()=>{
  const setPine=PineTree.prototype.setLevel;
  PineTree.prototype.setLevel=function(level){
    setPine.call(this,level);
-   const key='pine'+(4-level);
+   // The amber parcel skin uses the same sprite handle as ore. The tree
+   // still owns its hit zone and container, with one visible baked layer.
+   if(Number(this.base.scene.overworldBoard?.rulesVersion||0)>=30)this.sprite??=this.base;
+   const key=this._isAmberTree&&this.base.scene.textures.exists('v30_amber_tree')
+     ?'v30_amber_tree':'pine'+(4-level);
    if(!this.base.scene.textures.exists(key))return;
    this.base.setTexture(key).setDisplaySize(72,72);
    this.mid.setVisible(false);
@@ -317030,6 +318354,13 @@ const tideAdapter=(()=>{
    return atlas.get(desc.key)||fresh(desc)
   }
   let lastEdges="";
+  const repaintTownGrass=origin=>{
+    for(let y=-1;y<=25;y++)for(let x=-1;x<=25;x++){
+      const key=keyOf(origin.x+x,origin.y+y);
+      if(cells.has(key))dirty.add(key);
+    }
+  };
+  scene.repaintTownGrass=repaintTownGrass;
   function sync(){
     const origin=scene.parcelManager?.mainIslandOrigin,slots=scene.overworldParcels?.slots;
     if(batch&&origin&&scene.overworldBoard&&slots){
@@ -317067,6 +318398,7 @@ const tideAdapter=(()=>{
   scene.sys.events.on('prerender',sync);
   scene.sys.events.once('shutdown',()=>{
     scene.sys.events.off('prerender',sync);
+    if(scene.repaintTownGrass===repaintTownGrass)delete scene.repaintTownGrass;
     if(scene.harbourTerrain===cells)scene.harbourTerrain=null;
     if(scene.reuseHarbourFloor===reuseFloor)scene.reuseHarbourFloor=null;
     if(scene.warmHarbourTerrain===prepare){prepare(null);scene.warmHarbourTerrain=null}

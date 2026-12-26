@@ -180726,6 +180726,36 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 #v30HoverTip .v30-price.short{padding:2px 4px}
 #v30HoverTip svg,.v30-missing svg{width:18px;height:18px}
 .v30-pill.v30-info{width:100%;flex-direction:column;gap:5px;text-align:center;padding:7px 10px}
+.v30-pill.v30-inspect{width:min(96vw,448px);flex-direction:column;align-items:stretch;gap:6px;padding:9px 12px;text-align:left}
+.v30-inspect .ins-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.v30-inspect .ins-head b{font:820 15px/1.1 Bitter,Georgia,serif;color:#113643}
+.v30-inspect .ins-hp{font:800 11.5px/1 "Source Sans 3",sans-serif;padding:3px 7px;border-radius:99px;background:#dcfce7;color:#14532d;border:1px solid #86efac}
+.v30-inspect .ins-hp.warn{background:#fef3c7;color:#854d0e;border-color:#fcd34d}
+.v30-inspect .ins-hp.bad{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.v30-inspect .ins-head .ghost{margin-left:auto;min-height:28px;padding:2px 8px}
+.v30-inspect .ins-desc{font:620 13px/1.28 "Source Sans 3",sans-serif;color:#23444f}
+.v30-inspect .ins-stats{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.v30-inspect .stat-chip{padding:2px 7px;border-radius:99px;background:#e9d6ab;color:#143846;font:780 11.5px/1.2 "Source Sans 3",sans-serif;border:1px solid #c5a365}
+.v30-inspect .ins-next{font:700 11.5px/1.2 "Source Sans 3",sans-serif;color:#14586a}
+.v30-inspect .ins-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.v30-inspect .ins-actions button{min-height:34px;padding:4px 10px;display:inline-flex;align-items:center;gap:5px}
+.v30-inspect .ins-actions .v30-costs{display:inline-flex;gap:5px;align-items:center}
+.v30-inspect .ins-actions .v30-price{font-size:12px;color:#123847}
+.v30-inspect .ins-actions .ok .v30-price{color:#ffffff}
+.v30-inspect .ins-actions .bad .v30-price{color:#8b1e16}
+.v30-inspect .ins-actions .v30-price.short{background:#fee2e2;color:#991b1b;border-color:#f87171}
+.v30-inspect .ins-actions .v30-price svg{width:14px;height:14px}
+.v30-inspect .ins-actions .bad{margin-left:auto}
+#v30WorldTip{position:fixed;z-index:9;pointer-events:none;width:258px;padding:9px 11px;background:#11394af5;color:#fff7de;border:2px solid #eac372;border-radius:11px;box-shadow:0 5px 18px #06213272;font:620 13px/1.25 "Source Sans 3",sans-serif}
+#v30WorldTip .wt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+#v30WorldTip .wt-head strong{color:#ffe494;font:820 14.5px/1.1 Bitter,Georgia,serif}
+#v30WorldTip .wt-hp{font:800 11px/1 "Source Sans 3",sans-serif;color:#9becde}
+#v30WorldTip .wt-hp.bad{color:#fca5a5}
+#v30WorldTip p{margin:0 0 5px;color:#f5efd8}
+#v30WorldTip .wt-stats{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+#v30WorldTip .wt-chip{padding:2px 6px;border-radius:99px;background:#1c4d61;color:#d6f5f0;font:750 11px/1.15 "Source Sans 3",sans-serif;border:1px solid #357688}
+#v30WorldTip .wt-chip.syn{background:#124d58;color:#9efce9;border-color:#4fd1c5}
+#v30WorldTip .wt-foot{font:700 11px/1.1 "Source Sans 3",sans-serif;color:#c9d9dc;opacity:.88}
 .v30-info .syn-row,.v30-info .actions,.v30-missing{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap}
 .v30-info .syn-row:empty{display:none}
 .v30-missing .v30-price{padding:1px 4px;gap:3px}
@@ -180755,7 +180785,7 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
   #v30MapBtn{width:64px;font-size:12.5px}
   .v30-info .summary{font-size:12.5px}
   .v30-info button{min-height:38px;padding:4px 8px}
-  #v30HoverTip{display:none}
+  #v30HoverTip,#v30WorldTip{display:none}
 }
 @media(max-height:510px){#tray{bottom:5px}:host{--nav:3.6em}aside{bottom:calc(var(--nav) + 4px);max-height:calc(100% - var(--bar) - var(--nav) - 13px)}#unit{display:none}}
 `;
@@ -180809,6 +180839,7 @@ function createHarbourHUD(s, saves, open, overview) {
  <button id="miniShow" data-do="mini:toggle" aria-label="Show minimap" hidden>Radar</button>
  <div id="cue" class="flex paper" hidden></div><button data-do="defend" id="edge" hidden></button><div id="drawerScrim" data-do="scrim" hidden></div><aside class="paper" hidden></aside><div id="v20Modal" hidden></div>
  <div id="v30Banner" hidden></div>
+ <div id="v30WorldTip" hidden role="tooltip"></div>
  <div id="v30Bar" hidden>
    <div id="v30Float" hidden aria-live="polite"></div>
    <div id="v30HoverTip" hidden role="tooltip"></div>
@@ -181030,7 +181061,11 @@ function createHarbourHUD(s, saves, open, overview) {
      ${count}${thumb ? `<img class="thumb" src="${thumb}" alt="">` : '<div class="thumb"></div>'}
      <span class="tname">${esc(item.name)}</span>${detail2}</button>`;
   }
-  const shelf = q("#v30Shelf"), hoverTip = q("#v30HoverTip");
+  const shelf = q("#v30Shelf"), hoverTip = q("#v30HoverTip"), worldTip = q("#v30WorldTip");
+  const onV30Inspect = () => {
+    next = 0;
+  };
+  s.events?.on?.("v30:inspect-change", onV30Inspect);
   const closeHover = () => {
     hoverTip.hidden = true;
   };
@@ -182224,17 +182259,46 @@ function createHarbourHUD(s, saves, open, overview) {
          <button class="ghost" data-do="v30cancel" aria-label="Cancel placement">\u2715</button></div></div>`;
       } else if (!board && tv30.selectedBuilding) {
         const sb = tv30.selectedBuilding;
+        const hpFrac = sb.hp / Math.max(1, sb.maxHp);
+        const hpCls = sb.hp <= 0 ? "bad" : hpFrac < 0.6 ? "warn" : "";
+        const statsHtml = (sb.liveStats || []).map((st) => `<span class="stat-chip">${esc(st)}</span>`).join("");
         const boosts = sb.boostedBy?.length ? sb.boostedBy.map((n) => `<span class="syn">\u26A1 ${esc(n)}</span>`).join("") : "";
-        floatHtml = `<div class="v30-pill"><b>${esc(sb.name)} \xB7 Lv.${sb.level}</b><span>HP ${sb.hp}/${sb.maxHp}</span>${boosts}
-         ${sb.upgradeCost ? `<button data-do="v30up:${esc(sb.id)}" ${sb.canUpgrade ? "" : "disabled"}>\u2B06 Lv.${sb.level + 1} <span class="v30-costs">${v30Costs(sb.upgradeCost, tv30.resources)}</span></button>` : '<span class="syn">MAX</span>'}
-         ${sb.hp < sb.maxHp ? `<button class="ok" data-do="v30fix:${esc(sb.id)}" ${sb.canRepair ? "" : "disabled"}>\u{1F527} Fix <span class="v30-costs">${v30Costs(sb.repairCost, tv30.resources)}</span></button>` : ""}
-         <button class="bad" data-do="v30sell:${esc(sb.id)}">Sell</button>
-         <button class="ghost" data-do="v30cancel">\u2715</button></div>`;
+        const nextLine = sb.upgradeCost && sb.nextLevelHint ? `<div class="ins-next">\u2B06 Lv.${sb.level + 1}: ${esc(sb.nextLevelHint)}</div>` : "";
+        const refundHtml = sb.sellRefund ? v30Costs(sb.sellRefund, { gold: 99999, wood: 99999, stone: 99999, iron: 99999, aether: 99999 }) : "";
+        const actionsHtml = sb.isKeep ? "" : `<div class="ins-actions">
+             ${sb.upgradeCost ? `<button data-do="v30up:${esc(sb.id)}" ${sb.canUpgrade ? "" : "disabled"}>\u2B06 Lv.${sb.level + 1} <span class="v30-costs">${v30Costs(sb.upgradeCost, tv30.resources)}</span></button>` : '<span class="syn">\u2605 MAX LEVEL</span>'}
+             ${sb.hp < sb.maxHp ? `<button class="ok" data-do="v30fix:${esc(sb.id)}" ${sb.canRepair ? "" : "disabled"}>\u{1F527} Fix <span class="v30-costs">${v30Costs(sb.repairCost, tv30.resources)}</span></button>` : ""}
+             <button class="bad" data-do="v30sell:${esc(sb.id)}">Sell ${refundHtml ? `<span class="v30-costs">+${refundHtml}</span>` : ""}</button>
+           </div>`;
+        floatHtml = `<div class="v30-pill v30-inspect">
+         <div class="ins-head"><b>${esc(sb.name)} \xB7 Lv.${sb.level}</b><span class="ins-hp ${hpCls}">${sb.hp <= 0 ? "Damaged" : "HP " + sb.hp + "/" + sb.maxHp}</span><button class="ghost" data-do="v30cancel" aria-label="Close inspector">\u2715</button></div>
+         <div class="ins-desc">${esc(sb.summary)}${sb.isKeep && sb.extraHint ? " " + esc(sb.extraHint) : ""}</div>
+         <div class="ins-stats">${statsHtml}${boosts}</div>
+         ${nextLine}${actionsHtml}
+       </div>`;
       } else if (!board && v30Clue) {
         floatHtml = `<div class="v30-pill"><b>\u{1F512} ${esc(v30Clue.name)}</b><span>${esc(v30Clue.hint)}</span><button class="ghost" data-do="v30cancel">\u2715</button></div>`;
       }
       v30Float.hidden = !floatHtml;
       if (floatHtml) setHTML(v30Float, floatHtml);
+      const hb = !board && !pause.open && !tv30.activePopup && !tv30.placementTypeId && hoverTip.hidden && matchMedia("(min-width:761px) and (hover:hover)").matches ? tv30.hoveredBuilding : null;
+      if (hb && hb.screenPos) {
+        const stats = (hb.liveStats || []).map((st) => `<span class="wt-chip">${esc(st)}</span>`).join("");
+        const boosts = (hb.boostedBy || []).map((n) => `<span class="wt-chip syn">\u26A1 ${esc(n)}</span>`).join("");
+        const wtHtml = `<div class="wt-head"><strong>${esc(hb.name)} \xB7 Lv.${hb.level}</strong><span class="wt-hp${hb.hp <= 0 ? " bad" : ""}">${hb.hp <= 0 ? "Damaged" : "HP " + hb.hp + "/" + hb.maxHp}</span></div>
+         <p>${esc(hb.summary)}</p>
+         <div class="wt-stats">${stats}${boosts}</div>
+         <div class="wt-foot">${hb.isKeep ? "Click for Keep details" : "Click to upgrade, repair or sell"}</div>`;
+        setHTML(worldTip, wtHtml);
+        worldTip.hidden = false;
+        const tipW = worldTip.offsetWidth || 258, tipH = worldTip.offsetHeight || 106;
+        const left = Math.max(10, Math.min(innerWidth - tipW - 10, hb.screenPos.x - tipW / 2));
+        const top = Math.max(78, hb.screenPos.y - tipH - 14);
+        worldTip.style.left = left + "px";
+        worldTip.style.top = top + "px";
+      } else {
+        worldTip.hidden = true;
+      }
       v30Banner.hidden = !tv30.discoveryToast || board;
       if (!v30Banner.hidden) {
         setHTML(v30Banner, `<b>\u2728 Blueprint Unlocked: ${esc(tv30.discoveryToast.name)}!</b><small>${esc(tv30.discoveryToast.blurb)}</small>`);
@@ -182267,6 +182331,7 @@ function createHarbourHUD(s, saves, open, overview) {
       v30Bar.hidden = true;
       v30Float.hidden = true;
       v30Banner.hidden = true;
+      worldTip.hidden = true;
     }
     if (!isV30) {
       const v20Modal = q("#v20Modal");
@@ -182429,6 +182494,7 @@ function createHarbourHUD(s, saves, open, overview) {
     return data?.droppedBundles;
   }, sync, notice, detail, register, togglePause, arrange: () => change("layout"), close: () => change(), destroy() {
     syncChoicePause(false);
+    s.events?.off?.("v30:inspect-change", onV30Inspect);
     effects.destroy();
     removeEventListener("pointerup", releasePress, true);
     removeEventListener("pointercancel", releasePress, true);
@@ -193151,6 +193217,7 @@ var TownController = class {
     this.placementTypeId = null;
     this.placementPreview = null;
     this.selectedBuildingId = null;
+    this.hoveredBuildingId = null;
     this.activeCategory = "all";
     this.discoveryToast = null;
     this._discoveryToastTimer = 0;
@@ -193161,6 +193228,7 @@ var TownController = class {
     this._pointerBound = false;
     this._ghostGfx = null;
     this._ghostSprite = null;
+    this._inspectAuraGfx = null;
     this._lastStateEmitMs = 0;
     this._keepHarvesterId = "__keep__";
   }
@@ -193337,6 +193405,8 @@ var TownController = class {
     const s = this.scene;
     const keep = this._getLivingTownKeep();
     if (!s?.textures || !keep?.sprite) return;
+    keep.sprite.removeAllListeners?.("pointerdown");
+    keep.sprite.setInteractive?.({ useHandCursor: true });
     if (s.textures.exists("v30_keep")) {
       const t = SQUARESIZE || TILE_FALLBACK2;
       keep.sprite.anims?.stop?.();
@@ -193486,12 +193556,6 @@ var TownController = class {
         const shadow = hasBakedShadow ? null : s.add.ellipse(pos.x, pos.y + pxSize * 0.28, pxSize * 0.88, pxSize * 0.42, 728873, 0.26).setDepth(3.1);
         const sprite2 = texKey ? s.add.image(pos.x, pos.y, texKey).setDisplaySize(pxSize, pxSize).setDepth(b.typeId === "wall" ? 4.15 : 4.2) : s.add.rectangle(pos.x, pos.y, pxSize * 0.85, pxSize * 0.85, 13073723).setStrokeStyle(2, 1063753).setDepth(4.2);
         sprite2.setInteractive({ useHandCursor: true });
-        sprite2.on("pointerdown", (ptr) => {
-          if (this.placementTypeId) return;
-          if (s.islandView?.active) return;
-          ptr?.event?.stopPropagation?.();
-          this.selectBuilding(b.id);
-        });
         let blades = null;
         if (def.bladesSprite && s.textures.exists(def.bladesSprite)) {
           blades = s.add.image(pos.x, pos.y, def.bladesSprite).setDisplaySize(pxSize, pxSize).setDepth(4.35);
@@ -193548,6 +193612,66 @@ var TownController = class {
         vis.hpBar.setFillStyle(frac > 0.5 ? 4906624 : frac > 0.25 ? 16436245 : 15680580, 1);
       }
     }
+    this._renderInspectAura();
+  }
+  _findBuildingAtLocal(lx, ly) {
+    if (lx >= KEEP_RECT.x && lx < KEEP_RECT.x + KEEP_RECT.w && ly >= KEEP_RECT.y && ly < KEEP_RECT.y + KEEP_RECT.h) {
+      return "__keep__";
+    }
+    for (const b of this.engine.buildings) {
+      if (lx >= b.lx && lx < b.lx + b.size && ly >= b.ly && ly < b.ly + b.size) {
+        return b.id;
+      }
+    }
+    return null;
+  }
+  setHoveredBuilding(id) {
+    const valid = id === "__keep__" || id && this.engine.buildings.some((b) => b.id === id) ? id : null;
+    if (valid === this.hoveredBuildingId) return;
+    this.hoveredBuildingId = valid;
+    this._renderInspectAura();
+    this.scene?.events?.emit?.("v30:inspect-change");
+  }
+  _renderInspectAura() {
+    const s = this.scene;
+    const origin = s?.parcelManager?.mainIslandOrigin;
+    if (!s || !origin) return;
+    if (!this._inspectAuraGfx) {
+      this._inspectAuraGfx = s.add.graphics().setDepth(3.85);
+    }
+    this._inspectAuraGfx.clear();
+    if (!this.isActive || this.placementTypeId || s.islandView?.active || this.engine.hasPendingPopup()) return;
+    const targetId = this.selectedBuildingId || this.hoveredBuildingId;
+    if (!targetId) return;
+    const t = SQUARESIZE || TILE_FALLBACK2;
+    if (targetId === "__keep__") {
+      const kc = this._getKeepWorldCenter(origin, t);
+      const px2 = KEEP_RECT.w * t;
+      this._inspectAuraGfx.lineStyle(2.5, 16770180, 0.9).strokeRoundedRect(kc.x - px2 / 2 - 2, kc.y - px2 / 2 - 2, px2 + 4, px2 + 4, 8);
+      this._inspectAuraGfx.lineStyle(1.6, 16770180, 0.28).strokeCircle(kc.x, kc.y, 13 * t);
+      return;
+    }
+    const b = this.engine.buildings.find((item) => item.id === targetId);
+    if (!b) return;
+    const def = TOWN_BUILDINGS[b.typeId];
+    if (!def) return;
+    const pos = localToWorld(origin, b.lx, b.ly, b.size, t);
+    const px = b.size * t;
+    const isSel = targetId === this.selectedBuildingId;
+    this._inspectAuraGfx.lineStyle(isSel ? 2.6 : 2, isSel ? 16770180 : 14680040, isSel ? 0.95 : 0.72).strokeRoundedRect(pos.x - px / 2 - 2, pos.y - px / 2 - 2, px + 4, px + 4, 6);
+    const syn = this.engine.synergyCache || this.engine.computeSynergies();
+    const mod = syn.mods?.[b.id] || {};
+    if (def.synergyRadius) {
+      const col = def.synergyKind === "speed" ? 6220500 : def.synergyKind === "damage" ? 16747586 : def.synergyKind === "gold" ? 16767324 : def.synergyKind === "salvage" ? 9741240 : 8843180;
+      const rPx = def.synergyRadius * t;
+      this._inspectAuraGfx.fillStyle(col, 0.08).fillCircle(pos.x, pos.y, rPx);
+      this._inspectAuraGfx.lineStyle(2, col, 0.65).strokeCircle(pos.x, pos.y, rPx);
+    } else if (def.rangeTiles) {
+      const rPx = def.rangeTiles * (mod.rangeMult || 1) * t;
+      const col = def.category === "magic" ? 12616956 : 16770196;
+      this._inspectAuraGfx.fillStyle(col, 0.05).fillCircle(pos.x, pos.y, rPx);
+      this._inspectAuraGfx.lineStyle(1.8, col, 0.45).strokeCircle(pos.x, pos.y, rPx);
+    }
   }
   _destroyBuildingVisual(vis) {
     if (!vis) return;
@@ -193564,8 +193688,25 @@ var TownController = class {
     this._pointerBound = true;
     const s = this.scene;
     s.input.on("pointermove", (ptr) => {
-      if (!this.isActive || !this.placementTypeId || s.islandView?.active) return;
-      this._updateGhostAtWorld(ptr.worldX, ptr.worldY);
+      if (!this.isActive || s.islandView?.active) {
+        if (this.hoveredBuildingId) this.setHoveredBuilding(null);
+        return;
+      }
+      if (this.placementTypeId) {
+        if (this.hoveredBuildingId) this.setHoveredBuilding(null);
+        this._updateGhostAtWorld(ptr.worldX, ptr.worldY);
+        return;
+      }
+      const isTouch = ptr.wasTouch || ptr.pointerType === "touch";
+      if (isTouch) return;
+      const origin = s.parcelManager?.mainIslandOrigin;
+      if (!origin) return;
+      const { lx, ly } = worldToLocal(origin, ptr.worldX, ptr.worldY);
+      const hitId = lx >= 0 && ly >= 0 && lx < TOWN_GRID_SIZE && ly < TOWN_GRID_SIZE ? this._findBuildingAtLocal(lx, ly) : null;
+      this.setHoveredBuilding(hitId);
+    });
+    s.input.on("gameout", () => {
+      if (this.hoveredBuildingId) this.setHoveredBuilding(null);
     });
     s.input.on("pointerdown", (ptr) => {
       if (!this.isActive || s.islandView?.active) return;
@@ -193574,12 +193715,18 @@ var TownController = class {
         this.selectBuilding(null);
         return;
       }
-      if (!this.placementTypeId) {
-        if (this.selectedBuildingId) this.selectBuilding(null);
-        return;
-      }
       const origin = s.parcelManager?.mainIslandOrigin;
       if (!origin) return;
+      if (!this.placementTypeId) {
+        const { lx: lx2, ly: ly2 } = worldToLocal(origin, ptr.worldX, ptr.worldY);
+        const hitId = lx2 >= 0 && ly2 >= 0 && lx2 < TOWN_GRID_SIZE && ly2 < TOWN_GRID_SIZE ? this._findBuildingAtLocal(lx2, ly2) : null;
+        if (hitId) {
+          this.selectBuilding(hitId);
+        } else if (this.selectedBuildingId) {
+          this.selectBuilding(null);
+        }
+        return;
+      }
       const def = TOWN_BUILDINGS[this.placementTypeId];
       const { lx, ly } = worldToLocal(origin, ptr.worldX, ptr.worldY);
       const tx = lx - Math.floor((def.size - 1) / 2);
@@ -193605,7 +193752,9 @@ var TownController = class {
       return { ok: false, locked: true, hint: def.unlockHint, badge: def.unlockBadge, name: def.name };
     }
     this.selectedBuildingId = null;
+    this.hoveredBuildingId = null;
     this.placementTypeId = typeId;
+    this._renderInspectAura();
     const affordable = this.engine.canAfford(def.cost);
     const spot2 = this.engine.findAutoPlaceSpot(typeId);
     if (spot2) this._updateGhostAtLocal(spot2.lx, spot2.ly);
@@ -193736,8 +193885,10 @@ var TownController = class {
     return this.confirmPlacementAt(spot2.lx, spot2.ly);
   }
   selectBuilding(id) {
-    this.selectedBuildingId = id && this.engine.buildings.some((b) => b.id === id) ? id : null;
+    const valid = id === "__keep__" || id && this.engine.buildings.some((b) => b.id === id) ? id : null;
+    this.selectedBuildingId = valid;
     this.syncBuildingVisuals();
+    this.scene?.events?.emit?.("v30:inspect-change");
     this.bridge.emitUpdate();
   }
   upgradeSelected(id = null) {
@@ -194643,26 +194794,172 @@ var TownController = class {
     }
   }
   // â”€â”€ HUD STATE SNAPSHOT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  getState() {
-    const syn = this.engine.synergyCache || this.engine.computeSynergies();
-    const sel = this.selectedBuildingId ? this.engine.buildings.find((b) => b.id === this.selectedBuildingId) || null : null;
-    let selectedBuilding = null;
-    if (sel) {
-      const def = TOWN_BUILDINGS[sel.typeId];
-      const origin = this.scene?.parcelManager?.mainIslandOrigin;
-      const worldPos = origin ? localToWorld(origin, sel.lx, sel.ly, sel.size) : null;
-      selectedBuilding = {
-        ...sel,
-        name: def?.name || sel.typeId,
-        blurb: def?.blurb || "",
-        upgradeCost: this.engine.getUpgradeCost(sel),
-        canUpgrade: Boolean(this.engine.getUpgradeCost(sel) && this.engine.canAfford(this.engine.getUpgradeCost(sel))),
-        repairCost: this.engine.getRepairCost(sel),
-        canRepair: sel.hp < sel.maxHp && this.engine.canAfford(this.engine.getRepairCost(sel)),
-        boostedBy: syn.mods[sel.id]?.boostedBy || [],
-        worldPos
+  _worldToScreen(wx, wy) {
+    const s = this.scene;
+    const cam = s?.cameras?.main;
+    const rect = s?.game?.canvas?.getBoundingClientRect?.();
+    if (!cam || !rect || !cam.width || !cam.height) return null;
+    const sx = (wx - cam.worldView.x) * cam.zoom;
+    const sy = (wy - cam.worldView.y) * cam.zoom;
+    return {
+      x: Math.round(rect.left + sx / cam.width * rect.width),
+      y: Math.round(rect.top + sy / cam.height * rect.height)
+    };
+  }
+  _nextLevelHint(b, def) {
+    if (!def || b.level >= (def.maxLevel || 3)) return "";
+    const nextLv = b.level + 1;
+    if (b.typeId === "wall") return nextLv === 2 ? "Sandstone Wall (+35% HP)" : "Iron Fortress Wall (+35% HP)";
+    if (b.typeId === "watchtower") return nextLv === 2 ? "+32% Dmg \xB7 Twin Arrows" : "+32% Dmg \xB7 Faster Fire";
+    if (b.typeId === "ballista") return nextLv === 2 ? "+32% Dmg \xB7 Faster Fire" : "+32% Dmg \xB7 4x Pierce";
+    if (b.typeId === "cottage") return "+12 Base Gold per sail";
+    if (b.typeId === "windmill") return "+15% Speed \xB7 +20% Cottage Gold";
+    if (b.typeId === "mint") return "+10g/sail \xB7 +35% Cottage Boost";
+    if (b.typeId === "blacksmith") return "+18% Linked Damage";
+    if (b.typeId === "salvage_yard") return nextLv === 2 ? "+35% Salvage Speed" : "+2 Iron per Fish Catch";
+    if (def.role === "harvester") return nextLv === 2 ? "+35% Harvest Speed" : "2x Yield per Cycle";
+    if (def.role === "spawner") {
+      if (def.unitKind === "bomb_cart") return "+28% Blast Dmg \xB7 Faster";
+      return nextLv === 2 ? "+28% Unit HP & Dmg" : "+1 Squad Cap \xB7 +28% Stats";
+    }
+    if (def.role === "tower") return "+32% Dmg \xB7 +18% Fire Speed";
+    return "+35% HP & Output";
+  }
+  _describeBuildingInspect(id, syn) {
+    if (!id) return null;
+    const origin = this.scene?.parcelManager?.mainIslandOrigin;
+    const t = SQUARESIZE || TILE_FALLBACK2;
+    if (id === "__keep__") {
+      const kc = origin ? this._getKeepWorldCenter(origin, t) : null;
+      const longCrane = 1 + this.engine.getPerkStacks("long_cranes") * 0.4;
+      const overclock = this.engine.overclockRemainingSec > 0 ? 2 : 1;
+      const craneSec = (3.6 / (longCrane * overclock)).toFixed(1);
+      const perkCount = Object.values(this.engine.perks || {}).reduce((a, n) => a + Number(n || 0), 0);
+      return {
+        id: "__keep__",
+        isKeep: true,
+        typeId: "keep",
+        name: "Harbour Keep",
+        level: this.engine.townLevel,
+        maxLevel: 99,
+        hp: this.engine.keepHp,
+        maxHp: this.engine.keepMaxHp,
+        roleBadge: "Town Heart",
+        category: "eco",
+        summary: "Heart of your floating town. Built-in Winch Crane harvests nearby tiles & Watchfire defends.",
+        extraHint: perkCount > 0 ? `${perkCount} active Town Perk${perkCount === 1 ? "" : "s"} boosting your engine.` : "Level up by building & harvesting for 1-of-3 Cards & Perks.",
+        liveStats: [
+          `Crane ${craneSec}s`,
+          "Watchfire 16 Dmg",
+          `XP ${this.engine.townXp}/${this.engine.xpForNext}`
+        ],
+        boostedBy: [],
+        upgradeCost: null,
+        canUpgrade: false,
+        repairCost: null,
+        canRepair: false,
+        sellRefund: null,
+        nextLevelHint: "",
+        worldPos: kc,
+        screenPos: kc ? this._worldToScreen(kc.x, kc.y - KEEP_RECT.h * t * 0.48) : null
       };
     }
+    const b = this.engine.buildings.find((item) => item.id === id);
+    if (!b) return null;
+    const def = TOWN_BUILDINGS[b.typeId];
+    if (!def) return null;
+    const mod = syn.mods?.[b.id] || { speedMult: 1, dmgMult: 1, goldMult: 1, rangeMult: 1, salvageBoost: 0, flaming: false, armored: false, boostedBy: [] };
+    const worldPos = origin ? localToWorld(origin, b.lx, b.ly, b.size, t) : null;
+    const screenPos = worldPos ? this._worldToScreen(worldPos.x, worldPos.y - b.size * t * 0.5) : null;
+    const liveStats = [];
+    const linkedOutCount = (syn.links || []).filter((l) => l.fromId === b.id).length;
+    if (def.id === "wall") {
+      const tierName = b.level >= 3 ? "Iron Wall" : b.level === 2 ? "Sandstone Wall" : "Timber Wall";
+      liveStats.push(tierName, "Blocks Raiders");
+      if (linkedOutCount > 0) liveStats.push(`+25% Rng \u2192 ${linkedOutCount} Tower${linkedOutCount > 1 ? "s" : ""}`);
+      else liveStats.push("+25% Tower Rng");
+    } else if (def.role === "income") {
+      const base2 = (def.goldPerMove || 20) + (b.level - 1) * 12;
+      const liveGold = Math.round(base2 * (mod.goldMult || 1));
+      liveStats.push(`+$${liveGold}/sail`);
+    } else if (def.role === "harvester") {
+      const mult = (mod.speedMult || 1) * (1 + (b.level - 1) * 0.35);
+      const cycleSec = Math.max(0.75, (def.cycleSec || 2.6) / mult).toFixed(1);
+      const yieldAmt = b.level >= 3 ? 2 : 1;
+      liveStats.push(`Every ${cycleSec}s`);
+      if (def.id === "dock_crane") {
+        liveStats.push("Canal Fish");
+        if (mod.salvageBoost > 0) liveStats.push(`+${mod.salvageBoost} Iron/catch`);
+      } else {
+        liveStats.push(`+${yieldAmt}/cut`);
+        if (def.id === "sawmill") liveStats.push("Forest \xB7 Amber");
+        if (def.id === "mining_rig") liveStats.push("Quarry \xB7 Iron");
+      }
+    } else if (def.role === "tower") {
+      const dmg = Math.round((def.damage || 20) * (1 + (b.level - 1) * 0.32) * (mod.dmgMult || 1));
+      const fireSec = Math.max(0.35, (def.fireSec || 1.2) / ((mod.speedMult || 1) * (1 + (b.level - 1) * 0.18))).toFixed(1);
+      const rng2 = ((def.rangeTiles || 11) * (mod.rangeMult || 1)).toFixed(1);
+      liveStats.push(`${dmg} Dmg \xB7 ${fireSec}s`, `${rng2} rng`);
+      if (def.projectile === "ballista") liveStats.push(`${(def.pierceCount || 3) + (b.level >= 3 ? 1 : 0)}x Pierce`);
+      else if (def.chainTargets) liveStats.push(`${def.chainTargets}x Chain`);
+      else if (def.splashRadius) liveStats.push(`${def.splashRadius} Blast`);
+      else if (def.projectile === "arrow" && b.level >= 2) liveStats.push("Twin Arrows");
+      else if (def.projectile === "harpoon") liveStats.push("Yank +$10");
+      if (mod.flaming) liveStats.push("\u{1F525} Flame");
+    } else if (def.role === "spawner") {
+      const rt = this._getSpawnerRuntime(b.id);
+      const alive2 = (rt.units || []).filter((u) => u && u.active !== false && Number(u.health || 0) > 0).length;
+      const cap = this._getSpawnerCap(b);
+      const lvScale = 1 + (b.level - 1) * 0.28;
+      const uHp = Math.round((def.unitHp || 120) * lvScale * (mod.armored ? 1.3 : 1));
+      const uDmg = Math.round((def.unitDmg || 18) * lvScale * (mod.dmgMult || 1));
+      const retrain = Math.max(3, (def.retrainSec || 10) / ((mod.speedMult || 1) * (1 + (b.level - 1) * 0.2))).toFixed(1);
+      liveStats.push(`${alive2}/${cap} Ready`, `${uHp} HP \xB7 ${uDmg} Dmg`, `${retrain}s retrain`);
+      if (mod.armored) liveStats.push("\u{1F6E1} Armored");
+    } else if (def.role === "booster") {
+      liveStats.push(`Links ${linkedOutCount}`, `Rng ${def.synergyRadius}`);
+      if (def.id === "windmill") liveStats.push(`+${Math.round((0.4 + (b.level - 1) * 0.15) * 100)}% Spd`);
+      else if (def.id === "blacksmith") liveStats.push(`+${Math.round((0.4 + (b.level - 1) * 0.18) * 100)}% Flame`);
+      else if (def.id === "mint") {
+        const selfG = Math.round(((def.goldPerMove || 15) + (b.level - 1) * 10) * (mod.goldMult || 1));
+        liveStats.push(`+$${selfG}/sail`);
+      } else if (def.id === "salvage_yard") {
+        liveStats.push(`+${b.level >= 3 ? 2 : 1} Iron/Fish`);
+      }
+    }
+    const upgradeCost = this.engine.getUpgradeCost(b);
+    const repairCost = this.engine.getRepairCost(b);
+    const sellRefund = {};
+    for (const [k, v] of Object.entries(def.cost || {})) {
+      const base2 = Number(v || 0);
+      sellRefund[k] = base2 > 0 ? Math.max(1, Math.floor(base2 * 0.7 * b.level)) : 0;
+    }
+    return {
+      ...b,
+      isKeep: false,
+      name: b.typeId === "wall" ? b.level >= 3 ? "Iron Wall" : b.level === 2 ? "Sandstone Wall" : "Timber Wall" : def.name,
+      blurb: def.blurb || "",
+      summary: def.summaryLines?.[0] || def.blurb || "",
+      extraHint: def.summaryLines?.[1] || "",
+      roleBadge: def.roleBadge || def.shortStat || "",
+      category: def.category || "eco",
+      liveStats,
+      boostedBy: [...new Set(mod.boostedBy || [])],
+      linkedOutCount,
+      upgradeCost,
+      canUpgrade: Boolean(upgradeCost && this.engine.canAfford(upgradeCost)),
+      nextLevelHint: this._nextLevelHint(b, def),
+      repairCost,
+      canRepair: b.hp < b.maxHp && this.engine.canAfford(repairCost),
+      sellRefund,
+      worldPos,
+      screenPos
+    };
+  }
+  getState() {
+    const syn = this.engine.synergyCache || this.engine.computeSynergies();
+    const selectedBuilding = this._describeBuildingInspect(this.selectedBuildingId, syn);
+    const hoveredBuilding = this.hoveredBuildingId && this.hoveredBuildingId !== this.selectedBuildingId ? this._describeBuildingInspect(this.hoveredBuildingId, syn) : null;
     return {
       rulesVersion: V30_RULES_VERSION,
       charterId: this.engine.charterId,
@@ -194696,6 +194993,7 @@ var TownController = class {
       placementTypeId: this.placementTypeId,
       placementPreview: this.placementPreview,
       selectedBuilding,
+      hoveredBuilding,
       discoveryToast: this.discoveryToast,
       inCombat: this.isCombatActive(),
       unlockedCount: this.engine.unlockedBuildings.size,

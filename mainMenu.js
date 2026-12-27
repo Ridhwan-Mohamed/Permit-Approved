@@ -182070,6 +182070,705 @@ function loadV33Sprites(scene) {
   return Promise.all(jobs);
 }
 
+// UI/Harbour/TownMinimap.js
+var GRID = 5;
+var HALF = 2;
+var HARVEST_TERRAINS = /* @__PURE__ */ new Set(["FOREST", "AMBER_GROVE", "ROCK", "IRON_REEF", "CRYSTAL"]);
+var TERRAIN_LABEL = {
+  WATER_BORDER: "Open Sea",
+  PLAIN: "Sea Lane",
+  FOREST: "Timber Forest",
+  AMBER_GROVE: "Amber Grove",
+  ROCK: "Stone Quarry",
+  IRON_REEF: "Iron Reef",
+  CRYSTAL: "Crystal Isle",
+  MARKET: "Trading Port",
+  SPRING: "Fresh Spring",
+  BEACON: "Signal Beacon",
+  FORT: "Enemy Fort",
+  CITADEL: "Royal Citadel"
+};
+var SHORT_LABEL = {
+  FOREST: "Wood",
+  AMBER_GROVE: "Amber",
+  ROCK: "Stone",
+  IRON_REEF: "Iron",
+  CRYSTAL: "Aether",
+  MARKET: "Port",
+  FORT: "Fort",
+  CITADEL: "Citadel"
+};
+var HARVESTER_NEED = {
+  FOREST: { types: ["sawmill"], keepWorks: true, needLabel: "Keep / Sawmill", unit: "Wood" },
+  AMBER_GROVE: { types: ["sawmill"], keepWorks: false, needLabel: "Sawmill", unit: "Wood + Gold" },
+  ROCK: { types: ["mining_rig"], keepWorks: true, needLabel: "Keep / Mining Rig", unit: "Stone" },
+  IRON_REEF: { types: ["mining_rig"], keepWorks: false, needLabel: "Mining Rig", unit: "Iron" },
+  CRYSTAL: { types: ["arcane_spire"], keepWorks: false, needLabel: "Arcane Spire", unit: "Aether" },
+  WATER_BORDER: { types: ["dock_crane", "salvage_yard"], keepWorks: false, needLabel: "Dock Crane", unit: "Catch" }
+};
+var MINI_BOSS_INFO = {
+  shocker: { name: "The Shocker", drop: "Drops Storm Coil" },
+  powder_baron: { name: "Powder Baron", drop: "Drops Siege Mortar" },
+  dredge_warden: { name: "Dredge Warden", drop: "Drops Harpoon Dredge" }
+};
+var FORT_TIER_NAMES = {
+  timber_outpost: "Timber Outpost",
+  stone_watchfort: "Stone Watchfort",
+  iron_fortress: "Iron Fortress",
+  royal_gate: "Royal Gate",
+  royal_citadel: "Royal Citadel"
+};
+var SPACE_SUMMARY = {
+  card: { name: "Charter Card Tile", note: "Sail here to draft a Card or Perk" },
+  gold_pot: { name: "Sunken Gold Pot", note: "Sail here for instant Gold" },
+  wind_current: { name: "Tailwind Current", note: "Next sail reaches 2 tiles!" },
+  drydock: { name: "Harbour Drydock", note: "Free full repair + Ready Squads" },
+  observatory: { name: "Chart Observatory", note: "+2 Aether & unlocks a Blueprint" },
+  shrine: { name: "Sea Shrine", note: "Risk / Reward encounter" }
+};
+var townMinimapCSS = `
+#v34MiniWrap{position:fixed;top:calc(var(--bar) + 10px);right:max(8px,env(safe-area-inset-right));z-index:8;
+  width:194px;border-radius:13px;border:2.5px solid #ebc786;outline:2px solid #0e2e3a;
+  background:linear-gradient(180deg,#153d4df5,#0b2833fa);box-shadow:0 7px 22px #051c27a6;
+  color:#fff6dc;pointer-events:auto;overflow:hidden;user-select:none;touch-action:none}
+#v34MiniWrap[hidden]{display:none}
+#v34MiniHead{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 8px;
+  background:#0d2c38;border-bottom:1.5px solid #356776;font:780 11px/1 "Source Sans 3",sans-serif;color:#ffe69b}
+#v34MiniBearing{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+#v34MiniHead button{flex:none;width:22px;height:22px;min-height:22px;padding:0;border-radius:6px;
+  border:1px solid #ebc78680;background:#194b5d;color:#fff4ce;font:820 12px/1 "Source Sans 3",sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#v34MiniHead button:hover{background:#25667d;color:#fff}
+#v34MiniCanvasWrap{position:relative;padding:5px 5px 4px;display:flex;justify-content:center;background:#104d60}
+#v34MiniCanvas{display:block;width:180px;height:180px;border-radius:8px;border:1.5px solid #0c2c38;
+  box-shadow:inset 0 0 0 1px #7fd5d433;cursor:pointer;touch-action:none}
+#v34MiniInfo{padding:5px 7px 6px;background:#0d2934;border-top:1.5px solid #2b5a69;min-height:36px;
+  display:flex;flex-direction:column;justify-content:center;gap:2px}
+#v34MiniTitle{font:820 11.5px/1.15 "Source Sans 3",sans-serif;color:#ffe494;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v34MiniSub{font:680 10.5px/1.2 "Source Sans 3",sans-serif;color:#c7eef2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v34MiniInfo.warn #v34MiniSub{color:#ffd082}
+#v34MiniInfo.danger #v34MiniTitle{color:#ff9e85}
+#v34MiniInfo.danger #v34MiniSub{color:#ffd1c2}
+#v34MiniInfo.good #v34MiniSub{color:#8ef5ba}
+#v34MiniShow{position:fixed;top:calc(var(--bar) + 10px);right:max(8px,env(safe-area-inset-right));z-index:8;
+  display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:5px 11px;border-radius:99px;
+  border:2px solid #ebc786;outline:1.5px solid #0e2e3a;background:#144457f2;color:#ffe69e;
+  box-shadow:0 4px 12px #051c2799;font:820 12px/1 "Source Sans 3",sans-serif;pointer-events:auto;cursor:pointer}
+#v34MiniShow[hidden]{display:none}
+#v34MiniShow:hover{background:#1d5c73;color:#fff}
+@media(max-width:760px){
+  #v34MiniWrap{width:146px;top:calc(var(--bar) + 8px)}
+  #v34MiniHead{padding:3px 4px 3px 6px;font-size:10px}
+  #v34MiniHead button{width:20px;height:20px;min-height:20px;font-size:11px}
+  #v34MiniCanvasWrap{padding:4px 4px 3px}
+  #v34MiniCanvas{width:134px;height:134px}
+  #v34MiniInfo{padding:4px 6px 5px;min-height:32px}
+  #v34MiniTitle{font-size:10.5px}
+  #v34MiniSub{font-size:9.5px}
+  #v34MiniShow{top:calc(var(--bar) + 8px);min-height:32px;padding:4px 9px;font-size:11px}
+}
+`;
+var townMinimapMarkup = `
+<section id="v34MiniWrap" aria-label="Nearby waters minimap" hidden>
+  <div id="v34MiniHead">
+    <span id="v34MiniBearing">\u{1F9ED} Citadel</span>
+    <button id="v34MiniExpand" data-do="trip" aria-label="Open full chart" title="Open Around Town chart">\u2922</button>
+    <button id="v34MiniHide" data-do="v34mini:toggle" aria-label="Hide minimap" title="Minimize minimap">\u2212</button>
+  </div>
+  <div id="v34MiniCanvasWrap">
+    <canvas id="v34MiniCanvas" width="360" height="360"></canvas>
+  </div>
+  <div id="v34MiniInfo">
+    <div id="v34MiniTitle">Nearby Waters</div>
+    <div id="v34MiniSub">Tap or hover a tile</div>
+  </div>
+</section>
+<button id="v34MiniShow" data-do="v34mini:toggle" aria-label="Show minimap" hidden>\u{1F9ED} Radar</button>
+`;
+function compassLabel(dr, dc) {
+  if (dr === 0 && dc === 0) return "Town";
+  const ns = dr < 0 ? "N" : dr > 0 ? "S" : "";
+  const ew = dc < 0 ? "W" : dc > 0 ? "E" : "";
+  return ns + ew;
+}
+function compassArrow(dr, dc) {
+  const angle = Math.atan2(dr, dc);
+  const dirs = ["\u2192", "\u2198", "\u2193", "\u2199", "\u2190", "\u2196", "\u2191", "\u2197"];
+  const idx2 = (Math.round(angle / (Math.PI / 4)) % 8 + 8) % 8;
+  return dirs[idx2];
+}
+function cardinalSide(dr, dc) {
+  if (dr === -1 && dc === 0) return "N";
+  if (dr === 1 && dc === 0) return "S";
+  if (dr === 0 && dc === 1) return "E";
+  if (dr === 0 && dc === -1) return "W";
+  return null;
+}
+function hasIntactHarvester(engine, types) {
+  if (!engine?.buildings) return false;
+  return engine.buildings.some((b) => b.hp > 0 && types.includes(b.typeId));
+}
+function countHarvesterCapacity(engine, types) {
+  if (!engine?.buildings) return 0;
+  let total = 0;
+  for (const b of engine.buildings) {
+    if (b.hp > 0 && types.includes(b.typeId)) {
+      total += engine.getHarvesterCapacity?.(b) || b.level || 1;
+    }
+  }
+  return total;
+}
+function createTownMinimap(scene, root, overview) {
+  const wrap = root.querySelector("#v34MiniWrap");
+  const showBtn = root.querySelector("#v34MiniShow");
+  const canvas = root.querySelector("#v34MiniCanvas");
+  const ctx = canvas?.getContext?.("2d");
+  const bearingEl = root.querySelector("#v34MiniBearing");
+  const infoEl = root.querySelector("#v34MiniInfo");
+  const titleEl = root.querySelector("#v34MiniTitle");
+  const subEl = root.querySelector("#v34MiniSub");
+  let collapsed = false;
+  let hoveredCell = null;
+  let pinnedCell = null;
+  let lastTownCoord = "";
+  let baseKey = "";
+  let lastPaintMs = 0;
+  const baseCanvas = typeof document !== "undefined" ? document.createElement("canvas") : null;
+  if (baseCanvas) {
+    baseCanvas.width = 360;
+    baseCanvas.height = 360;
+  }
+  const baseCtx = baseCanvas?.getContext?.("2d") || null;
+  function cellFromEvent(e) {
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const fx = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width));
+    const fy = Math.max(0, Math.min(0.999, (e.clientY - rect.top) / rect.height));
+    const gx = Math.floor(fx * GRID);
+    const gy = Math.floor(fy * GRID);
+    return { dr: gy - HALF, dc: gx - HALF };
+  }
+  function panCameraToOffset(dr, dc) {
+    const cam = scene.cameras?.main;
+    if (cam?.panEffect?.isRunning) cam.panEffect.reset();
+    const side = cardinalSide(dr, dc);
+    if (dr === 0 && dc === 0) {
+      scene.overworldParcels?.lookAt?.(null);
+      return;
+    }
+    if (side) {
+      const origin = scene.parcelManager?.mainIslandOrigin;
+      const t = scene.overworldParcels?.squareSize || 32;
+      if (origin && cam) {
+        const cx = (origin.x + (side === "W" ? -2 : side === "E" ? 27 : 12.5)) * t;
+        const cy = (origin.y + (side === "N" ? -2 : side === "S" ? 27 : 12.5)) * t;
+        cam.pan?.(cx, cy, 260, "Cubic.easeOut", true);
+      }
+    }
+  }
+  canvas?.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    hoveredCell = cellFromEvent(e);
+    updateReadout();
+    paint2(true);
+  });
+  canvas?.addEventListener("pointerleave", () => {
+    hoveredCell = null;
+    updateReadout();
+    paint2(true);
+  });
+  canvas?.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    const pick = cellFromEvent(e);
+    if (!pick) return;
+    if (pinnedCell && pinnedCell.dr === pick.dr && pinnedCell.dc === pick.dc) {
+      pinnedCell = null;
+      panCameraToOffset(0, 0);
+    } else {
+      pinnedCell = pick;
+      panCameraToOffset(pick.dr, pick.dc);
+    }
+    updateReadout();
+    paint2(true);
+  });
+  canvas?.addEventListener("dblclick", (e) => {
+    e.stopPropagation();
+    overview?.show?.("near");
+  });
+  function describeCell(board, townCtrl, dr, dc) {
+    const r = board.town.row + dr;
+    const c = board.town.col + dc;
+    const dist = Math.abs(dr) + Math.abs(dc);
+    const dir = compassLabel(dr, dc);
+    const side = cardinalSide(dr, dc);
+    const engine = townCtrl?.engine;
+    if (dr === 0 && dc === 0) {
+      const lv = engine?.townLevel || 1;
+      const inCombat = Boolean(townCtrl?.isCombatActive?.());
+      return {
+        title: `\u2693 Your Town \xB7 (${r},${c})`,
+        sub: inCombat ? "\u2694 Under siege \xB7 Tap fort to pan" : `Lv.${lv} \xB7 Tap edges to scout or \u2922 Map`,
+        tone: inCombat ? "danger" : ""
+      };
+    }
+    const cell = board.cells?.[r]?.[c];
+    if (!cell) {
+      return { title: `${dir} \xB7 Chart Edge`, sub: "Impassable outer sea", tone: "" };
+    }
+    const distTag = dist > 1 ? ` \xB7 ${dist} away` : "";
+    if (cell.terrain === TERRAIN.WATER_BORDER) {
+      const shoal = board.getFishingShoal?.(r, c);
+      if (shoal?.markedCove || cell.fishingCove) {
+        const actual = Math.max(0, Number(shoal?.remaining ?? 0));
+        const rem = side ? townCtrl?.getDisplayedShoreRemaining?.(side, actual) ?? actual : actual;
+        const max = shoal?.max || 4;
+        if (rem <= 0) {
+          return { title: `${dir} \xB7 Fishing Cove`, sub: `Fished out (0/${max})${distTag}`, tone: "" };
+        }
+        const cap = countHarvesterCapacity(engine, HARVESTER_NEED.WATER_BORDER.types);
+        return {
+          title: `${dir} \xB7 Fishing Cove (${rem}/${max})`,
+          sub: cap > 0 ? `Dock Crane ready (${cap}/Tide)${distTag}` : `Build Dock Crane to fish${distTag}`,
+          tone: cap > 0 ? "good" : "warn"
+        };
+      }
+      return { title: `${dir} \xB7 Open Sea`, sub: `Canal border${distTag}`, tone: "" };
+    }
+    if (cell.fort && !cell.fort.defeated) {
+      if (cell.fort.pacified) {
+        return { title: `${dir} \xB7 Truce Fort`, sub: `Safe passage paid${distTag}`, tone: "good" };
+      }
+      const mb = cell.fort.miniBoss ? MINI_BOSS_INFO[cell.fort.miniBoss] : null;
+      const name2 = mb ? mb.name : FORT_TIER_NAMES[cell.fort.visualTier] || (cell.terrain === TERRAIN.CITADEL ? "Royal Citadel" : "Enemy Fort");
+      const hp = Math.max(0, Math.ceil(Number(cell.fort.hp ?? cell.fort.maxHp ?? 0)));
+      const maxHp = Math.max(1, Math.ceil(Number(cell.fort.maxHp ?? hp)));
+      const toll = board.getFortTollCost?.(cell);
+      const extra = cell.terrain === TERRAIN.CITADEL ? "Final Boss" : mb ? mb.drop : toll != null ? `Toll $${toll}` : "Hostile";
+      return {
+        title: `${dir} \xB7 ${name2}`,
+        sub: `${hp}/${maxHp} HP \xB7 ${extra}${distTag}`,
+        tone: "danger"
+      };
+    }
+    if (HARVEST_TERRAINS.has(cell.terrain) && cell.resource && cell.resource.remaining > 0) {
+      const actual = cell.resource.remaining;
+      const rem = side ? townCtrl?.getDisplayedShoreRemaining?.(side, actual) ?? actual : actual;
+      const max = cell.resource.max || 4;
+      const req = HARVESTER_NEED[cell.terrain];
+      const specCap = countHarvesterCapacity(engine, req.types);
+      const ready = specCap > 0 || req.keepWorks;
+      const rateNote = specCap > 0 ? `${req.needLabel.split(" / ").pop()} (${specCap}/Tide)` : req.keepWorks ? "Keep Crane (1/Tide)" : `Build ${req.needLabel}`;
+      return {
+        title: `${dir} \xB7 ${TERRAIN_LABEL[cell.terrain]} (${rem}/${max})`,
+        sub: `${req.unit} \xB7 ${rateNote}${distTag}`,
+        tone: ready ? "good" : "warn"
+      };
+    }
+    if (cell.terrain === TERRAIN.MARKET) {
+      return {
+        title: `${dir} \xB7 Trading Port`,
+        sub: dist === 1 ? "Open Map \u2192 tap Port to trade" : `Dock adjacent to trade${distTag}`,
+        tone: "good"
+      };
+    }
+    if (cell.portal) {
+      return {
+        title: `${dir} \xB7 Whirlpool`,
+        sub: `Shortcuts to ${cell.portal.partnerLabel || "distant sea"}${distTag}`,
+        tone: "good"
+      };
+    }
+    if (cell.space && !cell.space.claimed) {
+      const sp = SPACE_SUMMARY[cell.space.kind] || { name: cell.space.label || "Special Space", note: "Sail here to claim" };
+      const zoc2 = board.isInEnemyZoneOfControl?.(r, c);
+      return {
+        title: `${dir} \xB7 ${sp.name}`,
+        sub: zoc2 ? `\u26A0 Enemy Fort adjacent \xB7 ${sp.note}` : `${sp.note}${distTag}`,
+        tone: zoc2 ? "danger" : "good"
+      };
+    }
+    const zoc = board.isInEnemyZoneOfControl?.(r, c);
+    const spent = cell.initialTerrain && cell.initialTerrain !== "PLAIN" && cell.initialTerrain !== "FORT" ? `Spent ${SHORT_LABEL[cell.initialTerrain] || "Shore"}` : "Sea Lane";
+    return {
+      title: `${dir} \xB7 ${spent}`,
+      sub: zoc ? `\u26A0 Triggers adjacent Fort clash${distTag}` : dist === 1 ? cell.visited ? "Visited \xB7 Sail via Map" : "Unvisited \xB7 +Cottage Gold on sail" : `Walkable lane${distTag}`,
+      tone: zoc ? "danger" : ""
+    };
+  }
+  function summarizeAdjacentShores(board, townCtrl) {
+    const nbrs = board.getCardinalNeighbors?.() || {};
+    const forts = [];
+    const highlights = [];
+    const engine = townCtrl?.engine;
+    for (const side of ["N", "E", "S", "W"]) {
+      const cell = nbrs[side];
+      if (!cell) continue;
+      if (board.isHostileFort?.(cell)) {
+        const nm = cell.terrain === TERRAIN.CITADEL ? "Citadel" : cell.fort.miniBoss ? MINI_BOSS_INFO[cell.fort.miniBoss]?.name : "Fort";
+        forts.push(`${side}:${nm} ${Math.ceil(cell.fort.hp)}HP`);
+        continue;
+      }
+      if (cell.terrain === TERRAIN.WATER_BORDER) {
+        const shoal = board.getFishingShoal?.(cell.row, cell.col);
+        if (shoal?.markedCove && shoal.remaining > 0) {
+          const rem = townCtrl?.getDisplayedShoreRemaining?.(side, shoal.remaining) ?? shoal.remaining;
+          const need = hasIntactHarvester(engine, HARVESTER_NEED.WATER_BORDER.types) ? "" : "!";
+          highlights.push(`${side}:Cove(${rem})${need}`);
+        }
+        continue;
+      }
+      if (HARVEST_TERRAINS.has(cell.terrain) && cell.resource?.remaining > 0) {
+        const rem = townCtrl?.getDisplayedShoreRemaining?.(side, cell.resource.remaining) ?? cell.resource.remaining;
+        const req = HARVESTER_NEED[cell.terrain];
+        const ready = req.keepWorks || hasIntactHarvester(engine, req.types);
+        highlights.push(`${side}:${SHORT_LABEL[cell.terrain]}(${rem})${ready ? "" : "!"}`);
+      } else if (cell.terrain === TERRAIN.MARKET) {
+        highlights.push(`${side}:Port`);
+      } else if (cell.space && !cell.space.claimed) {
+        const tag = cell.space.kind === "card" ? "Card" : cell.space.kind === "gold_pot" ? "Gold" : cell.space.kind === "drydock" ? "Drydock" : cell.space.kind === "shrine" ? "Shrine" : cell.space.kind === "observatory" ? "Obs" : "Wind";
+        highlights.push(`${side}:${tag}`);
+      } else if (cell.portal) {
+        highlights.push(`${side}:Portal`);
+      }
+    }
+    if (forts.length) {
+      return {
+        title: `\u2694 ${forts.join(" \xB7 ")}`,
+        sub: highlights.length ? highlights.slice(0, 3).join(" \xB7 ") : "Tap a tile to scout \xB7 \u2922 Map",
+        tone: "danger"
+      };
+    }
+    if (highlights.length) {
+      const needsNote = highlights.some((h) => h.endsWith("!"));
+      return {
+        title: highlights.slice(0, 3).join(" \xB7 "),
+        sub: needsNote ? "! = needs harvester \xB7 Tap tile" : "Adjacent shores \xB7 Tap tile to scout",
+        tone: needsNote ? "warn" : "good"
+      };
+    }
+    return {
+      title: `Town \xB7 (${board.town.row},${board.town.col})`,
+      sub: "Open lanes nearby \xB7 Tap \u2922 to sail",
+      tone: ""
+    };
+  }
+  function updateReadout() {
+    const board = scene.overworldBoard;
+    const townCtrl = scene.harbourBridge?.townCtrl;
+    if (!board || !infoEl || !titleEl || !subEl) return;
+    if (bearingEl && board.citadel) {
+      const dr = board.citadel.row - board.town.row;
+      const dc = board.citadel.col - board.town.col;
+      const steps2 = Math.abs(dr) + Math.abs(dc);
+      bearingEl.textContent = steps2 <= 1 ? "\u{1F451} At Citadel!" : `\u{1F9ED} Citadel ${compassArrow(dr, dc)} ${steps2}`;
+    }
+    const focus = hoveredCell || pinnedCell;
+    const out2 = focus ? describeCell(board, townCtrl, focus.dr, focus.dc) : summarizeAdjacentShores(board, townCtrl);
+    if (titleEl.textContent !== out2.title) titleEl.textContent = out2.title;
+    if (subEl.textContent !== out2.sub) subEl.textContent = out2.sub;
+    infoEl.className = out2.tone || "";
+  }
+  function computeBaseKey(board) {
+    const r0 = board.town.row - HALF;
+    const c0 = board.town.col - HALF;
+    let key4 = `${board.seedCode || ""}|${board.town.row},${board.town.col}`;
+    for (let dy = 0; dy < GRID; dy++) {
+      for (let dx = 0; dx < GRID; dx++) {
+        const cell = board.cells?.[r0 + dy]?.[c0 + dx];
+        if (!cell) {
+          key4 += "|_";
+          continue;
+        }
+        const shoal = cell.terrain === TERRAIN.WATER_BORDER ? board.getFishingShoal?.(cell.row, cell.col) : null;
+        key4 += `|${cell.terrain}:${cell.initialTerrain || ""}:${cell.resource?.remaining ?? ""}:${cell.fort?.defeated ? "d" : cell.fort?.pacified ? "p" : ""}:${cell.space?.claimed ? "c" : cell.space?.kind || ""}:${shoal?.remaining ?? ""}`;
+      }
+    }
+    return key4;
+  }
+  function paintBase(board) {
+    if (!baseCtx || !baseCanvas) return;
+    const nextKey = computeBaseKey(board);
+    if (nextKey === baseKey) return;
+    baseKey = nextKey;
+    const W = baseCanvas.width;
+    const pitch = W / GRID;
+    baseCtx.clearRect(0, 0, W, W);
+    baseCtx.fillStyle = "#176f88";
+    baseCtx.fillRect(0, 0, W, W);
+    paintAtlas(baseCtx, board, pitch, true, {
+      row: board.town.row - HALF,
+      col: board.town.col - HALF,
+      rows: GRID,
+      cols: GRID
+    });
+  }
+  function paint2(force = false) {
+    if (!ctx || !canvas || !wrap || wrap.hidden) return;
+    const board = scene.overworldBoard;
+    const townCtrl = scene.harbourBridge?.townCtrl;
+    if (!board || !townCtrl) return;
+    const now = performance.now();
+    if (!force && now - lastPaintMs < 150) return;
+    lastPaintMs = now;
+    paintBase(board);
+    const W = canvas.width;
+    const cellPx = W / GRID;
+    ctx.clearRect(0, 0, W, W);
+    if (baseCanvas) ctx.drawImage(baseCanvas, 0, 0, W, W);
+    const engine = townCtrl.engine;
+    const maxSteps = engine?.getMaxSailSteps?.() || 1;
+    const reachable = board.getReachableMoves?.(scene.clock, { maxSteps, backtrackSteps: 2 }) || /* @__PURE__ */ new Map();
+    const r0 = board.town.row - HALF;
+    const c0 = board.town.col - HALF;
+    const pulse = 0.5 + 0.5 * Math.sin(now / 240);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(13, 44, 56, 0.34)";
+    for (let i = 1; i < GRID; i++) {
+      const p = Math.round(i * cellPx) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(p, 0);
+      ctx.lineTo(p, W);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, p);
+      ctx.lineTo(W, p);
+      ctx.stroke();
+    }
+    for (let gy = 0; gy < GRID; gy++) {
+      for (let gx = 0; gx < GRID; gx++) {
+        const dr = gy - HALF;
+        const dc = gx - HALF;
+        const r = r0 + gy;
+        const c = c0 + gx;
+        const x = gx * cellPx;
+        const y = gy * cellPx;
+        const cell = board.cells?.[r]?.[c];
+        if (!cell) continue;
+        const side = cardinalSide(dr, dc);
+        const reach = reachable.get(cell.id);
+        if (reach && !(dr === 0 && dc === 0)) {
+          const zoc = board.isInEnemyZoneOfControl?.(r, c);
+          ctx.strokeStyle = zoc ? "rgba(255, 118, 92, 0.92)" : reach.steps > 1 ? "rgba(103, 232, 249, 0.92)" : "rgba(255, 251, 224, 0.85)";
+          ctx.lineWidth = 2.6;
+          ctx.strokeRect(x + 2.5, y + 2.5, cellPx - 5, cellPx - 5);
+        }
+        if (cell.space && !cell.space.claimed) {
+          ctx.fillStyle = "#ffe066";
+          ctx.strokeStyle = "#123644";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(x + cellPx - 9, y + 9, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        if (board.isHostileFort?.(cell)) {
+          ctx.strokeStyle = `rgba(255, 76, 59, ${0.65 + pulse * 0.35})`;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x + 2.5, y + 2.5, cellPx - 5, cellPx - 5);
+          const hp = Math.max(0, Number(cell.fort.hp ?? cell.fort.maxHp ?? 0));
+          const maxHp = Math.max(1, Number(cell.fort.maxHp ?? 1));
+          const frac = Math.max(0, Math.min(1, hp / maxHp));
+          const bw = cellPx - 12;
+          ctx.fillStyle = "rgba(10, 26, 36, 0.88)";
+          ctx.fillRect(x + 6, y + cellPx - 10, bw, 6);
+          ctx.fillStyle = frac > 0.5 ? "#ef4444" : "#f97316";
+          ctx.fillRect(x + 7, y + cellPx - 9, Math.max(2, (bw - 2) * frac), 4);
+        }
+        if (side) {
+          let rem = 0;
+          let max = 0;
+          let req = null;
+          if (cell.terrain === TERRAIN.WATER_BORDER) {
+            const shoal = board.getFishingShoal?.(r, c);
+            if (shoal?.markedCove) {
+              rem = townCtrl.getDisplayedShoreRemaining?.(side, shoal.remaining) ?? shoal.remaining;
+              max = shoal.max || 4;
+              req = HARVESTER_NEED.WATER_BORDER;
+            }
+          } else if (HARVEST_TERRAINS.has(cell.terrain) && cell.resource) {
+            rem = townCtrl.getDisplayedShoreRemaining?.(side, cell.resource.remaining) ?? cell.resource.remaining;
+            max = cell.resource.max || 4;
+            req = HARVESTER_NEED[cell.terrain];
+          }
+          if (max > 0) {
+            const pillW = Math.min(cellPx - 8, max * 9 + 8);
+            const px = x + (cellPx - pillW) / 2;
+            const py = y + cellPx - 12;
+            ctx.fillStyle = "rgba(11, 38, 49, 0.88)";
+            ctx.beginPath();
+            ctx.roundRect?.(px, py, pillW, 10, 5);
+            if (!ctx.roundRect) ctx.rect(px, py, pillW, 10);
+            ctx.fill();
+            for (let k = 0; k < max; k++) {
+              ctx.beginPath();
+              ctx.arc(px + 6 + k * 9, py + 5, 2.7, 0, Math.PI * 2);
+              ctx.fillStyle = k < rem ? "#ffdf78" : "rgba(255,255,255,0.22)";
+              ctx.fill();
+            }
+            if (rem > 0 && req) {
+              const ready = req.keepWorks || hasIntactHarvester(engine, req.types);
+              ctx.beginPath();
+              ctx.arc(x + cellPx - 9, y + 9, 5, 0, Math.PI * 2);
+              ctx.fillStyle = ready ? "#22c55e" : "#f59e0b";
+              ctx.fill();
+              ctx.lineWidth = 1.6;
+              ctx.strokeStyle = "#0e2d39";
+              ctx.stroke();
+            }
+          }
+        }
+      }
+    }
+    const cx = HALF * cellPx;
+    const cy = HALF * cellPx;
+    ctx.strokeStyle = "#ffde74";
+    ctx.lineWidth = 3.2;
+    ctx.strokeRect(cx + 2, cy + 2, cellPx - 4, cellPx - 4);
+    for (const ln of townCtrl.activeWorkLines || []) {
+      const dir = CARDINAL_DIRS[ln.side];
+      if (!dir) continue;
+      const sx = (HALF + dir.dc + 0.5) * cellPx;
+      const sy = (HALF + dir.dr + 0.5) * cellPx;
+      const ex = (HALF + 0.5) * cellPx;
+      const ey = (HALF + 0.5) * cellPx;
+      const hex = "#" + ((ln.color ?? 16768888) & 16777215).toString(16).padStart(6, "0");
+      ctx.strokeStyle = "#0f303e";
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.strokeStyle = hex;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      const frac = Math.max(0, Math.min(1, Number(ln.progress || 0)));
+      const bx = sx + (ex - sx) * frac;
+      const by = sy + (ey - sy) * frac;
+      ctx.beginPath();
+      ctx.arc(bx, by, 5.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff9d6";
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "#0f303e";
+      ctx.stroke();
+    }
+    const origin = scene.parcelManager?.mainIslandOrigin;
+    const t = scene.overworldParcels?.squareSize || 32;
+    if (origin) {
+      const toMini = (wx, wy) => {
+        const gx = (wx / t - origin.x) / 25;
+        const gy = (wy / t - origin.y) / 25;
+        return {
+          mx: (HALF + gx) * cellPx,
+          my: (HALF + gy) * cellPx
+        };
+      };
+      for (const u of Teams.teamLists?.[1]?.playerList || []) {
+        if (!u?.active || u.health <= 0) continue;
+        const { mx, my } = toMini(u.x, u.y);
+        if (mx < 2 || mx > W - 2 || my < 2 || my > W - 2) continue;
+        ctx.beginPath();
+        ctx.arc(mx, my, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = "#4ff09c";
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "#0b2c37";
+        ctx.stroke();
+      }
+      const seenE = /* @__PURE__ */ new Set();
+      const drawE = (e) => {
+        if (!e?.active || e.health != null && e.health <= 0 || seenE.has(e)) return;
+        seenE.add(e);
+        const { mx, my } = toMini(e.x, e.y);
+        if (mx < 2 || mx > W - 2 || my < 2 || my > W - 2) return;
+        ctx.beginPath();
+        ctx.arc(mx, my, 4.4 + pulse * 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 59, 48, 0.36)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(mx, my, 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = "#ff3b30";
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "#fff5ee";
+        ctx.stroke();
+      };
+      for (const e of Teams.teamLists?.[0]?.playerList || []) drawE(e);
+      for (const e of scene.overworldParcels?.battle?.raiders?.values?.() || []) drawE(e);
+      const cam = scene.cameras?.main;
+      if (cam && cam.zoom > 0) {
+        const vw = cam.width / cam.zoom;
+        const vh = cam.height / cam.zoom;
+        const tl = toMini(cam.scrollX + cam.width * 0.5 - vw * 0.5, cam.scrollY + cam.height * 0.5 - vh * 0.5);
+        const br = toMini(cam.scrollX + cam.width * 0.5 + vw * 0.5, cam.scrollY + cam.height * 0.5 + vh * 0.5);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.52)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(tl.mx, tl.my, Math.max(8, br.mx - tl.mx), Math.max(8, br.my - tl.my));
+      }
+    }
+    ctx.font = '800 13px "Source Sans 3",sans-serif';
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    for (const [side, dir] of Object.entries(CARDINAL_DIRS)) {
+      const sx = (HALF + dir.dc) * cellPx + 5;
+      const sy = (HALF + dir.dr) * cellPx + 4;
+      ctx.fillStyle = "rgba(11, 38, 49, 0.78)";
+      ctx.fillRect(sx - 2, sy - 1, 14, 15);
+      ctx.fillStyle = "#fff5d0";
+      ctx.fillText(side, sx + 1, sy);
+    }
+    const focus = hoveredCell || pinnedCell;
+    if (focus) {
+      const fx = (focus.dc + HALF) * cellPx;
+      const fy = (focus.dr + HALF) * cellPx;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(fx + 2, fy + 2, cellPx - 4, cellPx - 4);
+    }
+  }
+  function toggle() {
+    collapsed = !collapsed;
+    if (wrap) wrap.hidden = collapsed;
+    if (showBtn) showBtn.hidden = !collapsed;
+    if (!collapsed) {
+      updateReadout();
+      paint2(true);
+    }
+  }
+  function sync({ visible, board }) {
+    if (!wrap || !showBtn) return;
+    if (!visible || !board) {
+      wrap.hidden = true;
+      showBtn.hidden = true;
+      return;
+    }
+    const coord = `${board.town.row},${board.town.col}`;
+    if (coord !== lastTownCoord) {
+      lastTownCoord = coord;
+      pinnedCell = null;
+      hoveredCell = null;
+      baseKey = "";
+    }
+    wrap.hidden = collapsed;
+    showBtn.hidden = !collapsed;
+    if (!collapsed) {
+      updateReadout();
+      paint2(false);
+    }
+  }
+  return {
+    toggle,
+    sync,
+    get collapsed() {
+      return collapsed;
+    }
+  };
+}
+
 // UI/Harbour/HarbourHUD.js
 var styles = commonCSS + `
 :host{position:fixed;inset:0;pointer-events:none;z-index:30;--bar:3.53em;--nav:4.1em}
@@ -182389,6 +183088,9 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
   #v30MapBtn{width:64px;font-size:12.5px}
   .v30-info .summary{font-size:12.5px}
   .v30-info button,.v30-inspect .ins-actions button,.v30-inspect .ins-head .ghost{min-height:44px;min-width:44px;padding:4px 8px}
+  #v30Banner{left:8px;right:auto;transform:none;top:calc(var(--bar) + 8px);max-width:calc(100vw - 162px);padding:6px 9px;text-align:left}
+  #v30Banner b{font-size:12px}
+  #v30Banner small{font-size:10.5px}
   #v30HoverTip,#v30WorldTip{display:none}
 }
 @media(max-height:510px){#tray{bottom:5px}:host{--nav:3.6em}aside{bottom:calc(var(--nav) + 4px);max-height:calc(100% - var(--bar) - var(--nav) - 13px)}#unit{display:none}}
@@ -182413,7 +183115,7 @@ function createHarbourHUD(s, saves, open, overview) {
   const root = host.attachShadow({ mode: "open" });
   const effects = s.harbourFX = createTideFX(s), register = townRegister(s);
   const meter = (id, k, label) => `<button data-do="${id}" id="${id}" aria-label="${label}" title="${label}">${icon(k)}<span><b></b><small></small></span></button>`;
-  root.innerHTML = `<style>${styles + watchStyle + workStyle + provisionsStyle}</style><header>
+  root.innerHTML = `<style>${styles + watchStyle + workStyle + provisionsStyle + townMinimapCSS}</style><header>
  <button id="town" data-do="log" title="Town log" aria-label="Town log">${icon("anchor")}<b></b><span id="v33Alert" hidden></span></button>
  ${meter("clock", "dawn", "Clock and defences")}<button data-do="bell" id="militia" aria-label="Militia Bell" title="Militia Bell \xB7 Drop cargo and defend home" aria-pressed="false">${tally("bell")}<small>Militia</small></button>${meter("trip", "sail", "Island map")}${crates}
  <button data-do="speed" id="speed" title="Simulation speed">${icon("time")}<b></b></button>
@@ -182441,6 +183143,7 @@ function createHarbourHUD(s, saves, open, overview) {
    <button id="miniHide" data-do="mini:toggle" aria-label="Hide minimap" title="Hide minimap">\u2212</button>
  </div>
  <button id="miniShow" data-do="mini:toggle" aria-label="Show minimap" hidden>Radar</button>
+ ${townMinimapMarkup}
  <div id="cue" class="flex paper" hidden></div><button data-do="defend" id="edge" hidden></button><div id="drawerScrim" data-do="scrim" hidden></div><aside class="paper" hidden></aside><div id="v20Modal" hidden></div>
  <div id="v30Banner" hidden></div>
  <div id="v30WorldTip" hidden role="tooltip"></div>
@@ -182459,6 +183162,7 @@ function createHarbourHUD(s, saves, open, overview) {
   hide();
   document.body.append(host);
   let dismissed = "", miniCollapsed = false, nextMiniPaint = 0, retreatArmed = false;
+  const v34Mini = createTownMinimap(s, root, overview);
   const miniCanvas = q("#miniMap"), miniCtx = miniCanvas?.getContext?.("2d");
   const terrainTint = { PLAIN: "#92b96b", FOREST: "#4b8958", ROCK: "#b4a286", IRON_REEF: "#839399", AMBER_GROVE: "#e4b854", CRYSTAL: "#af94cf", SPRING: "#5ac6bb", MARKET: "#f2c35f", FORT: "#c84b36", CITADEL: "#a72f22" };
   function jumpFromMini(e) {
@@ -183124,6 +183828,11 @@ function createHarbourHUD(s, saves, open, overview) {
     }
     if (a === "mini") {
       miniCollapsed = !miniCollapsed;
+      next = 0;
+      return;
+    }
+    if (a === "v34mini") {
+      v34Mini.toggle();
       next = 0;
       return;
     }
@@ -184035,6 +184744,7 @@ function createHarbourHUD(s, saves, open, overview) {
     }
     q("#miniWrap").hidden = hideOverlay || miniCollapsed || isV30;
     q("#miniShow").hidden = hideOverlay || !miniCollapsed || isV30;
+    v34Mini.sync({ visible: isV30 && !board && !hideOverlay && !tv30?.activePopup, board: s.overworldBoard });
     if (!q("#miniWrap").hidden && now >= nextMiniPaint) {
       nextMiniPaint = now + 160;
       paintMinimap();

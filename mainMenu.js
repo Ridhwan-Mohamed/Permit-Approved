@@ -182039,6 +182039,18 @@ function createTideFX(scene) {
     }
   }
   const linkStyles = /* @__PURE__ */ new Set(["forge", "wind", "mint", "salvage", "arcane", "rampart", "timber", "spotter", "keep_lanyard", "cohesion"]);
+  const linkPalette = {
+    keep_lanyard: { core: 16768888, glow: 16096779, spark: 16775116, w: 1.85, idle: 0.52, hot: 0.94 },
+    forge: { core: 16751172, glow: 15357964, spark: 16770229, w: 1.85, idle: 0.54, hot: 0.94 },
+    wind: { core: 6220500, glow: 959977, spark: 14745599, w: 1.75, idle: 0.5, hot: 0.92 },
+    mint: { core: 16436245, glow: 14251782, spark: 16776171, w: 1.75, idle: 0.5, hot: 0.92 },
+    salvage: { core: 3462041, glow: 1013358, spark: 13761253, w: 1.75, idle: 0.48, hot: 0.9 },
+    timber: { core: 15053416, glow: 11817737, spark: 16772565, w: 1.75, idle: 0.48, hot: 0.9 },
+    arcane: { core: 14202110, glow: 9647082, spark: 16115967, w: 1.9, idle: 0.56, hot: 0.96 },
+    rampart: { core: 14412542, glow: 3718648, spark: 16777215, w: 1.6, idle: 0.42, hot: 0.86 },
+    spotter: { core: 8246268, glow: 165063, spark: 14742270, w: 1.65, idle: 0.46, hot: 0.88 },
+    cohesion: { core: 16639626, glow: 15381256, spark: 16776171, w: 1.45, idle: 0.34, hot: 0.82 }
+  };
   function dashedLine(g, x, y, u, v, color, width = 1.7, dash = 11, gap = 8, alpha = 0.78, phase = 0) {
     const dx = u - x, dy = v - y, len = Math.max(1, Math.hypot(dx, dy)), period = dash + gap;
     for (let d = -phase % period; d < len; d += period) {
@@ -182047,75 +182059,38 @@ function createTideFX(scene) {
     }
   }
   function drawConnection(link, fx, fy, tx, ty, now, active) {
-    const g = v30Gfx, style2 = linkStyles.has(link.style) ? link.style : "cohesion", col = link.color || 6220500;
-    const dx = tx - fx, dy = ty - fy, len = Math.max(1, Math.hypot(dx, dy)), nx = -dy / len, ny = dx / len, motion = !media(), phase = motion ? now * 0.025 : 0;
+    const g = v30Gfx, style2 = linkStyles.has(link.style) ? link.style : "cohesion";
+    const rawDx = tx - fx, rawDy = ty - fy, rawLen = Math.max(1, Math.hypot(rawDx, rawDy));
+    const ux = rawDx / rawLen, uy = rawDy / rawLen, nx = -uy, ny = ux;
+    const trim = Math.min(14, rawLen * 0.16);
+    const sx = fx + ux * trim, sy = fy + uy * trim, ex = tx - ux * trim, ey = ty - uy * trim;
+    const dx = ex - sx, dy = ey - sy, len = Math.max(1, Math.hypot(dx, dy)), motion = !media();
     if (link.inactive === true) {
-      dashedLine(g, fx, fy, tx, ty, 7439242, 2, 7, 8, 0.38, 0);
+      dashedLine(g, sx, sy, ex, ey, 9741240, 1.5, 5, 7, 0.3, 0);
       return;
     }
-    if (style2 === "forge") {
-      g.lineStyle(5.5, 2108466, 0.68).lineBetween(fx, fy, tx, ty);
-      g.lineStyle(1.4, 12088133, 0.8).lineBetween(fx, fy, tx, ty);
-      for (let d = 12; d < len; d += 22) g.fillStyle(13804909, 0.88).fillCircle(fx + dx * d / len, fy + dy * d / len, 2.2);
-    } else if (style2 === "wind") {
-      const path = [];
-      for (let i = 0; i <= 18; i++) {
-        const p = i / 18, w = Math.sin(p * Math.PI) * 14;
-        path.push({ x: fx + dx * p + nx * w, y: fy + dy * p + ny * w });
-      }
-      g.lineStyle(4, 1521476, 0.24).strokePoints(path);
-      g.lineStyle(1.7, col, 0.78).strokePoints(path);
-      if (active && motion) for (let i = 0; i < 3; i++) {
-        const p = (now * 55e-5 + i / 3) % 1;
-        g.fillStyle(15204351, 0.85).fillCircle(fx + dx * p + nx * Math.sin(p * Math.PI) * 14, fy + dy * p + ny * Math.sin(p * Math.PI) * 14, 2.6);
-      }
-    } else if (style2 === "mint") {
-      dashedLine(g, fx, fy, tx, ty, 14724933, 2, 9, 7, 0.88, active ? phase : 0);
-      for (let d = 16; d < len; d += 34) {
-        g.fillStyle(1390404, 1).fillCircle(fx + dx * d / len, fy + dy * d / len, 4.2);
-        g.fillStyle(16767336, 1).fillCircle(fx + dx * d / len, fy + dy * d / len, 2.7);
-      }
-    } else if (style2 === "salvage") {
-      for (const off of [-2.2, 2.2]) dashedLine(g, fx + nx * off, fy + ny * off, tx + nx * off, ty + ny * off, off < 0 ? 2854792 : 14793576, 1.5, 8, 4, 0.78, active ? phase : 0);
-    } else if (style2 === "arcane") {
-      const pts = [];
-      for (let i = 0; i <= 14; i++) {
-        const p = i / 14, j = i && i < 14 ? i % 2 ? 7 : -7 : 0;
-        pts.push({ x: fx + dx * p + nx * j, y: fy + dy * p + ny * j });
-      }
-      g.lineStyle(5, 3479127, 0.26).strokePoints(pts);
-      g.lineStyle(1.7, 13073919, 0.88).strokePoints(pts);
-    } else if (style2 === "rampart") {
-      g.lineStyle(3.8, 4413032, 0.76).lineBetween(fx, fy, tx, ty);
-      for (let d = 10; d < len; d += 20) {
-        const px = fx + dx * d / len, py = fy + dy * d / len;
-        g.lineStyle(1.8, 14082788, 0.86).lineBetween(px - nx * 5, py - ny * 5, px + nx * 5, py + ny * 5);
-      }
-    } else if (style2 === "timber") {
-      g.lineStyle(5.2, 4994085, 0.64).lineBetween(fx, fy, tx, ty);
-      g.lineStyle(2.1, 12879439, 0.88).lineBetween(fx, fy, tx, ty);
-      for (let d = 8; d < len; d += 18) {
-        const px = fx + dx * d / len, py = fy + dy * d / len;
-        g.lineStyle(1.4, 15777141, 0.7).lineBetween(px - nx * 4, py - ny * 4, px + nx * 4, py + ny * 4);
-      }
-    } else if (style2 === "spotter") {
-      dashedLine(g, fx, fy, tx, ty, col, 1.8, 3, 8, 0.82, active ? phase : 0);
-      const p = 0.7, px = fx + dx * p, py = fy + dy * p;
-      g.fillStyle(col, 0.88).fillTriangle(px + dx / len * 8, py + dy / len * 8, px - dx / len * 5 + nx * 4, py - dy / len * 5 + ny * 4, px - dx / len * 5 - nx * 4, py - dy / len * 5 - ny * 4);
-    } else if (style2 === "keep_lanyard") {
-      const one = [], two = [];
-      for (let i = 0; i <= 20; i++) {
-        const p = i / 20, w = Math.sin(p * Math.PI * 8 + (active ? now * 6e-3 : 0)) * 2.7;
-        one.push({ x: fx + dx * p + nx * w, y: fy + dy * p + ny * w });
-        two.push({ x: fx + dx * p - nx * w, y: fy + dy * p - ny * w });
-      }
-      g.lineStyle(2.3, 14068047, 0.9).strokePoints(one);
-      g.lineStyle(2.3, 2377306, 0.9).strokePoints(two);
-    } else dashedLine(g, fx, fy, tx, ty, col, 1.8, 10, 8, 0.68, active ? phase : 0);
-    if (active && motion) {
-      for (let i = 0; i < Math.min(4, preset === "low" ? 2 : 4); i++) {
-        const p = (now * 75e-5 + i * 0.27) % 1, px = fx + dx * p, py = fy + dy * p;
-        g.fillStyle(i % 2 ? 16777215 : col, 0.9).fillCircle(px, py, 2.5 + i % 2);
+    const pal = linkPalette[style2] || linkPalette.cohesion;
+    const coreCol = pal.core || link.color || 6220500, glowCol = pal.glow || coreCol;
+    const coreAlpha = active ? pal.hot : pal.idle, glowAlpha = active ? 0.32 : 0.14;
+    g.lineStyle(pal.w + 3.4, glowCol, glowAlpha).lineBetween(sx, sy, ex, ey);
+    g.lineStyle(pal.w, coreCol, coreAlpha).lineBetween(sx, sy, ex, ey);
+    if (active || style2 === "keep_lanyard" || style2 === "arcane") {
+      const dotR = active ? 2.4 : 1.7;
+      g.fillStyle(pal.spark, active ? 0.92 : 0.58).fillCircle(sx, sy, dotR).fillCircle(ex, ey, dotR);
+    }
+    if (active && (style2 === "forge" || style2 === "wind" || style2 === "spotter" || style2 === "mint" || style2 === "timber" || style2 === "salvage")) {
+      const mx = sx + dx * 0.54, my = sy + dy * 0.54;
+      g.fillStyle(pal.spark, 0.9).fillTriangle(mx + ux * 5.5, my + uy * 5.5, mx - ux * 3.5 + nx * 3.5, my - uy * 3.5 + ny * 3.5, mx - ux * 3.5 - nx * 3.5, my - uy * 3.5 - ny * 3.5);
+    }
+    if (motion) {
+      const count = active ? preset === "low" ? 1 : 2 : style2 === "cohesion" || style2 === "rampart" ? 0 : 1;
+      const speed = active ? 72e-5 : style2 === "wind" ? 46e-5 : style2 === "arcane" ? 42e-5 : 32e-5;
+      const seed2 = (Math.round(fx) * 13 + Math.round(fy) * 7) % 97 / 97;
+      for (let i = 0; i < count; i++) {
+        const p = (now * speed + seed2 + i / Math.max(1, count)) % 1;
+        const px = sx + dx * p, py = sy + dy * p;
+        g.fillStyle(glowCol, active ? 0.42 : 0.26).fillCircle(px, py, active ? 4.6 : 3.2);
+        g.fillStyle(pal.spark, active ? 0.95 : 0.72).fillCircle(px, py, active ? 2.1 : 1.55);
       }
     }
   }
@@ -184227,23 +184202,54 @@ header small{font-size:.75em;color:#bfdde0;font-weight:590;text-transform:none;l
   #v35PatrolCard .risk{color:#ffe082;font-weight:850}
   #v35PatrolCard .reset{color:#c6ece9;font-size:11.5px}
   header:has(#v37CohesionBtn:not([hidden])) #town,header:has(#v37CohesionBtn:not([hidden])) #v35PatrolBtn{margin-right:0}
-  #v37CohesionBtn{flex:none;margin-right:auto;height:34px;min-width:58px;padding:4px 9px;border:1.5px solid var(--cohesion,#d7ad63);border-radius:99px;background:#123e4c;color:#fff1bb;
-    font:880 12px/1 "Source Sans 3",sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 1px #ffffff12}
-  #v37CohesionBtn[hidden]{display:none}#v37CohesionBtn .pip{display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--cohesion,#d7ad63);box-shadow:0 0 0 1px #102a36}
-  #v37CohesionCard{box-sizing:border-box;position:fixed;z-index:13;width:min(350px,calc(100vw - 16px));padding:10px;border:1.5px solid #d7ad63;border-radius:12px;background:linear-gradient(180deg,#123f4dfb,#092d39fd);color:#fff5dc;box-shadow:0 7px 22px #061b26c2;font:700 12px/1.2 "Source Sans 3",sans-serif;pointer-events:auto}
-  #v37CohesionCard[hidden]{display:none}.v37-co-head{display:flex;align-items:center;gap:7px}.v37-co-head b{font:850 16px/1 Bitter,Georgia,serif;color:#ffe59b}.v37-co-head strong{margin-left:auto;font-size:18px}.v37-co-head small{display:block;color:#bfe8e6}
-  .v37-co-track{height:7px;margin:8px 0;border-radius:99px;background:#061f2a;overflow:hidden;border:1px solid #52717a}.v37-co-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#58cbb4,#f2c45e)}
-  .v37-tier-list{display:grid;grid-template-columns:1fr 1fr;gap:4px}.v37-tier{display:flex;gap:5px;align-items:center;padding:5px 6px;border-radius:7px;background:#163744;color:#a8c8ca}.v37-tier.on{color:#fff1bf;background:#235449}.v37-tier b{font-size:10px;color:#f3c760}.v37-tier span{font-size:10px;line-height:1.1}
-  .v37-shapes{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;padding-top:7px;border-top:1px solid #d7ad633f}.v37-shape{padding:3px 7px;border-radius:99px;background:#193a49;color:#abc5c9;border:1px solid #54727b}.v37-shape.on{color:#fff3c3;border-color:var(--shape,#d7ad63)}
-  .v37-co-preview{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 7px;border-radius:8px;background:#123e4c;color:#fff1bf;font:850 12px/1 "Source Sans 3",sans-serif}.v37-co-preview .gain{color:#7ff0ad}.v37-co-preview .unlock{padding:2px 6px;border-radius:99px;background:#f1c75c;color:#163744;font-size:10px}
+  #v37CohesionBtn{flex:none;margin-right:auto;height:38px;min-width:66px;padding:3px 9px 3px 5px;border:2px solid var(--cohesion,#d7ad63);border-radius:12px 10px 12px 9px;background:linear-gradient(180deg,#1b4d5d,#0f323f);color:#fff6d1;
+    display:inline-flex;align-items:center;gap:5px;font:900 13px/1 "Source Sans 3",sans-serif;white-space:nowrap;box-shadow:inset 0 1px #ffffff24,0 2px #09202b;transition:transform .12s,filter .12s}
+  #v37CohesionBtn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+  #v37CohesionBtn[hidden]{display:none}#v37CohesionBtn svg.co-crest{width:24px;height:24px;flex:none;display:block;filter:drop-shadow(0 1px 1px #061822aa)}
+  #v37CohesionBtn .co-val{font:900 14px/1 "Source Sans 3",sans-serif;font-variant-numeric:tabular-nums;color:#fff7d6}
+  #v37CohesionBtn .co-pips{display:inline-flex;flex-direction:column;gap:2px;margin-left:1px}#v37CohesionBtn .co-pips i{display:block;width:4px;height:4px;border-radius:1px;background:#325866;border:1px solid #0b2430}#v37CohesionBtn .co-pips i.on{background:var(--cohesion,#ffd452);box-shadow:0 0 5px var(--cohesion,#ffd452)}
+  #v37CohesionCard{box-sizing:border-box;position:fixed;z-index:13;width:min(368px,calc(100vw - 16px));padding:0;border:2.5px solid #133645;border-radius:14px 11px 14px 11px;background:linear-gradient(168deg,#fff5d6,#ebd195);color:#143644;box-shadow:inset 0 0 0 2px #fff9e388,0 10px 28px #051c27cc;font:760 12px/1.15 "Source Sans 3",sans-serif;pointer-events:auto;overflow:hidden}
+  #v37CohesionCard[hidden]{display:none}
+  .v37-co-banner{display:flex;align-items:center;gap:10px;padding:9px 11px 10px;background:linear-gradient(180deg,#184959,#103340);border-bottom:2.5px solid #d7ad63;color:#fff5d6}
+  .v37-co-banner svg.co-hero{width:44px;height:44px;flex:none;display:block;filter:drop-shadow(0 2px 3px #05172299)}
+  .v37-co-meta{flex:1;min-width:0}
+  .v37-co-title{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:7px}
+  .v37-co-title b{font:880 15.5px/1 Bitter,Georgia,serif;color:#ffe69b;letter-spacing:.01em}.v37-co-title strong{font:900 13px/1 "Source Sans 3",sans-serif;padding:2px 7px;border-radius:99px;background:#0a242f;border:1px solid var(--cohesion,#d7ad63);color:#fff6d1;font-variant-numeric:tabular-nums}
+  .v37-co-gauge{position:relative;height:9px;border-radius:99px;background:#08222d;border:1.5px solid #3f6e7c;margin:2px 0 8px}
+  .v37-co-gauge .fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5eead4,#5fd4ff 48%,#d8b4fe 76%,#ffd452)}
+  .v37-co-gauge .pin{position:absolute;top:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#183d4b;border:1.5px solid #799ea8;border-radius:2px}
+  .v37-co-gauge .pin.on{background:#ffd452;border-color:#133340;box-shadow:0 0 6px #ffd452bb}
+  .v37-co-gauge .pin-lbl{position:absolute;top:12px;transform:translateX(-50%);font:850 8.5px/1 "Source Sans 3",sans-serif;color:#a9d2d8;white-space:nowrap}
+  .v37-co-gauge .pin-lbl.on{color:#ffe699}
+  .v37-co-body{padding:9px 10px 10px;display:flex;flex-direction:column;gap:8px}
+  .v37-tier-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .v37-tier{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 5px;border-radius:9px;border:1.5px solid #7c8f94;background:#163946;color:#9cc0c7;text-align:center}
+  .v37-tier.on{border-color:#b67c24;background:linear-gradient(180deg,#fff9e3,#f4d996);color:#143644;box-shadow:0 2px #8e612244}
+  .v37-tier .t-top{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 2px;font:900 9.5px/1 "Source Sans 3",sans-serif;letter-spacing:.03em;opacity:.88}
+  .v37-tier.on .t-top{color:#7c4a12;opacity:1}.v37-tier .t-ok{color:#15803d;font-size:10px}
+  .v37-tier .t-stats{display:flex;flex-direction:column;gap:3px;width:100%}
+  .v37-stat{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:2px 4px;border-radius:6px;background:#0e2a35;color:#d6edf0;font:860 10.5px/1 "Source Sans 3",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .v37-tier.on .v37-stat{background:#143c4a;color:#fff4c7}
+  .v37-stat svg{width:13px;height:13px;flex:none;display:block}
+  .v37-shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .v37-shape{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 5px 5px;border-radius:10px;border:2px solid #4d6e79;background:#133644;color:#a5c9cf;text-align:center}
+  .v37-shape.on{border-color:var(--shape,#d7ad63);background:linear-gradient(180deg,#fff9e6,#f5e2b3);color:#143644;box-shadow:0 2px #10324040}
+  .v37-shape .s-diag{width:54px;height:38px;display:block}
+  .v37-shape b{font:860 10.5px/1.05 Bitter,Georgia,serif;white-space:nowrap}
+  .v37-shape .s-pay{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap}
+  .v37-shape .s-pay .v37-stat{padding:1.5px 4px;font-size:9.5px}
+  .v37-shape.on .s-pay .v37-stat{background:#143c4a;color:#fff4c7}
+  .v37-shape .s-pts{position:absolute;top:3px;right:4px;font:900 8.5px/1 "Source Sans 3",sans-serif;padding:1.5px 4px;border-radius:99px;background:#0a242f;color:#b2d7dc}
+  .v37-shape.on .s-pts{background:var(--shape,#d7ad63);color:#13303d}
+  .v37-co-preview{display:inline-flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;padding:3px 8px 3px 5px;border-radius:9px;background:#123e4c;border:1.5px solid #d7ad63;color:#fff1bf;font:850 12px/1 "Source Sans 3",sans-serif}.v37-co-preview svg.co-crest{width:18px;height:18px;display:block}.v37-co-preview .gain{color:#7ff0ad}.v37-co-preview .unlock{padding:2px 6px;border-radius:99px;background:#f1c75c;color:#163744;font-size:10px}
   .v37-draft-rewards{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.v37-draft-rewards .v30-price{padding:3px 5px;border-radius:6px;background:#123d4b;color:#fff1b8;font-size:11px}.v37-draft-rewards svg{width:16px;height:16px}
   #v30Float:has(.v37-port){max-width:min(96vw,680px)}
-  .v37-port{box-sizing:border-box;width:min(94vw,660px)!important;flex-direction:column!important;align-items:stretch!important}.v37-port-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px}.v37-port-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px}.v37-port-offer{box-sizing:border-box;position:relative;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;padding:7px 6px;border:1.5px solid #9d7844;border-radius:9px;background:#fff2c9;color:#153846}.v37-port-offer small{font-size:10px;line-height:1.15;min-height:22px}.v37-stock{padding:2px 6px;border-radius:99px;background:#154c59;color:#ffe49d;font-size:9px}.v37-port-offer button{margin-top:auto;width:100%}.v37-port-offer.sold{filter:saturate(.45)}.v37-port-offer.sold button:disabled{transform:rotate(-5deg);border:2px solid #9e2528;color:#9e2528;background:#fff4dc;font:950 11.5px/1 "Source Sans 3",sans-serif;letter-spacing:.07em;opacity:1}
+  .v37-port{box-sizing:border-box;width:min(94vw,660px)!important;flex-direction:column!important;align-items:stretch!important}.v37-port-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px}.v37-port-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px}.v37-port-offer{box-sizing:border-box;position:relative;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:7px 6px;border:1.5px solid #9d7844;border-radius:9px;background:#fff2c9;color:#153846}.v37-port-vis{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;min-height:24px}.v37-port-vis .v30-price,.v37-port-vis .v37-stat{padding:2px 5px;border-radius:6px;background:#123d4b;color:#fff2c4;font-size:11px}.v37-port-vis svg{width:14px;height:14px}.v37-stock{padding:2px 6px;border-radius:99px;background:#154c59;color:#ffe49d;font-size:9px}.v37-port-offer button{margin-top:auto;width:100%}.v37-port-offer.sold{filter:saturate(.45)}.v37-port-offer.sold button:disabled{transform:rotate(-5deg);border:2px solid #9e2528;color:#9e2528;background:#fff4dc;font:950 11.5px/1 "Source Sans 3",sans-serif;letter-spacing:.07em;opacity:1}
   #v37BattleRibbon{position:fixed;z-index:14;left:50%;top:calc(var(--bar) + 12px);transform:translate(-50%,-18px);min-width:min(520px,88vw);padding:9px 24px 10px;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);background:linear-gradient(90deg,#3c1820,#9b2931 48%,#3c1820);border-top:2px solid #f0c864;border-bottom:2px solid #f0c864;color:#fff4dc;text-align:center;pointer-events:none;opacity:0;box-shadow:0 8px 24px #14070ba8}
   #v37BattleRibbon.show{animation:v37BattleCrest 2.6s ease both}#v37BattleRibbon b{display:block;font:900 19px/1 Bitter,Georgia,serif;letter-spacing:.06em}#v37BattleRibbon small{font:800 11px/1.2 "Source Sans 3",sans-serif;color:#ffe096;text-transform:uppercase;letter-spacing:.1em}
   #v37BattleRibbon[data-tier="4"],#v37BattleRibbon[data-tier="5"]{background:linear-gradient(90deg,#4b1620,#bc2934 48%,#4b1620);min-width:min(620px,92vw)}
   @keyframes v37BattleCrest{0%{opacity:0;transform:translate(-50%,-20px) scale(.94)}12%,76%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-9px) scale(.98)}}
-  @media(max-width:760px){#v37CohesionBtn{min-width:48px;padding:3px 7px;font-size:11px}#v37CohesionCard{left:8px!important}.v37-tier-list{grid-template-columns:1fr}#v37BattleRibbon{top:calc(var(--bar) + 7px);min-width:92vw;padding-inline:14px}#v37BattleRibbon b{font-size:15px}.v37-port{width:min(95vw,372px)!important}.v37-port-grid{display:flex;overflow-x:auto;max-width:100%;gap:6px}.v37-port-offer{flex:none;width:114px}}
+  @media(max-width:760px){#v37CohesionBtn{min-width:48px;padding:2px 5px;gap:3px;font-size:11px}#v37CohesionBtn svg.co-crest{width:19px;height:19px}#v37CohesionBtn .co-val{font-size:11.5px}#v37CohesionBtn .co-pips{display:none}#v37CohesionCard{left:8px!important;width:calc(100vw - 16px)}.v37-tier-list{grid-template-columns:repeat(2,minmax(0,1fr))}.v37-tier .t-stats{flex-direction:row;justify-content:center}.v37-shape .s-diag{width:46px;height:32px}#v37BattleRibbon{top:calc(var(--bar) + 7px);min-width:92vw;padding-inline:14px}#v37BattleRibbon b{font-size:15px}.v37-port{width:min(95vw,372px)!important}.v37-port-grid{display:flex;overflow-x:auto;max-width:100%;gap:6px}.v37-port-offer{flex:none;width:114px}}
   @media(prefers-reduced-motion:reduce){#v37BattleRibbon.show{animation:none;opacity:1;transform:translate(-50%,0)}}
 #clock{border-right:1px solid #52828a;padding-right:1em}
 #clock svg{color:#ffdf80}header .low svg,header .low small{color:#ffb89a}
@@ -184813,7 +184819,7 @@ function createHarbourHUD(s, saves, open, overview) {
       miniCtx.strokeRect(vx, vy, viewW / t * tilePx, viewH / t * tilePx);
     }
   }
-  let page = "", selected = null, noticeTimer, next = 0, data, raid, layoutMode = null, pressingPanel = false, rimFocusSide = "E", modalDismissedId = "", v30Clue = null, v30ClueTimer = null, patrolCardOpen = false, cohesionOpen = false;
+  let page = "", selected = null, noticeTimer, next = 0, data, raid, layoutMode = null, pressingPanel = false, rimFocusSide = "E", modalDismissedId = "", v30Clue = null, v30ClueTimer = null, patrolCardOpen = false, cohesionOpen = false, cohesionPinned = false, cohesionLeaveTimer = 0;
   let perksMobileOpen = false, perkFocusId = "", draftPickTimer = 0, lastDraftPopup = "", lastBattleRibbonId = "", battleRibbonTimer = 0;
   const v30ThumbCache = /* @__PURE__ */ new Map();
   function getV30Thumb(spriteKey, fallbackKey, bladesKey) {
@@ -184863,13 +184869,89 @@ function createHarbourHUD(s, saves, open, overview) {
       return amount ? `<span class="v30-price" data-resource="${key5}" aria-label="${amount} ${name2}">${priceIcons[key5]}${amount}</span>` : "";
     }).join("");
   }
+  const cohesionStatSvg = {
+    bldg: '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2 15.5 5v4.5c0 3.7-2.6 5.9-6.5 6.8C5.1 15.4 2.5 13.2 2.5 9.5V5z" fill="#f5b841" stroke="#133340" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 5.3v7.2M6 8.8h6" stroke="#133340" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    coin: '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.8" fill="#ffd452" stroke="#133340" stroke-width="1.6"/><circle cx="9" cy="9" r="3.6" fill="#fff2b2" stroke="#b9781b" stroke-width="1.1"/></svg>',
+    squad: '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 13.5 4.5M10.5 3.5h4v4M6.5 9.5l3 3" fill="none" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4.5" cy="13.5" r="1.8" fill="#ffd452"/></svg>',
+    speed: '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M10.5 2 4.5 9.8h4.2L7.5 16l6-7.8H9.3z" fill="#5eead4" stroke="#133340" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    tower: '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 15h8l-1.2-8.2H6.2z" fill="#d8b4fe" stroke="#133340" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.5 7h9V4h-2.2v1.4H9.9V4H8.1v1.4H6.7V4H4.5z" fill="#f3e8ff" stroke="#133340" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    crate: '<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="3.5" width="12" height="11" rx="2" fill="#f4b25c" stroke="#133340" stroke-width="1.5"/><path d="M3.5 9h11M9 4v10" stroke="#7c471b" stroke-width="1.4"/></svg>',
+    heal: '<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="2.5" width="13" height="13" rx="3.5" fill="#4ade80" stroke="#133340" stroke-width="1.5"/><path d="M9 5.3v7.4M5.3 9h7.4" stroke="#133340" stroke-width="2.1" stroke-linecap="round"/></svg>',
+    chain: '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M10.6 2 4.5 9.5h4l-1.1 6.5 6.1-7.5h-4z" fill="#e9d5ff" stroke="#4c1d95" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+    draft: '<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="2.5" width="10" height="13" rx="2" fill="#ffe28a" stroke="#133340" stroke-width="1.5"/><path d="M9 6.2 10.1 8.5 12.6 8.8 10.8 10.5 11.2 13 9 11.7 6.8 13 7.2 10.5 5.4 8.8 7.9 8.5z" fill="#d97706"/></svg>'
+  };
+  function cohesionCrestSvg(tierColor = "#5fd4ff", tier = 0) {
+    const core = tier >= 4 ? "#fff6b8" : tier >= 3 ? "#f3e8ff" : tier >= 2 ? "#e0faff" : tier >= 1 ? "#d6fff6" : "#cbd5e1";
+    return `<svg class="co-crest" viewBox="0 0 28 28" aria-hidden="true">
+     <polygon points="14,1.8 25,7.8 25,20.2 14,26.2 3,20.2 3,7.8" fill="#102f3d" stroke="${tierColor}" stroke-width="2.2" stroke-linejoin="round"/>
+     <path d="M14 7.5 8 18.2 20 18.2z" fill="none" stroke="${tierColor}" stroke-width="2.1" stroke-linejoin="round" opacity=".92"/>
+     <circle cx="14" cy="7.5" r="2.7" fill="${core}" stroke="#102f3d" stroke-width="1.1"/>
+     <circle cx="8" cy="18.2" r="2.7" fill="${core}" stroke="#102f3d" stroke-width="1.1"/>
+     <circle cx="20" cy="18.2" r="2.7" fill="${core}" stroke="#102f3d" stroke-width="1.1"/>
+     <polygon points="14,11.6 15.4,14.5 18.3,15.3 15.4,16.1 14,18.9 12.6,16.1 9.7,15.3 12.6,14.5" fill="${tierColor}"/>
+   </svg>`;
+  }
+  function cohesionHeroSvg(tierColor = "#5fd4ff", score = 0, tier = 0) {
+    const rank = ["0", "I", "II", "III", "IV"][Math.max(0, Math.min(4, tier))];
+    return `<svg class="co-hero" viewBox="0 0 48 48" aria-hidden="true">
+     <path d="M24 3 42 11v13c0 11-7.4 17.6-18 21C13.4 41.6 6 35 6 24V11z" fill="#0d2b38" stroke="${tierColor}" stroke-width="3" stroke-linejoin="round"/>
+     <path d="M24 7.5 38 13.8v10c0 8.5-5.6 13.6-14 16.5-8.4-2.9-14-8-14-16.5v-10z" fill="none" stroke="#ffffff2e" stroke-width="1.2"/>
+     <path d="M24 11 14.5 28h19z" fill="none" stroke="${tierColor}" stroke-width="1.5" opacity=".45"/>
+     <text x="24" y="27.5" text-anchor="middle" fill="#fff7d4" font-family="Source Sans 3,sans-serif" font-weight="900" font-size="16">${score}</text>
+     <rect x="15.5" y="32" width="17" height="9.5" rx="4.5" fill="${tierColor}" stroke="#0d2b38" stroke-width="1.3"/>
+     <text x="24" y="39" text-anchor="middle" fill="#102b37" font-family="Bitter,Georgia,serif" font-weight="900" font-size="8.5">${rank}</text>
+   </svg>`;
+  }
+  function shapeDiagramSvg(id, active) {
+    const ink4 = active ? "#133644" : "#09202b";
+    if (id === "royal_court") {
+      const c2 = active ? "#f4b838" : "#5c818a", node2 = active ? "#ffe899" : "#365d68";
+      return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
+       <path d="M27 7v24M11 19h32" stroke="${c2}" stroke-width="2" stroke-linecap="round"/>
+       <rect x="21.5" y="13.5" width="11" height="11" rx="2.5" fill="${c2}" stroke="${ink4}" stroke-width="1.6"/>
+       <circle cx="27" cy="6.5" r="3.6" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
+       <circle cx="27" cy="31.5" r="3.6" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
+       <circle cx="11" cy="19" r="3.6" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
+       <circle cx="43" cy="19" r="3.6" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
+     </svg>`;
+    }
+    if (id === "bastion_line") {
+      const c2 = active ? "#38bdf8" : "#5c818a", w = active ? "#e8b36d" : "#365d68", tw = active ? "#5eead4" : "#476e78";
+      return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
+       <path d="M19 11h14M19 27h14" stroke="${c2}" stroke-width="2" stroke-linecap="round"/>
+       <rect x="10" y="6.5" width="9.5" height="9.5" rx="2" fill="${tw}" stroke="${ink4}" stroke-width="1.5"/>
+       <rect x="10" y="22" width="9.5" height="9.5" rx="2" fill="${tw}" stroke="${ink4}" stroke-width="1.5"/>
+       <rect x="33.5" y="5" width="8.5" height="8.5" rx="1.6" fill="${w}" stroke="${ink4}" stroke-width="1.4"/>
+       <rect x="33.5" y="14.7" width="8.5" height="8.5" rx="1.6" fill="${w}" stroke="${ink4}" stroke-width="1.4"/>
+       <rect x="33.5" y="24.4" width="8.5" height="8.5" rx="1.6" fill="${w}" stroke="${ink4}" stroke-width="1.4"/>
+     </svg>`;
+    }
+    const c = active ? "#c084fc" : "#5c818a", node = active ? "#e9d5ff" : "#365d68";
+    return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
+     <polygon points="27,7 12,30 42,30" fill="${active ? "#c084fc24" : "none"}" stroke="${c}" stroke-width="2.1" stroke-linejoin="round"/>
+     <polygon points="27,3.2 31.2,7.4 27,11.6 22.8,7.4" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
+     <polygon points="12,26 16.2,30.2 12,34.4 7.8,30.2" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
+     <polygon points="42,26 46.2,30.2 42,34.4 37.8,30.2" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
+   </svg>`;
+  }
+  function portOfferVisual(offer) {
+    const id = String(offer?.id || "");
+    if (id === "card_pack") return `<span class="v37-stat">${cohesionStatSvg.draft}1 Draft</span>`;
+    if (id === "full_repair") return `<span class="v37-stat">${cohesionStatSvg.heal}All +45</span>`;
+    if (id === "materials") return `<span class="v30-price">${priceIcons.wood}6</span><span class="v30-price">${priceIcons.stone}4</span>`;
+    if (id === "iron_ingots") return `<span class="v30-price">${priceIcons.iron}3</span>`;
+    if (id === "aether_crate") return `<span class="v30-price">${priceIcons.aether}3</span>`;
+    return `<span class="v37-stat">${esc(offer?.desc || "")}</span>`;
+  }
   function cohesionDelta(preview) {
     const cp = preview?.cohesionPreview;
     if (!cp) return "";
     const before = Math.max(0, Math.min(100, Number(cp.beforeScore) || 0)), after = Math.max(0, Math.min(100, Number(cp.afterScore) || 0));
     const delta = Number(cp.deltaScore ?? after - before) || 0, shape2 = (cp.newShapes || [])[0];
-    const unlock = cp.tierUnlockedName ? `Tier ${Number(cp.afterTier) || ""} \xB7 ${esc(cp.tierUnlockedName)}!` : shape2 ? `${esc(shape2.symbol || "\u25CE")} ${esc(shape2.name || "Shape")}!` : "";
-    return `<div class="v37-co-preview" aria-label="Cohesion ${before} to ${after}, ${delta >= 0 ? "plus " : ""}${delta}"><span>\u2605 ${before} \u2192 ${after}</span><span class="gain">(${delta >= 0 ? "+" : ""}${delta})</span>${unlock ? `<span class="unlock">${unlock}</span>` : ""}</div>`;
+    const colors2 = ["#6f8790", "#5eead4", "#5fd4ff", "#d8b4fe", "#ffd452"];
+    const tCol = colors2[Math.max(0, Math.min(4, Number(cp.afterTier) || 0))];
+    const unlock = cp.tierUnlockedName ? `${esc(cp.tierUnlockedName)}!` : shape2 ? `${esc(shape2.name || "Shape")}!` : "";
+    return `<div class="v37-co-preview" aria-label="Cohesion ${before} to ${after}, ${delta >= 0 ? "plus " : ""}${delta}">${cohesionCrestSvg(tCol, Number(cp.afterTier) || 0)}<span>${before} \u2192 ${after}</span><span class="gain">(${delta >= 0 ? "+" : ""}${delta})</span>${unlock ? `<span class="unlock">${unlock}</span>` : ""}</div>`;
   }
   function starCohesion(b, { preview = false } = {}) {
     const max = Math.max(0, Number(b?.maxStars) || 0);
@@ -184950,17 +185032,36 @@ function createHarbourHUD(s, saves, open, overview) {
     const path = event.composedPath?.() || [];
     if (path.includes(q("#v37CohesionBtn")) || path.includes(q("#v37CohesionCard"))) return;
     cohesionOpen = false;
+    cohesionPinned = false;
     q("#v37CohesionCard").hidden = true;
     q("#v37CohesionBtn").setAttribute("aria-expanded", "false");
     next = 0;
   };
   document.addEventListener("pointerdown", onCohesionOutside, true);
-  q("#v37CohesionBtn")?.addEventListener("pointerenter", (event) => {
+  const openCohesionHover = (event) => {
     if (event.pointerType === "touch" || !matchMedia("(hover:hover)").matches) return;
-    cohesionOpen = true;
-    patrolCardOpen = false;
-    next = 0;
-  });
+    clearTimeout(cohesionLeaveTimer);
+    if (!cohesionOpen) {
+      cohesionOpen = true;
+      patrolCardOpen = false;
+      next = 0;
+    }
+  };
+  const scheduleCohesionLeave = (event) => {
+    if (event.pointerType === "touch" || cohesionPinned) return;
+    clearTimeout(cohesionLeaveTimer);
+    cohesionLeaveTimer = setTimeout(() => {
+      if (!cohesionPinned) {
+        cohesionOpen = false;
+        q("#v37CohesionCard").hidden = true;
+        q("#v37CohesionBtn")?.setAttribute("aria-expanded", "false");
+      }
+    }, 190);
+  };
+  q("#v37CohesionBtn")?.addEventListener("pointerenter", openCohesionHover);
+  q("#v37CohesionBtn")?.addEventListener("pointerleave", scheduleCohesionLeave);
+  q("#v37CohesionCard")?.addEventListener("pointerenter", openCohesionHover);
+  q("#v37CohesionCard")?.addEventListener("pointerleave", scheduleCohesionLeave);
   const closeHover = () => {
     hoverTip.hidden = true;
   };
@@ -185400,14 +185501,24 @@ function createHarbourHUD(s, saves, open, overview) {
     const [a, ...args] = id.split(":"), k = args.join(":"), c = api(), ui = s.uiScene;
     if (!c) return;
     if (a !== "v35patrol") patrolCardOpen = false;
-    if (a !== "v37cohesion") cohesionOpen = false;
+    if (a !== "v37cohesion") {
+      cohesionOpen = false;
+      cohesionPinned = false;
+    }
     if (a === "v35patrol") {
       patrolCardOpen = !patrolCardOpen;
       next = 0;
       return;
     }
     if (a === "v37cohesion") {
-      cohesionOpen = !cohesionOpen;
+      clearTimeout(cohesionLeaveTimer);
+      if (cohesionOpen && cohesionPinned) {
+        cohesionOpen = false;
+        cohesionPinned = false;
+      } else {
+        cohesionOpen = true;
+        cohesionPinned = true;
+      }
       patrolCardOpen = false;
       next = 0;
       return;
@@ -186162,32 +186273,56 @@ function createHarbourHUD(s, saves, open, overview) {
     const cohesionBtn = q("#v37CohesionBtn"), cohesionCard = q("#v37CohesionCard"), cohesion = tv30?.cohesion || s.harbourBridge?.townCtrl?.engine?.synergyCache?.cohesion;
     if (isV30 && cohesion) {
       const score = Math.max(0, Math.min(100, Math.round(Number(cohesion.score) || 0))), tier = Math.max(0, Math.min(4, Number(cohesion.tier) || 0));
-      const colors2 = ["#6f8790", "#5eead4", "#7bd8ff", "#d8b4fe", "#f2c45e"], tierColor = colors2[tier];
+      const colors2 = ["#7a969e", "#5eead4", "#5fd4ff", "#d8b4fe", "#ffd452"], tierColor = colors2[tier];
       cohesionBtn.hidden = false;
       cohesionBtn.style.setProperty("--cohesion", tierColor);
-      cohesionBtn.innerHTML = `\u2605 ${score}<i class="pip" aria-hidden="true"></i>`;
+      const pips = [4, 3, 2, 1].map((n) => `<i class="${tier >= n ? "on" : ""}"></i>`).join("");
+      setHTML(cohesionBtn, `${cohesionCrestSvg(tierColor, tier)}<b class="co-val">${score}</b><span class="co-pips" aria-hidden="true">${pips}</span>`);
       cohesionBtn.setAttribute("aria-label", `Town Cohesion ${score} of 100, ${cohesion.tierName || "Unranked"}`);
-      if (board || tv30.activePopup) cohesionOpen = false;
+      if (board || tv30.activePopup) {
+        cohesionOpen = false;
+        cohesionPinned = false;
+      }
       cohesionBtn.setAttribute("aria-expanded", String(cohesionOpen));
       cohesionCard.hidden = !cohesionOpen;
       if (cohesionOpen) {
-        const tiers = (cohesion.tiers || []).slice(0, 4), activeShapes = cohesion.shapes || [], shapeById = new Map(activeShapes.map((shape2) => [shape2.id, shape2]));
-        const known = [["royal_court", "\u25CE", "Royal Court"], ["bastion_line", "\u2550", "Bastion Line"], ["arcane_triad", "\u25B3", "Arcane Triad"]];
-        const nextCopy = cohesion.nextTierName ? `Next: ${cohesion.nextTierName} at ${cohesion.nextTierScore}` : "All tiers active";
-        setHTML(cohesionCard, `<div class="v37-co-head"><div><b>${esc(cohesion.tierName || "Unranked")}</b><small>${esc(nextCopy)}</small></div><strong>${score}/100</strong></div>
-         <div class="v37-co-track" aria-label="${esc(nextCopy)}"><i style="width:${Math.round(Math.max(0, Math.min(1, Number(cohesion.fill) || 0)) * 100)}%"></i></div>
-         <div class="v37-tier-list">${tiers.map((row) => `<div class="v37-tier ${tier >= Number(row.tier) ? "on" : ""}"><b>${Number(row.tier)} \xB7 ${esc(row.name)}</b><span>${esc(row.short)}</span></div>`).join("")}</div>
-         <div class="v37-shapes">${known.map(([id, symbol, name2]) => {
-          const shape2 = shapeById.get(id);
-          const color = /^#[0-9a-f]{3,8}$/i.test(String(shape2?.color || "")) ? shape2.color : "#d7ad63";
-          return `<span class="v37-shape ${shape2 ? "on" : ""}" style="--shape:${color}" title="${esc(shape2?.bonusShort || "Arrange this named shape")}">${esc(shape2?.symbol || symbol)} ${esc(shape2?.name || name2)}</span>`;
-        }).join("")}</div>`);
-        const rect = cohesionBtn.getBoundingClientRect(), hdrBottom = q("header")?.getBoundingClientRect?.().bottom || rect.bottom, cardWidth = Math.min(350, innerWidth - 16);
+        const activeShapes = cohesion.shapes || [], shapeById = new Map(activeShapes.map((shape2) => [shape2.id, shape2]));
+        const tierCards = [
+          { tier: 1, roman: "I", min: 25, tip: "Shipshape: +8% Building HP \xB7 +5% Sail Gold", stats: [[cohesionStatSvg.bldg, "+8%"], [cohesionStatSvg.coin, "+5%"]] },
+          { tier: 2, roman: "II", min: 50, tip: "Well-Drilled: +8% Squad HP \xB7 +8% Retrain Speed", stats: [[cohesionStatSvg.squad, "+8%"], [cohesionStatSvg.speed, "+8%"]] },
+          { tier: 3, roman: "III", min: 75, tip: "Grand Harbour: +5% Tower/Magic Dmg \xB7 +1 Haul Material", stats: [[cohesionStatSvg.tower, "+5%"], [cohesionStatSvg.crate, "+1"]] },
+          { tier: 4, roman: "IV", min: 95, tip: "Masterwork: +10% Tower/Magic Dmg \xB7 15% Safe-Landing Heal", stats: [[cohesionStatSvg.tower, "+10%"], [cohesionStatSvg.heal, "15%"]] }
+        ];
+        const shapeCards = [
+          { id: "royal_court", name: "Royal Court", pts: "+10", color: "#f4b838", tip: "4 unique buildings on Keep N/E/S/W: +15% Keep HP & +$8 new landing", pay: [[cohesionStatSvg.bldg, "+15%"], [cohesionStatSvg.coin, "+8"]] },
+          { id: "bastion_line", name: "Bastion Line", pts: "+8", color: "#38bdf8", tip: "3+ connected Walls fronting 2+ Towers: +20% Wall & Tower HP", pay: [[cohesionStatSvg.bldg, "+20%"]] },
+          { id: "arcane_triad", name: "Arcane Triad", pts: "+12", color: "#c084fc", tip: "3 Magic buildings in a triangle: +1 Chain", pay: [[cohesionStatSvg.chain, "+1"]] }
+        ];
+        cohesionCard.style.setProperty("--cohesion", tierColor);
+        setHTML(cohesionCard, `<div class="v37-co-banner">${cohesionHeroSvg(tierColor, score, tier)}<div class="v37-co-meta">
+           <div class="v37-co-title"><b>${esc(cohesion.tierName || "Unranked")}</b><strong>${score}/100</strong></div>
+           <div class="v37-co-gauge" aria-label="Town Cohesion ${score} of 100"><i class="fill" style="width:${score}%"></i>${tierCards.map((tc) => `<i class="pin ${score >= tc.min ? "on" : ""}" style="left:${tc.min}%"></i><span class="pin-lbl ${score >= tc.min ? "on" : ""}" style="left:${tc.min}%">${tc.min}</span>`).join("")}</div>
+         </div></div>
+         <div class="v37-co-body">
+           <div class="v37-tier-list">${tierCards.map((tc) => `<div class="v37-tier ${tier >= tc.tier ? "on" : ""}" title="${esc(tc.tip)}">
+             <div class="t-top"><span>${tc.roman}</span>${tier >= tc.tier ? '<span class="t-ok">\u2713</span>' : `<span>${tc.min}</span>`}</div>
+             <div class="t-stats">${tc.stats.map(([ico, val]) => `<span class="v37-stat">${ico}${val}</span>`).join("")}</div>
+           </div>`).join("")}</div>
+           <div class="v37-shapes">${shapeCards.map((sc) => {
+          const lit = Boolean(shapeById.get(sc.id));
+          return `<div class="v37-shape ${lit ? "on" : ""}" style="--shape:${sc.color}" title="${esc(sc.tip)}">
+             <span class="s-pts">${lit ? "\u2713" : sc.pts}</span>${shapeDiagramSvg(sc.id, lit)}<b>${sc.name}</b>
+             <div class="s-pay">${sc.pay.map(([ico, val]) => `<span class="v37-stat">${ico}${val}</span>`).join("")}</div>
+           </div>`;
+        }).join("")}</div>
+         </div>`);
+        const rect = cohesionBtn.getBoundingClientRect(), hdrBottom = q("header")?.getBoundingClientRect?.().bottom || rect.bottom, cardWidth = Math.min(368, innerWidth - 16);
         cohesionCard.style.left = Math.max(8, Math.min(innerWidth - cardWidth - 8, room < 760 ? 8 : rect.left)) + "px";
         cohesionCard.style.top = Math.round(Math.max(rect.bottom, hdrBottom) + 6) + "px";
       }
     } else {
       cohesionOpen = false;
+      cohesionPinned = false;
       cohesionBtn.hidden = true;
       cohesionCard.hidden = true;
       cohesionBtn.setAttribute("aria-expanded", "false");
@@ -186399,7 +186534,7 @@ function createHarbourHUD(s, saves, open, overview) {
            ${offers.map((offer) => {
             const stock = Math.max(0, Number(offer?.stock) || 0), sold = Boolean(offer?.soldOut) || stock <= 0;
             const cost = typeof offer?.cost === "number" ? { gold: offer.cost } : offer?.cost || {};
-            return `<div class="v37-port-offer${sold ? " sold" : ""}"><b>${esc(offer?.name || offer?.id || "Port stock")}</b><small>${esc(offer?.desc || "")}</small><span class="v37-stock">${sold ? "0 left" : stock + " left"}</span><span class="v30-costs">${v30Costs(cost, richStock)}</span><button data-do="v37port:${esc(side)}|${esc(offer?.id)}" ${sold ? "disabled" : ""}>${sold ? "SOLD OUT" : "Buy"}</button></div>`;
+            return `<div class="v37-port-offer${sold ? " sold" : ""}"><b>${esc(offer?.name || offer?.id || "Port stock")}</b><div class="v37-port-vis">${portOfferVisual(offer)}</div><span class="v37-stock">${sold ? "0 left" : stock + " left"}</span><span class="v30-costs">${v30Costs(cost, richStock)}</span><button data-do="v37port:${esc(side)}|${esc(offer?.id)}" ${sold ? "disabled" : ""}>${sold ? "SOLD OUT" : "Buy"}</button></div>`;
           }).join("")}
          </div></div>`;
         }
@@ -186676,6 +186811,7 @@ function createHarbourHUD(s, saves, open, overview) {
     clearTimeout(v30ClueTimer);
     clearTimeout(draftPickTimer);
     clearTimeout(battleRibbonTimer);
+    clearTimeout(cohesionLeaveTimer);
     host.remove();
   } };
 }

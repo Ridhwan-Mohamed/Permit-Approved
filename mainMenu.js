@@ -8,6 +8,10 @@ var __defNormalProp = (obj, key4, value) => key4 in obj ? __defProp(obj, key4, {
 var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
+var __export = (target, all) => {
+  for (var name2 in all)
+    __defProp(target, name2, { get: all[name2], enumerable: true });
+};
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
     for (let key4 of __getOwnPropNames(from))
@@ -2103,10 +2107,10 @@ var require_phaser = __commonJS({
                       return output;
                     }
                     var _this = this;
-                    var meta = GetValue261(data, "meta", null);
+                    var meta2 = GetValue261(data, "meta", null);
                     var frames = GetValue261(data, "frames", null);
-                    if (meta && frames) {
-                      var frameTags = GetValue261(meta, "frameTags", []);
+                    if (meta2 && frames) {
+                      var frameTags = GetValue261(meta2, "frameTags", []);
                       frameTags.forEach(function(tag) {
                         var animFrames = [];
                         var name2 = GetFastValue4(tag, "name", null);
@@ -82547,11 +82551,11 @@ var require_phaser = __commonJS({
                         }
                       }
                     }
-                    var pending5 = this.pendingDestroy;
-                    if (pending5.size > 0) {
+                    var pending6 = this.pendingDestroy;
+                    if (pending6.size > 0) {
                       var dynamicTree = this.tree;
                       var staticTree = this.staticTree;
-                      bodies = pending5.entries;
+                      bodies = pending6.entries;
                       len = bodies.length;
                       for (i = 0; i < len; i++) {
                         body = bodies[i];
@@ -82565,7 +82569,7 @@ var require_phaser = __commonJS({
                         body.world = void 0;
                         body.gameObject = void 0;
                       }
-                      pending5.clear();
+                      pending6.clear();
                     }
                   },
                   /**
@@ -117957,10 +117961,10 @@ var require_phaser = __commonJS({
                    */
                   remove: function(item) {
                     if (this.isPending(item)) {
-                      var pending5 = this._pending;
-                      var idx2 = pending5.indexOf(item);
+                      var pending6 = this._pending;
+                      var idx2 = pending6.indexOf(item);
                       if (idx2 !== -1) {
-                        pending5.splice(idx2, 1);
+                        pending6.splice(idx2, 1);
                       }
                     } else if (this.isActive(item)) {
                       this._destroy.push(item);
@@ -142244,7 +142248,7 @@ function createInitialFort(terrain2, row, col, citadelCoord, presets, { rulesVer
   const isBaron = mbId === "powder_baron";
   const isWarden = mbId === "dredge_warden";
   const override = tier === "citadel" ? presets.CITADEL : tier === "gate" ? presets.FORT_GATE : presets.FORT;
-  const maxHp = mbId ? isBaron ? 580 : isWarden ? 560 : 520 : rulesVersion >= 30 && tier === "citadel" ? 950 : rulesVersion >= 30 && tier === "gate" ? 480 : rulesVersion >= 30 && tier === "outer" ? col < 9 ? 230 : col < 17 ? 320 : 400 : Math.max(1, toNonNegativeInt(override?.maxHp ?? tierPreset.maxHp, tierPreset.maxHp));
+  const maxHp = mbId ? isBaron ? 680 : isWarden ? 650 : 620 : rulesVersion >= 30 && tier === "citadel" ? 950 : rulesVersion >= 30 && tier === "gate" ? 520 : rulesVersion >= 30 && tier === "outer" ? col < 9 ? 310 : col < 17 ? 420 : 480 : Math.max(1, toNonNegativeInt(override?.maxHp ?? tierPreset.maxHp, tierPreset.maxHp));
   const visualTier = tier === "citadel" ? "royal_citadel" : isShocker ? "shocker_spire" : isBaron ? "powder_baron" : isWarden ? "dredge_warden" : tier === "gate" ? "royal_gate" : col < 9 ? "timber_outpost" : col < 17 ? "stone_watchfort" : "iron_fortress";
   const objectivesTotal = Math.max(1, toNonNegativeInt(override?.objectivesTotal ?? tierPreset.objectivesTotal, 1));
   const bonusGroups = toNonNegativeInt(override?.bonusGroups ?? tierPreset.bonusGroups, tierPreset.bonusGroups);
@@ -144424,16 +144428,16 @@ function isPlainObject2(value) {
 }
 function buildRunSaveMeta(snapshot = null) {
   if (!snapshot || !isPlainObject2(snapshot)) return null;
-  const meta = isPlainObject2(snapshot.meta) ? snapshot.meta : {};
+  const meta2 = isPlainObject2(snapshot.meta) ? snapshot.meta : {};
   return {
     version: Number(snapshot.version || 0),
     buildLabel: String(snapshot.buildLabel || SAVE_BUILD_LABEL),
     savedAt: Number(snapshot.savedAt || Date.now()),
-    day: Math.max(1, Number(meta.day || 1)),
-    phase: String(meta.phase || "day"),
-    seasonIndex: Math.max(1, Number(meta.seasonIndex || 1)),
-    stageIndex: Math.max(1, Number(meta.stageIndex || 1)),
-    money: Math.max(0, Number(meta.money || 0)),
+    day: Math.max(1, Number(meta2.day || 1)),
+    phase: String(meta2.phase || "day"),
+    seasonIndex: Math.max(1, Number(meta2.seasonIndex || 1)),
+    stageIndex: Math.max(1, Number(meta2.stageIndex || 1)),
+    money: Math.max(0, Number(meta2.money || 0)),
     hasContinue: true
   };
 }
@@ -144458,17 +144462,17 @@ function readRunSaveSnapshot() {
   return readJson(RUN_SAVE_STORAGE_KEY, null);
 }
 function readRunSaveMeta() {
-  const meta = readJson(RUN_SAVE_META_STORAGE_KEY, null);
-  if (meta && isPlainObject2(meta)) return meta;
+  const meta2 = readJson(RUN_SAVE_META_STORAGE_KEY, null);
+  if (meta2 && isPlainObject2(meta2)) return meta2;
   const snapshot = readRunSaveSnapshot();
   return buildRunSaveMeta(snapshot);
 }
 function writeRunSaveSnapshot(snapshot) {
   if (!validateRunSnapshot(snapshot).ok) return false;
-  const meta = buildRunSaveMeta(snapshot);
+  const meta2 = buildRunSaveMeta(snapshot);
   const okSnapshot = writeJson(RUN_SAVE_STORAGE_KEY, snapshot);
   if (IS_OVERWORLD && !okSnapshot) return false;
-  const okMeta = meta ? writeJson(RUN_SAVE_META_STORAGE_KEY, meta) : false;
+  const okMeta = meta2 ? writeJson(RUN_SAVE_META_STORAGE_KEY, meta2) : false;
   if (IS_OVERWORLD && !okMeta) {
     removeJson(RUN_SAVE_META_STORAGE_KEY);
     return true;
@@ -144664,11 +144668,11 @@ var StageState = {
     this.startDay = 1;
     this.resetFortState();
   },
-  advanceHorde(meta = {}) {
+  advanceHorde(meta2 = {}) {
     this.stageIndex = Math.max(1, Number(this.stageIndex || 1)) + 1;
     for (const fn of this._listeners.seasonAdvanced) {
       try {
-        fn({ seasonIndex: this.seasonIndex, stageIndex: this.stageIndex, ...meta });
+        fn({ seasonIndex: this.seasonIndex, stageIndex: this.stageIndex, ...meta2 });
       } catch (_) {
       }
     }
@@ -144694,7 +144698,7 @@ var StageState = {
     this.startDay = this.getConfiguredStartDay(src);
     this.resetFortState();
   },
-  advanceSeason(meta = {}) {
+  advanceSeason(meta2 = {}) {
     this.seasonIndex += 1;
     this.stageIndex = 1;
     this._fortTowers.clear();
@@ -144708,16 +144712,16 @@ var StageState = {
     };
     for (const fn of this._listeners.seasonAdvanced) {
       try {
-        fn({ seasonIndex: this.seasonIndex, stageIndex: this.stageIndex, ...meta });
+        fn({ seasonIndex: this.seasonIndex, stageIndex: this.stageIndex, ...meta2 });
       } catch (_) {
       }
     }
   },
   // Call AFTER reward selection to move to next stage/season and reset fort objective state.
-  completeFortCycle(meta = {}, opts = {}) {
+  completeFortCycle(meta2 = {}, opts = {}) {
     const stagesPerSeason = Math.max(1, Number(opts.stagesPerSeason ?? this.STAGES_PER_SEASON) || 5);
     if (this.isBossStage(this.stageIndex, { stagesPerSeason })) {
-      this.advanceSeason({ reason: "fort_defeated", ...meta });
+      this.advanceSeason({ reason: "fort_defeated", ...meta2 });
     } else {
       this.stageIndex += 1;
       this._fortTowers.clear();
@@ -144736,15 +144740,15 @@ var StageState = {
    * Arm the north-fort objective for the CURRENT season.
    * Call after all fort towers are spawned/created.
    */
-  setFortObjective(meta = {}) {
+  setFortObjective(meta2 = {}) {
     if (!this.fortObjectiveEnabled) return;
-    const snapshotCount = Number.isFinite(meta.requiredTowerCount) && meta.requiredTowerCount > 0 ? Math.floor(meta.requiredTowerCount) : this._fortTowers.size > 0 ? this._fortTowers.size : 1;
+    const snapshotCount = Number.isFinite(meta2.requiredTowerCount) && meta2.requiredTowerCount > 0 ? Math.floor(meta2.requiredTowerCount) : this._fortTowers.size > 0 ? this._fortTowers.size : 1;
     this._fortObjective.active = true;
     this._fortObjective.seasonIndex = this.seasonIndex;
     this._fortObjective.requiredCount = snapshotCount;
     this._fortObjective.destroyedSet = /* @__PURE__ */ new Set();
     this._fortObjective.completed = false;
-    this._fortObjective.meta = meta;
+    this._fortObjective.meta = meta2;
   },
   /**
    * Called by TowerBuilding.destroy()
@@ -149763,37 +149767,37 @@ var FORT_KEEP_SPRITE_BY_TIER = Object.freeze({
 });
 var CANONICAL_FORT_SUB_BUILDINGS = Object.freeze({
   timber_outpost: [
-    { key: "watchpost_w", kind: "watchpost", label: "Bandit Watchpost", u: 7, v: 10, w: 2, h: 2, maxHp: 90, exposed: true, spriteKey: "v33_enemy_watchpost", fireSec: 2.8, dmg: 14, shotKind: "bolt" }
+    { key: "watchpost_w", kind: "watchpost", label: "Bandit Watchpost", u: 7, v: 10, w: 2, h: 2, maxHp: 115, exposed: true, spriteKey: "v33_enemy_watchpost", fireSec: 2.8, dmg: 14, shotKind: "bolt" }
   ],
   stone_watchfort: [
-    { key: "turret_e", kind: "arrow_turret", label: "Arrow Turret", u: 16, v: 10, w: 2, h: 2, maxHp: 110, exposed: true, spriteKey: "v33_enemy_arrow_turret", fireSec: 2.4, dmg: 18, shotKind: "bolt" },
-    { key: "barracks_w", kind: "barracks", label: "Raider Barracks", u: 7, v: 5, w: 2, h: 2, maxHp: 140, exposed: false, spriteKey: "v33_enemy_barracks", bonusWaveUnits: 1 }
+    { key: "turret_e", kind: "arrow_turret", label: "Arrow Turret", u: 16, v: 10, w: 2, h: 2, maxHp: 140, exposed: true, spriteKey: "v33_enemy_arrow_turret", fireSec: 2.4, dmg: 18, shotKind: "bolt" },
+    { key: "barracks_w", kind: "barracks", label: "Raider Barracks", u: 7, v: 5, w: 2, h: 2, maxHp: 175, exposed: false, spriteKey: "v33_enemy_barracks", bonusWaveUnits: 1 }
   ],
   iron_fortress: [
-    { key: "cannon_w", kind: "cannon_battery", label: "Iron Cannon", u: 7, v: 10, w: 2, h: 2, maxHp: 130, exposed: true, spriteKey: "v33_enemy_cannon_battery", fireSec: 3.2, dmg: 28, shotKind: "cannon" },
-    { key: "cannon_e", kind: "cannon_battery", label: "Iron Cannon", u: 16, v: 10, w: 2, h: 2, maxHp: 130, exposed: true, spriteKey: "v33_enemy_cannon_battery", fireSec: 3.4, dmg: 28, shotKind: "cannon" },
-    { key: "barracks_w", kind: "barracks", label: "War Barracks", u: 7, v: 5, w: 2, h: 2, maxHp: 170, exposed: false, spriteKey: "v33_enemy_barracks", bonusWaveUnits: 1 }
+    { key: "cannon_w", kind: "cannon_battery", label: "Iron Cannon", u: 7, v: 10, w: 2, h: 2, maxHp: 165, exposed: true, spriteKey: "v33_enemy_cannon_battery", fireSec: 3.2, dmg: 28, shotKind: "cannon" },
+    { key: "cannon_e", kind: "cannon_battery", label: "Iron Cannon", u: 16, v: 10, w: 2, h: 2, maxHp: 165, exposed: true, spriteKey: "v33_enemy_cannon_battery", fireSec: 3.4, dmg: 28, shotKind: "cannon" },
+    { key: "barracks_w", kind: "barracks", label: "War Barracks", u: 7, v: 5, w: 2, h: 2, maxHp: 215, exposed: false, spriteKey: "v33_enemy_barracks", bonusWaveUnits: 1 }
   ],
   royal_gate: [
-    { key: "cannon_e", kind: "cannon_battery", label: "Royal Cannon", u: 16, v: 10, w: 2, h: 2, maxHp: 150, exposed: true, spriteKey: "v33_enemy_cannon_battery", fireSec: 3, dmg: 32, shotKind: "cannon" },
-    { key: "guardhouse_w", kind: "royal_guardhouse", label: "Royal Guardhouse", u: 7, v: 5, w: 2, h: 2, maxHp: 180, exposed: false, spriteKey: "v33_enemy_royal_guardhouse", bonusWaveUnits: 1 }
+    { key: "cannon_e", kind: "cannon_battery", label: "Royal Cannon", u: 16, v: 10, w: 2, h: 2, maxHp: 190, exposed: true, spriteKey: "v33_enemy_cannon_battery", fireSec: 3, dmg: 32, shotKind: "cannon" },
+    { key: "guardhouse_w", kind: "royal_guardhouse", label: "Royal Guardhouse", u: 7, v: 5, w: 2, h: 2, maxHp: 225, exposed: false, spriteKey: "v33_enemy_royal_guardhouse", bonusWaveUnits: 1 }
   ],
   shocker_spire: [
-    { key: "turret_w", kind: "arrow_turret", label: "Storm Turret", u: 7, v: 10, w: 2, h: 2, maxHp: 120, exposed: true, spriteKey: "v33_enemy_arrow_turret", fireSec: 2.4, dmg: 20, shotKind: "bolt" }
+    { key: "turret_w", kind: "arrow_turret", label: "Storm Turret", u: 7, v: 10, w: 2, h: 2, maxHp: 150, exposed: true, spriteKey: "v33_enemy_arrow_turret", fireSec: 2.4, dmg: 20, shotKind: "bolt" }
   ],
   powder_baron: [
-    { key: "mortar_w", kind: "mortar_battery", label: "Baron Mortar", u: 7, v: 10, w: 2, h: 2, maxHp: 150, exposed: true, spriteKey: "v30_boss_mortar", fireSec: 4, dmg: 44, shotKind: "mortar" },
-    { key: "depot_w", kind: "powder_depot", label: "Powder Depot", u: 7, v: 5, w: 2, h: 2, maxHp: 110, exposed: false, spriteKey: "v33_enemy_powder_depot", explodeKeepDmg: 70 },
-    { key: "depot_e", kind: "powder_depot", label: "Powder Depot", u: 16, v: 5, w: 2, h: 2, maxHp: 110, exposed: false, spriteKey: "v33_enemy_powder_depot", explodeKeepDmg: 70 }
+    { key: "mortar_w", kind: "mortar_battery", label: "Baron Mortar", u: 7, v: 10, w: 2, h: 2, maxHp: 190, exposed: true, spriteKey: "v30_boss_mortar", fireSec: 4, dmg: 44, shotKind: "mortar" },
+    { key: "depot_w", kind: "powder_depot", label: "Powder Depot", u: 7, v: 5, w: 2, h: 2, maxHp: 140, exposed: false, spriteKey: "v33_enemy_powder_depot", explodeKeepDmg: 70 },
+    { key: "depot_e", kind: "powder_depot", label: "Powder Depot", u: 16, v: 5, w: 2, h: 2, maxHp: 140, exposed: false, spriteKey: "v33_enemy_powder_depot", explodeKeepDmg: 70 }
   ],
   dredge_warden: [
-    { key: "winch_w", kind: "harpoon_winch", label: "Harpoon Winch", u: 7, v: 10, w: 2, h: 2, maxHp: 130, exposed: true, spriteKey: "v30_boss_harpoon", fireSec: 3.5, dmg: 22, shotKind: "harpoon" },
-    { key: "winch_e", kind: "harpoon_winch", label: "Harpoon Winch", u: 16, v: 10, w: 2, h: 2, maxHp: 130, exposed: true, spriteKey: "v30_boss_harpoon", fireSec: 3.8, dmg: 22, shotKind: "harpoon" }
+    { key: "winch_w", kind: "harpoon_winch", label: "Harpoon Winch", u: 7, v: 10, w: 2, h: 2, maxHp: 165, exposed: true, spriteKey: "v30_boss_harpoon", fireSec: 3.5, dmg: 22, shotKind: "harpoon" },
+    { key: "winch_e", kind: "harpoon_winch", label: "Harpoon Winch", u: 16, v: 10, w: 2, h: 2, maxHp: 165, exposed: true, spriteKey: "v30_boss_harpoon", fireSec: 3.8, dmg: 22, shotKind: "harpoon" }
   ],
   royal_citadel: [
-    { key: "cannon_w", kind: "cannon_battery", label: "Royal Cannon", u: 7, v: 10, w: 2, h: 2, maxHp: 140, exposed: true, spriteKey: "v33_enemy_cannon_battery", fireSec: 2.9, dmg: 34, shotKind: "cannon" },
-    { key: "cannon_e", kind: "cannon_battery", label: "Royal Cannon", u: 16, v: 10, w: 2, h: 2, maxHp: 140, exposed: true, spriteKey: "v33_enemy_cannon_battery", fireSec: 3.1, dmg: 34, shotKind: "cannon" },
-    { key: "guardhouse_w", kind: "royal_guardhouse", label: "Royal Guardhouse", u: 7, v: 5, w: 2, h: 2, maxHp: 170, exposed: false, spriteKey: "v33_enemy_royal_guardhouse", bonusWaveUnits: 1 }
+    { key: "cannon_w", kind: "cannon_battery", label: "Royal Cannon", u: 7, v: 10, w: 2, h: 2, maxHp: 175, exposed: true, spriteKey: "v33_enemy_cannon_battery", fireSec: 2.9, dmg: 34, shotKind: "cannon" },
+    { key: "cannon_e", kind: "cannon_battery", label: "Royal Cannon", u: 16, v: 10, w: 2, h: 2, maxHp: 175, exposed: true, spriteKey: "v33_enemy_cannon_battery", fireSec: 3.1, dmg: 34, shotKind: "cannon" },
+    { key: "guardhouse_w", kind: "royal_guardhouse", label: "Royal Guardhouse", u: 7, v: 5, w: 2, h: 2, maxHp: 215, exposed: false, spriteKey: "v33_enemy_royal_guardhouse", bonusWaveUnits: 1 }
   ]
 });
 function rotateCanonicalRect(slotId, u, v, w, h, parcelSize = 25) {
@@ -153977,7 +153981,7 @@ var InterruptController = class {
     return true;
   }
   static releaseTaskClaim(ctx) {
-    const { task, troop, meta } = ctx;
+    const { task, troop, meta: meta2 } = ctx;
     if (!task) return;
     if (task.taskType === "storagePickup" && task.storage && task.item) {
       task.storage.releasePickup?.(task.item, 1);
@@ -153985,9 +153989,9 @@ var InterruptController = class {
     if (typeof task.assigned === "number" && task.assigned > 0) {
       task.assigned -= 1;
     }
-    if (meta?.arrayKey) {
+    if (meta2?.arrayKey) {
       const team3 = Teams.teamLists[troop.body.team];
-      const arr = team3?.[meta.arrayKey];
+      const arr = team3?.[meta2.arrayKey];
       if (Array.isArray(arr) && !arr.includes(task)) {
         arr.push(task);
       }
@@ -153998,11 +154002,11 @@ var InterruptController = class {
     }
   }
   static deferCarryTask(ctx) {
-    const { troop, task, meta, reason } = ctx;
+    const { troop, task, meta: meta2, reason } = ctx;
     troop.deferredCarry = {
       reason,
       task,
-      meta,
+      meta: meta2,
       item: troop.carrying ?? null,
       pendingFuelJob: troop.pendingFuelJob ?? null,
       pendingOvenJob: troop.pendingOvenJob ?? null,
@@ -159758,7 +159762,7 @@ var weapons = {
     critProb: 20,
     accuracy: 75,
     duration: 700,
-    range: 46,
+    range: 30,
     projectile: false,
     attackSfxKey: "sfx_hand_punch",
     moveSlowMultiplier: 0.65,
@@ -159771,7 +159775,7 @@ var weapons = {
     critProb: 25,
     accuracy: 80,
     duration: 700,
-    range: 46,
+    range: 30,
     projectile: false,
     attackSfxKey: "sfx_boxing_punch",
     moveSlowMultiplier: 0.58,
@@ -159784,7 +159788,7 @@ var weapons = {
     critProb: 30,
     accuracy: 90,
     duration: 1e3,
-    range: 50,
+    range: 34,
     projectile: false,
     attackSfxKey: "sfx_sword_hit",
     moveSlowMultiplier: 0.62,
@@ -159797,7 +159801,7 @@ var weapons = {
     critProb: 22,
     accuracy: 95,
     duration: 1150,
-    range: 54,
+    range: 38,
     projectile: false,
     attackSfxKey: "sfx_boxing_punch",
     moveSlowMultiplier: 0.72,
@@ -159857,11 +159861,14 @@ var weapons = {
     projectile: true,
     speed: 260,
     projectileTextureKey: "hunter_bullet",
-    projectileDisplayWidth: 8,
-    projectileDisplayHeight: 20,
-    projectilePointsUp: true,
+    v37TextureKey: "v37_enemy_shot",
+    projectileDisplayWidth: 16,
+    projectileDisplayHeight: 8,
+    projectilePointsUp: false,
+    projectileRotateToAngle: true,
     projectileTrail: true,
-    projectileTrailColor: 16731453,
+    projectileTrailStyle: "ember_tracer",
+    projectileTrailColor: 16739146,
     attackSfxKey: "sfx_gun_shot",
     moveSlowMultiplier: 0.82,
     moveSlowDurationMs: 360
@@ -160670,7 +160677,16 @@ var _fightManager = class _fightManager {
     if (!weapon) return;
     Player.faceTarget?.(sprite2, target, opts);
     if (!weapon.projectile) {
-      if (sprite2.isBlademaster) {
+      const isV30 = Number(sprite2.scene?.overworldBoard?.rulesVersion || 0) >= 30;
+      const fx = sprite2.scene?.harbourFX;
+      if (isV30 && typeof fx?.meleeSlash === "function") {
+        const angle = import_phaser3.default.Math.Angle.Between(sprite2.x, sprite2.y, target.x, target.y);
+        const reach = Math.min(18, import_phaser3.default.Math.Distance.Between(sprite2.x, sprite2.y, target.x, target.y) * 0.55);
+        const sx = sprite2.x + Math.cos(angle) * reach;
+        const sy = sprite2.y + Math.sin(angle) * reach;
+        const col = sprite2.isGolem ? 12616956 : sprite2.isBlademaster ? 16707722 : Number(sprite2.body?.team) === 1 ? 8322272 : 16745861;
+        fx.meleeSlash(sx, sy, angle, col);
+      } else if (sprite2.isBlademaster) {
         this.playBlademasterSlash(sprite2, target);
       } else if (sprite2.isBrawler) {
         this.playMeleeLungeFx(sprite2, target, {
@@ -160923,16 +160939,23 @@ var _Projectile = class _Projectile {
     const startX = x + offsetX;
     const startY = y + offsetY;
     if (player) AudioManager.playWeaponAttack(player, player.weapon);
-    const textureKey = weapon?.projectileTextureKey ?? "cube";
-    const textureFrame = weapon?.projectileFrame ?? void 0;
+    const preferV37 = weapon?.v37TextureKey && _Projectile.scene?.textures?.exists?.(weapon.v37TextureKey);
+    const textureKey = preferV37 ? weapon.v37TextureKey : weapon?.projectileTextureKey ?? "cube";
+    const textureFrame = preferV37 ? void 0 : weapon?.projectileFrame ?? void 0;
     const newCube = _Projectile.scene.physics.add.sprite(startX, startY, textureKey, textureFrame);
-    if (Number.isFinite(weapon?.projectileDisplayWidth) && Number.isFinite(weapon?.projectileDisplayHeight)) {
-      newCube.setDisplaySize(weapon.projectileDisplayWidth, weapon.projectileDisplayHeight);
-    }
-    if (weapon?.projectilePointsUp) {
-      newCube.setRotation(angle + Math.PI / 2);
-    } else if (weapon?.projectileRotateToAngle) {
+    if (preferV37) {
+      newCube.setDisplaySize(weapon.projectileDisplayWidth || 16, weapon.projectileDisplayHeight || 8);
       newCube.setRotation(angle);
+      _Projectile.playMuzzlePuff(startX, startY, angle, weapon?.projectileTrailColor ?? 16739146);
+    } else {
+      if (Number.isFinite(weapon?.projectileDisplayWidth) && Number.isFinite(weapon?.projectileDisplayHeight)) {
+        newCube.setDisplaySize(weapon.projectileDisplayWidth, weapon.projectileDisplayHeight);
+      }
+      if (weapon?.projectilePointsUp) {
+        newCube.setRotation(angle + Math.PI / 2);
+      } else if (weapon?.projectileRotateToAngle) {
+        newCube.setRotation(angle);
+      }
     }
     _Projectile.projectileGroup.add(newCube);
     newCube.body.dontTrack = true;
@@ -161087,21 +161110,54 @@ var _Projectile = class _Projectile {
       tint: _Projectile.getProjectileImpactTint(projectile)
     });
   }
+  static playMuzzlePuff(x, y, angle, color = 16758605) {
+    const scene = _Projectile.scene;
+    if (!scene?.add) return;
+    const puff = scene.add.circle(x, y, 5, 16708551, 0.72).setStrokeStyle(1.4, color, 0.85).setDepth((TILE_TYPES.turret.depth ?? 10) + 5);
+    scene.tweens.add({
+      targets: puff,
+      x: x + Math.cos(angle) * 7,
+      y: y + Math.sin(angle) * 7,
+      scale: 1.75,
+      alpha: 0,
+      duration: 150,
+      ease: "Quad.easeOut",
+      onComplete: () => puff.destroy()
+    });
+  }
   static startProjectileTrail(projectile, weapon) {
     if (!projectile?.active || !weapon?.projectileTrail) return;
-    const delay2 = Math.max(45, Number(weapon.projectileTrailDelay ?? 70));
+    const isEmber = weapon?.projectileTrailStyle === "ember_tracer";
+    const delay2 = isEmber ? 32 : Math.max(45, Number(weapon.projectileTrailDelay ?? 70));
     const color = Number.isFinite(weapon.projectileTrailColor) ? weapon.projectileTrailColor : 16773288;
     projectile._trailTimer = _Projectile.scene.time.addEvent({
       delay: delay2,
       loop: true,
       callback: () => {
         if (!projectile?.active) return;
-        _Projectile.playProjectileTrailRing(projectile.x, projectile.y, color, weapon);
+        if (isEmber) {
+          _Projectile.playEmberTracer(projectile.x, projectile.y, projectile._travelAngle || 0, color);
+        } else {
+          _Projectile.playProjectileTrailRing(projectile.x, projectile.y, color, weapon);
+        }
       }
     });
     projectile.once("destroy", () => {
       projectile._trailTimer?.remove?.(false);
       projectile._trailTimer = null;
+    });
+  }
+  static playEmberTracer(x, y, angle, color = 16739146) {
+    const scene = _Projectile.scene;
+    if (!scene?.add) return;
+    const streak = scene.add.rectangle(x, y, 11, 2.6, color, 0.82).setRotation(angle).setDepth((TILE_TYPES.turret.depth ?? 10) + 4);
+    scene.tweens.add({
+      targets: streak,
+      scaleX: 0.35,
+      alpha: 0,
+      duration: 135,
+      ease: "Quad.easeOut",
+      onComplete: () => streak.destroy()
     });
   }
   static playProjectileTrailRing(x, y, color, weapon = null) {
@@ -161327,12 +161383,26 @@ var _Projectile = class _Projectile {
   static shouldCollideWithStructure(source, hit) {
     if (!hit?.active) return false;
     if (hit.blocksProjectiles === false) return false;
+    if (hit.isV30Building) {
+      const shotTeam = Number(this.getShotTeam(source));
+      const structTeam = Number(this.getStructureTeam(hit));
+      if (Number.isFinite(shotTeam) && Number.isFinite(structTeam) && shotTeam === structTeam) {
+        return false;
+      }
+    }
     if (this.canShootThroughFriendlyWall(source, hit)) return false;
     return !this.shouldIgnoreStructureForShot(source, hit);
   }
   static shouldBlockLineOfSight(source, hit) {
     if (!hit?.active) return false;
     if (hit.blocksLineOfFire === false) return false;
+    if (hit.isV30Building) {
+      const shotTeam = Number(this.getShotTeam(source));
+      const structTeam = Number(this.getStructureTeam(hit));
+      if (Number.isFinite(shotTeam) && Number.isFinite(structTeam) && shotTeam === structTeam) {
+        return false;
+      }
+    }
     if (this.canShootThroughFriendlyWall(source, hit)) return false;
     return !this.shouldIgnoreStructureForShot(source, hit);
   }
@@ -161565,6 +161635,11 @@ var _Projectile = class _Projectile {
       const building = hit.buildingRef;
       const t = shooter?.task;
       playStructureImpact();
+      if (hit.isV30Building && typeof building.takeDamage === "function") {
+        building.takeDamage(dmg, { shooter, projectile, impactPoint });
+        projectile.destroy();
+        return;
+      }
       if (shooter && t) {
         const damageResult = buildingManager.applyDestroyDamage(t, dmg);
         if (damageResult.destroyed || t.duration <= 0) {
@@ -161574,7 +161649,7 @@ var _Projectile = class _Projectile {
         return;
       }
       if (typeof building.takeDamage === "function") {
-        building.takeDamage(dmg);
+        building.takeDamage(dmg, { shooter, projectile, impactPoint });
       } else if (typeof building.onDamaged === "function") {
         building.onDamaged(dmg, Math.max(0, (building.health ?? 0) - dmg), building.maxHealth ?? building.health ?? 1);
         building.health = Math.max(0, (building.health ?? 0) - dmg);
@@ -162617,6 +162692,10 @@ var _TowerBuilding = class _TowerBuilding {
     this.panelText2.setText(pressure);
   }
   _showPanel() {
+    if (this.isTownTower && Number(this.scene?.overworldBoard?.rulesVersion || 0) >= 30) {
+      this._hidePanel();
+      return;
+    }
     this._ensurePanel();
     this._updatePanel();
     this.panelRoot.setVisible(true);
@@ -174110,14 +174189,28 @@ var _Player = class _Player {
   }
   static _combatDistance(a, b) {
     if (!a || !b) return Infinity;
-    return import_phaser11.default.Math.Distance.Between(a.x ?? 0, a.y ?? 0, b.x ?? 0, b.y ?? 0);
+    const ax = Number(a.x ?? 0);
+    const ay = Number(a.y ?? 0);
+    const isStruct = Boolean(b.wallRef || b.buildingRef || b.isWall || b.isV30Building || b.tileType);
+    if (isStruct) {
+      const halfW = Math.max(0, Number(b.displayWidth ?? b.body?.width ?? 0) * 0.5);
+      const halfH = Math.max(0, Number(b.displayHeight ?? b.body?.height ?? 0) * 0.5);
+      if (halfW > 0 || halfH > 0) {
+        const bx = Number(b.x ?? 0);
+        const by = Number(b.y ?? 0);
+        const cx = Math.max(bx - halfW, Math.min(bx + halfW, ax));
+        const cy = Math.max(by - halfH, Math.min(by + halfH, ay));
+        return import_phaser11.default.Math.Distance.Between(ax, ay, cx, cy);
+      }
+    }
+    return import_phaser11.default.Math.Distance.Between(ax, ay, b.x ?? 0, b.y ?? 0);
   }
   static _isRaidLaneTarget(target) {
     return !!(target?.active && Number(target.body?.team) === 0 && (target.isNightHordeEnemy || target.isSeaRaider || target.seaSpawnEdge));
   }
   static getEffectiveWeaponRange(attacker, target = null, weapon = attacker?.weapon) {
     const baseRange = Math.max(0, Number(weapon?.range || 0));
-    if (Number(attacker?.body?.team) === 1 && Number(target?.body?.team) === 0 && this._isRaidLaneTarget(target)) {
+    if (Boolean(weapon?.projectile) && Number(attacker?.body?.team) === 1 && Number(target?.body?.team) === 0 && this._isRaidLaneTarget(target)) {
       return Math.max(baseRange, this.RAID_LANE_ATTACK_RANGE_FLOOR);
     }
     return baseRange;
@@ -178730,6 +178823,7 @@ function createIslandSurface(scene, board) {
   const maxTex = compactTex ? 1024 : 2048;
   const pitch = Math.min(SIZE, Math.max(24, Math.floor(maxTex / Math.max(cols, rows) / 4) * 4));
   const tex = scene.textures.createCanvas(key4, cols * pitch, rows * pitch);
+  tex.v37SurveyGrid = { rows, cols, pitch };
   const output = tex.getContext();
   const coastSheet = document.createElement("canvas");
   coastSheet.width = cols * pitch;
@@ -178996,6 +179090,11 @@ var overviewStyle = guideCSS + crestStyle + `
   @keyframes v35MapRaidPulse{50%{filter:brightness(1.2);box-shadow:0 0 10px #dc262677}}
   #survey #raidNotice{position:absolute;left:50%;bottom:62px;z-index:8;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);padding:8px 13px;border-radius:9px;
     border:2px solid #fca5a5;background:#7f1d1df2;color:#fff5ee;box-shadow:0 4px 18px #25070aaa;font:850 13px/1.15 "Source Sans 3",sans-serif;text-align:center;pointer-events:none}
+  #survey #battleLock{position:absolute;z-index:10;top:7px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 18px);padding:6px 7px 6px 12px;border:1.5px solid #f4c96d;border-radius:10px;background:#481c24f2;color:#fff4df;box-shadow:0 4px 16px #1e0710a8;font:850 12px/1.15 "Source Sans 3",sans-serif;cursor:default}
+  #survey #battleLock[hidden]{display:none}#survey #battleLock button{min-height:34px;padding:6px 11px;border:1.5px solid #163845;border-radius:7px;background:#ffda78;color:#153744;font-weight:900;white-space:nowrap}
+  #survey #battleToast{position:absolute;z-index:12;left:50%;top:52px;transform:translateX(-50%);padding:7px 12px;border:2px solid #f1c45f;border-radius:8px;background:#173d49;color:#fff0ba;box-shadow:0 4px 13px #061e2ca8;font:900 13px/1 "Source Sans 3",sans-serif;pointer-events:none}
+  #survey #battleToast[hidden]{display:none}#survey #chart button.battle-locked:is(.move,.swap){filter:saturate(.35);box-shadow:inset 0 0 0 3px #f2d28c,inset 0 0 0 5px #6b2830}
+  #survey #chart button.battle-locked:is(.move,.swap)::before{content:"\\2694";position:absolute;z-index:7;right:5px;top:5px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#61242b;color:#ffe6a1;border:1px solid #f2cc73;font-size:11px}
   dialog .v35-route-risk{padding:7px 9px;margin:7px 0;border-radius:8px;border:1.5px solid #fb923c;background:#fff0d5;color:#8a2f16;font:850 .9em/1.2 "Source Sans 3",sans-serif;text-align:center}
   dialog .v35-route-risk.safe{border-color:#5bbcae;background:#def7ee;color:#145c55}
   dialog .v35-route-risk.fort{border-color:#dc2626;background:#fee2e2;color:#991b1b}
@@ -179038,7 +179137,7 @@ var overviewStyle = guideCSS + crestStyle + `
     #survey nav strong{font-size:11px}#survey nav span{min-width:0;max-width:26vw;overflow:hidden;text-overflow:ellipsis}
     #survey.small #chart button.here[data-caption]::after{font-size:10px;line-height:13px;top:-11px;left:-6px;padding:1px 3px}
     #survey.small #chart [data-shore]:is(.move,.swap)::after{font-size:9.5px;padding:1px 3px;left:1px;top:1px}}
-  @media(max-width:460px){#survey nav span{display:none}}
+  @media(max-width:460px){#survey nav span{display:none}#survey #battleLock{top:4px;font-size:10.5px;padding-left:8px;gap:6px}#survey #battleLock button{padding:5px 7px}}
 `;
 function createIslandOverview(scene, root, chart, inspect, townName) {
   const sheet2 = chart.parentElement;
@@ -179057,6 +179156,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
         <i><b style="background:#74f7ff"></b>Mini-Boss</i>
         <i><b style="background:#ff6f52"></b>Citadel</i>
       </div>
+      <div id="battleLock" role="status" hidden><span id="battleLockText"></span><button id="battleReturn" type="button">Return to Town</button></div>
+      <div id="battleToast" role="status" hidden>Battle in Town \u2014 Sailing locked</div>
       <div id="raidNotice" role="status" hidden></div>
       <nav aria-label="Island camera">
         <strong id="daylight"></strong>
@@ -179078,11 +179179,47 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   const edges = Object.values(CARDINAL_DIRS);
   const uiState = /* @__PURE__ */ new Map();
   let surface, geometry, current, groundKey, gridKey2, screenKey, sizeKey, foot, animation, drag, pinch;
-  let panFrame = 0, momentum = null, pendingLandingRefresh = false, raidNoticeKey = "";
+  let panFrame = 0, momentum = null, pendingLandingRefresh = false, raidNoticeKey = "", battleToastTimer = 0;
   const activePointers = /* @__PURE__ */ new Map();
   let nearLive = false, nextRoofCheck = 0, nextTideCheck = 0, nextTopCheck = 0, outerWaterWasVisible = null;
   let level = "town", transition2 = 0, hover = null, suppressClick = false, roundPixels;
   const active = () => level !== "town";
+  const battleState = () => {
+    const ctrl = scene.harbourBridge?.townCtrl;
+    const view = scene.getHarbourState?.()?.townV30;
+    const candidates = [ctrl?.getBattleAtmosphere?.(), view?.battleAtmosphere, scene.v37BattleAtmosphere].filter(Boolean);
+    const atmosphere = candidates.find((value) => value?.active) || candidates[0] || {};
+    const activeBattle = Boolean(ctrl?.isBattleActive?.() || atmosphere.active);
+    const enemies = Math.max(0, Number(atmosphere.enemies ?? atmosphere.remainingEnemies ?? atmosphere.remaining ?? atmosphere.enemyCount ?? view?.patrol?.activeRaid?.remaining) || 0);
+    return { active: activeBattle, enemies, atmosphere };
+  };
+  function showBattleToast() {
+    const toast = get("battleToast");
+    setText(toast, "Battle in Town \u2014 Sailing locked");
+    toast.hidden = false;
+    clearTimeout(battleToastTimer);
+    battleToastTimer = setTimeout(() => {
+      toast.hidden = true;
+    }, 1800);
+  }
+  function syncBattleLock() {
+    const battle = battleState(), banner = get("battleLock"), copy = get("battleLockText");
+    banner.hidden = !battle.active;
+    if (battle.active) setText(copy, `\u2694 Battle continues in Town \xB7 Sailing locked \xB7 ${battle.enemies} ${battle.enemies === 1 ? "enemy" : "enemies"}`);
+    for (const tile of chart.querySelectorAll("button")) tile.classList.toggle("battle-locked", battle.active && (tile.classList.contains("move") || tile.classList.contains("swap")));
+    const commit = root.querySelector("dialog #commit.sail-go");
+    if (commit) {
+      if (battle.active && commit.dataset.battleLock == null) {
+        commit.dataset.battleLock = commit.disabled ? "1" : "0";
+        commit.disabled = true;
+        commit.title = "Battle in Town \u2014 Sailing locked";
+      } else if (!battle.active && commit.dataset.battleLock != null) {
+        commit.disabled = commit.dataset.battleLock === "1";
+        delete commit.dataset.battleLock;
+        commit.removeAttribute("title");
+      }
+    }
+  }
   const measure = () => islandGeometry(scene.overworldBoard, scene.parcelManager.mainIslandOrigin, scene.overworldParcels.squareSize);
   const getTop = () => {
     if (!voyage) return 46;
@@ -179283,7 +179420,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     const blocked = Boolean(animation || scene.harbourBridge?.crossingRemainingMs > 0 || survey.classList.contains("sailing"));
     const lines = around && !blocked ? scene.harbourBridge?.townCtrl?.activeWorkLines || [] : [];
     const { row, col } = board.town;
-    const key4 = lines.length ? row + "," + col + lines.map((l) => l.side + l.kind + (l.products || []).join(",") + l.color).join("/") : "";
+    const key4 = lines.length ? row + "," + col + lines.map((l) => l.side + (l.lineStyle || l.buildingTypeId || l.kind) + (l.products || []).join(",") + l.color).join("/") : "";
     syncLootChip(board, unified, blocked);
     if (key4 === streamKey && (!key4 || streams?.isConnected)) return;
     streamKey = key4;
@@ -179298,7 +179435,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     streams.setAttribute("aria-hidden", "true");
     const totals = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Map();
     for (const line3 of lines) totals.set(line3.side, (totals.get(line3.side) || 0) + 1);
-    for (const { side, color, products, kind } of lines) {
+    for (const line3 of lines) {
+      const { side, color, products, kind } = line3;
       const dir = CARDINAL_DIRS[side];
       if (!dir) continue;
       const { dr: y, dc: x } = dir;
@@ -179307,6 +179445,9 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       const fan = (i - (totals.get(side) - 1) / 2) * 13, px = -y, py = x;
       const d = "M" + (x * 92 + px * fan) + " " + (y * 92 + py * fan) + " Q" + (x * 54 - y * 23 + px * fan * 0.65) + " " + (y * 54 + x * 23 + py * fan * 0.65) + " " + (x * 15 + px * fan * 0.24) + " " + (y * 15 + py * fan * 0.24);
       const tint = "#" + ((color ?? 16767093) & 16777215).toString(16).padStart(6, "0");
+      const style2 = String(line3.lineStyle || line3.buildingTypeId || kind || "keep").toLowerCase();
+      const dash = quiet ? "" : `<animate attributeName="stroke-dashoffset" values="0;-24" dur="1.25s" repeatCount="indefinite"/>`;
+      const cable = style2.includes("sawmill") ? `<path fill="none" d="${d}" stroke="#f0a84b" stroke-width="2.8" stroke-dasharray="9 4">${dash}</path><circle cx="${x * 18 + px * fan * 0.24}" cy="${y * 18 + py * fan * 0.24}" r="4" fill="#9d612e" stroke="#ffe0a1"/>` : style2.includes("mining") ? `<path fill="none" d="${d}" stroke="#aab8bd" stroke-width="3" stroke-dasharray="2 4">${dash}</path><path d="M${x * 18 + px * fan * 0.24 - 4} ${y * 18 + py * fan * 0.24 - 3}l4 7 4-7" fill="none" stroke="#334953" stroke-width="2"/>` : style2.includes("dock") ? `<path fill="none" d="${d}" stroke="#58cbd0" stroke-width="2.5" stroke-dasharray="11 3">${dash}</path><circle cx="${x * 24 + px * fan * 0.24}" cy="${y * 24 + py * fan * 0.24}" r="3.4" fill="#ef5b45" stroke="#fff0b3"/>` : style2.includes("arcane") ? `<path fill="none" d="${d}" stroke="#7b55b5" stroke-width="4.2" opacity=".7"/><path fill="none" d="${d}" stroke="#d9bbff" stroke-width="1.6" stroke-dasharray="5 5">${dash}</path>` : `<path fill="none" d="${d}" stroke="#d5a84e" stroke-width="4"/><path fill="none" d="${d}" stroke="#fff0ac" stroke-width="1.5" stroke-dasharray="6 5">${dash}</path>`;
       const icons2 = (products?.length ? products : [kind]).slice(0, 3).map((raw, n) => {
         const glyph = harvestProductMarkup(productKind(raw));
         if (quiet) {
@@ -179315,7 +179456,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
         }
         return `<g><animateMotion dur="1.35s" begin="-${((x + 2 * y + 2) * 0.27 + n * 0.19).toFixed(2)}s" repeatCount="indefinite" path="${d}"/><g transform="translate(-7 -7) scale(.4)" fill="none" stroke="#142f41" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">${glyph}</g></g>`;
       }).join("");
-      streams.insertAdjacentHTML("beforeend", `<path fill="none" d="${d}" stroke="#153440" stroke-width="5" opacity=".8"/><path fill="none" d="${d}" stroke="${tint}" stroke-width="2.2"/>${icons2}`);
+      streams.insertAdjacentHTML("beforeend", `<path fill="none" d="${d}" stroke="#153440" stroke-width="5.5" opacity=".78"/>${cable}<path fill="none" d="${d}" stroke="${tint}" stroke-width=".8" opacity=".8"/>${icons2}`);
     }
     home.append(streams);
   }
@@ -179355,6 +179496,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     const tv30View = Number(board.rulesVersion || 0) >= 30 ? scene.getHarbourState?.()?.townV30 : null;
     const townCtrl = scene.harbourBridge?.townCtrl;
     const patrol = tv30View?.patrol || null;
+    const battle = battleState();
     const shoreDisplayKey = townCtrl?.shoreDisplayRemaining ? edges.map(({ id, dr, dc }) => {
       const cell = board.cells[row + dr]?.[col + dc];
       const actual = board.getFishingShoal?.(row + dr, col + dc)?.remaining ?? cell?.resource?.remaining ?? 0;
@@ -179377,6 +179519,9 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       patrol?.raidLevel ?? "",
       patrol?.activeRaid?.remaining ?? "",
       shoreDisplayKey,
+      battle.active ? 1 : 0,
+      battle.enemies,
+      battle.atmosphere?.id || "",
       edges.map(({ dr, dc }) => board.getFishingShoal?.(row + dr, col + dc)?.remaining ?? "").join(",")
     ].join("/");
     if (voyage && !unified && performance.now() > nextRoofCheck) {
@@ -179432,6 +179577,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       }
       if (!board.v08) setText(get("travel"), (available.canMove ? left + " move" + (left === 1 ? "" : "s") + " left" : "Sail at dawn") + (board.swapEnabled ? "  \xB7  " + count + " permit" + (count === 1 ? "" : "s") : ""));
     }
+    syncBattleLock();
     syncStreams(board, unified);
     syncRaidNotice();
     if (board.v08 && performance.now() >= nextTideCheck) {
@@ -179457,7 +179603,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       }
       const partner = board.cells[row][col].portal?.partner;
       const ride = partner ? sailingPreview(scene, partner.row, partner.col) : null;
-      const travel = scene.harbourBridge?.crossingRemainingMs > 0 ? "Landing in " + Math.ceil(scene.harbourBridge.crossingRemainingMs / 1e3) + "s" : Number(board.rulesVersion || 0) >= 30 ? tv30?.activeSailBonus ? `\u26F5 ${tv30.activeSailLabel} (${1 + tv30.activeSailBonus} tiles!)` : "Tap any glowing sea space to sail" : ride ? ride.allowed ? "Whirlpool \xB7 ready" : sailNote(ride.reason, ride.travelReadiness) : !available.canMove ? sailNote(available.reason) : !soonest ? "Clear a route" : soonest.seconds > 0 ? soonest.caption : Number(board.rulesVersion || 0) >= 20 ? "Sail freely" : available.remainingMovesToday ? available.remainingMovesToday + " quick crossing" + (available.remainingMovesToday === 1 ? "" : "s") : "Ready to sail";
+      const travel = scene.harbourBridge?.crossingRemainingMs > 0 ? "Landing in " + Math.ceil(scene.harbourBridge.crossingRemainingMs / 1e3) + "s" : Number(board.rulesVersion || 0) >= 30 ? battle.active ? "Sailing locked during battle" : tv30?.activeSailBonus ? `\u26F5 ${tv30.activeSailLabel} (${1 + tv30.activeSailBonus} tiles!)` : "Tap any glowing sea space to sail" : ride ? ride.allowed ? "Whirlpool \xB7 ready" : sailNote(ride.reason, ride.travelReadiness) : !available.canMove ? sailNote(available.reason) : !soonest ? "Clear a route" : soonest.seconds > 0 ? soonest.caption : Number(board.rulesVersion || 0) >= 20 ? "Sail freely" : available.remainingMovesToday ? available.remainingMovesToday + " quick crossing" + (available.remainingMovesToday === 1 ? "" : "s") : "Ready to sail";
       setText(get("travel"), travel);
     }
   }
@@ -179744,7 +179890,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     fly(pose(level), 0);
   }
   function select(coord) {
-    if (animation || suppressClick || scene.isSimulationPaused()) return;
+    const battle = battleState();
+    if (animation || suppressClick || scene.isSimulationPaused() && !battle.active) return;
     const cell = current.cells[coord.row]?.[coord.col];
     if (cell?.wreckAtoll && !cell.wreckAtoll.claimed) {
       openWreckDialog(coord, cell);
@@ -179756,7 +179903,12 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       tip.hidden = true;
       inspect(coord);
       decorateRoutePreview(coord);
-      queueMicrotask(() => decorateRoutePreview(coord));
+      const tile = chart.children[coord.row * current.cols + coord.col];
+      if (battle.active && (tile?.classList.contains("move") || tile?.classList.contains("swap"))) showBattleToast();
+      queueMicrotask(() => {
+        decorateRoutePreview(coord);
+        syncBattleLock();
+      });
     }
   }
   function describeTile(tile) {
@@ -179983,10 +180135,13 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   get("enterTown").onclick = () => {
     if (!animation) show("town");
   };
+  get("battleReturn").onclick = () => {
+    if (!animation) show("town");
+  };
   let sum = 0, last = 0;
   function wheel(dy) {
     const mixer = scene.zoomMixer;
-    if (!mixer || scene.isSimulationPaused() || scene.stageCompleteLock || mixer.zoomOutLocked) return;
+    if (!mixer || scene.isSimulationPaused() && !battleState().active || scene.stageCompleteLock || mixer.zoomOutLocked) return;
     const now = performance.now();
     if (now - last > 180 || dy * sum < 0) sum = 0;
     last = now;
@@ -180010,6 +180165,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     cancelPanMotion(false);
     closeWreckDialog();
     clearTimeout(lootChipTimer);
+    clearTimeout(battleToastTimer);
     streams?.remove();
     lootChip?.remove();
     setOuterWaterHidden(false);
@@ -180716,17 +180872,18 @@ aside h2,dialog h2{font-family:var(--hand);line-height:1.34}
   header{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));height:auto;max-width:calc(100vw - 8px);margin:max(4px,env(safe-area-inset-top)) auto 0;padding:4px;gap:3px;border-radius:14px}
   header.v10-bar{grid-template-columns:repeat(7,minmax(0,1fr))}
   header.v20-bar{grid-template-columns:repeat(4,minmax(0,1fr))}
-  header.v30-bar{grid-template-columns:repeat(5,minmax(0,1fr));padding:3px;gap:2px}
-  header.v30-bar #town{display:inline-flex!important;grid-column:1;grid-row:1;height:30px;min-height:30px;padding:0 2px;width:100%;gap:2px;margin:0}
-  header.v30-bar #town b{display:block!important;max-width:100%;font-size:clamp(10px,2.8vw,12px);flex:1;min-width:0}
-  header.v30-bar #town svg{width:14px;flex:none}
-  header.v30-bar #v35PatrolBtn{grid-column:2;grid-row:1;width:100%;height:28px;min-height:28px;margin:0;padding:0 3px;font-size:clamp(9.5px,2.65vw,11px);justify-content:center}
-  header.v30-bar #keep{grid-column:3;grid-row:1;height:30px;min-height:30px;gap:2px;flex-direction:row;padding:0}
-  header.v30-bar #keep b{font-size:clamp(10px,2.9vw,13px)}
-  header.v30-bar #keep svg{width:16px;height:16px}
-  header.v30-bar #speed{grid-column:4;grid-row:1;height:30px;min-height:30px}
-  header.v30-bar #pause{grid-column:5;grid-row:1;height:30px;min-height:30px}
-  header.v30-bar button.crate{grid-row:2;height:36px;min-height:36px;padding:2px;flex-direction:row;justify-content:center;gap:3px}
+  header.v30-bar{grid-template-columns:repeat(10,minmax(0,1fr));padding:3px;gap:2px}
+  header.v30-bar #town{display:inline-flex!important;grid-column:1 / span 2;grid-row:1;height:30px;min-height:30px;padding:0 2px;width:100%;gap:2px;margin:0}
+  header.v30-bar #town b{display:block!important;max-width:100%;font-size:clamp(10px,2.7vw,12px);flex:1;min-width:0}
+  header.v30-bar #town svg{width:13px;flex:none}
+  header.v30-bar #v35PatrolBtn{grid-column:3 / span 2;grid-row:1;width:100%;height:28px;min-height:28px;margin:0;padding:0 3px;font-size:clamp(9px,2.5vw,10.5px);justify-content:center}
+  header.v30-bar #v37CohesionBtn{grid-column:5 / span 2;grid-row:1;width:100%;min-width:0;height:28px;min-height:28px;margin:0;padding:0 4px;font-size:clamp(9.5px,2.6vw,11px);justify-content:center}
+  header.v30-bar #keep{grid-column:7 / span 2;grid-row:1;height:30px;min-height:30px;gap:2px;flex-direction:row;padding:0}
+  header.v30-bar #keep b{font-size:clamp(9.5px,2.7vw,12px)}
+  header.v30-bar #keep svg{width:15px;height:15px}
+  header.v30-bar #speed{grid-column:9 / span 1;grid-row:1;height:30px;min-height:30px;min-width:0;padding:0 2px}
+  header.v30-bar #pause{grid-column:10 / span 1;grid-row:1;height:30px;min-height:30px;min-width:0;padding:0 2px}
+  header.v30-bar button.crate:not(#keep){grid-column:span 2;grid-row:2;height:36px;min-height:36px;padding:2px;flex-direction:row;justify-content:center;gap:3px}
   header.v30-bar button.crate b{font-size:clamp(11px,3.3vw,14px)}
   header.v30-bar button.crate svg{width:clamp(16px,5vw,22px);height:22px;flex:none}
   header.v30-bar button.crate span{flex-direction:column;gap:1px}
@@ -181090,6 +181247,7 @@ function edge(c, type2, direction) {
 }
 function shoreEdges(scene) {
   const diagonal = [], strips = [];
+  let horizon = null, horizonMist = null;
   function surface(id, w, h, z) {
     const tex = scene.textures.createCanvas("v08-coast-" + id, w, h);
     const sprite2 = scene.add.image(0, 0, tex.key).setVisible(false).setDepth(z);
@@ -181100,7 +181258,40 @@ function shoreEdges(scene) {
     diagonal.push(surface(i + 4, 288, 288, 1.06));
   }
   let lastCheck = -Infinity;
+  function syncHorizon(board, g, visible) {
+    if (!visible || !scene.textures.exists("survey-ground")) {
+      horizon?.setVisible(false);
+      horizonMist?.setVisible(false);
+      return;
+    }
+    const tex = scene.textures.get("survey-ground");
+    if (!horizon) {
+      horizon = scene.add.image(0, 0, "survey-ground").setOrigin(0).setDepth(1.02).setAlpha(0.52).setTint(12046018);
+      horizonMist = scene.add.graphics().setDepth(1.04);
+    }
+    const rows = board.cells.length, cols = board.cells[0]?.length || 0;
+    const meta2 = tex.v37SurveyGrid || {};
+    const source = tex.getSourceImage?.();
+    const sourcePitch = meta2.pitch || Math.floor((source?.width || cols) / Math.max(1, cols));
+    const { row, col } = board.town;
+    const startRow = Math.max(0, Math.min(Math.max(0, rows - 5), row - 2));
+    const startCol = Math.max(0, Math.min(Math.max(0, cols - 5), col - 2));
+    const spanRows = Math.min(5, rows - startRow), spanCols = Math.min(5, cols - startCol);
+    const left = g.townX + (startCol - col - 0.5) * g.pitch;
+    const top = g.townY + (startRow - row - 0.5) * g.pitch;
+    const boardLeft = g.townX - (col + 0.5) * g.pitch, boardTop = g.townY - (row + 0.5) * g.pitch;
+    horizon.setCrop(startCol * sourcePitch, startRow * sourcePitch, spanCols * sourcePitch, spanRows * sourcePitch).setDisplaySize(cols * g.pitch, rows * g.pitch).setPosition(boardLeft, boardTop).setVisible(true);
+    const innerLeft = g.townX - 1.5 * g.pitch, innerTop = g.townY - 1.5 * g.pitch;
+    const right = left + spanCols * g.pitch, bottom = top + spanRows * g.pitch;
+    horizonMist.clear().fillStyle(14213319, 0.1);
+    if (innerTop > top) horizonMist.fillRect(left, top, right - left, innerTop - top);
+    if (bottom > innerTop + 3 * g.pitch) horizonMist.fillRect(left, innerTop + 3 * g.pitch, right - left, bottom - (innerTop + 3 * g.pitch));
+    if (innerLeft > left) horizonMist.fillRect(left, innerTop, innerLeft - left, 3 * g.pitch);
+    if (right > innerLeft + 3 * g.pitch) horizonMist.fillRect(innerLeft + 3 * g.pitch, innerTop, right - (innerLeft + 3 * g.pitch), 3 * g.pitch);
+    horizonMist.setVisible(true);
+  }
   function sync(board, g, wide, now) {
+    syncHorizon(board, g, !wide);
     if (wide) {
       if (lastCheck !== -Infinity) for (const obj of [...strips, ...diagonal]) obj.sprite.setVisible(false);
       lastCheck = -Infinity;
@@ -181140,6 +181331,8 @@ function shoreEdges(scene) {
     }
   }
   return { sync, destroy() {
+    horizon?.destroy();
+    horizonMist?.destroy();
     for (const { sprite: sprite2, tex } of [...diagonal, ...strips]) {
       if (sprite2.scene) sprite2.destroy();
       if (scene.textures.exists(tex.key)) scene.textures.remove(tex.key);
@@ -181149,6 +181342,187 @@ function shoreEdges(scene) {
 
 // UI/Harbour/TideFX.js
 var import_phaser13 = __toESM(require_phaser());
+
+// overworld/V37Art.js
+var V37Art_exports = {};
+__export(V37Art_exports, {
+  V37_META: () => V37_META,
+  V37_SPRITES: () => V37_SPRITES,
+  getBombCartFrame: () => getBombCartFrame,
+  getCraftFrame: () => getCraftFrame,
+  getShockerFrame: () => getShockerFrame,
+  loadV37Sprites: () => loadV37Sprites
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v37\v37_shocker_sheet.png
+var v37_shocker_sheet_default = "./assets/v37_shocker_sheet-YQCFGN5G.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v37\v37_shocker_crown.png
+var v37_shocker_crown_default = "./assets/v37_shocker_crown-YLVTQWPT.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v37\v37_bomb_cart_sheet.png
+var v37_bomb_cart_sheet_default = "./assets/v37_bomb_cart_sheet-IYJDHNSZ.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v37\v37_raid_cutter_sheet.png
+var v37_raid_cutter_sheet_default = "./assets/v37_raid_cutter_sheet-TEXAHMTX.png";
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v37\v37_salvage_skiff_sheet.png
+var v37_salvage_skiff_sheet_default = "./assets/v37_salvage_skiff_sheet-3IYFP72T.png";
+
+// overworld/V37Art.js
+var meta = (key4, frameWidth, frameHeight, dirs, framesPerDir, headings) => Object.freeze({ key: key4, frameWidth, frameHeight, dirs, framesPerDir, frames: dirs * framesPerDir, headings: Object.freeze(headings) });
+var V37_META = Object.freeze({
+  shocker: meta("v37_shocker_sheet", 96, 96, 6, 8, ["E", "SE", "SW", "W", "NW", "NE"]),
+  shockerCrown: meta("v37_shocker_crown", 96, 96, 1, 1, ["overlay"]),
+  bombCart: meta("v37_bomb_cart_sheet", 80, 80, 8, 4, ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]),
+  raidCutter: meta(
+    "v37_raid_cutter_sheet",
+    96,
+    96,
+    16,
+    2,
+    ["E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW", "N", "NNE", "NE", "ENE"]
+  ),
+  salvageSkiff: meta(
+    "v37_salvage_skiff_sheet",
+    96,
+    96,
+    16,
+    2,
+    ["E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW", "N", "NNE", "NE", "ENE"]
+  ),
+  enemyShot: meta("v37_enemy_shot", 24, 12, 1, 1, ["projectile"])
+});
+var V37_SPRITES = Object.freeze({
+  v37_shocker_sheet: v37_shocker_sheet_default,
+  v37_shocker_crown: v37_shocker_crown_default,
+  v37_bomb_cart_sheet: v37_bomb_cart_sheet_default,
+  v37_raid_cutter_sheet: v37_raid_cutter_sheet_default,
+  v37_salvage_skiff_sheet: v37_salvage_skiff_sheet_default
+});
+var SHEET_BY_KEY = Object.freeze(Object.fromEntries(
+  Object.values(V37_META).filter((entry) => entry.frames > 1).map((entry) => [entry.key, entry])
+));
+var pending2 = /* @__PURE__ */ new WeakMap();
+function normalStep(value, count) {
+  const step = Math.floor(Number(value) || 0) % count;
+  return step < 0 ? step + count : step;
+}
+function vectorRow(dx, dy, dirs) {
+  if (!Number.isFinite(dx) || !Number.isFinite(dy) || !dx && !dy) return 0;
+  return normalStep(Math.round(Math.atan2(dy, dx) * dirs / (Math.PI * 2)), dirs);
+}
+function getShockerFrame(dx, dy, animStep = 0) {
+  const m = V37_META.shocker;
+  return vectorRow(dx, dy, m.dirs) * m.framesPerDir + normalStep(animStep, m.framesPerDir);
+}
+function getBombCartFrame(dx, dy, animStep = 0) {
+  const m = V37_META.bombCart;
+  return vectorRow(dx, dy, m.dirs) * m.framesPerDir + normalStep(animStep, m.framesPerDir);
+}
+function getCraftFrame(angleRad = 0, bobStep = 0) {
+  const m = V37_META.raidCutter;
+  const angle = Number.isFinite(angleRad) ? angleRad : 0;
+  const row = normalStep(Math.round(angle * m.dirs / (Math.PI * 2)), m.dirs);
+  return row * m.framesPerDir + normalStep(bobStep, m.framesPerDir);
+}
+function registerEnemyShot(textures) {
+  const key4 = V37_META.enemyShot.key;
+  if (!textures?.createCanvas || textures.exists?.(key4)) return;
+  const tex = textures.createCanvas(key4, 24, 12);
+  const c = tex.getContext();
+  c.clearRect(0, 0, 24, 12);
+  const glow = c.createLinearGradient(1, 0, 22, 0);
+  glow.addColorStop(0, "#ff4b3300");
+  glow.addColorStop(0.48, "#d9423c99");
+  glow.addColorStop(0.78, "#ffb43dcc");
+  glow.addColorStop(1, "#fff0a000");
+  c.fillStyle = glow;
+  c.fillRect(1, 3, 20, 6);
+  c.strokeStyle = "#102a36";
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(12, 6);
+  c.lineTo(17, 2.5);
+  c.lineTo(22, 4);
+  c.lineTo(23, 6);
+  c.lineTo(22, 8);
+  c.lineTo(17, 9.5);
+  c.closePath();
+  c.fillStyle = "#35434a";
+  c.fill();
+  c.stroke();
+  c.fillStyle = "#ffb53f";
+  c.fillRect(18, 5, 3, 2);
+  tex.refresh();
+}
+function addAtRuntime(textures, key4, url, sheet2) {
+  let jobs = pending2.get(textures);
+  if (!jobs) {
+    jobs = /* @__PURE__ */ new Map();
+    pending2.set(textures, jobs);
+  }
+  if (!jobs.has(key4)) {
+    const job = new Promise((resolve, reject) => {
+      if (typeof Image === "undefined") {
+        reject(new Error(`Image decoding is unavailable for ${key4}`));
+        return;
+      }
+      const image = new Image();
+      image.onload = () => {
+        if (!textures.exists?.(key4)) {
+          if (sheet2 && typeof textures.addSpriteSheet === "function") {
+            textures.addSpriteSheet(key4, image, {
+              frameWidth: sheet2.frameWidth,
+              frameHeight: sheet2.frameHeight,
+              endFrame: sheet2.frames - 1
+            });
+          } else textures.addImage?.(key4, image);
+        }
+        resolve();
+      };
+      image.onerror = () => reject(new Error(`Could not load v3.7 entity sprite ${key4}`));
+      image.src = url;
+    });
+    jobs.set(key4, job.finally(() => jobs.delete(key4)));
+  }
+  return jobs.get(key4);
+}
+function addAtPreload(textures, load, key4, url, sheet2) {
+  let jobs = pending2.get(textures);
+  if (!jobs) {
+    jobs = /* @__PURE__ */ new Map();
+    pending2.set(textures, jobs);
+  }
+  if (!jobs.has(key4)) {
+    const job = new Promise((resolve, reject) => {
+      const finish2 = () => textures.exists?.(key4) ? resolve(key4) : reject(new Error(`Phaser completed without registering ${key4}`));
+      load.once?.("complete", finish2);
+      if (sheet2 && typeof load.spritesheet === "function") {
+        load.spritesheet(key4, url, { frameWidth: sheet2.frameWidth, frameHeight: sheet2.frameHeight, endFrame: sheet2.frames - 1 });
+      } else load.image?.(key4, url);
+      if (typeof load.once !== "function") queueMicrotask(finish2);
+    });
+    jobs.set(key4, job.finally(() => jobs.delete(key4)));
+  }
+  return jobs.get(key4);
+}
+function loadV37Sprites(scene) {
+  const textures = scene?.textures;
+  const load = scene?.load;
+  if (!textures) return Promise.resolve([]);
+  registerEnemyShot(textures);
+  const status = scene?.sys?.settings?.status;
+  const live = !load?.image || (typeof status === "number" ? status >= 4 || status === 3 && load.isLoading?.() === false : scene?.sys?.isActive?.() || scene?.scene?.isActive?.());
+  const jobs = [];
+  for (const [key4, url] of Object.entries(V37_SPRITES)) {
+    if (textures.exists?.(key4)) continue;
+    const sheet2 = SHEET_BY_KEY[key4];
+    if (live) jobs.push(addAtRuntime(textures, key4, url, sheet2));
+    else jobs.push(addAtPreload(textures, load, key4, url, sheet2));
+  }
+  return Promise.all(jobs);
+}
 
 // asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\UI\Harbour\departure.wav
 var departure_default = "./assets/departure-4RFWPINI.wav";
@@ -181200,6 +181574,7 @@ function createTideFX(scene) {
   } catch {
   }
   const cam = scene.cameras.main, renderer = scene.game.renderer;
+  loadV37Sprites(scene).catch((error) => console.warn("v3.7 craft art unavailable; using procedural fallback", error));
   const shores2 = shoreEdges(scene);
   const audio = [new Audio(departure_default), new Audio(bell_default)];
   function signal(victory = false) {
@@ -181334,8 +181709,11 @@ function createTideFX(scene) {
   }
   const coilGfx = scene.add.graphics().setDepth(5.2);
   const rimGfx = scene.add.graphics().setDepth(4.8);
+  const cohesionGfx = scene.add.graphics().setDepth(2.045);
   const v30Gfx = scene.add.graphics().setDepth(4.52);
   const boltGfx = scene.add.graphics().setDepth(9.86);
+  const atmosphereGfx = scene.add.graphics().setDepth(9.875);
+  const atmosphereTint = scene.add.rectangle(0, 0, 1, 1, 1516613).setDepth(9.775).setVisible(false);
   const activeBolts = [];
   const activeTelegraphs = [];
   const activeArcs = [];
@@ -181530,66 +181908,85 @@ function createTideFX(scene) {
     const dx = u - x, dy = v - y, len = Math.max(1, Math.hypot(dx, dy)), nx = -dy / len, ny = dx / len;
     const p = Math.min(1, Math.max(0, line3.progress || 0)), q = 1 - p;
     const a = x + dx * q, b = y + dy * q, col = harvestTint[kind] || line3.color, ink4 = 1258305;
+    const rawStyle = String(line3.lineStyle || line3.buildingTypeId || "").toLowerCase();
+    const style2 = rawStyle.includes("sawmill") ? "sawmill" : rawStyle.includes("mining") ? "mining_rig" : rawStyle.includes("dock") || rawStyle.includes("salvage") ? "dock_crane" : rawStyle.includes("arcane") ? "arcane" : rawStyle.includes("keep") ? "keep" : kind === "aether" ? "arcane" : kind === "fish" ? "dock_crane" : kind === "stone" || kind === "iron" ? "mining_rig" : "sawmill";
     function rope(off, width, color, alpha = 1) {
       g.lineStyle(width, color, alpha).lineBetween(x + nx * off, y + ny * off, u + nx * off, v + ny * off);
     }
-    if (kind === "aether" || kind === "fish") {
-      const arc = kind === "aether", lift = Math.min(65, len * 0.19);
+    if (style2 === "arcane") {
+      const lift = Math.min(65, len * 0.19);
       const path = [];
-      for (let i = 0; i <= 16; i++) {
-        const t = i / 16, j = arc && i && i < 16 ? Math.sin(i * 13.8 + now * 0.024) * 5 : 0;
+      const twin = [];
+      for (let i = 0; i <= 18; i++) {
+        const t = i / 18, j = i && i < 18 ? Math.sin(i * 1.55 + now * 0.018) * 4.5 : 0;
         path.push({ x: x + dx * t + nx * j, y: y + dy * t - 4 * lift * t * (1 - t) + ny * j });
+        twin.push({ x: x + dx * t - nx * j, y: y + dy * t - 4 * lift * t * (1 - t) - ny * j });
       }
-      g.lineStyle(arc ? 8 : 3.5, arc ? 8529407 : ink4, 0.54).strokePoints(path);
-      g.lineStyle(arc ? 2.6 : 1.5, arc ? 15716095 : 16776430, 0.96).strokePoints(path);
-      if (arc) {
-        for (let i = 0; i < 4; i++) {
-          const theta = now * 5e-3 + i * Math.PI / 2;
-          g.fillStyle(i % 2 ? 16773119 : 13335039, 1).fillCircle(u + Math.cos(theta) * 19, v + Math.sin(theta) * 11, 3.6);
-        }
-        g.fillStyle(16775167, 1).fillCircle(a, b - 4 * lift * p * q, 4);
+      g.lineStyle(7, 3938150, 0.5).strokePoints(path);
+      g.lineStyle(2.1, 14130431, 0.98).strokePoints(path);
+      g.lineStyle(2.1, 9369087, 0.9).strokePoints(twin);
+      for (let i = 0; i < 4; i++) {
+        const theta = now * 45e-4 + i * Math.PI / 2;
+        const ox = Math.cos(theta) * 19, oy = Math.sin(theta) * 11;
+        g.fillStyle(i % 2 ? 14286847 : 13335039, 1).fillTriangle(u + ox, v + oy - 4, u + ox + 3, v + oy, u + ox, v + oy + 4);
+      }
+      g.fillStyle(16775167, 1).fillCircle(a, b - 4 * lift * p * q, 4);
+    } else if (style2 === "dock_crane") {
+      const path = [];
+      for (let i = 0; i <= 18; i++) {
+        const t = i / 18;
+        path.push({ x: x + dx * t, y: y + dy * t + Math.sin(t * Math.PI) * Math.min(46, len * 0.13) });
+      }
+      g.lineStyle(4.2, ink4, 0.82).strokePoints(path);
+      g.lineStyle(1.55, 16247759, 0.96).strokePoints(path);
+      const wave = now * 145e-5 % 1;
+      g.lineStyle(1.7, 13172735, 1 - wave).strokeEllipse(u, v, 14 + wave * 34, 7 + wave * 16);
+      g.fillStyle(15160108, 1).fillCircle(u, v - 3, 5);
+      g.fillStyle(16776163, 1).fillCircle(u, v + 1, 3.2);
+      const fishX = a, fishY = b + Math.sin(p * Math.PI) * 18;
+      g.fillStyle(ink4, 1).fillEllipse(fishX, fishY, 14, 7);
+      g.fillStyle(12515054, 1).fillEllipse(fishX - 1, fishY - 1, 10, 4);
+      g.fillStyle(12515054, 1).fillTriangle(fishX - 7, fishY, fishX - 13, fishY - 5, fishX - 13, fishY + 5);
+    } else if (style2 === "mining_rig") {
+      rope(0, 5.4, ink4, 0.9);
+      rope(0, 2.2, 8886948);
+      const links = Math.min(52, Math.max(4, Math.round(len / 12)));
+      for (let i = 0; i < links; i++) {
+        const t = (i + 0.5) / links, px = x + t * dx, py = y + t * dy;
+        g.lineStyle(1.4, i % 2 ? 13097180 : 6387841, 0.9).strokeCircle(px, py, 2.6);
+      }
+      g.lineStyle(3.8, ink4, 1).beginPath().arc(a, b, 9, -0.25, Math.PI + 0.25).strokePath();
+      g.lineStyle(2, 12111059, 1).beginPath().arc(a, b, 9, -0.25, Math.PI + 0.25).strokePath();
+      if (kind === "iron") {
+        g.fillStyle(ink4, 1).fillRoundedRect(a - 8, b - 6, 16, 12, 2);
+        g.fillStyle(11125968, 1).fillRect(a - 6, b - 4, 12, 5);
       } else {
-        const wave = now * 18e-4 % 1;
-        g.lineStyle(2, col, 1 - wave).strokeEllipse(u, v, 15 + wave * 38, 9 + wave * 16);
-        g.fillStyle(15160108, 1).fillCircle(u, v - 3, 5);
-        g.fillStyle(16776163, 1).fillCircle(u, v + 1, 3.5);
+        g.fillStyle(ink4, 1).fillTriangle(a - 10, b + 6, a + 10, b + 6, a + 6, b - 7);
+        g.fillStyle(14204305, 1).fillTriangle(a - 7, b + 4, a + 7, b + 4, a + 4, b - 4);
       }
-    } else if (kind === "stone") {
-      for (const off of [-4, 4]) {
-        rope(off, 4.2, ink4, 0.84);
-        rope(off, 1.6, col);
+      for (let i = 0; i < 3; i++) {
+        const sp = (now * 16e-4 + i * 0.31) % 1;
+        g.fillStyle(16763477, 1 - sp).fillCircle(u + Math.sin(i * 4.1) * 8, v - sp * 24, 2.5);
       }
-      g.fillStyle(ink4, 1).fillRoundedRect(a - 10, b - 8, 20, 16, 3);
-      g.fillStyle(13143122, 1).fillRoundedRect(a - 8, b - 6, 16, 12, 2);
-      g.fillStyle(16768158, 1).fillRect(a - 6, b - 4, 12, 3);
-    } else if (kind === "iron") {
-      rope(0, 5, ink4, 0.88);
-      rope(0, 2, 7903144);
-      const n = Math.min(44, Math.max(1, Math.round(len / 15)));
-      for (let i = 0; i < n; i++) {
-        const t = (i + q) / n;
-        g.fillStyle(col, 1).fillCircle(x + t * dx, y + t * dy, 2.6);
+    } else if (style2 === "keep") {
+      rope(0, 6, ink4, 0.86);
+      rope(0, 2.2, 13871180, 1);
+      for (const end of [[x, y], [u, v]]) {
+        g.fillStyle(ink4, 1).fillCircle(end[0], end[1], 8);
+        g.lineStyle(2, 15912565, 1).strokeCircle(end[0], end[1], 6);
       }
-      g.lineStyle(4, ink4, 1).beginPath().arc(u, v, 9, -1.57, 3).strokePath();
-      g.lineStyle(2, col, 1).beginPath().arc(u, v, 9, -1.57, 3).strokePath();
-      g.lineStyle(2, 16768121, 1).lineBetween(u, v, u + 9 + Math.sin(now * 0.042) * 9, v - 12);
+      const glint = now * 11e-4 % 1, gx = x + dx * glint, gy = y + dy * glint;
+      g.lineStyle(2, 16773544, 1).lineBetween(gx - 5, gy, gx + 5, gy);
+      g.lineBetween(gx, gy - 5, gx, gy + 5);
     } else {
-      const amber = kind === "amber";
-      rope(0, 4.8, ink4, 0.78);
-      rope(0, 2.3, col);
-      g.fillStyle(ink4, 1).fillCircle(a, b, amber ? 8 : 6);
-      g.fillStyle(col, 1).fillCircle(a, b, amber ? 6 : 4);
-      if (amber) {
-        g.fillStyle(ink4, 1).fillCircle(a, b, 2.7);
-        for (let i = 0; i < 3; i++) {
-          const t = (now * 1e-3 + i * 0.33) % 1;
-          g.fillStyle(i % 2 ? 16767538 : 16748329, 1 - t).fillEllipse(u + Math.sin(t * 9) * 16, v - 12 + t * 33, 5 + 3 * Math.sin(t * 14), 4);
-        }
-      } else {
-        for (let i = 0; i < 6; i++) {
-          const t = now * 0.013 + i * Math.PI / 3;
-          g.fillStyle(col, 0.94).fillCircle(u + Math.cos(t) * 12, v + Math.sin(t) * 12, 2.8);
-        }
+      rope(-2.2, 5.4, ink4, 0.82);
+      rope(-2.2, 2.2, col);
+      rope(2.2, 2.2, 9132850, 0.86);
+      g.fillStyle(ink4, 1).fillRoundedRect(a - 10, b - 6, 20, 12, 4);
+      g.fillStyle(kind === "amber" ? 15050799 : 12155205, 1).fillRoundedRect(a - 8, b - 4, 16, 8, 3);
+      for (let i = 0; i < 5; i++) {
+        const dust = (now * 14e-4 + i * 0.19) % 1;
+        g.fillStyle(kind === "amber" ? 16761917 : 14200168, 1 - dust).fillCircle(u + Math.sin(i * 3.4) * 12, v - 5 - dust * 25, 2.2 + i % 2);
       }
     }
   }
@@ -181599,12 +181996,13 @@ function createTideFX(scene) {
       const delivery = deliveries[i];
       const { fromX, fromY, toX, toY, at: at2, amount } = delivery;
       const products = delivery.products?.length ? delivery.products : [delivery.kind];
-      const lastDelay = Math.max(0, products.length - 1) * 150;
-      if (now - at2 >= 640 + lastDelay) {
+      delivery.landed ?? (delivery.landed = /* @__PURE__ */ new Map());
+      const lastDelay = Math.max(0, products.length - 1) * 120;
+      if (now - at2 >= 1120 + lastDelay) {
         deliveries.splice(i, 1);
         continue;
       }
-      const envT = Math.max(0, Math.min(1, (now - at2) / 640));
+      const envT = Math.max(0, Math.min(1, (now - at2) / 900));
       if (delivery.lineKind === "fish" && envT < 0.58) {
         const col = harvestTint.fish, alpha = 1 - envT;
         for (const d of [16, 34]) g.lineStyle(3, col, alpha).strokeEllipse(toX, toY, d + envT * 52, d * 0.53 + envT * 21);
@@ -181615,15 +182013,149 @@ function createTideFX(scene) {
         }
       }
       for (let n = 0; n < products.length; n++) {
-        const product = products[n], t = (now - at2 - n * 150) / 640;
+        const product = products[n], elapsed = now - at2 - n * 120, t = elapsed / 900;
+        if (t >= 1 && !delivery.landed.has(n)) delivery.landed.set(n, now);
+        const landedAt = delivery.landed.get(n);
+        if (landedAt) {
+          const burst = (now - landedAt) / 220;
+          if (burst < 1) {
+            const fade = 1 - burst, r = 5 + burst * 20;
+            g.lineStyle(2.2, harvestTint[product] || 16769946, fade).strokeCircle(toX, toY, r);
+            for (let j = 0; j < 5; j++) {
+              const ang = j * Math.PI * 2 / 5;
+              g.lineBetween(toX + Math.cos(ang) * r * 0.45, toY + Math.sin(ang) * r * 0.45, toX + Math.cos(ang) * r, toY + Math.sin(ang) * r);
+            }
+          }
+        }
         if (t < 0 || t >= 1) continue;
         const leap = delivery.lineKind === "fish" ? 83 : product === "aether" ? 55 : 28;
         const fan = (n - (products.length - 1) / 2) * 13;
-        const x = toX + (fromX - toX) * t + fan * Math.sin(Math.PI * t);
-        const y = toY + (fromY - toY) * t - leap * 4 * t * (1 - t);
-        const size = Math.min(2.25, Math.max(1.1, 1.15 / cam.zoom)) * (amount > 1 ? 1.1 : 1) * Math.min(1, (1 - t) * 6);
+        const eased = 1 - Math.pow(1 - t, 2), x = fromX + (toX - fromX) * eased + fan * Math.sin(Math.PI * t);
+        const y = fromY + (toY - fromY) * eased - leap * 4 * t * (1 - t);
+        const size = Math.min(2.25, Math.max(1.1, 1.15 / cam.zoom)) * (amount > 1 ? 1.1 : 1) * Math.min(1, t * 7, (1 - t) * 7);
         g.fillStyle(1256248, 0.32).fillEllipse(x, y + size * 5, 24 * size, 13 * size);
         drawHarvestProduct(g, product, x, y, size);
+      }
+    }
+  }
+  const linkStyles = /* @__PURE__ */ new Set(["forge", "wind", "mint", "salvage", "arcane", "rampart", "timber", "spotter", "keep_lanyard", "cohesion"]);
+  function dashedLine(g, x, y, u, v, color, width = 1.7, dash = 11, gap = 8, alpha = 0.78, phase = 0) {
+    const dx = u - x, dy = v - y, len = Math.max(1, Math.hypot(dx, dy)), period = dash + gap;
+    for (let d = -phase % period; d < len; d += period) {
+      const a = Math.max(0, d), b = Math.min(len, d + dash);
+      if (b > a) g.lineStyle(width, color, alpha).lineBetween(x + dx * a / len, y + dy * a / len, x + dx * b / len, y + dy * b / len);
+    }
+  }
+  function drawConnection(link, fx, fy, tx, ty, now, active) {
+    const g = v30Gfx, style2 = linkStyles.has(link.style) ? link.style : "cohesion", col = link.color || 6220500;
+    const dx = tx - fx, dy = ty - fy, len = Math.max(1, Math.hypot(dx, dy)), nx = -dy / len, ny = dx / len, motion = !media(), phase = motion ? now * 0.025 : 0;
+    if (link.inactive === true) {
+      dashedLine(g, fx, fy, tx, ty, 7439242, 2, 7, 8, 0.38, 0);
+      return;
+    }
+    if (style2 === "forge") {
+      g.lineStyle(5.5, 2108466, 0.68).lineBetween(fx, fy, tx, ty);
+      g.lineStyle(1.4, 12088133, 0.8).lineBetween(fx, fy, tx, ty);
+      for (let d = 12; d < len; d += 22) g.fillStyle(13804909, 0.88).fillCircle(fx + dx * d / len, fy + dy * d / len, 2.2);
+    } else if (style2 === "wind") {
+      const path = [];
+      for (let i = 0; i <= 18; i++) {
+        const p = i / 18, w = Math.sin(p * Math.PI) * 14;
+        path.push({ x: fx + dx * p + nx * w, y: fy + dy * p + ny * w });
+      }
+      g.lineStyle(4, 1521476, 0.24).strokePoints(path);
+      g.lineStyle(1.7, col, 0.78).strokePoints(path);
+      if (active && motion) for (let i = 0; i < 3; i++) {
+        const p = (now * 55e-5 + i / 3) % 1;
+        g.fillStyle(15204351, 0.85).fillCircle(fx + dx * p + nx * Math.sin(p * Math.PI) * 14, fy + dy * p + ny * Math.sin(p * Math.PI) * 14, 2.6);
+      }
+    } else if (style2 === "mint") {
+      dashedLine(g, fx, fy, tx, ty, 14724933, 2, 9, 7, 0.88, active ? phase : 0);
+      for (let d = 16; d < len; d += 34) {
+        g.fillStyle(1390404, 1).fillCircle(fx + dx * d / len, fy + dy * d / len, 4.2);
+        g.fillStyle(16767336, 1).fillCircle(fx + dx * d / len, fy + dy * d / len, 2.7);
+      }
+    } else if (style2 === "salvage") {
+      for (const off of [-2.2, 2.2]) dashedLine(g, fx + nx * off, fy + ny * off, tx + nx * off, ty + ny * off, off < 0 ? 2854792 : 14793576, 1.5, 8, 4, 0.78, active ? phase : 0);
+    } else if (style2 === "arcane") {
+      const pts = [];
+      for (let i = 0; i <= 14; i++) {
+        const p = i / 14, j = i && i < 14 ? i % 2 ? 7 : -7 : 0;
+        pts.push({ x: fx + dx * p + nx * j, y: fy + dy * p + ny * j });
+      }
+      g.lineStyle(5, 3479127, 0.26).strokePoints(pts);
+      g.lineStyle(1.7, 13073919, 0.88).strokePoints(pts);
+    } else if (style2 === "rampart") {
+      g.lineStyle(3.8, 4413032, 0.76).lineBetween(fx, fy, tx, ty);
+      for (let d = 10; d < len; d += 20) {
+        const px = fx + dx * d / len, py = fy + dy * d / len;
+        g.lineStyle(1.8, 14082788, 0.86).lineBetween(px - nx * 5, py - ny * 5, px + nx * 5, py + ny * 5);
+      }
+    } else if (style2 === "timber") {
+      g.lineStyle(5.2, 4994085, 0.64).lineBetween(fx, fy, tx, ty);
+      g.lineStyle(2.1, 12879439, 0.88).lineBetween(fx, fy, tx, ty);
+      for (let d = 8; d < len; d += 18) {
+        const px = fx + dx * d / len, py = fy + dy * d / len;
+        g.lineStyle(1.4, 15777141, 0.7).lineBetween(px - nx * 4, py - ny * 4, px + nx * 4, py + ny * 4);
+      }
+    } else if (style2 === "spotter") {
+      dashedLine(g, fx, fy, tx, ty, col, 1.8, 3, 8, 0.82, active ? phase : 0);
+      const p = 0.7, px = fx + dx * p, py = fy + dy * p;
+      g.fillStyle(col, 0.88).fillTriangle(px + dx / len * 8, py + dy / len * 8, px - dx / len * 5 + nx * 4, py - dy / len * 5 + ny * 4, px - dx / len * 5 - nx * 4, py - dy / len * 5 - ny * 4);
+    } else if (style2 === "keep_lanyard") {
+      const one = [], two = [];
+      for (let i = 0; i <= 20; i++) {
+        const p = i / 20, w = Math.sin(p * Math.PI * 8 + (active ? now * 6e-3 : 0)) * 2.7;
+        one.push({ x: fx + dx * p + nx * w, y: fy + dy * p + ny * w });
+        two.push({ x: fx + dx * p - nx * w, y: fy + dy * p - ny * w });
+      }
+      g.lineStyle(2.3, 14068047, 0.9).strokePoints(one);
+      g.lineStyle(2.3, 2377306, 0.9).strokePoints(two);
+    } else dashedLine(g, fx, fy, tx, ty, col, 1.8, 10, 8, 0.68, active ? phase : 0);
+    if (active && motion) {
+      for (let i = 0; i < Math.min(4, preset === "low" ? 2 : 4); i++) {
+        const p = (now * 75e-5 + i * 0.27) % 1, px = fx + dx * p, py = fy + dy * p;
+        g.fillStyle(i % 2 ? 16777215 : col, 0.9).fillCircle(px, py, 2.5 + i % 2);
+      }
+    }
+  }
+  function drawCohesionStencils(ctrl, o, t, now) {
+    const cohesion = ctrl.engine?.synergyCache?.cohesion || ctrl.cohesion || null;
+    const shapes = (cohesion?.shapes || []).slice(0, 3), inspected = ctrl.selectedBuildingId || ctrl.engine?.selectedBuildingId;
+    const preview = Boolean(ctrl.placementTypeId || ctrl.moveBuildingId || ctrl.placementPreview || ctrl.movePreview);
+    cohesionGfx.setVisible(!view && cam.zoom > 0.22 && (shapes.length > 0 || Number(cohesion?.tier) >= 4));
+    cohesionGfx.clear();
+    if (!cohesionGfx.visible) return;
+    for (const shape2 of shapes) {
+      const points2 = (shape2.pointsLocal || []).map((p) => ({ x: (o.x + p.lx) * t, y: (o.y + p.ly) * t }));
+      const hot = preview || shape2.memberIds?.includes(inspected), alpha = hot ? 0.25 : 0.1, col = shape2.colorHex || parseInt(String(shape2.color || "#d9ae55").replace("#", ""), 16) || 14265941;
+      if (shape2.id === "royal_court") {
+        const c = shape2.centerLocal || { lx: 12.5, ly: 12.5 }, x = (o.x + c.lx) * t, y = (o.y + c.ly) * t, r = Math.max(t * 1.8, Math.max(0, ...points2.map((p) => Math.hypot(p.x - x, p.y - y))) + t * 0.55);
+        cohesionGfx.lineStyle(Math.max(2, t * 0.09), col, alpha).strokeCircle(x, y, r);
+        cohesionGfx.lineStyle(1, 16773552, alpha * 0.8).strokeCircle(x, y, r - t * 0.18);
+      } else if (shape2.id === "bastion_line" && points2.length >= 2) {
+        cohesionGfx.lineStyle(Math.max(2, t * 0.08), col, alpha).strokePoints(points2);
+        for (let i = 0; i < points2.length - 1; i++) {
+          const a = points2[i], b = points2[i + 1], dx = b.x - a.x, dy = b.y - a.y, len = Math.max(1, Math.hypot(dx, dy)), nx = -dy / len, ny = dx / len;
+          for (let d = t * 0.3; d < len; d += t * 0.65) {
+            const x = a.x + dx * d / len, y = a.y + dy * d / len;
+            cohesionGfx.lineStyle(1.5, 15266548, alpha).lineBetween(x - nx * t * 0.17, y - ny * t * 0.17, x + dx / len * t * 0.22, y + dy / len * t * 0.22).lineBetween(x + dx / len * t * 0.22, y + dy / len * t * 0.22, x + nx * t * 0.17, y + ny * t * 0.17);
+          }
+        }
+      } else if (shape2.id === "arcane_triad" && points2.length >= 3) {
+        const tri = [points2[0], points2[1], points2[2], points2[0]];
+        cohesionGfx.lineStyle(Math.max(2, t * 0.085), col, alpha).strokePoints(tri);
+        for (const p of points2) cohesionGfx.lineStyle(1.5, 15849983, alpha).strokeCircle(p.x, p.y, t * 0.22);
+      }
+    }
+    if (Number(cohesion?.tier) >= 4) {
+      const keep = ctrl.engine?.buildings?.find((b) => b.isKeep || b.typeId === "harbour_keep" || b.typeId === "keep");
+      const cx = (o.x + (keep?.lx ?? 10) + (keep?.size ?? 5) / 2) * t, cy = (o.y + (keep?.ly ?? 10) + (keep?.size ?? 5) / 2) * t, r = (keep?.size ?? 5) * t * 0.72;
+      cohesionGfx.lineStyle(3, 14988110, 0.48).strokeCircle(cx, cy, r);
+      cohesionGfx.lineStyle(1.2, 16773037, 0.65).strokeCircle(cx, cy, r - t * 0.16);
+      if (!media()) {
+        const a = now * 12e-4;
+        cohesionGfx.fillStyle(16774077, 0.8).fillCircle(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2.8);
       }
     }
   }
@@ -181632,6 +182164,7 @@ function createTideFX(scene) {
     const ctrl = scene.harbourBridge?.townCtrl;
     if (!isV30 || !ctrl || view || cam.zoom < 0.22) {
       if (v30Gfx.visible) v30Gfx.setVisible(false);
+      cohesionGfx.setVisible(false);
       for (const label of spawnerLabels) label.setVisible(false);
       return;
     }
@@ -181647,38 +182180,21 @@ function createTideFX(scene) {
         const combat = unit?.isBrawler || unit?.isBlademaster || unit?.isArcher || unit?.isGolem || unit?.isRaider || unit?.isHunter || unit?.isBomber || unit?.isFortGrunt || /brawler|blademaster|archer|golem|raider|hunter|bomber|fortgrunt/.test(role2);
         if (!combat || unit.active === false || unit.visible === false || unit.alpha === 0 || Number(unit.health) <= 0) continue;
         const golem = unit.isGolem || role2.includes("golem");
-        const w = golem ? 42 : 30, h = golem ? 21 : 15, cy = unit.y + (golem ? 15 : 12);
-        if (teamNo === 1) {
-          v30Gfx.fillStyle(870218, 0.3).fillEllipse(unit.x, cy, w, h);
-          v30Gfx.lineStyle(golem ? 3.2 : 2.5, 3593665, 0.92).strokeEllipse(unit.x, cy, w, h);
-          v30Gfx.lineStyle(1.2, 16766822, 0.96).strokeEllipse(unit.x, cy, w - 6, h - 4);
-        } else {
-          v30Gfx.fillStyle(2301220, 0.42).fillEllipse(unit.x, cy, w, h);
-          v30Gfx.lineStyle(golem ? 3.2 : 2.5, 14043979, 0.92).strokeEllipse(unit.x, cy, w, h);
-          v30Gfx.lineStyle(1.2, 3422534, 0.96).strokeEllipse(unit.x, cy, w - 6, h - 4);
-        }
+        const w = golem ? 25 : 18, h = golem ? 10 : 7, cy = unit.y + (golem ? 15 : 12), trim = teamNo === 1 ? 3593665 : 14043979;
+        v30Gfx.fillStyle(1057837, teamNo === 1 ? 0.3 : 0.4).fillEllipse(unit.x, cy, w, h);
+        v30Gfx.lineStyle(1.25, trim, 0.96).beginPath().arc(unit.x, cy, w * 0.5, 0.14, Math.PI - 0.14, false).strokePath();
       }
     }
     const syn = ctrl.engine?.synergyCache;
+    drawCohesionStencils(ctrl, o, t, now);
     if (syn?.links?.length) {
-      const pulsePhase = now * 14e-4 % 1;
+      const selected = ctrl.selectedBuildingId || ctrl.engine?.selectedBuildingId;
+      const globalHot = Boolean(ctrl.placementTypeId || ctrl.moveBuildingId || ctrl.placementPreview || ctrl.movePreview);
       for (const link of syn.links) {
         const fx = (o.x + link.fromLx) * t, fy = (o.y + link.fromLy) * t;
         const tx = (o.x + link.toLx) * t, ty = (o.y + link.toLy) * t;
-        if (link.inactive === true) {
-          const dx = tx - fx, dy = ty - fy, len = Math.max(1, Math.hypot(dx, dy));
-          for (let d = 0; d < len; d += 15) {
-            const e = Math.min(len, d + 7);
-            v30Gfx.lineStyle(2.2, 7439242, 0.36).lineBetween(fx + dx * d / len, fy + dy * d / len, fx + dx * e / len, fy + dy * e / len);
-          }
-          continue;
-        }
-        const col = link.color || 6220500;
-        v30Gfx.lineStyle(4, col, 0.22).lineBetween(fx, fy, tx, ty);
-        v30Gfx.lineStyle(1.8, col, 0.72).lineBetween(fx, fy, tx, ty);
-        const px = fx + (tx - fx) * pulsePhase, py = fy + (ty - fy) * pulsePhase;
-        v30Gfx.fillStyle(16777215, 0.92).fillCircle(px, py, 3.2);
-        v30Gfx.fillStyle(col, 0.85).fillCircle(px, py, 4.8);
+        const active = globalHot || Boolean(selected && (link.fromId === selected || link.toId === selected || link.active || link.highlighted));
+        drawConnection(link, fx, fy, tx, ty, now, active);
       }
     }
     const lineGroups = /* @__PURE__ */ new Map();
@@ -181987,23 +182503,114 @@ function createTideFX(scene) {
     if (id === warningKey) return;
     warningKey = id;
     danger.clear();
-    const side = w.side, horizontal = side === "N" || side === "S";
-    const x = o.x + (side === "E" ? 22 : side === "W" ? 2 : 12), y = o.y + (side === "N" ? 2 : side === "S" ? 22 : 12);
-    const left = (x - (horizontal ? 3 : side === "E" ? 2 : 1)) * t;
-    const top = (y - (horizontal ? side === "S" ? 2 : 1 : 3)) * t;
-    const width = (horizontal ? 7 : 4) * t, height = (horizontal ? 4 : 7) * t;
-    danger.fillStyle(15286561, 0.23).fillRoundedRect(left, top, width, height, 10);
-    danger.lineStyle(3, 16769669, 1).strokeRoundedRect(left, top, width, height, 10);
-    danger.lineStyle(2, 9709859, 1).strokeRoundedRect(left + 3, top + 3, width - 6, height - 6, 8);
-    const cx = (x + 0.5) * t, cy = (y + 0.5) * t;
-    if (siege) {
-      for (const radius of [12, 26]) {
-        danger.lineStyle(7, 7543836).strokeCircle(cx, cy, radius);
-        danger.lineStyle(3, 16768927).strokeCircle(cx, cy, radius);
+    const side = w.side;
+    const inward = { N: { x: 0, y: 1 }, E: { x: -1, y: 0 }, S: { x: 0, y: -1 }, W: { x: 1, y: 0 } }[side];
+    const along = { x: -inward.y, y: inward.x };
+    const edgeX = (o.x + (side === "E" ? 25 : side === "W" ? 0 : 12.5)) * t;
+    const edgeY = (o.y + (side === "S" ? 25 : side === "N" ? 0 : 12.5)) * t;
+    const spread = t * 1.08;
+    for (let i = -2; i <= 2; i++) {
+      const cx = edgeX + along.x * i * spread, cy = edgeY + along.y * i * spread;
+      const backX = cx - inward.x * t * 0.34, backY = cy - inward.y * t * 0.34;
+      const tipX = cx + inward.x * t * 0.28, tipY = cy + inward.y * t * 0.28;
+      danger.lineStyle(siege ? 3 : 2.2, 8137773, 0.78).lineBetween(backX + along.x * t * 0.22, backY + along.y * t * 0.22, tipX, tipY);
+      danger.lineBetween(backX - along.x * t * 0.22, backY - along.y * t * 0.22, tipX, tipY);
+      danger.lineStyle(1.25, 16768927, 0.92).lineBetween(backX + along.x * t * 0.18, backY + along.y * t * 0.18, tipX, tipY);
+      danger.lineBetween(backX - along.x * t * 0.18, backY - along.y * t * 0.18, tipX, tipY);
+    }
+  }
+  let nextAtmosphereDraw = 0, nextTendrilRefresh = 0, tendrilSlot = -1;
+  const flankWind = { N: { x: 0, y: 1 }, E: { x: -1, y: 0 }, S: { x: 0, y: -1 }, W: { x: 1, y: 0 } };
+  const hash012 = (n) => {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  function tendrilPoint(value, prefix = "from") {
+    const nested = value?.[prefix];
+    const x = Number(nested?.x ?? value?.[prefix + "X"] ?? value?.[prefix === "from" ? "x0" : "x1"]);
+    const y = Number(nested?.y ?? value?.[prefix + "Y"] ?? value?.[prefix === "from" ? "y0" : "y1"]);
+    return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+  }
+  function drawBattleAtmosphere(now) {
+    const ctrl = scene.harbourBridge?.townCtrl;
+    const battleCandidates = [ctrl?.getBattleAtmosphere?.(), scene.v37BattleAtmosphere, ctrl?.battleAtmosphere].filter(Boolean);
+    const atmosphere = battleCandidates.find((value) => value?.active) || battleCandidates[0] || null;
+    const active = Boolean(atmosphere && (atmosphere.active === true || atmosphere.active !== false && (atmosphere.variant || atmosphere.type || atmosphere.kind || atmosphere.encounter)));
+    if (!active || view) {
+      atmosphereGfx.setVisible(false);
+      atmosphereTint.setVisible(false);
+      return;
+    }
+    const type2 = String(atmosphere.variant || atmosphere.type || atmosphere.kind || atmosphere.encounter || "sea_raid").toLowerCase();
+    const quiet = media(), interval = quiet ? 500 : preset === "low" ? 110 : 70;
+    if (now < nextAtmosphereDraw && !(type2 === "shocker" && now >= nextTendrilRefresh)) return;
+    nextAtmosphereDraw = now + interval;
+    const world = cam.worldView || { x: cam.scrollX, y: cam.scrollY, width: cam.width / cam.zoom, height: cam.height / cam.zoom };
+    const left = world.x, top = world.y, width = world.width, height = world.height, cx = left + width / 2, cy = top + height / 2;
+    const slot = quiet ? 0 : Math.floor(now / 90), dir = flankWind[atmosphere.flank || atmosphere.side] || { x: 0.72, y: 0.3 };
+    atmosphereGfx.setVisible(true).clear();
+    const tint = type2 === "shocker" ? 1515594 : type2 === "baron" ? 4857623 : type2 === "warden" ? 1461333 : type2 === "citadel" ? 5446954 : 2307910;
+    const tintAlpha = type2 === "citadel" ? 0.16 : type2 === "shocker" ? 0.14 : type2 === "baron" ? 0.1 : type2 === "warden" ? 0.075 : 0;
+    atmosphereTint.setVisible(tintAlpha > 0).setFillStyle(tint, 1).setPosition(cx, cy).setDisplaySize(width, height).setAlpha(tintAlpha);
+    const streaks = (count, color, alpha, length = 34, embers = false) => {
+      for (let i = 0; i < count; i++) {
+        const seed2 = slot * 13 + i * 7, x = left + hash012(seed2 + 1) * width, y = top + hash012(seed2 + 2) * height;
+        if (embers) {
+          atmosphereGfx.fillStyle(color, alpha * (0.55 + hash012(seed2 + 3) * 0.45)).fillCircle(x, y, 1.3 + hash012(seed2 + 4) * 2.4);
+        } else atmosphereGfx.lineStyle(1 + hash012(seed2 + 3) * 1.3, color, alpha).lineBetween(x, y, x + dir.x * length, y + dir.y * length);
       }
-      for (const d of [-1, 1]) {
-        danger.lineStyle(4, 10755602).lineBetween(cx + d * 17, cy, cx + d * 39, cy);
-        danger.lineBetween(cx, cy + d * 17, cx, cy + d * 39);
+    };
+    if (type2 === "sea_raid") {
+      streaks(quiet ? 10 : 26, 14153714, 0.28, 24);
+      for (let i = 0; i < (quiet ? 3 : 7); i++) {
+        const seed2 = slot * 17 + i, x = left + hash012(seed2) * width, y = top + hash012(seed2 + 9) * height;
+        atmosphereGfx.fillStyle(13625829, 0.055).fillEllipse(x, y, 70 + hash012(seed2 + 2) * 90, 18 + hash012(seed2 + 4) * 22);
+      }
+    } else if (type2 === "fort") {
+      streaks(quiet ? 8 : 20, 16747333, 0.48, 20, true);
+      for (let i = 0; i < (quiet ? 3 : 8); i++) {
+        const seed2 = slot * 11 + i, x = left + hash012(seed2) * width, y = top + height * (0.3 + hash012(seed2 + 3) * 0.65);
+        atmosphereGfx.fillStyle(5065804, 0.09).fillEllipse(x, y, 46 + hash012(seed2 + 4) * 70, 18 + hash012(seed2 + 5) * 30);
+      }
+    } else if (type2 === "baron") {
+      streaks(quiet ? 10 : 28, 2566960, 0.34, 16, true);
+      streaks(quiet ? 5 : 15, 16739119, 0.5, 18, true);
+    } else if (type2 === "warden") {
+      for (let i = 0; i < (quiet ? 5 : 13); i++) {
+        const seed2 = slot * 9 + i, x = left + hash012(seed2) * width, y = top + hash012(seed2 + 6) * height;
+        atmosphereGfx.lineStyle(2, 7925976, 0.16).beginPath().arc(x, y, 22 + hash012(seed2 + 3) * 46, 0, Math.PI * 1.55).strokePath();
+        atmosphereGfx.fillStyle(10289128, 0.15).fillCircle(x + 14, y - 5, 2);
+      }
+    } else if (type2 === "citadel") {
+      streaks(quiet ? 18 : 48, 16175211, 0.28, 52);
+      streaks(quiet ? 8 : 22, 15223612, 0.42, 28, true);
+      const edge3 = Math.max(28, Math.min(width, height) * 0.1);
+      atmosphereGfx.fillStyle(2559256, 0.2).fillRect(left, top, width, edge3).fillRect(left, top + height - edge3, width, edge3).fillRect(left, top, edge3, height).fillRect(left + width - edge3, top, edge3, height);
+    }
+    if (type2 === "shocker") {
+      const tendrils = scene.v37ShockerTendrils;
+      if (now >= nextTendrilRefresh) {
+        nextTendrilRefresh = now + 90;
+        tendrilSlot = slot;
+      }
+      const arcs = Array.isArray(tendrils) ? tendrils : tendrils?.values ? [...tendrils.values()] : tendrils && typeof tendrils === "object" ? Object.values(tendrils) : [];
+      for (const [index2, arc] of arcs.entries()) {
+        const from = tendrilPoint(arc, "from"), to = tendrilPoint(arc, "to");
+        if (!from || !to) continue;
+        const dx = to.x - from.x, dy = to.y - from.y, len = Math.max(1, Math.hypot(dx, dy)), nx = -dy / len, ny = dx / len, pts = [from];
+        for (let j = 1; j < 7; j++) {
+          const p = j / 7, jitter = (hash012(tendrilSlot * 31 + index2 * 17 + j) - 0.5) * 22;
+          pts.push({ x: from.x + dx * p + nx * jitter, y: from.y + dy * p + ny * jitter });
+        }
+        pts.push(to);
+        atmosphereGfx.lineStyle(5, 2381733, 0.28).strokePoints(pts);
+        atmosphereGfx.lineStyle(1.5, 9306111, 0.94).strokePoints(pts);
+        atmosphereGfx.fillStyle(14155775, 0.95).fillCircle(to.x, to.y, 3.3);
+        atmosphereGfx.fillStyle(5433599, 0.35).fillCircle(to.x, to.y, 6.5);
+      }
+      if (!quiet && slot % 13 === 0) {
+        const x = left + hash012(slot) * width;
+        atmosphereGfx.lineStyle(2, 10944511, 0.22).lineBetween(x, top, x - width * 0.08, top + height * 0.48);
       }
     }
   }
@@ -182138,7 +182745,10 @@ function createTideFX(scene) {
     clearTimeout(entry.timer);
     entry.tween?.stop?.();
     if (entry.container?.scene) entry.container.destroy(true);
-    else if (entry.gfx?.scene) entry.gfx.destroy();
+    else {
+      if (entry.gfx?.scene) entry.gfx.destroy();
+      for (const sprite2 of entry.sprites || []) sprite2?.destroy?.();
+    }
     raidOverlays.delete(entry);
   }
   function clearRaidTelegraphs() {
@@ -182198,7 +182808,7 @@ function createTideFX(scene) {
     } catch {
     }
   }
-  function drawRaidTelegraph(gfx, side, origin, t, p, { wakes = true, boats = 1, still = false, fixed = false } = {}) {
+  function drawRaidTelegraph(gfx, side, origin, t, p, { wakes = true, boats = 1, still = false, fixed = false, craftSprites = [] } = {}) {
     const dir = { N: { x: 0, y: 1 }, E: { x: -1, y: 0 }, S: { x: 0, y: -1 }, W: { x: 1, y: 0 } }[side];
     if (!dir) return;
     const edge3 = {
@@ -182231,11 +182841,16 @@ function createTideFX(scene) {
       const x = edge3.x + perp.x * lane + dir.x * dist, y = edge3.y + perp.y * lane + dir.y * dist;
       const bow = { x: x + dir.x * 0.58 * t, y: y + dir.y * 0.58 * t }, stern = { x: x - dir.x * 0.48 * t, y: y - dir.y * 0.48 * t };
       const left = { x: x + perp.x * 0.29 * t, y: y + perp.y * 0.29 * t }, right = { x: x - perp.x * 0.29 * t, y: y - perp.y * 0.29 * t };
-      gfx.fillStyle(729906, 0.97).fillTriangle(bow.x, bow.y, left.x, left.y, right.x, right.y).fillTriangle(stern.x, stern.y, left.x, left.y, right.x, right.y);
-      gfx.lineStyle(Math.max(1.5, t * 0.055), 530723, 1).strokeTriangle(bow.x, bow.y, left.x, left.y, right.x, right.y).strokeTriangle(stern.x, stern.y, left.x, left.y, right.x, right.y);
-      gfx.fillStyle(9381428, 0.95).fillCircle(x, y, 0.18 * t);
-      gfx.lineStyle(Math.max(2, t * 0.07), 14857823, 1).lineBetween(bow.x - dir.x * 0.05 * t, bow.y - dir.y * 0.05 * t, bow.x + dir.x * 0.28 * t, bow.y + dir.y * 0.28 * t);
-      gfx.fillStyle(16769690, 1).fillCircle(bow.x + dir.x * 0.08 * t, bow.y + dir.y * 0.08 * t, Math.max(2, t * 0.065));
+      const sprite2 = craftSprites[i];
+      if (sprite2) {
+        sprite2.setVisible(true).setAlpha(fade).setPosition(x, y).setDisplaySize(t * 1.72, t * 1.72).setFrame(getCraftFrame(Math.atan2(dir.y, dir.x), Math.floor(p * 10) + i));
+      } else {
+        gfx.fillStyle(729906, 0.97).fillTriangle(bow.x, bow.y, left.x, left.y, right.x, right.y).fillTriangle(stern.x, stern.y, left.x, left.y, right.x, right.y);
+        gfx.lineStyle(Math.max(1.5, t * 0.055), 530723, 1).strokeTriangle(bow.x, bow.y, left.x, left.y, right.x, right.y).strokeTriangle(stern.x, stern.y, left.x, left.y, right.x, right.y);
+        gfx.fillStyle(9381428, 0.95).fillCircle(x, y, 0.18 * t);
+        gfx.lineStyle(Math.max(2, t * 0.07), 14857823, 1).lineBetween(bow.x - dir.x * 0.05 * t, bow.y - dir.y * 0.05 * t, bow.x + dir.x * 0.28 * t, bow.y + dir.y * 0.28 * t);
+        gfx.fillStyle(16769690, 1).fillCircle(bow.x + dir.x * 0.08 * t, bow.y + dir.y * 0.08 * t, Math.max(2, t * 0.065));
+      }
       if (wakes) {
         for (let w = 0; w < 3; w++) {
           const wx = stern.x - dir.x * (0.22 + w * 0.28) * t, wy = stern.y - dir.y * (0.22 + w * 0.28) * t, spread = (0.18 + w * 0.08) * t;
@@ -182251,14 +182866,14 @@ function createTideFX(scene) {
     raidHorn();
     const origin = scene.parcelManager?.mainIslandOrigin, t = scene.overworldParcels?.squareSize || 32;
     if (!origin || !scene.add?.graphics) return null;
-    const quiet = media(), low = preset === "low", gfx = scene.add.graphics();
-    const container = scene.add.container?.(0, 0, [gfx]);
+    const quiet = media(), low = preset === "low", boats = quiet || low ? 1 : Number(raid.total || raid.remaining || 0) >= 5 ? 2 : 1;
+    const gfx = scene.add.graphics(), sprites = scene.textures?.exists?.("v37_raid_cutter_sheet") ? Array.from({ length: boats }, () => scene.add.sprite(0, 0, "v37_raid_cutter_sheet", 0).setOrigin(0.5)) : [];
+    const container = scene.add.container?.(0, 0, [gfx, ...sprites]);
     if (container) container.setDepth(9400);
     else gfx.setDepth(9400);
-    const entry = { container, gfx, tween: null, timer: 0, state: { p: 0 }, done: false };
+    const entry = { container, gfx, sprites, tween: null, timer: 0, state: { p: 0 }, done: false };
     raidOverlays.add(entry);
-    const boats = quiet || low ? 1 : Number(raid.total || raid.remaining || 0) >= 5 ? 2 : 1;
-    const draw = () => drawRaidTelegraph(gfx, flank, origin, t, quiet ? 0.72 : entry.state.p, { wakes: !quiet && !low, boats, still: quiet || low, fixed: quiet });
+    const draw = () => drawRaidTelegraph(gfx, flank, origin, t, quiet ? 0.72 : entry.state.p, { wakes: !quiet && !low, boats, still: quiet || low, fixed: quiet, craftSprites: sprites });
     draw();
     if (quiet) {
       entry.timer = setTimeout(() => finishRaidOverlay(entry), 1500);
@@ -182285,6 +182900,8 @@ function createTideFX(scene) {
     build_place: 72,
     build_move: 62,
     star_snap: 58,
+    shape_formed: 520,
+    cohesion_tier: 720,
     retrofit_unlock: 80,
     coin_clink: 48,
     card_open: 72,
@@ -182429,11 +183046,29 @@ function createTideFX(scene) {
         tone(210, 0.12, 0.13, "triangle", 0, 310);
         break;
       case "star_snap": {
-        const step = Math.max(1, Math.min(3, Number(opts.step) || 1)), root = [392, 493.88, 587.33][step - 1];
-        tone(root * 0.5, 0.13, 0.1, "triangle");
-        chord(root, 0.025, 0.105, 0.24);
+        const step = Math.max(1, Math.min(3, Number(opts.step) || 1)), count = Math.max(1, Math.min(5, Number(opts.count) || step));
+        const raw = String(opts.family || opts.buildingType || "").toLowerCase();
+        const family = raw.includes("forge") || raw.includes("smith") ? "forge" : raw.includes("arcane") || raw.includes("magic") || raw.includes("aether") ? "magic" : raw.includes("war") || raw.includes("tower") || raw.includes("keep") || raw.includes("rampart") ? "war" : "eco";
+        const roots = { forge: 196, eco: 261.63, magic: 329.63, war: 220 }, root = roots[family] * [1, 1.25, 1.5][step - 1], pent = [1, 1.125, 1.25, 1.5, 1.667];
+        for (let i = 0; i < count; i++) {
+          const delay2 = i * 0.055, freq = root * pent[i % pent.length];
+          tone(freq, 0.13 + (i === count - 1 ? 0.1 : 0), 0.075 + (i === count - 1 ? 0.025 : 0), family === "magic" ? "sine" : family === "war" ? "sawtooth" : "triangle", delay2, freq * 1.008);
+          if (family === "forge") noise2(0.045, 0.045, 1850, "bandpass", delay2);
+          else if (family === "eco") noise2(0.035, 0.028, 900, "bandpass", delay2);
+        }
         break;
       }
+      case "shape_formed":
+        tone(196, 0.34, 0.09, "triangle", 0, 294);
+        chord(293.66, 0.08, 0.1, 0.34);
+        chord(392, 0.23, 0.105, 0.42);
+        noise2(0.12, 0.045, 2200, "bandpass", 0.12);
+        break;
+      case "cohesion_tier":
+        tone(523.25, 0.62, 0.14, "sine");
+        tone(784.88, 0.74, 0.12, "sine", 0.19);
+        tone(261.63, 0.78, 0.055, "triangle", 0.19);
+        break;
       case "retrofit_unlock":
         tone(164.8, 0.28, 0.15, "triangle", 0, 246.9);
         chord(329.6, 0.05, 0.11, 0.34);
@@ -182598,6 +183233,31 @@ function createTideFX(scene) {
       }
     }, null, text);
   }
+  function shapeFormationBurst(x, y, shape2 = {}) {
+    playSfx("shape_formed", { family: shape2.id || shape2.family });
+    if (destroyed) return null;
+    const symbol = shape2.symbol || { royal_court: "\u25CE", bastion_line: "\u2550", arcane_triad: "\u25B3" }[shape2.id] || "\u25CE";
+    const label = shape2.name || "Shape Formed", tint = colourNumber(shape2.color || shape2.colorHex || 14988627);
+    const text = scene.add?.text?.(x, y - 26, `${symbol} ${label}`, { fontFamily: "Bitter,Georgia,serif", fontSize: "16px", fontStyle: "bold", color: "#fff0b2", stroke: "#102a36", strokeThickness: 5 })?.setOrigin(0.5)?.setDepth(9532);
+    if (media()) {
+      text?.destroy?.();
+      return null;
+    }
+    const gfx = scene.add.graphics().setDepth(9528);
+    return animateSpectacle(gfx, preset === "low" ? 520 : 900, (p) => {
+      gfx.clear();
+      const fade = 1 - p, r = 12 + p * 56;
+      gfx.lineStyle(2.5, tint, fade).strokeCircle(x, y, r);
+      for (let i = 0; i < 9; i++) {
+        const a = i * Math.PI * 2 / 9 + (shape2.id === "arcane_triad" ? Math.PI / 6 : 0), rr = 14 + p * (34 + i % 3 * 8);
+        gfx.fillStyle(i % 2 ? 16773821 : tint, fade).fillCircle(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.72, 2.5);
+      }
+      if (text) {
+        text.setY(y - 26 - p * 48);
+        text.setAlpha(Math.min(1, p * 6) * fade);
+      }
+    }, null, text);
+  }
   function playFortCollapse(x, y, onDone) {
     playSfx("fort_collapse");
     if (destroyed) {
@@ -182634,12 +183294,16 @@ function createTideFX(scene) {
       return null;
     }
     const gfx = scene.add.graphics().setDepth(9490), dx = toX - fromX, dy = toY - fromY, len = Math.max(1, Math.hypot(dx, dy)), ux = dx / len, uy = dy / len, px = -uy, py = ux;
+    const craft = scene.textures?.exists?.("v37_salvage_skiff_sheet") ? scene.add.sprite(fromX, fromY, "v37_salvage_skiff_sheet", 0).setDepth(9491).setOrigin(0.5) : null;
     return animateSpectacle(gfx, preset === "low" ? 480 : 760, (p) => {
       gfx.clear();
       const x = fromX + dx * p, y = fromY + dy * p, wake = 1 - p;
       gfx.lineStyle(2, 15335423, 0.45 * wake).lineBetween(fromX, fromY, x - ux * 10, y - uy * 10);
-      gfx.fillStyle(1521476, 1).fillTriangle(x + ux * 13, y + uy * 13, x - ux * 9 + px * 7, y - uy * 9 + py * 7, x - ux * 9 - px * 7, y - uy * 9 - py * 7);
-      gfx.lineStyle(2, 14200151, 1).lineBetween(x - ux * 2, y - uy * 2, x + ux * 12, y + uy * 12);
+      if (craft) craft.setPosition(x, y).setDisplaySize(58, 58).setFrame(getCraftFrame(Math.atan2(dy, dx), Math.floor(p * 10)));
+      else {
+        gfx.fillStyle(1521476, 1).fillTriangle(x + ux * 13, y + uy * 13, x - ux * 9 + px * 7, y - uy * 9 + py * 7, x - ux * 9 - px * 7, y - uy * 9 - py * 7);
+        gfx.lineStyle(2, 14200151, 1).lineBetween(x - ux * 2, y - uy * 2, x + ux * 12, y + uy * 12);
+      }
       if (preset === "high") {
         gfx.lineStyle(2, 16121855, 0.6 * wake).lineBetween(x - ux * 9, y - uy * 9, x - ux * 25 + px * 10, y - uy * 25 + py * 10);
         gfx.lineBetween(x - ux * 9, y - uy * 9, x - ux * 25 - px * 10, y - uy * 25 - py * 10);
@@ -182647,7 +183311,7 @@ function createTideFX(scene) {
     }, () => {
       playSfx("coin_clink");
       if (label) api.burstLoot(toX, toY, "#ffe484", label);
-    });
+    }, craft);
   }
   const onRaidFxShutdown = () => {
     clearRaidTelegraphs();
@@ -182664,6 +183328,7 @@ function createTideFX(scene) {
     meleeSlash,
     hitImpact,
     starSnapBurst,
+    shapeFormationBurst,
     playFortCollapse,
     salvageSkiff,
     get quality() {
@@ -182818,6 +183483,7 @@ function createTideFX(scene) {
       grade.setVisible(!view && dark > 0.015);
       if (grade.visible) grade.setPosition(cam.scrollX + cam.width / 2, cam.scrollY + cam.height / 2).setDisplaySize(cam.width / cam.zoom, cam.height / cam.zoom).setAlpha(0.26 * dark);
       markLane(scene.harbourHUD?.warning, o, t, pausedAt);
+      drawBattleAtmosphere(pausedAt);
       if (!view) {
         showBundles(scene.harbourHUD?.bundles);
         cistern(o, t, now);
@@ -182831,6 +183497,7 @@ function createTideFX(scene) {
         if (gauge.visible) gauge.setVisible(false);
         if (plazaGfx.visible) plazaGfx.setVisible(false);
         if (v30Gfx.visible) v30Gfx.setVisible(false);
+        if (cohesionGfx.visible) cohesionGfx.setVisible(false);
         if (rimGfx.visible) rimGfx.setVisible(false);
         if (pierGfx.visible) pierGfx.setVisible(false);
         if (fishFxGfx.visible) fishFxGfx.setVisible(false);
@@ -182849,7 +183516,7 @@ function createTideFX(scene) {
       closeSfx();
       shores2.destroy();
       for (const a of audio) a.pause();
-      for (const x of [shader, spray, flag, grade, ray, well, gauge, plazaGfx, v30Gfx, rimGfx, pierGfx, fishFxGfx, coilGfx, boltGfx, cargo3, danger, ...Object.values(pierZones), ...lamps, ...spawnerLabels]) if (x?.scene) x.destroy();
+      for (const x of [shader, spray, flag, grade, ray, well, gauge, plazaGfx, cohesionGfx, v30Gfx, rimGfx, pierGfx, fishFxGfx, coilGfx, boltGfx, atmosphereGfx, atmosphereTint, cargo3, danger, ...Object.values(pierZones), ...lamps, ...spawnerLabels]) if (x?.scene) x.destroy();
       if (mask && scene.textures.exists(key2)) scene.textures.remove(key2);
       scene.harbourFX = null;
     }
@@ -183014,12 +183681,12 @@ var V33_SPRITES = Object.freeze({
   v33_enemy_royal_guardhouse: v33_enemy_royal_guardhouse_default,
   v33_enemy_powder_depot: v33_enemy_powder_depot_default
 });
-var pending2 = /* @__PURE__ */ new WeakMap();
-function addAtRuntime(textures, key4, url) {
-  let jobs = pending2.get(textures);
+var pending3 = /* @__PURE__ */ new WeakMap();
+function addAtRuntime2(textures, key4, url) {
+  let jobs = pending3.get(textures);
   if (!jobs) {
     jobs = /* @__PURE__ */ new Map();
-    pending2.set(textures, jobs);
+    pending3.set(textures, jobs);
   }
   if (!jobs.has(key4)) {
     const job = new Promise((resolve) => {
@@ -183045,7 +183712,7 @@ function loadV33Sprites(scene) {
   const jobs = [];
   for (const [key4, url] of Object.entries(V33_SPRITES)) {
     if (textures.exists(key4)) continue;
-    if (live) jobs.push(addAtRuntime(textures, key4, url));
+    if (live) jobs.push(addAtRuntime2(textures, key4, url));
     else load.image(key4, url);
   }
   return Promise.all(jobs);
@@ -183098,7 +183765,7 @@ function hasIntactHarvester(engine, types) {
   if (!engine?.buildings?.length || !types?.length) return false;
   return engine.buildings.some((b) => b.hp > 0 && types.includes(b.typeId));
 }
-function drawStalkingCutter(ctx, cx, cy, side, pulse, isActiveRaid) {
+function drawStalkingCutter(scene, ctx, cx, cy, side, pulse, isActiveRaid, now) {
   const angleBySide = {
     N: Math.PI * 0.5,
     S: -Math.PI * 0.5,
@@ -183108,11 +183775,12 @@ function drawStalkingCutter(ctx, cx, cy, side, pulse, isActiveRaid) {
   const ang = angleBySide[side] ?? 0;
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(ang);
   ctx.beginPath();
   ctx.arc(0, 0, 17 + pulse * 4, 0, Math.PI * 2);
   ctx.fillStyle = isActiveRaid ? `rgba(255, 45, 38, ${0.34 + pulse * 0.2})` : `rgba(255, 90, 62, ${0.22 + pulse * 0.16})`;
   ctx.fill();
+  ctx.save();
+  ctx.rotate(ang);
   ctx.strokeStyle = `rgba(255, 245, 232, ${0.55 + pulse * 0.3})`;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -183120,6 +183788,17 @@ function drawStalkingCutter(ctx, cx, cy, side, pulse, isActiveRaid) {
   ctx.lineTo(-10, 0);
   ctx.lineTo(-17, 7);
   ctx.stroke();
+  ctx.restore();
+  const frameIndex = getCraftFrame(ang, Math.floor(now / 320));
+  const texture = scene.textures?.exists?.("v37_raid_cutter_sheet") ? scene.textures.get("v37_raid_cutter_sheet") : null;
+  const frame = texture?.get?.(frameIndex), source = texture?.getSourceImage?.();
+  if (frame?.cutWidth && source) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(source, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight, -25, -25, 50, 50);
+    ctx.restore();
+    return;
+  }
+  ctx.rotate(ang);
   ctx.beginPath();
   ctx.moveTo(15, 0);
   ctx.lineTo(4, -8.5);
@@ -183146,6 +183825,8 @@ function createTownMinimap(scene, root, overview) {
   const showBtn = root.querySelector("#v34MiniShow");
   const canvas = root.querySelector("#v34MiniCanvas");
   const ctx = canvas?.getContext?.("2d");
+  loadV37Sprites(scene).catch(() => {
+  });
   let collapsed = false;
   let lastTownCoord = "";
   let baseKey = "";
@@ -183331,8 +184012,11 @@ function createTownMinimap(scene, root, overview) {
         }
       }
     }
-    const activeSide = patrol?.activeRaid?.side || null;
-    const stalkSide = activeSide || (patrol && patrol.pressure >= 2 ? patrol.stalkingFlank : null);
+    const atmosphereCandidates = [townCtrl.getBattleAtmosphere?.(), scene.v37BattleAtmosphere].filter(Boolean);
+    const atmosphere = atmosphereCandidates.find((value) => value?.active) || atmosphereCandidates[0] || {};
+    const activeSide = patrol?.activeRaid?.side || (atmosphere.active ? atmosphere.flank : null) || null;
+    const primaryFlank = patrol?.threat?.primaryFlank || patrol?.primaryFlank || patrol?.stalkingFlank;
+    const stalkSide = activeSide || (patrol && patrol.pressure >= 2 ? primaryFlank : null);
     if (stalkSide && CARDINAL_DIRS[stalkSide]) {
       const dir = CARDINAL_DIRS[stalkSide];
       const sx = (HALF + dir.dc) * cellPx;
@@ -183342,7 +184026,7 @@ function createTownMinimap(scene, root, overview) {
         ctx.lineWidth = 4;
         ctx.strokeRect(sx + 2, sy + 2, cellPx - 4, cellPx - 4);
       }
-      drawStalkingCutter(ctx, sx + cellPx * 0.5, sy + cellPx * 0.5, stalkSide, pulse, Boolean(activeSide));
+      drawStalkingCutter(scene, ctx, sx + cellPx * 0.5, sy + cellPx * 0.5, stalkSide, pulse, Boolean(activeSide), now);
     }
     const haulSides = /* @__PURE__ */ new Set();
     for (const line3 of townCtrl.activeWorkLines || []) {
@@ -183542,6 +184226,25 @@ header small{font-size:.75em;color:#bfdde0;font-weight:590;text-transform:none;l
   #v35PatrolCard div+div{margin-top:3px;padding-top:3px;border-top:1px solid #d7ad6338}
   #v35PatrolCard .risk{color:#ffe082;font-weight:850}
   #v35PatrolCard .reset{color:#c6ece9;font-size:11.5px}
+  header:has(#v37CohesionBtn:not([hidden])) #town,header:has(#v37CohesionBtn:not([hidden])) #v35PatrolBtn{margin-right:0}
+  #v37CohesionBtn{flex:none;margin-right:auto;height:34px;min-width:58px;padding:4px 9px;border:1.5px solid var(--cohesion,#d7ad63);border-radius:99px;background:#123e4c;color:#fff1bb;
+    font:880 12px/1 "Source Sans 3",sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 1px #ffffff12}
+  #v37CohesionBtn[hidden]{display:none}#v37CohesionBtn .pip{display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--cohesion,#d7ad63);box-shadow:0 0 0 1px #102a36}
+  #v37CohesionCard{box-sizing:border-box;position:fixed;z-index:13;width:min(350px,calc(100vw - 16px));padding:10px;border:1.5px solid #d7ad63;border-radius:12px;background:linear-gradient(180deg,#123f4dfb,#092d39fd);color:#fff5dc;box-shadow:0 7px 22px #061b26c2;font:700 12px/1.2 "Source Sans 3",sans-serif;pointer-events:auto}
+  #v37CohesionCard[hidden]{display:none}.v37-co-head{display:flex;align-items:center;gap:7px}.v37-co-head b{font:850 16px/1 Bitter,Georgia,serif;color:#ffe59b}.v37-co-head strong{margin-left:auto;font-size:18px}.v37-co-head small{display:block;color:#bfe8e6}
+  .v37-co-track{height:7px;margin:8px 0;border-radius:99px;background:#061f2a;overflow:hidden;border:1px solid #52717a}.v37-co-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#58cbb4,#f2c45e)}
+  .v37-tier-list{display:grid;grid-template-columns:1fr 1fr;gap:4px}.v37-tier{display:flex;gap:5px;align-items:center;padding:5px 6px;border-radius:7px;background:#163744;color:#a8c8ca}.v37-tier.on{color:#fff1bf;background:#235449}.v37-tier b{font-size:10px;color:#f3c760}.v37-tier span{font-size:10px;line-height:1.1}
+  .v37-shapes{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;padding-top:7px;border-top:1px solid #d7ad633f}.v37-shape{padding:3px 7px;border-radius:99px;background:#193a49;color:#abc5c9;border:1px solid #54727b}.v37-shape.on{color:#fff3c3;border-color:var(--shape,#d7ad63)}
+  .v37-co-preview{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 7px;border-radius:8px;background:#123e4c;color:#fff1bf;font:850 12px/1 "Source Sans 3",sans-serif}.v37-co-preview .gain{color:#7ff0ad}.v37-co-preview .unlock{padding:2px 6px;border-radius:99px;background:#f1c75c;color:#163744;font-size:10px}
+  .v37-draft-rewards{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.v37-draft-rewards .v30-price{padding:3px 5px;border-radius:6px;background:#123d4b;color:#fff1b8;font-size:11px}.v37-draft-rewards svg{width:16px;height:16px}
+  #v30Float:has(.v37-port){max-width:min(96vw,680px)}
+  .v37-port{box-sizing:border-box;width:min(94vw,660px)!important;flex-direction:column!important;align-items:stretch!important}.v37-port-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px}.v37-port-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px}.v37-port-offer{box-sizing:border-box;position:relative;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;padding:7px 6px;border:1.5px solid #9d7844;border-radius:9px;background:#fff2c9;color:#153846}.v37-port-offer small{font-size:10px;line-height:1.15;min-height:22px}.v37-stock{padding:2px 6px;border-radius:99px;background:#154c59;color:#ffe49d;font-size:9px}.v37-port-offer button{margin-top:auto;width:100%}.v37-port-offer.sold{filter:saturate(.45)}.v37-port-offer.sold button:disabled{transform:rotate(-5deg);border:2px solid #9e2528;color:#9e2528;background:#fff4dc;font:950 11.5px/1 "Source Sans 3",sans-serif;letter-spacing:.07em;opacity:1}
+  #v37BattleRibbon{position:fixed;z-index:14;left:50%;top:calc(var(--bar) + 12px);transform:translate(-50%,-18px);min-width:min(520px,88vw);padding:9px 24px 10px;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);background:linear-gradient(90deg,#3c1820,#9b2931 48%,#3c1820);border-top:2px solid #f0c864;border-bottom:2px solid #f0c864;color:#fff4dc;text-align:center;pointer-events:none;opacity:0;box-shadow:0 8px 24px #14070ba8}
+  #v37BattleRibbon.show{animation:v37BattleCrest 2.6s ease both}#v37BattleRibbon b{display:block;font:900 19px/1 Bitter,Georgia,serif;letter-spacing:.06em}#v37BattleRibbon small{font:800 11px/1.2 "Source Sans 3",sans-serif;color:#ffe096;text-transform:uppercase;letter-spacing:.1em}
+  #v37BattleRibbon[data-tier="4"],#v37BattleRibbon[data-tier="5"]{background:linear-gradient(90deg,#4b1620,#bc2934 48%,#4b1620);min-width:min(620px,92vw)}
+  @keyframes v37BattleCrest{0%{opacity:0;transform:translate(-50%,-20px) scale(.94)}12%,76%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-9px) scale(.98)}}
+  @media(max-width:760px){#v37CohesionBtn{min-width:48px;padding:3px 7px;font-size:11px}#v37CohesionCard{left:8px!important}.v37-tier-list{grid-template-columns:1fr}#v37BattleRibbon{top:calc(var(--bar) + 7px);min-width:92vw;padding-inline:14px}#v37BattleRibbon b{font-size:15px}.v37-port{width:min(95vw,372px)!important}.v37-port-grid{display:flex;overflow-x:auto;max-width:100%;gap:6px}.v37-port-offer{flex:none;width:114px}}
+  @media(prefers-reduced-motion:reduce){#v37BattleRibbon.show{animation:none;opacity:1;transform:translate(-50%,0)}}
 #clock{border-right:1px solid #52828a;padding-right:1em}
 #clock svg{color:#ffdf80}header .low svg,header .low small{color:#ffb89a}
 #water svg{color:#80e2ed}#food svg{color:#f6d16f}
@@ -183914,10 +184617,13 @@ function createHarbourHUD(s, saves, open, overview) {
   root.innerHTML = `<style>${styles + watchStyle + workStyle + provisionsStyle + townMinimapCSS}</style><header>
  <button id="town" data-do="log" title="Town log" aria-label="Town log">${icon("anchor")}<b></b></button>
  <button id="v35PatrolBtn" data-do="v35patrol" aria-controls="v35PatrolCard" aria-expanded="false" hidden></button>
+ <button id="v37CohesionBtn" data-do="v37cohesion" aria-controls="v37CohesionCard" aria-expanded="false" hidden></button>
  ${meter("clock", "dawn", "Clock and defences")}<button data-do="bell" id="militia" aria-label="Militia Bell" title="Militia Bell \xB7 Drop cargo and defend home" aria-pressed="false">${tally("bell")}<small>Militia</small></button>${meter("trip", "sail", "Island map")}${crates}
  <button data-do="speed" id="speed" title="Simulation speed">${icon("time")}<b></b></button>
  <button data-do="pause" id="pause" title="Pause and settings" aria-label="Pause and settings">${icon("pause")}</button></header>
  <div id="v35PatrolCard" role="status" hidden></div>
+ <div id="v37CohesionCard" role="dialog" aria-label="Town Cohesion" hidden></div>
+ <div id="v37BattleRibbon" role="status" hidden><b></b><small></small></div>
  <div id="v36PerksStrip" hidden></div>
  <button id="find" data-do="collect" hidden></button><div id="passage" role="status" hidden></div>
  <button id="wellTap" aria-label="Well" data-do="water" hidden><span role="tooltip"></span></button>
@@ -184107,8 +184813,8 @@ function createHarbourHUD(s, saves, open, overview) {
       miniCtx.strokeRect(vx, vy, viewW / t * tilePx, viewH / t * tilePx);
     }
   }
-  let page = "", selected = null, noticeTimer, next = 0, data, raid, layoutMode = null, pressingPanel = false, rimFocusSide = "E", modalDismissedId = "", v30Clue = null, v30ClueTimer = null, patrolCardOpen = false;
-  let perksMobileOpen = false, perkFocusId = "", draftPickTimer = 0, lastDraftPopup = "";
+  let page = "", selected = null, noticeTimer, next = 0, data, raid, layoutMode = null, pressingPanel = false, rimFocusSide = "E", modalDismissedId = "", v30Clue = null, v30ClueTimer = null, patrolCardOpen = false, cohesionOpen = false;
+  let perksMobileOpen = false, perkFocusId = "", draftPickTimer = 0, lastDraftPopup = "", lastBattleRibbonId = "", battleRibbonTimer = 0;
   const v30ThumbCache = /* @__PURE__ */ new Map();
   function getV30Thumb(spriteKey, fallbackKey, bladesKey) {
     if (spriteKey && V33_SPRITES[spriteKey] && !s.textures?.exists(spriteKey)) return V33_SPRITES[spriteKey];
@@ -184148,6 +184854,22 @@ function createHarbourHUD(s, saves, open, overview) {
       const label = `${amount} ${name2}${short && mode !== "missing" ? ", insufficient stock" : ""}`;
       return `<span class="v30-price${short ? " short" : ""}" data-resource="${key5}" aria-label="${label}">${priceIcons[key5]}${amount}${mode === "compact" ? "" : " " + name2}</span>`;
     }).join("");
+  }
+  function rewardIcons(rewards) {
+    const value = rewards && typeof rewards === "object" ? rewards : {};
+    const normalized = { gold: Number(value.gold ?? value.money) || 0, wood: Number(value.wood) || 0, stone: Number(value.stone) || 0, iron: Number(value.iron) || 0, aether: Number(value.aether) || 0 };
+    return Object.entries(resourceNames).map(([key5, name2]) => {
+      const amount = Math.max(0, Math.floor(normalized[key5] || 0));
+      return amount ? `<span class="v30-price" data-resource="${key5}" aria-label="${amount} ${name2}">${priceIcons[key5]}${amount}</span>` : "";
+    }).join("");
+  }
+  function cohesionDelta(preview) {
+    const cp = preview?.cohesionPreview;
+    if (!cp) return "";
+    const before = Math.max(0, Math.min(100, Number(cp.beforeScore) || 0)), after = Math.max(0, Math.min(100, Number(cp.afterScore) || 0));
+    const delta = Number(cp.deltaScore ?? after - before) || 0, shape2 = (cp.newShapes || [])[0];
+    const unlock = cp.tierUnlockedName ? `Tier ${Number(cp.afterTier) || ""} \xB7 ${esc(cp.tierUnlockedName)}!` : shape2 ? `${esc(shape2.symbol || "\u25CE")} ${esc(shape2.name || "Shape")}!` : "";
+    return `<div class="v37-co-preview" aria-label="Cohesion ${before} to ${after}, ${delta >= 0 ? "plus " : ""}${delta}"><span>\u2605 ${before} \u2192 ${after}</span><span class="gain">(${delta >= 0 ? "+" : ""}${delta})</span>${unlock ? `<span class="unlock">${unlock}</span>` : ""}</div>`;
   }
   function starCohesion(b, { preview = false } = {}) {
     const max = Math.max(0, Number(b?.maxStars) || 0);
@@ -184208,6 +184930,7 @@ function createHarbourHUD(s, saves, open, overview) {
   s.events?.on?.("v30:inspect-change", onV30Inspect);
   const onRaidIncoming = () => {
     patrolCardOpen = false;
+    cohesionOpen = false;
     if (overview.active) overview.show("town", null, 0);
     next = 0;
   };
@@ -184222,6 +184945,22 @@ function createHarbourHUD(s, saves, open, overview) {
     next = 0;
   };
   document.addEventListener("pointerdown", onPatrolOutside, true);
+  const onCohesionOutside = (event) => {
+    if (!cohesionOpen) return;
+    const path = event.composedPath?.() || [];
+    if (path.includes(q("#v37CohesionBtn")) || path.includes(q("#v37CohesionCard"))) return;
+    cohesionOpen = false;
+    q("#v37CohesionCard").hidden = true;
+    q("#v37CohesionBtn").setAttribute("aria-expanded", "false");
+    next = 0;
+  };
+  document.addEventListener("pointerdown", onCohesionOutside, true);
+  q("#v37CohesionBtn")?.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "touch" || !matchMedia("(hover:hover)").matches) return;
+    cohesionOpen = true;
+    patrolCardOpen = false;
+    next = 0;
+  });
   const closeHover = () => {
     hoverTip.hidden = true;
   };
@@ -184661,8 +185400,15 @@ function createHarbourHUD(s, saves, open, overview) {
     const [a, ...args] = id.split(":"), k = args.join(":"), c = api(), ui = s.uiScene;
     if (!c) return;
     if (a !== "v35patrol") patrolCardOpen = false;
+    if (a !== "v37cohesion") cohesionOpen = false;
     if (a === "v35patrol") {
       patrolCardOpen = !patrolCardOpen;
+      next = 0;
+      return;
+    }
+    if (a === "v37cohesion") {
+      cohesionOpen = !cohesionOpen;
+      patrolCardOpen = false;
       next = 0;
       return;
     }
@@ -184980,6 +185726,13 @@ function createHarbourHUD(s, saves, open, overview) {
     if (a === "v36retro") {
       const res = c.v36BuyRetrofit(k);
       if (issue(res, res?.retrofit?.name ? res.retrofit.name + " active" : "Retrofit active")) effects.playSfx("retrofit_unlock");
+      next = 0;
+      return;
+    }
+    if (a === "v37port") {
+      const [side, offerId] = k.split("|");
+      const res = c.v30PortBuy?.(side, offerId) ?? c.portShopBuy?.(side, offerId);
+      issue(res, res?.message || res?.name || "Port purchase secured");
       next = 0;
       return;
     }
@@ -185406,6 +186159,69 @@ function createHarbourHUD(s, saves, open, overview) {
       patrolBtn.removeAttribute("data-active");
       patrolBtn.setAttribute("aria-expanded", "false");
     }
+    const cohesionBtn = q("#v37CohesionBtn"), cohesionCard = q("#v37CohesionCard"), cohesion = tv30?.cohesion || s.harbourBridge?.townCtrl?.engine?.synergyCache?.cohesion;
+    if (isV30 && cohesion) {
+      const score = Math.max(0, Math.min(100, Math.round(Number(cohesion.score) || 0))), tier = Math.max(0, Math.min(4, Number(cohesion.tier) || 0));
+      const colors2 = ["#6f8790", "#5eead4", "#7bd8ff", "#d8b4fe", "#f2c45e"], tierColor = colors2[tier];
+      cohesionBtn.hidden = false;
+      cohesionBtn.style.setProperty("--cohesion", tierColor);
+      cohesionBtn.innerHTML = `\u2605 ${score}<i class="pip" aria-hidden="true"></i>`;
+      cohesionBtn.setAttribute("aria-label", `Town Cohesion ${score} of 100, ${cohesion.tierName || "Unranked"}`);
+      if (board || tv30.activePopup) cohesionOpen = false;
+      cohesionBtn.setAttribute("aria-expanded", String(cohesionOpen));
+      cohesionCard.hidden = !cohesionOpen;
+      if (cohesionOpen) {
+        const tiers = (cohesion.tiers || []).slice(0, 4), activeShapes = cohesion.shapes || [], shapeById = new Map(activeShapes.map((shape2) => [shape2.id, shape2]));
+        const known = [["royal_court", "\u25CE", "Royal Court"], ["bastion_line", "\u2550", "Bastion Line"], ["arcane_triad", "\u25B3", "Arcane Triad"]];
+        const nextCopy = cohesion.nextTierName ? `Next: ${cohesion.nextTierName} at ${cohesion.nextTierScore}` : "All tiers active";
+        setHTML(cohesionCard, `<div class="v37-co-head"><div><b>${esc(cohesion.tierName || "Unranked")}</b><small>${esc(nextCopy)}</small></div><strong>${score}/100</strong></div>
+         <div class="v37-co-track" aria-label="${esc(nextCopy)}"><i style="width:${Math.round(Math.max(0, Math.min(1, Number(cohesion.fill) || 0)) * 100)}%"></i></div>
+         <div class="v37-tier-list">${tiers.map((row) => `<div class="v37-tier ${tier >= Number(row.tier) ? "on" : ""}"><b>${Number(row.tier)} \xB7 ${esc(row.name)}</b><span>${esc(row.short)}</span></div>`).join("")}</div>
+         <div class="v37-shapes">${known.map(([id, symbol, name2]) => {
+          const shape2 = shapeById.get(id);
+          const color = /^#[0-9a-f]{3,8}$/i.test(String(shape2?.color || "")) ? shape2.color : "#d7ad63";
+          return `<span class="v37-shape ${shape2 ? "on" : ""}" style="--shape:${color}" title="${esc(shape2?.bonusShort || "Arrange this named shape")}">${esc(shape2?.symbol || symbol)} ${esc(shape2?.name || name2)}</span>`;
+        }).join("")}</div>`);
+        const rect = cohesionBtn.getBoundingClientRect(), hdrBottom = q("header")?.getBoundingClientRect?.().bottom || rect.bottom, cardWidth = Math.min(350, innerWidth - 16);
+        cohesionCard.style.left = Math.max(8, Math.min(innerWidth - cardWidth - 8, room < 760 ? 8 : rect.left)) + "px";
+        cohesionCard.style.top = Math.round(Math.max(rect.bottom, hdrBottom) + 6) + "px";
+      }
+    } else {
+      cohesionOpen = false;
+      cohesionBtn.hidden = true;
+      cohesionCard.hidden = true;
+      cohesionBtn.setAttribute("aria-expanded", "false");
+    }
+    const atmosphereCandidates = [tv30?.battleAtmosphere, s.harbourBridge?.townCtrl?.getBattleAtmosphere?.(), s.v37BattleAtmosphere].filter(Boolean);
+    const atmosphere = atmosphereCandidates.find((value) => value?.active) || atmosphereCandidates[0];
+    const ribbonEl = q("#v37BattleRibbon");
+    if (board && ribbonEl) {
+      ribbonEl.classList.remove("show");
+      ribbonEl.hidden = true;
+    }
+    if (atmosphere?.active && !board) {
+      const ribbonId = String(atmosphere.id ?? atmosphere.encounterId ?? `${atmosphere.type || atmosphere.kind}:${atmosphere.startedAt || ""}`);
+      if (ribbonId && ribbonId !== lastBattleRibbonId) {
+        const tierMap = { raid: 1, sea_raid: 1, fort: 2, miniboss: 4, mini_boss: 4, citadel: 5 };
+        const type2 = String(atmosphere.variant || atmosphere.type || atmosphere.kind || "sea_raid").toLowerCase();
+        lastBattleRibbonId = ribbonId;
+        const ribbon = q("#v37BattleRibbon"), tier = Math.max(1, Math.min(5, Number(atmosphere.tier) || tierMap[String(atmosphere.tier || type2).toLowerCase()] || 1));
+        const fallback = { sea_raid: "Sea Raid", fort: "Fort Clash", shocker: "Storm Shocker", baron: "Furnace Baron", warden: "Tide Warden", citadel: "Grand Citadel" }[type2] || "Battle Stations";
+        const enemies = Math.max(0, Number(atmosphere.enemiesRemaining ?? atmosphere.remaining ?? activeRaid?.remaining) || 0);
+        text("#v37BattleRibbon b", String(atmosphere.title || fallback).toUpperCase());
+        text("#v37BattleRibbon small", atmosphere.subtitle || `${tier >= 5 ? "Grand Citadel" : tier >= 4 ? "Mini-Boss" : tier >= 2 ? "Fort" : "Sea Raid"}${enemies ? " \xB7 " + enemies + " enemies" : ""}`);
+        ribbon.dataset.tier = String(tier);
+        ribbon.hidden = false;
+        ribbon.classList.remove("show");
+        void ribbon.offsetWidth;
+        ribbon.classList.add("show");
+        clearTimeout(battleRibbonTimer);
+        battleRibbonTimer = setTimeout(() => {
+          ribbon.classList.remove("show");
+          ribbon.hidden = true;
+        }, 2650);
+      }
+    }
     const active = !!d.crewAssignment?.militiaActive;
     q("#militia").classList.toggle("alarm", active);
     q("#militia").setAttribute("aria-pressed", String(active));
@@ -185418,12 +186234,6 @@ function createHarbourHUD(s, saves, open, overview) {
       tap.setAttribute("aria-label", summary);
     }
     const underway = Number(s.harbourBridge?.crossingRemainingMs || 0) > 0;
-    if (isV30 && board && activeRaid && !underway) {
-      patrolCardOpen = false;
-      overview.show("town", null, 0);
-      next = 0;
-      return;
-    }
     const find = d.plainFind, pickup = q("#find"), warning = d.activeFortWarning;
     const passage = q("#passage");
     passage.hidden = !underway || board;
@@ -185530,6 +186340,7 @@ function createHarbourHUD(s, saves, open, overview) {
         floatHtml = `<div class="v30-pill v36-move-pill">
          <div class="move-head"><b>Move ${esc(moveName)}</b><button class="ghost" data-do="v36cancelmove" aria-label="Cancel move">&#10005;</button></div>
          ${starCohesion(mp || { stars: 0, maxStars: 3 }, { preview: true })}
+         ${cohesionDelta(mp)}
          ${mp?.ok ? "" : `<span class="err">${esc(mp?.reason || "Choose an open spot")}</span>`}
          <div class="actions"><button class="ok" data-do="v36confirmmove" ${mp?.ok ? "" : "disabled"}>Place</button><button class="ghost" data-do="v36cancelmove">Cancel</button></div>
        </div>`;
@@ -185544,6 +186355,7 @@ function createHarbourHUD(s, saves, open, overview) {
         floatHtml = `<div class="v30-pill v30-info"><b>${esc(def?.name || tv30.placementTypeId)}</b>
          <span class="summary">${esc(def?.shortBlurb || def?.blurb)}</span>
          ${starCohesion(pp || { stars: 0, maxStars: 3 }, { preview: true })}
+         ${cohesionDelta(pp)}
          <div class="syn-row">${linksText}</div>${warning2}
          <div class="actions"><button class="ok" data-do="v30place" ${pp?.ok && !missing ? "" : "disabled"}>\u2713 Build Here</button>
          <button data-do="v30auto" ${missing ? "disabled" : ""}>\u26A1 Auto-Place</button>
@@ -185577,6 +186389,20 @@ function createHarbourHUD(s, saves, open, overview) {
              <div class="actions"><button class="bad" data-do="v34retreatconfirm" ${retreat.canRetreat ? "" : "disabled"}>Confirm Cast Off \xB7 +${cost} Risk</button>
             <button class="ghost" data-do="v34retreatcancel">Cancel</button></div></div>` : `<div class="v30-pill v33-stay warn"><button class="bad" data-do="v34retreat" ${retreat.canRetreat ? "" : "disabled"}>\u2693 Retreat</button>
              <span>${esc(retreat.canRetreat ? `${retreat.fortLabel || "Fort"} \xB7 +${cost} Raid Risk` : retreat.reason || "Cannot retreat yet")}</span></div>`;
+      }
+      if (!board && !floatHtml) {
+        const portEntry = Object.entries(tv30.portShops || {}).map(([side, value]) => [side, Array.isArray(value) ? value : value?.offers]).find(([, offers]) => Array.isArray(offers) && offers.length);
+        if (portEntry) {
+          const [side, offers] = portEntry;
+          const richStock = { gold: 1e9, wood: 1e9, stone: 1e9, iron: 1e9, aether: 1e9 };
+          floatHtml = `<div class="v30-pill v37-port"><div class="v37-port-head"><b>Trading Port \xB7 ${esc(side)}</b><span>Harbour stock</span></div><div class="v37-port-grid">
+           ${offers.map((offer) => {
+            const stock = Math.max(0, Number(offer?.stock) || 0), sold = Boolean(offer?.soldOut) || stock <= 0;
+            const cost = typeof offer?.cost === "number" ? { gold: offer.cost } : offer?.cost || {};
+            return `<div class="v37-port-offer${sold ? " sold" : ""}"><b>${esc(offer?.name || offer?.id || "Port stock")}</b><small>${esc(offer?.desc || "")}</small><span class="v37-stock">${sold ? "0 left" : stock + " left"}</span><span class="v30-costs">${v30Costs(cost, richStock)}</span><button data-do="v37port:${esc(side)}|${esc(offer?.id)}" ${sold ? "disabled" : ""}>${sold ? "SOLD OUT" : "Buy"}</button></div>`;
+          }).join("")}
+         </div></div>`;
+        }
       }
       if (!board && !floatHtml && stay?.available) {
         const products = (stay.products || stay.previewProducts || []).map((p) => typeof p === "string" ? p : p?.kind).filter((p) => priceIcons[p]);
@@ -185651,10 +186477,11 @@ function createHarbourHUD(s, saves, open, overview) {
            ${spoils}
            <div class="draft-grid v36-draft-grid">${pop.options.map((opt, index2) => {
             const shape2 = ["perk", "action", "loot"].includes(opt.shapeKind) ? opt.shapeKind : opt.kind === "perk" ? "perk" : opt.kind === "crate" ? "loot" : "action";
+            const rewards = rewardIcons(opt.rewards);
             const badge = opt.badge || { perk: "\u221E PASSIVE", action: "1\xD7 USE", loot: "\u2193 NOW" }[shape2];
             const verb = opt.verb || { perk: "Always on", action: "Use once", loot: "Take now" }[shape2];
             return `<button class="v36-draft-card v36-card-${shape2}" data-do="v30pick:${esc(opt.uid)}" style="--i:${index2}">
-               <span class="shape-badge">${esc(badge)}</span>${cardEmblemSvg(opt.emblemId, opt.accent)}<b>${esc(opt.name)}</b><span class="effect">${esc(opt.shortEffect || "Permanent voyage boost")}</span><span class="verb">${esc(verb)}</span>
+               <span class="shape-badge">${esc(badge)}</span>${cardEmblemSvg(opt.emblemId, opt.accent)}<b>${esc(opt.name)}</b>${rewards ? `<span class="v37-draft-rewards">${rewards}</span>` : `<span class="effect">${esc(opt.shortEffect || "Permanent voyage boost")}</span>`}<span class="verb">${esc(verb)}</span>
              </button>`;
           }).join("")}</div></div>`;
         } else if (pop.kind === "shrine") {
@@ -185839,6 +186666,7 @@ function createHarbourHUD(s, saves, open, overview) {
     s.events?.off?.("v30:inspect-change", onV30Inspect);
     s.events?.off?.("v35:raidIncoming", onRaidIncoming);
     document.removeEventListener("pointerdown", onPatrolOutside, true);
+    document.removeEventListener("pointerdown", onCohesionOutside, true);
     effects.destroy();
     removeEventListener("pointerup", releasePress, true);
     removeEventListener("pointercancel", releasePress, true);
@@ -185847,6 +186675,7 @@ function createHarbourHUD(s, saves, open, overview) {
     clearTimeout(noticeTimer);
     clearTimeout(v30ClueTimer);
     clearTimeout(draftPickTimer);
+    clearTimeout(battleRibbonTimer);
     host.remove();
   } };
 }
@@ -185868,8 +186697,8 @@ function confirmRoute(scene, saves, preview, troops, opts = {}) {
   const recall = parcels?.plan(troops);
   if (recall?.error) return recall.error;
   const isV30Multi = Number(board.rulesVersion || 0) >= 30 && !jump && Number(preview.steps || 1) > 1 && typeof board.commitMultiMove === "function";
-  const pending5 = isV30Multi ? { ok: true, request: null } : jump ? beginPortalTransition(board, scene.clock, recall?.units ?? [], { nightCleared }) : beginRelocationTransition(board, preview.to.row, preview.to.col, scene.clock, recall?.units ?? [], { mode: preview.action, nightCleared });
-  if (!pending5.ok) return "This move is no longer available.";
+  const pending6 = isV30Multi ? { ok: true, request: null } : jump ? beginPortalTransition(board, scene.clock, recall?.units ?? [], { nightCleared }) : beginRelocationTransition(board, preview.to.row, preview.to.col, scene.clock, recall?.units ?? [], { mode: preview.action, nightCleared });
+  if (!pending6.ok) return "This move is no longer available.";
   const snapshot = board.getSnapshot();
   const townSnapBefore = opts.tollForts?.length ? scene.harbourBridge?.townCtrl?.toSnapshot?.() : null;
   const deeds = board.v08 ? scene.campaignRules?.deeds?.slice() : null;
@@ -185890,7 +186719,7 @@ function confirmRoute(scene, saves, preview, troops, opts = {}) {
     if (!eng.canAfford({ gold: totalToll })) return `Need $${totalToll} Gold to pay passage toll.`;
   }
   const allUnitsRecalled = parcels ? parcels.recall(recall) : true;
-  const result = isV30Multi ? board.commitMultiMove(preview.to.row, preview.to.col, scene.clock, { nightCleared, maxSteps: maxStepsV30, backtrackSteps: 2 }) : (jump ? finalizePortalTransition : finalizeRelocationTransition)(board, pending5.request, scene.clock, { allUnitsRecalled, nightCleared });
+  const result = isV30Multi ? board.commitMultiMove(preview.to.row, preview.to.col, scene.clock, { nightCleared, maxSteps: maxStepsV30, backtrackSteps: 2 }) : (jump ? finalizePortalTransition : finalizeRelocationTransition)(board, pending6.request, scene.clock, { allUnitsRecalled, nightCleared });
   if (!result.ok) {
     parcels?.refreshAfterRecall?.();
     return "Movement cancelled. Crews recalled to town. Nothing spent.";
@@ -187348,12 +188177,12 @@ var V30_SPRITES = Object.freeze({
   v30_amber_tree: v30_amber_tree_default,
   v30_storm_coil: v30_storm_coil_default
 });
-var pending3 = /* @__PURE__ */ new WeakMap();
-function addAtRuntime2(textures, key4, url) {
-  let jobs = pending3.get(textures);
+var pending4 = /* @__PURE__ */ new WeakMap();
+function addAtRuntime3(textures, key4, url) {
+  let jobs = pending4.get(textures);
   if (!jobs) {
     jobs = /* @__PURE__ */ new Map();
-    pending3.set(textures, jobs);
+    pending4.set(textures, jobs);
   }
   if (!jobs.has(key4)) {
     const job = new Promise((resolve) => {
@@ -187379,7 +188208,7 @@ function loadV30Sprites(scene) {
   const jobs = [];
   for (const [key4, url] of Object.entries(V30_SPRITES)) {
     if (textures.exists(key4)) continue;
-    if (live) jobs.push(addAtRuntime2(textures, key4, url));
+    if (live) jobs.push(addAtRuntime3(textures, key4, url));
     else load.image(key4, url);
   }
   return Promise.all(jobs);
@@ -188146,24 +188975,24 @@ var OverworldCombat = class {
     return bonus;
   }
   /**
-   * Command-building recursion state for v3.4 fort waves:
-   * - Mid/late fort with intact Barracks / Royal Guardhouse: 8.0s repeat wave +1 unit
-   * - Mid/late fort once command building is destroyed: 13.0s repeat wave, +0 extra units
-   * - Timber Outpost (no command building): 10.0s repeat wave, +0 extra units
+   * Command-building recursion state for v3.7 fort waves:
+   * - Mid/late fort with intact Barracks / Royal Guardhouse: 10.0s repeat wave +1 unit
+   * - Mid/late fort once command building is destroyed: 14.0s repeat wave, +0 extra units
+   * - Timber Outpost (no command building): 11.5s repeat wave, +0 extra units
    */
   getFortCommandState(side) {
     const f = this.getMountedFort(side);
-    if (!f) return { hasCommandSlot: false, commandAlive: false, repeatWaveMs: 1e4, extraUnits: 0 };
+    if (!f) return { hasCommandSlot: false, commandAlive: false, repeatWaveMs: 11500, extraUnits: 0 };
     const commandBuildings = (f.subBuildings || []).filter((sb) => sb.bonusWaveUnits > 0 || sb.kind === "barracks" || sb.kind === "royal_guardhouse");
     if (!commandBuildings.length) {
-      return { hasCommandSlot: false, commandAlive: false, repeatWaveMs: 1e4, extraUnits: 0 };
+      return { hasCommandSlot: false, commandAlive: false, repeatWaveMs: 11500, extraUnits: 0 };
     }
     const alive2 = commandBuildings.filter((sb) => !sb.destroyed && sb.hp > 0);
     if (alive2.length > 0) {
       const extraUnits = alive2.reduce((sum, sb) => sum + Math.max(1, Number(sb.bonusWaveUnits || 1)), 0);
-      return { hasCommandSlot: true, commandAlive: true, repeatWaveMs: 8e3, extraUnits };
+      return { hasCommandSlot: true, commandAlive: true, repeatWaveMs: 1e4, extraUnits };
     }
-    return { hasCommandSlot: true, commandAlive: false, repeatWaveMs: 13e3, extraUnits: 0 };
+    return { hasCommandSlot: true, commandAlive: false, repeatWaveMs: 14e3, extraUnits: 0 };
   }
   captureFortStatesForCoords(cellIds = []) {
     const out2 = {};
@@ -188905,10 +189734,15 @@ var SHOCK_RANGE = SQUARESIZE * 4.8;
 var WALL_SHOCK_RANGE = SQUARESIZE * 5.25;
 var CHARGE_MS = 170;
 var COOLDOWN_MS = 900;
+var V37_TICK_MS = 500;
 var WALL_DAMAGE_PRIMARY = 72;
 var WALL_DAMAGE_CHAIN = 34;
 var BUILDING_DAMAGE2 = 40;
 var PLAYER_DAMAGE2 = 26;
+var V37_PLAYER_DAMAGE = 10;
+var V37_BUILDING_DAMAGE = 14;
+var V37_WALL_DAMAGE_PRIMARY = 24;
+var V37_WALL_DAMAGE_CHAIN = 14;
 var SHOCK_DAMAGE_SCALE_BY_TARGET_COUNT = [0, 1.25, 0.9, 0.75];
 var SHOCK_DAMAGE_SPREAD_FALLOFF = 0.1;
 var SHOCK_DAMAGE_MIN_SPREAD_SCALE = 0.5;
@@ -188961,6 +189795,12 @@ var _Shocker = class _Shocker {
     shocker._shockerChargeTween = null;
     shocker._shockerChargeEvent = null;
     shocker._shockerLightningSerial = 0;
+    shocker._v37AnimStep = 0;
+    shocker._v37FacingX = 0;
+    shocker._v37FacingY = 1;
+    shocker._v37Crown = null;
+    shocker._v37ActiveTendrils = [];
+    shocker._v37UsingBlenderSheet = false;
     attachDirectionalSix(shocker, {
       animPrefix: "shocker",
       defaultDirection: "down",
@@ -188988,7 +189828,28 @@ var _Shocker = class _Shocker {
       }
     });
     ZoomMixer.createPlayerMoniker(shocker);
+    _Shocker._tryAttachV37Art(shocker);
     return shocker;
+  }
+  static _isV37Mode(troop) {
+    return Number(troop?.scene?.overworldBoard?.rulesVersion || 0) >= 30;
+  }
+  static _tryAttachV37Art(troop) {
+    const s = troop?.scene;
+    if (!s?.textures) return false;
+    if (!troop._v37UsingBlenderSheet && s.textures.exists("v37_shocker_sheet")) {
+      troop._v37UsingBlenderSheet = true;
+      troop.directionalMove = null;
+      troop.anims?.stop?.();
+      troop.play = () => troop;
+      troop.setTexture("v37_shocker_sheet", 0);
+      troop.setDisplaySize(54, 54);
+      troop.clearTint?.();
+    }
+    if (!troop._v37Crown && s.textures.exists("v37_shocker_crown")) {
+      troop._v37Crown = s.add.image(troop.x, troop.y - 12, "v37_shocker_crown").setDisplaySize(44, 44).setDepth((troop.depth ?? 5.5) + 0.35);
+    }
+    return troop._v37UsingBlenderSheet;
   }
   static update(troop) {
     const recoveringFromWater = !!(troop && (troop._enemyWaterRecovery || Player._isOnWater?.(troop)));
@@ -189010,11 +189871,68 @@ var _Shocker = class _Shocker {
     if (!troop?.active) return;
     const now = troop.scene?.getSimulationNow?.() ?? troop.scene?.simNowMs ?? troop.scene?.time?.now ?? 0;
     const baseY = troop.y - Number(troop._bobAppliedOffset || 0);
-    const moving = (troop.body?.velocity?.lengthSq?.() ?? 0) > 36;
+    const vx = Number(troop.body?.velocity?.x ?? 0);
+    const vy = Number(troop.body?.velocity?.y ?? 0);
+    const moving = vx * vx + vy * vy > 36;
     const amplitude = moving ? 3.2 : 2.1;
     const bob = Math.sin(now * 8e-3 + Number(troop._bobPhase || 0)) * amplitude;
     troop.y = baseY + bob;
     troop._bobAppliedOffset = bob;
+    _Shocker._tryAttachV37Art(troop);
+    if (troop._v37UsingBlenderSheet) {
+      if (moving) {
+        troop._v37FacingX = vx;
+        troop._v37FacingY = vy;
+      } else if (troop._v37ActiveTendrils?.length) {
+        const t0 = troop._v37ActiveTendrils[0];
+        troop._v37FacingX = t0.toX - troop.x;
+        troop._v37FacingY = t0.toY - troop.y;
+      }
+      const step = Math.floor(now * (moving ? 0.011 : 6e-3) + Number(troop._bobPhase || 0)) % 8;
+      const frameFn = troop.scene?.v37Art?.getShockerFrame;
+      const frameIdx = typeof frameFn === "function" ? frameFn(troop._v37FacingX, troop._v37FacingY, step) : Math.round((Math.atan2(troop._v37FacingY, troop._v37FacingX) + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 3)) % 6 * 8 + step;
+      troop.anims?.stop?.();
+      if (troop.texture?.key !== "v37_shocker_sheet") {
+        troop.setTexture("v37_shocker_sheet", frameIdx);
+        troop.setDisplaySize(54, 54);
+      } else if (troop.frame?.name !== frameIdx && troop.frame?.name !== String(frameIdx)) {
+        troop.setFrame?.(frameIdx);
+      }
+    }
+    if (troop._v37Crown?.active) {
+      const hpRatio = Math.max(0, Math.min(1, Number(troop.health || 0) / Math.max(1, Number(troop.maxHealth || 1))));
+      const spinRate = 28e-4 + (1 - hpRatio) * 24e-4;
+      troop._v37Crown.setPosition(troop.x, troop.y - 11);
+      troop._v37Crown.setRotation(now * spinRate);
+      troop._v37Crown.setDepth((troop.depth ?? 5.5) + 0.35);
+      troop._v37Crown.setVisible(troop.visible !== false && troop.alpha > 0);
+    }
+    if (_Shocker._isV37Mode(troop)) {
+      const plan = _Shocker._resolveShockPlan(troop);
+      if (plan?.primary) {
+        const list = [plan.primary, ...plan.chains || [], ...plan.sideWalls || []];
+        const arcs = [];
+        const seen = /* @__PURE__ */ new Set();
+        for (let i = 0; i < list.length; i++) {
+          const entry = list[i];
+          const id = _Shocker._descriptorId(entry);
+          if (!id || seen.has(id)) continue;
+          seen.add(id);
+          const pt = _Shocker._targetPoint(entry);
+          arcs.push({
+            fromX: troop.x,
+            fromY: troop.y - 10,
+            toX: pt.x,
+            toY: pt.y,
+            kind: i === 0 ? "attack" : "chain",
+            intensity: i === 0 ? 1 : 0.72
+          });
+        }
+        troop._v37ActiveTendrils = arcs;
+      } else {
+        troop._v37ActiveTendrils = [];
+      }
+    }
   }
   static handleAction(troop) {
     if (!troop?.active || !troop.isShocker) return false;
@@ -189039,6 +189957,9 @@ var _Shocker = class _Shocker {
   static destroy(troop, opts = {}) {
     if (!troop) return;
     _Shocker._clearShockCycle(troop);
+    troop._v37ActiveTendrils = [];
+    troop._v37Crown?.destroy?.();
+    troop._v37Crown = null;
     if (!opts?.silentStageCleanup && troop.scene?._activeShockerBoss === troop && !troop._shockerDefeatHandled) {
       troop._shockerDefeatHandled = true;
       troop.scene.handleShockerBossDefeated?.(troop);
@@ -189240,11 +190161,18 @@ var _Shocker = class _Shocker {
   }
   static _applyShockDamage(troop, entry, isPrimary, targetCount = 1) {
     if (!entry) return false;
+    const isV37 = _Shocker._isV37Mode(troop);
+    const playerBase = isV37 ? V37_PLAYER_DAMAGE : PLAYER_DAMAGE2;
+    const bldgBase = isV37 ? V37_BUILDING_DAMAGE : BUILDING_DAMAGE2;
+    const wallPrimBase = isV37 ? V37_WALL_DAMAGE_PRIMARY : WALL_DAMAGE_PRIMARY;
+    const wallChainBase = isV37 ? V37_WALL_DAMAGE_CHAIN : WALL_DAMAGE_CHAIN;
+    const chainScale = isV37 && !isPrimary ? 0.6 : 1;
     if (entry.kind === "player") {
       const target = entry.target;
       if (!target?.active) return false;
       const wasFocusedTarget = _Shocker._isFocusedPlayerTarget(troop, target);
-      target.health = Math.max(0, Number(target.health || 0) - _Shocker._scaleShockDamage(PLAYER_DAMAGE2, targetCount));
+      const dmg = Math.max(1, Math.round(_Shocker._scaleShockDamage(playerBase, targetCount) * chainScale));
+      target.health = Math.max(0, Number(target.health || 0) - dmg);
       fightManager.applyHitReaction(target, troop, troop.weapon);
       if (target.health <= 0) {
         Player._cleanupCombatTicketForTarget?.(troop.body?.team, target);
@@ -189258,8 +190186,9 @@ var _Shocker = class _Shocker {
     if (entry.kind === "building") {
       const target = entry.target;
       if (!_Shocker._isBuildingActive(target)) return false;
+      const dmg = Math.max(1, Math.round(_Shocker._scaleShockDamage(bldgBase, targetCount) * chainScale));
       const tempTask = { value: target, duration: Number(target.health ?? target.hp ?? target.maxHealth ?? target.maxHp ?? 1) };
-      const result = buildingManager.applyDestroyDamage(tempTask, _Shocker._scaleShockDamage(BUILDING_DAMAGE2, targetCount));
+      const result = buildingManager.applyDestroyDamage(tempTask, dmg);
       if (result?.destroyed) {
         target.destroy?.();
       }
@@ -189271,7 +190200,7 @@ var _Shocker = class _Shocker {
       const missionTask = _Shocker._getMissionTask(troop);
       const countsSiegeProgress = _Shocker._isActiveBreachWall(troop, entry, wall);
       const completionTask = countsSiegeProgress ? troop.task : entry.task || _Shocker._makeWallTask(wall);
-      const baseDamage = isPrimary ? WALL_DAMAGE_PRIMARY : WALL_DAMAGE_CHAIN;
+      const baseDamage = isPrimary ? wallPrimBase : wallChainBase;
       const destroyed = wall.damage(_Shocker._scaleShockDamage(baseDamage, targetCount));
       if (destroyed) {
         buildingManager._completeDestroyTile(troop, completionTask, wall.x, wall.y, {
@@ -189637,6 +190566,9 @@ var _Shocker = class _Shocker {
     return { chainCount: 1, sideWallCount: 1, cooldownScale: 1 };
   }
   static _currentCooldownMs(troop) {
+    if (_Shocker._isV37Mode(troop)) {
+      return V37_TICK_MS;
+    }
     const intensity = _Shocker._getIntensity(troop);
     return Math.max(540, Math.round(COOLDOWN_MS * intensity.cooldownScale));
   }
@@ -189858,10 +190790,18 @@ var PhaserCombat = class {
       c.gfx?.destroy?.();
     }
     this.shockerSpires.delete(side);
+    if (!this.shockerSpires.size && this.scene) {
+      this.scene.v37ShockerTendrils = [];
+    }
   }
   _tickShockerSpires(now) {
-    if (!this.shockerSpires.size) return;
+    if (!this.shockerSpires.size) {
+      if (this.scene?.v37ShockerTendrils?.length) this.scene.v37ShockerTendrils = [];
+      return;
+    }
     const defenders = (team2()?.playerList || []).filter((u) => living(u) && fighter(u));
+    const isV30 = Number(this.rules.board?.rulesVersion || 0) >= 30;
+    const allTendrils = [];
     for (const [side, spire] of this.shockerSpires) {
       const f = this.rules.getMountedFort(side);
       if (!f) {
@@ -189871,8 +190811,9 @@ var PhaserCombat = class {
       const liveConduits = spire.conduits.filter((c) => c.active && c.hp > 0);
       for (const u of defenders) {
         if (this.assaults.get(u) !== side) continue;
+        const reach = u.isArcher ? SQUARESIZE * 6 : isV30 ? SQUARESIZE * 1.45 : SQUARESIZE * 2.4;
         for (const c of liveConduits) {
-          if (Math.hypot(u.x - c.x, u.y - c.y) <= SQUARESIZE * 2.4) {
+          if (Math.hypot(u.x - c.x, u.y - c.y) <= reach) {
             const lastHit = Number(u._lastConduitHitMs || 0);
             if (now - lastHit >= 950) {
               u._lastConduitHitMs = now;
@@ -189896,12 +190837,61 @@ var PhaserCombat = class {
           }
         }
       }
+      const originPt = spire.boss?.active ? { x: spire.boss.x, y: spire.boss.y - 10 } : { x: (f.towerAnchor.x + 1.5) * SQUARESIZE, y: (f.towerAnchor.y + 1.5) * SQUARESIZE };
+      if (isV30) {
+        for (const c of liveConduits) {
+          allTendrils.push({
+            fromX: c.x,
+            fromY: c.y - 4,
+            toX: originPt.x,
+            toY: originPt.y,
+            kind: "conduit",
+            intensity: 0.72
+          });
+        }
+        if (spire.boss?.active && Array.isArray(spire.boss._v37ActiveTendrils)) {
+          for (const arc of spire.boss._v37ActiveTendrils) allTendrils.push(arc);
+        }
+      }
       const engaged = defenders.filter((u) => this.assaults.get(u) === side || spire.boss?.active && Math.hypot(u.x - spire.boss.x, u.y - spire.boss.y) <= SQUARESIZE * 9);
       if (!engaged.length) {
         spire.telegraphActive = false;
         continue;
       }
       const conduitCount = spire.conduits.filter((c) => c.active && c.hp > 0).length;
+      if (isV30) {
+        const sorted = [...engaged].sort((a, b) => Math.hypot(a.x - originPt.x, a.y - originPt.y) - Math.hypot(b.x - originPt.x, b.y - originPt.y));
+        const maxChain = Math.max(1, Math.min(3, 1 + conduitCount));
+        const tendrilTargets = sorted.slice(0, maxChain).filter((tg) => Math.hypot(tg.x - originPt.x, tg.y - originPt.y) <= SQUARESIZE * 8.5);
+        tendrilTargets.forEach((tg, idx2) => {
+          allTendrils.push({
+            fromX: originPt.x,
+            fromY: originPt.y,
+            toX: tg.x,
+            toY: tg.y - 6,
+            kind: idx2 === 0 ? "attack" : "chain",
+            intensity: idx2 === 0 ? 1 : 0.7
+          });
+        });
+        const nextTick = Number(spire._nextV37TendrilTickAt || 0);
+        if (tendrilTargets.length && now >= nextTick) {
+          spire._nextV37TendrilTickAt = now + 500;
+          tendrilTargets.forEach((target, idx2) => {
+            const phys = computePhysicalDamageMultiplier({
+              attackTags: ["blast", "shock"],
+              defenderProtection: target._protection || (target.isBrawler ? "armored" : "light"),
+              defenderFormation: target._formation || (target.isBrawler ? "packed" : "spread"),
+              defenderTraits: target._traits || (target.isBrawler ? ["armored", "packed", "grounded"] : [])
+            });
+            const base2 = idx2 === 0 ? 10 : 6;
+            const dmg = Math.max(1, Math.round(base2 * phys.multiplier));
+            target.health = Math.max(0, Number(target.health || 0) - dmg);
+            showGhostText?.(this.scene, target.x, target.y - 16, phys.groundsChain ? `GROUNDED -${dmg}` : `\u26A1-${dmg}`, 0, false, false, phys.groundsChain ? "#a7f3d0" : "#7ae7ff");
+            if (target.health <= 0) Player.destroyPlayer?.(target);
+          });
+        }
+        continue;
+      }
       const cadenceMs = [19e3, 14e3, 11e3, 8e3][conduitCount] ?? 11e3;
       const telegraphLeadMs = 2200;
       if (!spire.telegraphActive && now >= spire.nextSurgeAt - telegraphLeadMs) {
@@ -189913,7 +190903,6 @@ var PhaserCombat = class {
       if (now >= spire.nextSurgeAt) {
         spire.telegraphActive = false;
         spire.nextSurgeAt = now + cadenceMs;
-        const originPt = spire.boss?.active ? { x: spire.boss.x, y: spire.boss.y } : { x: (f.towerAnchor.x + 1.5) * SQUARESIZE, y: (f.towerAnchor.y + 1.5) * SQUARESIZE };
         const anchor2 = spire.telegraphTarget || engaged[0];
         const sorted = [...engaged].sort((a, b) => Math.hypot(a.x - anchor2.x, a.y - anchor2.y) - Math.hypot(b.x - anchor2.x, b.y - anchor2.y));
         const maxChain = 1 + conduitCount;
@@ -189935,6 +190924,7 @@ var PhaserCombat = class {
         this.scene.harbourFX?.lightningChain?.(pts, 10190079);
       }
     }
+    if (this.scene) this.scene.v37ShockerTendrils = allTendrils;
   }
   spawnFortWall(spec) {
     const { x, y, sectionKey, doorType, wallType } = spec;
@@ -189944,7 +190934,14 @@ var PhaserCombat = class {
     const w = Wall.ensureAt(this.scene, x, y, 0);
     w.overworldCombat = true;
     w.sectionKey = sectionKey;
-    w.hp = this.wounds[spec.cellId]?.hp?.[sectionKey] ?? w.hp;
+    const savedHp = this.wounds[spec.cellId]?.hp?.[sectionKey];
+    const isV30 = Number(this.rules.board?.rulesVersion || 0) >= 30;
+    if (savedHp != null) {
+      w.hp = savedHp;
+    } else if (isV30) {
+      w.maxHp = Math.round((w.maxHp || w.hp) * 1.18);
+      w.hp = w.maxHp;
+    }
     w._applyVisuals();
     return w;
   }
@@ -189957,7 +190954,11 @@ var PhaserCombat = class {
     u.fortRoads = spec.fortRoads;
     u.guardId = spec.guardId;
     u.overworldCombat = true;
-    u.health = this.wounds[spec.cellId]?.guards?.[spec.index] ?? u.health;
+    const isV30 = Number(this.rules.board?.rulesVersion || 0) >= 30;
+    if (isV30) {
+      u.maxHealth = Math.round(FortGrunt.maxHealth * 1.25);
+    }
+    u.health = this.wounds[spec.cellId]?.guards?.[spec.index] ?? u.maxHealth;
     return u;
   }
   destroyFortEntities(f, { silent }) {
@@ -190208,8 +191209,11 @@ var PhaserCombat = class {
         u.unitTint = FortGrunt.tint;
         u.isIronGuard = true;
       }
-      if (hpMult !== 1 && Number.isFinite(u.maxHealth)) {
-        u.maxHealth = Math.round(u.maxHealth * hpMult);
+      const isV30 = Number(this.rules.board?.rulesVersion || 0) >= 30;
+      const v37HpBoost = isV30 ? 1.25 : 1;
+      const totalHpMult = hpMult * v37HpBoost;
+      if (totalHpMult !== 1 && Number.isFinite(u.maxHealth)) {
+        u.maxHealth = Math.round(u.maxHealth * totalHpMult);
         u.health = u.maxHealth;
       }
       u.isDaytimePatrol = true;
@@ -194910,7 +195914,108 @@ var FortressController = class {
 var V30_RULES_VERSION = 30;
 var TOWN_GRID_SIZE = 25;
 var KEEP_RECT = Object.freeze({ x: 11, y: 11, w: 3, h: 3 });
-var MAX_PERK_STACKS = 2;
+var MAX_PERK_STACKS = 1;
+var COHESION_TIERS = Object.freeze([
+  Object.freeze({ tier: 1, min: 25, name: "Shipshape", short: "+8% Bldg HP \xB7 +5% Sail Gold" }),
+  Object.freeze({ tier: 2, min: 50, name: "Well-Drilled", short: "+8% Squad HP \xB7 +8% Retrain" }),
+  Object.freeze({ tier: 3, min: 75, name: "Grand Harbour", short: "+5% Tower/Magic \xB7 +1 Haul Material" }),
+  Object.freeze({ tier: 4, min: 95, name: "Masterwork", short: "+10% Tower/Magic \xB7 15% Safe Heal \xB7 Trim" })
+]);
+var COHESION_SHAPES_META = Object.freeze({
+  royal_court: Object.freeze({
+    id: "royal_court",
+    name: "Royal Court",
+    symbol: "\u25CE",
+    color: "#fbbf24",
+    colorHex: 16498468,
+    points: 10,
+    bonusShort: "+15% Keep HP \xB7 +8g New Sail"
+  }),
+  bastion_line: Object.freeze({
+    id: "bastion_line",
+    name: "Bastion Line",
+    symbol: "\u2550",
+    color: "#93c5fd",
+    colorHex: 9684477,
+    points: 8,
+    bonusShort: "+20% Wall/Tower HP"
+  }),
+  arcane_triad: Object.freeze({
+    id: "arcane_triad",
+    name: "Arcane Triad",
+    symbol: "\u25B3",
+    color: "#c084fc",
+    colorHex: 12616956,
+    points: 12,
+    bonusShort: "+1 Chain (Triad)"
+  })
+});
+var PORT_SHOP_OFFERS = Object.freeze([
+  Object.freeze({ id: "card_pack", name: "Port Guild Charter", cost: 60, maxStock: 1, desc: "Draft 1 Card or Perk" }),
+  Object.freeze({ id: "full_repair", name: "Full Drydock Repair", cost: 45, maxStock: 1, desc: "Repair all + 45 Keep HP" }),
+  Object.freeze({ id: "materials", name: "Timber & Stone Lot", cost: 50, maxStock: 2, desc: "+6 Wood \xB7 +4 Stone" }),
+  Object.freeze({ id: "iron_ingots", name: "Refined Iron Crate", cost: 65, maxStock: 1, desc: "+3 Iron" }),
+  Object.freeze({ id: "aether_crate", name: "Sealed Aether Flask", cost: 75, maxStock: 1, desc: "+3 Aether" })
+]);
+function buildRaidWaveSchedule(level = 1, enemies = []) {
+  const list = Array.isArray(enemies) ? [...enemies] : [];
+  if (!list.length) return [];
+  const lv = Math.max(1, Math.min(5, Math.floor(Number(level || 1))));
+  const plan = lv === 1 ? [{ count: 2, delaySec: 0 }, { count: 1, delaySec: 5 }] : lv === 2 ? [{ count: 2, delaySec: 0 }, { count: 2, delaySec: 5.5 }] : lv <= 4 ? [{ count: 2, delaySec: 0 }, { count: 2, delaySec: 5.5 }, { count: 1, delaySec: 11 }] : [{ count: 2, delaySec: 0 }, { count: 2, delaySec: 5.5 }, { count: 2, delaySec: 11 }];
+  const pulses = [];
+  let cursor = 0;
+  for (let i = 0; i < plan.length && cursor < list.length; i++) {
+    const isLast = i === plan.length - 1;
+    const take = isLast ? list.slice(cursor) : list.slice(cursor, cursor + plan[i].count);
+    cursor += take.length;
+    if (take.length) {
+      pulses.push({ index: i, delaySec: plan[i].delaySec, enemies: take, spawned: false });
+    }
+  }
+  return pulses;
+}
+function splitFortClashWave(enemies = []) {
+  const list = Array.isArray(enemies) ? [...enemies] : [];
+  if (!list.length) return [];
+  if (list.length <= 1) return [{ index: 0, delaySec: 0, enemies: list, spawned: false }];
+  const firstCount = Math.max(1, Math.ceil(list.length * 0.6));
+  const second = list.slice(firstCount);
+  const out2 = [{ index: 0, delaySec: 0, enemies: list.slice(0, firstCount), spawned: false }];
+  if (second.length) out2.push({ index: 1, delaySec: 5, enemies: second, spawned: false });
+  return out2;
+}
+function resolveLinkStyle(kind, srcDef = null, dstDef = null) {
+  if (kind === "damage") return "forge";
+  if (kind === "speed") return "wind";
+  if (kind === "gold") return "mint";
+  if (kind === "salvage" || kind === "rig_fortify") return "salvage";
+  if (kind === "range") return "rampart";
+  if (kind === "sawmill_mend") return "timber";
+  if (kind === "dock_spotter") return "spotter";
+  if (kind === "keep_lanyard") return "keep_lanyard";
+  if (srcDef?.category === "magic" && dstDef?.category === "magic") return "arcane";
+  return "cohesion";
+}
+function resolveCohesionTierInfo(score = 0) {
+  let tier = 0;
+  let tierName = "Unranked";
+  let tierSummary = "Link buildings for Cohesion tiers";
+  for (const t of COHESION_TIERS) {
+    if (score >= t.min) {
+      tier = t.tier;
+      tierName = t.name;
+      tierSummary = t.short;
+    }
+  }
+  const next = COHESION_TIERS.find((t) => t.min > score) || null;
+  return {
+    tier,
+    tierName,
+    tierSummary,
+    nextTierScore: next ? next.min : null,
+    nextTierName: next ? next.name : null
+  };
+}
 var PATROL_PRESSURE_CHANCES = Object.freeze([0, 0.25, 0.55, 1]);
 var RAID_LEVEL_TABLE = Object.freeze({
   1: Object.freeze({ level: 1, enemies: Object.freeze(["raider", "raider", "raider"]), summary: "3 Raiders", bounty: 20, xp: 20 }),
@@ -195984,7 +197089,8 @@ var TownEngine = class _TownEngine {
       iron: Math.max(0, Math.floor(Number(opts.resources?.iron ?? charter.resources.iron ?? 0))),
       aether: Math.max(0, Math.floor(Number(opts.resources?.aether ?? charter.resources.aether)))
     };
-    this.keepMaxHp = Math.max(60, Math.floor(Number(opts.keepMaxHp ?? 120)));
+    this.baseKeepMaxHp = Math.max(60, Math.floor(Number(opts.baseKeepMaxHp ?? opts.keepMaxHp ?? 120)));
+    this.keepMaxHp = Math.max(60, Math.floor(Number(opts.keepMaxHp ?? this.baseKeepMaxHp)));
     this.keepHp = Math.max(0, Math.min(this.keepMaxHp, Math.floor(Number(opts.keepHp ?? this.keepMaxHp))));
     this.townLevel = Math.max(1, Math.floor(Number(opts.townLevel ?? 1)));
     this.townXp = Math.max(0, Math.floor(Number(opts.townXp ?? 0)));
@@ -196015,6 +197121,9 @@ var TownEngine = class _TownEngine {
       Array.isArray(opts.retrofits) ? opts.retrofits.filter((id) => Boolean(TOWN_RETROFITS[id])) : []
     );
     this._lockedStarSnapshot = null;
+    this._lockedCohesionSnapshot = null;
+    this.portStock = opts.portStock && typeof opts.portStock === "object" ? structuredClone(opts.portStock) : {};
+    this._cohesionLandingBonusClaimed = Boolean(opts.cohesionLandingBonusClaimed);
     this.activeSailBonus = Math.max(0, Math.floor(Number(opts.activeSailBonus ?? 0)));
     this.activeSailLabel = opts.activeSailLabel || null;
     this.overclockRemainingSec = Math.max(0, Number(opts.overclockRemainingSec ?? 0));
@@ -196050,6 +197159,7 @@ var TownEngine = class _TownEngine {
       this.activePopup = this.popupQueue.shift();
     }
     this.synergyCache = this.computeSynergies();
+    this._syncDerivedMaxHps({ preserveRatio: true });
   }
   _hydrateBuilding(b) {
     const def = TOWN_BUILDINGS[b.typeId];
@@ -196293,17 +197403,85 @@ var TownEngine = class _TownEngine {
     else if (mod.capstoneActive && def.id === "golem_sanctum") capstoneBonus = 0.2;
     return Number((1 + starBonus + retroBonus + capstoneBonus).toFixed(3));
   }
-  getSpawnerRetrainSec(building, synMod = null) {
+  getSpawnerUnitHpMult(building, syn = null) {
+    const cache = syn || this.synergyCache || this.computeSynergies();
+    const base2 = this.getSpawnerUnitStatMult(building, cache);
+    const cohesionTier = Number(cache?.cohesion?.tier || 0);
+    const tierHpMult = cohesionTier >= 2 ? 1.08 : 1;
+    return Number((base2 * tierHpMult).toFixed(3));
+  }
+  getSpawnerRetrainSec(building, synMod = null, { inCombat = false } = {}) {
     const def = TOWN_BUILDINGS[building?.typeId];
     if (!def) return 10;
-    const mod = synMod || this.synergyCache?.mods?.[building.id] || {};
+    const cache = this.synergyCache || this.computeSynergies();
+    const mod = synMod || cache?.mods?.[building.id] || {};
     const speedMult = Math.max(0.25, Number(mod.speedMult || 1));
     let sec = (def.retrainSec || 10) / speedMult;
     if (this.hasRetrofit("retrofit_garrison")) sec *= 0.85;
+    if (Number(cache?.cohesion?.tier || 0) >= 2) sec *= 0.92;
     if (mod.capstoneActive && (def.id === "golem_sanctum" || def.id === "sapper_hut")) {
       sec *= 0.75;
     }
+    if (inCombat) sec /= 0.65;
     return Math.max(2.5, Number(sec.toFixed(2)));
+  }
+  // â”€â”€ TRADING PORT PER-ITEM STOCK (PERSISTED PER CELL ID) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  _ensurePortCellStock(cellId) {
+    const key4 = String(cellId || "");
+    if (!key4) return null;
+    if (!this.portStock[key4]) {
+      const fresh = {};
+      for (const offer of PORT_SHOP_OFFERS) fresh[offer.id] = offer.maxStock;
+      this.portStock[key4] = fresh;
+    }
+    return this.portStock[key4];
+  }
+  getPortOffers(cellId) {
+    const stockMap = this._ensurePortCellStock(cellId);
+    return PORT_SHOP_OFFERS.map((offer) => {
+      const stock = stockMap ? Math.max(0, Math.floor(Number(stockMap[offer.id] ?? offer.maxStock))) : offer.maxStock;
+      return {
+        ...offer,
+        stock,
+        soldOut: stock <= 0,
+        affordable: stock > 0 && this.canAfford({ gold: offer.cost })
+      };
+    });
+  }
+  buyPortOffer(cellId, offerId) {
+    const offer = PORT_SHOP_OFFERS.find((o) => o.id === offerId);
+    if (!offer) return { ok: false, reason: "Unknown port offer." };
+    const stockMap = this._ensurePortCellStock(cellId);
+    const remaining = stockMap ? Math.max(0, Math.floor(Number(stockMap[offerId] ?? offer.maxStock))) : offer.maxStock;
+    if (remaining <= 0) {
+      return { ok: false, soldOut: true, reason: "Sold out at this port." };
+    }
+    if (!this.spendResources({ gold: offer.cost })) {
+      return { ok: false, reason: `Need ${offer.cost} Gold.` };
+    }
+    if (stockMap) stockMap[offerId] = remaining - 1;
+    if (offerId === "card_pack") {
+      this.queueDraft({ source: "market", tier: 2, title: "Port Guild Charter!", subtitle: "Pick 1 card or perk from the Trading Port." });
+    } else if (offerId === "aether_crate") {
+      this.addResources({ aether: 3 });
+    } else if (offerId === "materials") {
+      this.addResources({ wood: 6, stone: 4 });
+    } else if (offerId === "iron_ingots") {
+      this.addResources({ iron: 3 });
+    } else if (offerId === "full_repair") {
+      this.repairAllBuildings({ free: true });
+      this.healKeep(45);
+    }
+    return { ok: true, offer, remainingStock: Math.max(0, remaining - 1) };
+  }
+  consumeCohesionLandingHaulBonus(productKind = null) {
+    const tier = Number(this.synergyCache?.cohesion?.tier || 0);
+    if (tier < 3 || this._cohesionLandingBonusClaimed) return null;
+    const valid = ["wood", "stone", "iron", "aether"].includes(productKind) ? productKind : null;
+    if (!valid) return null;
+    this._cohesionLandingBonusClaimed = true;
+    this.addResources({ [valid]: 1 });
+    return { kind: valid, amount: 1 };
   }
   getSapperBlastRadiusMult(building, syn = null) {
     if (building?.typeId !== "sapper_hut") return 1;
@@ -196357,7 +197535,7 @@ var TownEngine = class _TownEngine {
       }
     }
     this.synergyCache = this.computeSynergies();
-    this._syncWallRigHp();
+    this._syncDerivedMaxHps({ preserveRatio: false });
     const lvlRes = this.addXp(20);
     return { ok: true, retrofit: def, leveledUp: lvlRes.leveledUp };
   }
@@ -196553,9 +197731,14 @@ var TownEngine = class _TownEngine {
       damaged: false,
       ...isHarvester ? { haulState: "idle", lastHaulTurn: null } : {}
     };
+    const beforeCohesion = this.synergyCache?.cohesion || { score: 0, tier: 0, shapes: [] };
+    const beforeShapeIds = new Set((beforeCohesion.shapes || []).map((s) => s.id));
     this.buildings.push(building);
     this.synergyCache = this.computeSynergies();
-    this._syncWallRigHp();
+    this._syncDerivedMaxHps({ preserveRatio: true });
+    const afterCohesion = this.synergyCache.cohesion || { score: 0, tier: 0, shapes: [] };
+    const newlyFormedShapes = (afterCohesion.shapes || []).filter((s) => !beforeShapeIds.has(s.id));
+    const tierUpTo = afterCohesion.tier > beforeCohesion.tier ? afterCohesion.tier : 0;
     const xpGain = def.role === "wall" ? 4 : 12;
     const lvlRes = this.addXp(xpGain);
     const mod = this.synergyCache.mods?.[building.id] || {};
@@ -196567,21 +197750,58 @@ var TownEngine = class _TownEngine {
       capstone: mod.capstoneLabel || BUILDING_CAPSTONES[typeId] || null,
       unlockedCapstone: Boolean(mod.capstoneActive),
       synergyLinks: this.synergyCache.links.filter((l) => (l.fromId === building.id || l.toId === building.id) && !l.inactive),
+      cohesionBefore: beforeCohesion.score,
+      cohesionAfter: afterCohesion.score,
+      cohesionDelta: afterCohesion.score - beforeCohesion.score,
+      newlyFormedShapes,
+      tierUpTo,
       xpGain,
       leveledUp: lvlRes.leveledUp
     };
   }
-  _syncWallRigHp() {
+  _syncDerivedMaxHps({ preserveRatio = true } = {}) {
+    const syn = this.synergyCache || this.computeSynergies();
+    const tier = Number(syn?.cohesion?.tier || 0);
+    const tierHpMult = tier >= 1 ? 1.08 : 1;
     for (const b of this.buildings) {
-      if (b.typeId !== "wall") continue;
-      const rigMult = this.synergyCache?.mods?.[b.id]?.wallHpMult || 1;
-      const targetMax = Math.round(this.computeBuildingMaxHp(b.typeId, b.level) * rigMult);
+      const mod = syn?.mods?.[b.id] || {};
+      const rigMult = b.typeId === "wall" ? mod.wallHpMult || 1 : 1;
+      const shapeHpMult = mod.shapeHpMult || 1;
+      const baseMax = this.computeBuildingMaxHp(b.typeId, b.level);
+      const targetMax = Math.max(1, Math.round(baseMax * tierHpMult * rigMult * shapeHpMult));
       if (targetMax !== b.maxHp) {
-        const diff = targetMax - b.maxHp;
+        const prevMax = Math.max(1, b.maxHp || baseMax);
         b.maxHp = targetMax;
-        if (b.hp > 0) b.hp = Math.max(1, Math.min(b.maxHp, b.hp + Math.max(0, diff)));
+        if (b.hp > 0) {
+          if (preserveRatio) {
+            const ratio = Math.min(1, b.hp / prevMax);
+            b.hp = Math.max(1, Math.min(targetMax, Math.round(ratio * targetMax)));
+          } else {
+            const diff = targetMax - prevMax;
+            b.hp = Math.max(1, Math.min(targetMax, b.hp + Math.max(0, diff)));
+          }
+        }
+        b.damaged = b.hp < b.maxHp;
       }
     }
+    const hasRoyalCourt = Boolean((syn?.cohesion?.shapes || []).some((s) => s.id === "royal_court"));
+    const targetKeepMax = Math.max(60, Math.round(this.baseKeepMaxHp * (hasRoyalCourt ? 1.15 : 1)));
+    if (targetKeepMax !== this.keepMaxHp) {
+      const prevKeepMax = Math.max(1, this.keepMaxHp || this.baseKeepMaxHp);
+      this.keepMaxHp = targetKeepMax;
+      if (this.keepHp > 0) {
+        if (preserveRatio) {
+          const ratio = Math.min(1, this.keepHp / prevKeepMax);
+          this.keepHp = Math.max(1, Math.min(targetKeepMax, Math.round(ratio * targetKeepMax)));
+        } else {
+          const diff = targetKeepMax - prevKeepMax;
+          this.keepHp = Math.max(1, Math.min(targetKeepMax, this.keepHp + Math.max(0, diff)));
+        }
+      }
+    }
+  }
+  _syncWallRigHp() {
+    this._syncDerivedMaxHps({ preserveRatio: true });
   }
   upgradeBuilding() {
     return { ok: false, reason: "Individual upgrades replaced by Star Cohesion & Blueprint Retrofits." };
@@ -196632,7 +197852,11 @@ var TownEngine = class _TownEngine {
       };
     }
     const ghost = { ...b, lx: check.x, ly: check.y, hp: Math.max(1, b.hp || b.maxHp) };
+    const beforeCohesion = this.synergyCache?.cohesion || { score: 0, tier: 0, shapes: [] };
+    const beforeShapeIds = new Set((beforeCohesion.shapes || []).map((s) => s.id));
     const preview = this.computeSynergies(ghost, { replaceId: id });
+    const afterCohesion = preview.cohesion || beforeCohesion;
+    const newShapes = (afterCohesion.shapes || []).filter((s) => !beforeShapeIds.has(s.id));
     const mod = preview.mods[id] || {};
     const links = preview.links.filter((l) => (l.fromId === id || l.toId === id) && !l.inactive);
     return {
@@ -196650,7 +197874,17 @@ var TownEngine = class _TownEngine {
       unlockedCapstone: Boolean(mod.capstoneActive && prevStars < 3),
       starSlots: mod.starSlots || [],
       starNeighbors: mod.starNeighbors || [],
-      links
+      links,
+      cohesionPreview: {
+        beforeScore: beforeCohesion.score,
+        afterScore: afterCohesion.score,
+        deltaScore: afterCohesion.score - beforeCohesion.score,
+        beforeTier: beforeCohesion.tier,
+        afterTier: afterCohesion.tier,
+        tierUnlockedName: afterCohesion.tier > beforeCohesion.tier ? afterCohesion.tierName : null,
+        newShapes,
+        shapes: afterCohesion.shapes || []
+      }
     };
   }
   moveBuilding(id, lx, ly) {
@@ -196658,10 +197892,15 @@ var TownEngine = class _TownEngine {
     if (!check.ok) return check;
     const b = check.building;
     const prevStars = this.synergyCache?.mods?.[id]?.stars || 0;
+    const beforeCohesion = this.synergyCache?.cohesion || { score: 0, tier: 0, shapes: [] };
+    const beforeShapeIds = new Set((beforeCohesion.shapes || []).map((s) => s.id));
     b.lx = check.x;
     b.ly = check.y;
     this.synergyCache = this.computeSynergies();
-    this._syncWallRigHp();
+    this._syncDerivedMaxHps({ preserveRatio: true });
+    const afterCohesion = this.synergyCache.cohesion || beforeCohesion;
+    const newlyFormedShapes = (afterCohesion.shapes || []).filter((s) => !beforeShapeIds.has(s.id));
+    const tierUpTo = afterCohesion.tier > beforeCohesion.tier ? afterCohesion.tier : 0;
     const mod = this.synergyCache.mods?.[id] || {};
     const stars = mod.stars || 0;
     return {
@@ -196672,7 +197911,12 @@ var TownEngine = class _TownEngine {
       maxStars: mod.maxStars ?? 3,
       capstone: mod.capstoneLabel || BUILDING_CAPSTONES[b.typeId] || null,
       unlockedCapstone: Boolean(mod.capstoneActive && prevStars < 3),
-      links: this.synergyCache.links.filter((l) => (l.fromId === id || l.toId === id) && !l.inactive)
+      links: this.synergyCache.links.filter((l) => (l.fromId === id || l.toId === id) && !l.inactive),
+      cohesionBefore: beforeCohesion.score,
+      cohesionAfter: afterCohesion.score,
+      cohesionDelta: afterCohesion.score - beforeCohesion.score,
+      newlyFormedShapes,
+      tierUpTo
     };
   }
   lockCombatCohesion() {
@@ -196691,12 +197935,14 @@ var TownEngine = class _TownEngine {
       };
     }
     this._lockedStarSnapshot = snap;
+    this._lockedCohesionSnapshot = syn.cohesion ? structuredClone(syn.cohesion) : null;
   }
   unlockCombatCohesion() {
-    if (!this._lockedStarSnapshot) return;
+    if (!this._lockedStarSnapshot && !this._lockedCohesionSnapshot) return;
     this._lockedStarSnapshot = null;
+    this._lockedCohesionSnapshot = null;
     this.synergyCache = this.computeSynergies();
-    this._syncWallRigHp();
+    this._syncDerivedMaxHps({ preserveRatio: true });
   }
   repairBuilding(id, { free = false } = {}) {
     const b = this.buildings.find((item) => item.id === id);
@@ -196730,6 +197976,7 @@ var TownEngine = class _TownEngine {
     }
     this.addResources(refund);
     this.synergyCache = this.computeSynergies();
+    this._syncDerivedMaxHps({ preserveRatio: true });
     return { ok: true, removed: b, refund };
   }
   damageBuilding(id, amount) {
@@ -196754,7 +198001,11 @@ var TownEngine = class _TownEngine {
     return { keepHp: this.keepHp, keepMaxHp: this.keepMaxHp, defeated: this.keepHp <= 0 };
   }
   healKeep(amount, { increaseMax = 0 } = {}) {
-    if (increaseMax > 0) this.keepMaxHp += Math.floor(increaseMax);
+    if (increaseMax > 0) {
+      const inc = Math.floor(increaseMax);
+      this.baseKeepMaxHp += inc;
+      this.keepMaxHp += inc;
+    }
     const before = this.keepHp;
     this.keepHp = Math.min(this.keepMaxHp, this.keepHp + Math.max(0, Math.floor(Number(amount || 0))));
     return this.keepHp - before;
@@ -196811,6 +198062,7 @@ var TownEngine = class _TownEngine {
         goldMult: merchant,
         rangeMult: isTower && hasTowerRetrofit ? 1.15 : 1,
         wallHpMult: 1,
+        shapeHpMult: 1,
         salvageBoost: 0,
         mintHaulGold: 0,
         bonusChainTargets: isMagic && hasArcaneRetrofit ? 1 : 0,
@@ -196930,6 +198182,7 @@ var TownEngine = class _TownEngine {
           toLx: c.dc.cx,
           toLy: c.dc.cy,
           kind: c.kind,
+          style: resolveLinkStyle(c.kind, c.sDef, c.dDef),
           side: c.rel.side,
           color: c.color,
           label: active ? c.label : `${c.label} (capped)`,
@@ -196962,7 +198215,7 @@ var TownEngine = class _TownEngine {
       };
       const keepRel = getDirectionalRelation(bRect, KEEP_RECT, maxGap);
       if (keepRel && keepRel.cardinal) {
-        tryClaimStar(keepRel.side, {
+        const claimedKeep = tryClaimStar(keepRel.side, {
           id: "__keep__",
           typeId: "__keep__",
           name: "Harbour Keep",
@@ -196970,6 +198223,24 @@ var TownEngine = class _TownEngine {
           color: 16498468,
           weight: keepStarWeight
         });
+        if (claimedKeep) {
+          const keepCx = KEEP_RECT.x + KEEP_RECT.w / 2;
+          const keepCy = KEEP_RECT.y + KEEP_RECT.h / 2;
+          links.push({
+            fromId: "__keep__",
+            toId: b.id,
+            fromLx: keepCx,
+            fromLy: keepCy,
+            toLx: bc.cx,
+            toLy: bc.cy,
+            kind: "keep_lanyard",
+            style: "keep_lanyard",
+            side: OPPOSITE_SIDE[keepRel.side] || keepRel.side,
+            color: 16498468,
+            label: keepStarWeight >= 2 ? "Keep (\u2605\u2605)" : "Keep Lanyard",
+            inactive: false
+          });
+        }
       }
       for (const c of activeBoostsInto.get(b.id) || []) {
         const sideFromB = OPPOSITE_SIDE[c.rel.side] || c.rel.side;
@@ -197019,6 +198290,7 @@ var TownEngine = class _TownEngine {
           const pairKey = [b.id, nc.other.id].sort().join("<->");
           if (!starLinkSeen.has(pairKey)) {
             starLinkSeen.add(pairKey);
+            const linkStyle = resolveLinkStyle("cohesion", def, nc.oDef);
             links.push({
               fromId: b.id,
               toId: nc.other.id,
@@ -197027,9 +198299,10 @@ var TownEngine = class _TownEngine {
               toLx: nc.oc.cx,
               toLy: nc.oc.cy,
               kind: "cohesion",
+              style: linkStyle,
               side: nc.rel.side,
-              color: 16638023,
-              label: "\u2605 Cohesion",
+              color: linkStyle === "arcane" ? 12616956 : 16638023,
+              label: linkStyle === "arcane" ? "\u2605 Ley Link" : "\u2605 Cohesion",
               inactive: false
             });
           }
@@ -197067,6 +198340,197 @@ var TownEngine = class _TownEngine {
           m.starSlots = locked.starSlots.map((s) => ({ ...s }));
         }
       }
+    }
+    const shapes = [];
+    const intactNonWalls = list.filter((b) => {
+      const d = TOWN_BUILDINGS[b.typeId];
+      return d && d.role !== "wall" && b.hp > 0;
+    });
+    {
+      const keepCx = KEEP_RECT.x + KEEP_RECT.w / 2;
+      const keepCy = KEEP_RECT.y + KEEP_RECT.h / 2;
+      const sideOrder2 = ["N", "E", "S", "W"];
+      const bySide = { N: [], E: [], S: [], W: [] };
+      for (const b of intactNonWalls) {
+        const rel = getDirectionalRelation(KEEP_RECT, rects.get(b.id), maxGap);
+        if (rel && rel.cardinal && bySide[rel.side]) {
+          bySide[rel.side].push({ b, gap: rel.gap, c: centers.get(b.id) });
+        }
+      }
+      for (const s of sideOrder2) {
+        bySide[s].sort((a, bItem) => a.gap - bItem.gap || String(a.b.id).localeCompare(String(bItem.b.id)));
+      }
+      if (sideOrder2.every((s) => bySide[s].length > 0)) {
+        let picked = null;
+        const usedTypes = /* @__PURE__ */ new Set();
+        const usedIds = /* @__PURE__ */ new Set();
+        const cur = [];
+        const pickSide = (idx2) => {
+          if (picked) return;
+          if (idx2 === 4) {
+            picked = [...cur];
+            return;
+          }
+          for (const item of bySide[sideOrder2[idx2]]) {
+            if (usedIds.has(item.b.id) || usedTypes.has(item.b.typeId)) continue;
+            usedIds.add(item.b.id);
+            usedTypes.add(item.b.typeId);
+            cur.push(item);
+            pickSide(idx2 + 1);
+            cur.pop();
+            usedIds.delete(item.b.id);
+            usedTypes.delete(item.b.typeId);
+            if (picked) return;
+          }
+        };
+        pickSide(0);
+        if (picked) {
+          const meta2 = COHESION_SHAPES_META.royal_court;
+          shapes.push({
+            ...meta2,
+            memberIds: ["__keep__", ...picked.map((x) => x.b.id)],
+            pointsLocal: picked.map((x) => ({ lx: x.c.cx, ly: x.c.cy })),
+            centerLocal: { lx: keepCx, ly: keepCy }
+          });
+        }
+      }
+    }
+    {
+      const intactWalls = list.filter((b) => b.typeId === "wall" && b.hp > 0);
+      const intactTowers = list.filter((b) => b.hp > 0 && TOWN_BUILDINGS[b.typeId]?.role === "tower");
+      if (intactWalls.length >= 3 && intactTowers.length >= 2) {
+        const wallByCoord = new Map(intactWalls.map((w) => [`${w.lx},${w.ly}`, w]));
+        const visited = /* @__PURE__ */ new Set();
+        let bestBastion = null;
+        for (const startW of intactWalls) {
+          if (visited.has(startW.id)) continue;
+          const comp = [];
+          const q = [startW];
+          visited.add(startW.id);
+          for (let h = 0; h < q.length; h++) {
+            const w = q[h];
+            comp.push(w);
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const nb = wallByCoord.get(`${w.lx + dx},${w.ly + dy}`);
+              if (nb && !visited.has(nb.id)) {
+                visited.add(nb.id);
+                q.push(nb);
+              }
+            }
+          }
+          if (comp.length < 3) continue;
+          const frontedTowerIds = /* @__PURE__ */ new Set();
+          for (const w of comp) {
+            const wRect = rects.get(w.id);
+            for (const tw of intactTowers) {
+              const rel = getDirectionalRelation(wRect, rects.get(tw.id), maxGap);
+              if (rel && rel.cardinal) frontedTowerIds.add(tw.id);
+            }
+          }
+          if (frontedTowerIds.size < 2) continue;
+          comp.sort((a, bItem) => a.lx - bItem.lx || a.ly - bItem.ly || String(a.id).localeCompare(String(bItem.id)));
+          const scoreKey = comp.length + frontedTowerIds.size * 2;
+          if (!bestBastion || scoreKey > bestBastion.scoreKey) {
+            const memberIds = [...comp.map((w) => w.id), ...[...frontedTowerIds].sort()];
+            const pts = comp.map((w) => {
+              const c = centers.get(w.id);
+              return { lx: c.cx, ly: c.cy };
+            });
+            const cx = pts.reduce((s, p) => s + p.lx, 0) / pts.length;
+            const cy = pts.reduce((s, p) => s + p.ly, 0) / pts.length;
+            bestBastion = { scoreKey, memberIds, pointsLocal: pts, centerLocal: { lx: cx, ly: cy } };
+          }
+        }
+        if (bestBastion) {
+          const meta2 = COHESION_SHAPES_META.bastion_line;
+          shapes.push({
+            ...meta2,
+            memberIds: bestBastion.memberIds,
+            pointsLocal: bestBastion.pointsLocal,
+            centerLocal: bestBastion.centerLocal
+          });
+        }
+      }
+    }
+    {
+      const magicBldgs = intactNonWalls.filter((b) => TOWN_BUILDINGS[b.typeId]?.category === "magic").sort((a, bItem) => String(a.id).localeCompare(String(bItem.id)));
+      if (magicBldgs.length >= 3) {
+        let bestTriad = null;
+        for (let i = 0; i < magicBldgs.length; i++) {
+          for (let j = i + 1; j < magicBldgs.length; j++) {
+            for (let k = j + 1; k < magicBldgs.length; k++) {
+              const a = magicBldgs[i], b = magicBldgs[j], c = magicBldgs[k];
+              const ca = centers.get(a.id), cb = centers.get(b.id), cc = centers.get(c.id);
+              const d1 = Math.hypot(ca.cx - cb.cx, ca.cy - cb.cy);
+              const d2 = Math.hypot(cb.cx - cc.cx, cb.cy - cc.cy);
+              const d3 = Math.hypot(cc.cx - ca.cx, cc.cy - ca.cy);
+              if (Math.max(d1, d2, d3) > 6.5) continue;
+              const area = Math.abs((cb.cx - ca.cx) * (cc.cy - ca.cy) - (cb.cy - ca.cy) * (cc.cx - ca.cx)) * 0.5;
+              if (area < 1.5) continue;
+              const uniqTypes = (/* @__PURE__ */ new Set([a.typeId, b.typeId, c.typeId])).size;
+              const perim = d1 + d2 + d3;
+              if (!bestTriad || uniqTypes > bestTriad.uniqTypes || uniqTypes === bestTriad.uniqTypes && perim < bestTriad.perim) {
+                bestTriad = {
+                  uniqTypes,
+                  perim,
+                  memberIds: [a.id, b.id, c.id],
+                  pointsLocal: [{ lx: ca.cx, ly: ca.cy }, { lx: cb.cx, ly: cb.cy }, { lx: cc.cx, ly: cc.cy }],
+                  centerLocal: { lx: (ca.cx + cb.cx + cc.cx) / 3, ly: (ca.cy + cb.cy + cc.cy) / 3 }
+                };
+              }
+            }
+          }
+        }
+        if (bestTriad) {
+          const meta2 = COHESION_SHAPES_META.arcane_triad;
+          shapes.push({
+            ...meta2,
+            memberIds: bestTriad.memberIds,
+            pointsLocal: bestTriad.pointsLocal,
+            centerLocal: bestTriad.centerLocal
+          });
+        }
+      }
+    }
+    const nonWallCount = intactNonWalls.length;
+    let earnedStarsTotal = 0;
+    for (const b of intactNonWalls) earnedStarsTotal += Number(mods[b.id]?.stars || 0);
+    const maxStarsTotal = nonWallCount * 3;
+    const fill2 = maxStarsTotal > 0 ? earnedStarsTotal / maxStarsTotal : 0;
+    const shapePointsRaw = shapes.reduce((sum, sh) => sum + Number(sh.points || 0), 0);
+    const rawScore = 70 * fill2 * Math.min(1, nonWallCount / 5) + Math.min(15, Math.max(0, (nonWallCount - 4) * 2)) + Math.min(15, shapePointsRaw);
+    const computedScore = Math.max(0, Math.min(100, Math.round(rawScore)));
+    const computedTier = resolveCohesionTierInfo(computedScore);
+    let cohesion = {
+      score: computedScore,
+      ...computedTier,
+      fill: Number(fill2.toFixed(3)),
+      earnedStars: earnedStarsTotal,
+      maxStars: maxStarsTotal,
+      shapePoints: Math.min(15, shapePointsRaw),
+      locked: false,
+      shapes,
+      tiers: COHESION_TIERS
+    };
+    if (this._lockedCohesionSnapshot && !extraGhost && !replaceId) {
+      cohesion = {
+        ...structuredClone(this._lockedCohesionSnapshot),
+        locked: true,
+        tiers: COHESION_TIERS
+      };
+    }
+    const bastionMembers = new Set(cohesion.shapes.find((s) => s.id === "bastion_line")?.memberIds || []);
+    const triadMembers = new Set(cohesion.shapes.find((s) => s.id === "arcane_triad")?.memberIds || []);
+    for (const id of bastionMembers) {
+      if (mods[id]) mods[id].shapeHpMult = 1.2;
+    }
+    for (const id of triadMembers) {
+      const m = mods[id];
+      const bObj = list.find((x) => x.id === id);
+      const dObj = bObj ? TOWN_BUILDINGS[bObj.typeId] : null;
+      if (!m || !dObj) continue;
+      if (dObj.role === "tower") m.bonusChainTargets += 1;
+      else if (dObj.role === "spawner") m.dmgMult += 0.15;
     }
     for (const c of activeBoosterLinks) {
       const m = mods[c.dst.id];
@@ -197109,6 +198573,7 @@ var TownEngine = class _TownEngine {
         m.boostedBy.push("Dock Crane");
       }
     }
+    const cohesionCombatBonus = cohesion.tier >= 4 ? 0.1 : cohesion.tier >= 3 ? 0.05 : 0;
     for (const b of list) {
       const def = TOWN_BUILDINGS[b.typeId];
       const m = mods[b.id];
@@ -197116,16 +198581,19 @@ var TownEngine = class _TownEngine {
       const pct = starValueMult(m.stars);
       const pctLabel = Math.round(pct * 100);
       if (def.role === "tower") {
-        m.dmgMult += pct;
+        m.dmgMult += pct + cohesionCombatBonus;
         if (m.capstoneActive) {
           if (def.id === "watchtower") m.twinArrows = true;
           else if (def.id === "ballista") m.bonusPierce += 1;
           else if (def.id === "cannon_bastion" || def.id === "siege_mortar") m.bonusSplashMult = 1.3;
           else if (def.id === "arcane_spire" || def.id === "storm_coil") m.bonusChainTargets += 1;
         }
+        m.dmgMult = Number(Math.min(1.75, m.dmgMult).toFixed(3));
+        const passiveSpeed = m.speedMult / Math.max(1, overclock);
+        m.speedMult = Number((Math.min(1.65, passiveSpeed) * overclock).toFixed(3));
         m.starBonusText = m.stars > 0 ? `+${pctLabel}% Dmg${m.capstoneActive && m.capstoneLabel ? ` \xB7 ${m.capstoneLabel}` : ""}` : "0/3 \u2605";
       } else if (def.role === "spawner") {
-        m.dmgMult += pct;
+        m.dmgMult += pct + (def.category === "magic" ? cohesionCombatBonus : 0);
         m.starBonusText = m.stars > 0 ? `+${pctLabel}% Squad${m.capstoneActive && m.capstoneLabel ? ` \xB7 ${m.capstoneLabel}` : ""}` : "0/3 \u2605";
       } else if (def.role === "income") {
         m.goldMult += pct + (m.capstoneActive ? 0.5 : 0);
@@ -197138,11 +198606,12 @@ var TownEngine = class _TownEngine {
         m.starBonusText = m.stars > 0 ? `+${pctLabel}% Aura${m.capstoneActive && m.capstoneLabel ? ` \xB7 ${m.capstoneLabel}` : ""}` : "0/3 \u2605";
       }
     }
-    return { mods, links };
+    return { mods, links, cohesion };
   }
   previewPlacementSynergies(typeId, lx, ly) {
     const check = this.canPlaceAt(typeId, lx, ly);
     const def = TOWN_BUILDINGS[typeId];
+    const beforeCohesion = this.synergyCache?.cohesion || { score: 0, tier: 0, shapes: [] };
     if (!check.ok) {
       return {
         ok: false,
@@ -197152,7 +198621,8 @@ var TownEngine = class _TownEngine {
         capstone: BUILDING_CAPSTONES[typeId] || null,
         starSlots: [],
         starNeighbors: [],
-        links: []
+        links: [],
+        cohesionPreview: null
       };
     }
     const ghost = {
@@ -197165,7 +198635,10 @@ var TownEngine = class _TownEngine {
       hp: 100,
       maxHp: 100
     };
+    const beforeShapeIds = new Set((beforeCohesion.shapes || []).map((s) => s.id));
     const preview = this.computeSynergies(ghost);
+    const afterCohesion = preview.cohesion || beforeCohesion;
+    const newShapes = (afterCohesion.shapes || []).filter((s) => !beforeShapeIds.has(s.id));
     const mod = preview.mods.__ghost__ || {};
     const links = preview.links.filter((l) => l.fromId === "__ghost__" || l.toId === "__ghost__");
     return {
@@ -197179,7 +198652,17 @@ var TownEngine = class _TownEngine {
       unlockedCapstone: Boolean(mod.capstoneActive),
       starSlots: mod.starSlots || [],
       starNeighbors: mod.starNeighbors || [],
-      links
+      links,
+      cohesionPreview: {
+        beforeScore: beforeCohesion.score,
+        afterScore: afterCohesion.score,
+        deltaScore: afterCohesion.score - beforeCohesion.score,
+        beforeTier: beforeCohesion.tier,
+        afterTier: afterCohesion.tier,
+        tierUnlockedName: afterCohesion.tier > beforeCohesion.tier ? afterCohesion.tierName : null,
+        newShapes,
+        shapes: afterCohesion.shapes || []
+      }
     };
   }
   // â”€â”€ DISCOVERY & SILHOUETTED UNLOCKS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -197381,6 +198864,14 @@ var TownEngine = class _TownEngine {
       totalGold += amt;
       perBuilding.push({ id: b.id, typeId: b.typeId, lx: b.lx, ly: b.ly, amount: amt });
     }
+    if (Number(syn.cohesion?.tier || 0) >= 1 && totalGold > 0) {
+      totalGold = Math.round(totalGold * 1.05);
+    }
+    const hasRoyalCourt = Boolean((syn.cohesion?.shapes || []).some((s) => s.id === "royal_court"));
+    if (hasRoyalCourt) {
+      totalGold += 8;
+      perBuilding.push({ id: "__keep__", typeId: "keep", lx: KEEP_RECT.x, ly: KEEP_RECT.y, amount: 8 });
+    }
     return { totalGold, perBuilding };
   }
   _applySawmillMends() {
@@ -197402,18 +198893,20 @@ var TownEngine = class _TownEngine {
     this.turn += 1;
     this.consumeSailBoost();
     this.freeMovePending = false;
+    this._cohesionLandingBonusClaimed = false;
     const wasVisited = Boolean(opts.wasVisitedBeforeMove);
     const income = wasVisited ? { totalGold: 0, perBuilding: [], skippedVisited: true } : this.computeMoveIncome();
     if (income.totalGold > 0) this.addResources({ gold: income.totalGold });
     if (!wasVisited) this.addXp(8);
     let autoRepaired = 0;
     const carpStacks = this.getPerkStacks("master_carpenters");
-    if (!wasVisited && carpStacks > 0) {
-      const frac = Math.min(0.5, carpStacks * 0.25);
+    const masterworkHeal = isSafeLanding && !wasVisited && Number(this.synergyCache?.cohesion?.tier || 0) >= 4 ? 0.15 : 0;
+    const totalHealFrac = Math.min(0.65, (!wasVisited && carpStacks > 0 ? carpStacks * 0.25 : 0) + masterworkHeal);
+    if (totalHealFrac > 0) {
       for (const b of this.buildings) {
         if (b.hp < b.maxHp || b.damaged) {
           const missing = Math.max(0, b.maxHp - b.hp);
-          const gain = Math.max(1, Math.round(missing * frac));
+          const gain = Math.max(1, Math.round(missing * totalHealFrac));
           b.hp = Math.min(b.maxHp, b.hp + gain);
           b.damaged = b.hp < b.maxHp;
           autoRepaired++;
@@ -197561,12 +199054,14 @@ var TownEngine = class _TownEngine {
       blurb: p.shortEffect || p.blurb
     });
     const options = [];
-    const pickedCards = pickUnique(cardsPool, 2);
+    const pickedCards = pickUnique(cardsPool, 3);
     const pickedPerks = pickUnique(perksPool, 2);
     if (pickedCards[0]) options.push(makeCardOpt(0, pickedCards[0]));
     if (pickedPerks[0]) options.push(makePerkOpt(1, pickedPerks[0]));
+    else if (pickedCards[1]) options.push(makeCardOpt(1, pickedCards[1]));
     if (source === "level_up" || source === "miniboss" || source === "market") {
-      const p2 = pickedPerks[1] || pickedCards[1];
+      const usedCardIds = new Set(options.filter((o) => o.kind === "card").map((o) => o.cardId));
+      const p2 = pickedPerks[1] || pickedCards.find((c) => !usedCardIds.has(c.id));
       if (p2 && TOWN_PERKS[p2.id]) options.push(makePerkOpt(2, p2));
       else if (p2 && ACTION_CARDS[p2.id]) options.push(makeCardOpt(2, p2));
     }
@@ -197576,9 +199071,9 @@ var TownEngine = class _TownEngine {
       const stoneBonus = tier <= 1 ? 2 : tier === 2 ? 4 : 6;
       const ironBonus = tier >= 2 ? tier >= 3 ? 3 : 2 : 0;
       const aetherBonus = tier >= 2 ? tier >= 3 ? 2 : 1 : 0;
-      const shortParts = [`+$${goldBonus}`, `+${woodBonus}W`, `+${stoneBonus}S`];
-      if (ironBonus) shortParts.push(`+${ironBonus}Fe`);
-      if (aetherBonus) shortParts.push(`+${aetherBonus}Ae`);
+      const shortParts = [`$${goldBonus}`, `${woodBonus} Wood`, `${stoneBonus} Stone`];
+      if (ironBonus) shortParts.push(`${ironBonus} Iron`);
+      if (aetherBonus) shortParts.push(`${aetherBonus} Aether`);
       const shortEffect = shortParts.join(" \xB7 ");
       options.push({
         uid: `opt_${seq}_2`,
@@ -197630,7 +199125,7 @@ var TownEngine = class _TownEngine {
         }
       }
       this.synergyCache = this.computeSynergies();
-      this._syncWallRigHp();
+      this._syncDerivedMaxHps({ preserveRatio: false });
     } else if (opt.kind === "crate") {
       this.addResources(opt.rewards || {});
     }
@@ -197814,6 +199309,7 @@ var TownEngine = class _TownEngine {
       seed: this.seed,
       charterId: this.charterId,
       resources: { ...this.resources },
+      baseKeepMaxHp: this.baseKeepMaxHp,
       keepHp: this.keepHp,
       keepMaxHp: this.keepMaxHp,
       townLevel: this.townLevel,
@@ -197837,6 +199333,8 @@ var TownEngine = class _TownEngine {
       hand: this.hand.map((c) => ({ ...c })),
       perks: { ...this.perks },
       retrofits: [...this.retrofits],
+      portStock: structuredClone(this.portStock || {}),
+      cohesionLandingBonusClaimed: Boolean(this._cohesionLandingBonusClaimed),
       activeSailBonus: this.activeSailBonus,
       activeSailLabel: this.activeSailLabel,
       overclockRemainingSec: this.overclockRemainingSec,
@@ -198036,12 +199534,12 @@ var V34_BASE_BY_TYPE = Object.freeze({
   mortar_battery: "v34_base_enemy_cannon",
   harpoon_winch: "v34_base_enemy_cannon"
 });
-var pending4 = /* @__PURE__ */ new WeakMap();
-function addAtRuntime3(textures, key4, url, meta) {
-  let jobs = pending4.get(textures);
+var pending5 = /* @__PURE__ */ new WeakMap();
+function addAtRuntime4(textures, key4, url, meta2) {
+  let jobs = pending5.get(textures);
   if (!jobs) {
     jobs = /* @__PURE__ */ new Map();
-    pending4.set(textures, jobs);
+    pending5.set(textures, jobs);
   }
   if (!jobs.has(key4)) {
     const job = new Promise((resolve) => {
@@ -198052,11 +199550,11 @@ function addAtRuntime3(textures, key4, url, meta) {
       const image = new Image();
       image.onload = () => {
         if (!textures.exists?.(key4)) {
-          if (meta && typeof textures.addSpriteSheet === "function") {
+          if (meta2 && typeof textures.addSpriteSheet === "function") {
             textures.addSpriteSheet(key4, image, {
-              frameWidth: meta.frameWidth,
-              frameHeight: meta.frameHeight,
-              endFrame: meta.frames - 1
+              frameWidth: meta2.frameWidth,
+              frameHeight: meta2.frameHeight,
+              endFrame: meta2.frames - 1
             });
           } else {
             textures.addImage?.(key4, image);
@@ -198083,11 +199581,11 @@ function loadV34Sprites(scene) {
   const jobs = [];
   for (const [key4, url] of Object.entries(V34_SPRITES)) {
     if (textures.exists?.(key4)) continue;
-    const meta = V34_SHEETS[key4];
+    const meta2 = V34_SHEETS[key4];
     if (live) {
-      jobs.push(addAtRuntime3(textures, key4, url, meta));
-    } else if (meta && typeof load?.spritesheet === "function") {
-      load.spritesheet(key4, url, { frameWidth: meta.frameWidth, frameHeight: meta.frameHeight, endFrame: meta.frames - 1 });
+      jobs.push(addAtRuntime4(textures, key4, url, meta2));
+    } else if (meta2 && typeof load?.spritesheet === "function") {
+      load.spritesheet(key4, url, { frameWidth: meta2.frameWidth, frameHeight: meta2.frameHeight, endFrame: meta2.frames - 1 });
     } else {
       load?.image?.(key4, url);
     }
@@ -198120,8 +199618,8 @@ var ROTOR_BY_TYPE = Object.freeze({
   storm_coil: "v34_storm_collector"
 });
 var SPAWNER_TYPES = /* @__PURE__ */ new Set(["guardhouse", "archery_range", "raider_lodge", "golem_sanctum", "sapper_hut"]);
-function materialFor(typeId, meta = {}) {
-  if (meta.material) return String(meta.material);
+function materialFor(typeId, meta2 = {}) {
+  if (meta2.material) return String(meta2.material);
   if (["arcane_spire", "golem_sanctum", "storm_coil"].includes(typeId)) return "arcane";
   if ([
     "mining_rig",
@@ -198196,34 +199694,34 @@ function createV34BuildingAnimator(scene) {
       entry.rotor?.setVisible?.(!entry.broken);
     }
   }
-  function baseSizeFor(visual, meta) {
+  function baseSizeFor(visual, meta2) {
     const fromVisual = Number(visual?.displayWidth || visual?.width || 0);
-    return Math.max(24, Number(meta?.displaySize || fromVisual || 64));
+    return Math.max(24, Number(meta2?.displaySize || fromVisual || 64));
   }
-  function attachBuilding(building = {}, visual = null, meta = {}) {
+  function attachBuilding(building = {}, visual = null, meta2 = {}) {
     if (destroyed || !visual) return null;
-    const id = String(building.id ?? meta.id ?? building.buildingId ?? "");
+    const id = String(building.id ?? meta2.id ?? building.buildingId ?? "");
     if (!id) return null;
     if (entries.has(id)) removeBuilding(id);
-    const typeId = String(building.typeId || meta.typeId || (id === "__keep__" ? "__keep__" : ""));
-    const headMeta2 = meta.headMeta || V34_HEAD_META[typeId] || null;
-    const baseKey = meta.baseKey || V34_BASE_BY_TYPE[typeId] || headMeta2?.baseKey || null;
-    const baseSize = baseSizeFor(visual, meta);
+    const typeId = String(building.typeId || meta2.typeId || (id === "__keep__" ? "__keep__" : ""));
+    const headMeta2 = meta2.headMeta || V34_HEAD_META[typeId] || null;
+    const baseKey = meta2.baseKey || V34_BASE_BY_TYPE[typeId] || headMeta2?.baseKey || null;
+    const baseSize = baseSizeFor(visual, meta2);
     const seed2 = [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
     const entry = {
       id,
       typeId,
       building,
       visual,
-      meta: { ...meta },
+      meta: { ...meta2 },
       originalTexture: textureKeyOf(visual),
       baseKey,
       baseSize,
       headMeta: headMeta2,
-      workKey: meta.workKey || WORK_BY_TYPE[typeId] || null,
-      rotorKey: meta.rotorKey || ROTOR_BY_TYPE[typeId] || null,
-      hasFlag: meta.flag === true || SPAWNER_TYPES.has(typeId),
-      material: materialFor(typeId, meta),
+      workKey: meta2.workKey || WORK_BY_TYPE[typeId] || null,
+      rotorKey: meta2.rotorKey || ROTOR_BY_TYPE[typeId] || null,
+      hasFlag: meta2.flag === true || SPAWNER_TYPES.has(typeId),
+      material: materialFor(typeId, meta2),
       head: null,
       work: null,
       rotor: null,
@@ -198231,26 +199729,26 @@ function createV34BuildingAnimator(scene) {
       damage: null,
       fx: null,
       damageFx: null,
-      aim: Number(meta.initialAim) || 0,
-      targetAim: Number(meta.initialAim) || 0,
+      aim: Number(meta2.initialAim) || 0,
+      targetAim: Number(meta2.initialAim) || 0,
       aimUntil: 0,
       recoil: 0,
       muzzleUntil: 0,
       smokeUntil: 0,
       hotShot: false,
-      haulState: building.haulState || meta.haulState || "idle",
+      haulState: building.haulState || meta2.haulState || "idle",
       workClock: seed2 % 31 / 31,
       idlePhase: seed2 * 0.37,
       mod: {},
       state: {},
-      hp: Number(building.hp ?? meta.hp ?? 1),
-      maxHp: Math.max(1, Number(building.maxHp ?? meta.maxHp ?? 1)),
-      broken: Number(building.hp ?? meta.hp ?? 1) <= 0,
+      hp: Number(building.hp ?? meta2.hp ?? 1),
+      maxHp: Math.max(1, Number(building.maxHp ?? meta2.maxHp ?? 1)),
+      broken: Number(building.hp ?? meta2.hp ?? 1) <= 0,
       removed: false
     };
     entries.set(id, entry);
     ensureParts(entry);
-    syncBuilding(building, meta.mod || {}, meta.state || {});
+    syncBuilding(building, meta2.mod || {}, meta2.state || {});
     return entry;
   }
   function syncBuilding(building = {}, mod = {}, state = {}) {
@@ -198431,8 +199929,8 @@ function createV34BuildingAnimator(scene) {
   function drawMuzzle(entry, now, x, y, size, motionReduced) {
     const g = entry.fx;
     if (!g || !entry.muzzleUntil && !entry.smokeUntil) return;
-    const meta = entry.headMeta;
-    const distance = size * Number(meta?.muzzleDist || 0.45);
+    const meta2 = entry.headMeta;
+    const distance = size * Number(meta2?.muzzleDist || 0.45);
     const mx = x + Math.cos(entry.aim) * distance;
     const my = y + Math.sin(entry.aim) * distance;
     if (now < entry.muzzleUntil) {
@@ -199325,6 +200823,7 @@ var TownController = class {
     this.townGround = null;
     this.buildingAnimator = null;
     this._navOverlay = /* @__PURE__ */ new Map();
+    this._buildingBarriers = /* @__PURE__ */ new Map();
     this._haulPlayback = null;
     this.worldMapLootChip = null;
     this._lootChipSeq = 0;
@@ -199345,7 +200844,11 @@ var TownController = class {
     this._combatSideTimers = /* @__PURE__ */ new Map();
     this._fortSubTimers = /* @__PURE__ */ new Map();
     this._pendingEnemyMortars = [];
+    this._pendingFortClashPulses = [];
     this._activeAmbientRaid = null;
+    this._raidSeq = 0;
+    this._stagingKey = "";
+    this._lastStagingTickMs = 0;
     this._enemyHitCooldown = /* @__PURE__ */ new WeakMap();
     this._unitSubHitCooldown = /* @__PURE__ */ new WeakMap();
     this._popupPausedByUs = false;
@@ -199369,6 +200872,7 @@ var TownController = class {
   isCombatActive() {
     if (!this.isActive) return false;
     if (this._activeAmbientRaid) return true;
+    if (this._pendingFortClashPulses?.length) return true;
     const battle = this.scene?.overworldParcels?.battle;
     if (battle?.raiders?.size) {
       for (const e of battle.raiders.values()) {
@@ -199384,6 +200888,192 @@ var TownController = class {
       }
     }
     return false;
+  }
+  isBattleActive() {
+    return this.isCombatActive();
+  }
+  getThreatState() {
+    const board = this.scene?.overworldBoard;
+    const battle = this.scene?.overworldParcels?.battle;
+    const neighbors = board?.getCardinalNeighbors?.() || {};
+    const hotFlanks = [];
+    let primaryFlank = null;
+    let phase = "idle";
+    let remainingEnemies = 0;
+    if (this._activeAmbientRaid) {
+      const side = this._activeAmbientRaid.side;
+      if (side && !hotFlanks.includes(side)) hotFlanks.push(side);
+      primaryFlank = side || primaryFlank;
+      phase = "battle";
+      remainingEnemies += Math.max(0, Number(this._activeAmbientRaid.remaining || 0));
+    }
+    const fortFlanks = [];
+    for (const side of CARDINAL_SIDES) {
+      const cell = neighbors[side];
+      const hostile = board?.isHostileFort ? board.isHostileFort(cell) : cell?.fort && !cell.fort.defeated && !cell.fort.pacified;
+      if (!hostile) continue;
+      const prio = cell.fort.tier === "citadel" ? 3 : cell.fort.miniBoss ? 2 : 1;
+      fortFlanks.push({ side, prio });
+      if (!hotFlanks.includes(side)) hotFlanks.push(side);
+    }
+    fortFlanks.sort((a, b) => b.prio - a.prio);
+    if (!primaryFlank && fortFlanks.length) {
+      primaryFlank = fortFlanks[0].side;
+      phase = "battle";
+    }
+    if (battle?.raiders?.size) {
+      let nonAmbientLive = 0;
+      for (const e of battle.raiders.values()) {
+        if (e?.active && Number(e.health || 0) > 0) {
+          if (!e._isAmbientRaidUnit) nonAmbientLive += 1;
+          if (!primaryFlank && e.raidSide) primaryFlank = e.raidSide;
+          if (e.raidSide && !hotFlanks.includes(e.raidSide)) hotFlanks.push(e.raidSide);
+        }
+      }
+      remainingEnemies += nonAmbientLive;
+      if (nonAmbientLive > 0) phase = "battle";
+    }
+    for (const p of this._pendingFortClashPulses || []) {
+      remainingEnemies += Array.isArray(p.comp) ? p.comp.length : 0;
+      if (!primaryFlank && p.side) primaryFlank = p.side;
+      if (p.side && !hotFlanks.includes(p.side)) hotFlanks.push(p.side);
+    }
+    if (fortFlanks.length) {
+      for (const f of battle?.rules?.mountedForts?.values?.() || []) {
+        for (const g of f.handles?.garrison || []) {
+          if (g?.active && Number(g.health || 0) > 0) remainingEnemies += 1;
+        }
+      }
+      remainingEnemies = Math.max(1, remainingEnemies);
+    }
+    if (!primaryFlank && this.engine.patrolPressure >= 2) {
+      const stalk = this.engine.stalkingFlank || this.engine.resolveRaidFlank(board, null);
+      if (stalk) {
+        primaryFlank = stalk;
+        hotFlanks.push(stalk);
+        phase = "stalking";
+      }
+    }
+    return { primaryFlank, hotFlanks, phase, remainingEnemies };
+  }
+  getBattleAtmosphere() {
+    const board = this.scene?.overworldBoard;
+    const neighbors = board?.getCardinalNeighbors?.() || {};
+    const threat = this.getThreatState();
+    const SIDE_WORD = { N: "North", E: "East", S: "South", W: "West" };
+    let bestFort = null;
+    for (const side of CARDINAL_SIDES) {
+      const cell = neighbors[side];
+      const hostile = board?.isHostileFort ? board.isHostileFort(cell) : cell?.fort && !cell.fort.defeated && !cell.fort.pacified;
+      if (!hostile) continue;
+      const rank = cell.fort.tier === "citadel" ? 4 : cell.fort.miniBoss ? 3 : 2;
+      if (!bestFort || rank > bestFort.rank) {
+        bestFort = { rank, side, cell, fort: cell.fort };
+      }
+    }
+    if (bestFort) {
+      const { side, cell, fort } = bestFort;
+      const flankName = SIDE_WORD[side] || side;
+      if (fort.tier === "citadel") {
+        return {
+          active: true,
+          id: `citadel:${cell.id}`,
+          tier: "citadel",
+          variant: "citadel",
+          title: "THE GRAND CITADEL",
+          subtitle: `${flankName} Final Siege`,
+          flank: side,
+          intensity: 1,
+          remainingEnemies: threat.remainingEnemies
+        };
+      }
+      if (fort.miniBoss) {
+        const mbMap = {
+          shocker: { variant: "shocker", title: "THE SHOCKER", subtitle: "Storm Spire Siege" },
+          powder_baron: { variant: "baron", title: "POWDER BARON", subtitle: "Furnace Mortar Battery" },
+          dredge_warden: { variant: "warden", title: "DREDGE WARDEN", subtitle: "Abyssal Harpoon Cove" }
+        };
+        const info = mbMap[fort.miniBoss] || { variant: "fort", title: "BOSS STRONGHOLD", subtitle: `${flankName} Flank` };
+        return {
+          active: true,
+          id: `boss:${fort.miniBoss}:${cell.id}`,
+          tier: "miniboss",
+          variant: info.variant,
+          title: info.title,
+          subtitle: info.subtitle,
+          flank: side,
+          intensity: 0.85,
+          remainingEnemies: threat.remainingEnemies
+        };
+      }
+      const fortName2 = fort.visualTier === "royal_gate" ? "ROYAL GATE" : fort.visualTier === "iron_fortress" ? "IRON FORTRESS" : fort.visualTier === "stone_watchfort" ? "STONE WATCHFORT" : "TIMBER OUTPOST";
+      return {
+        active: true,
+        id: `fort:${cell.id}`,
+        tier: "fort",
+        variant: "fort",
+        title: fortName2,
+        subtitle: `${flankName} Flank \xB7 Garrison Engaged`,
+        flank: side,
+        intensity: 0.62,
+        remainingEnemies: threat.remainingEnemies
+      };
+    }
+    if (this._activeAmbientRaid) {
+      const r = this._activeAmbientRaid;
+      const flankName = SIDE_WORD[r.side] || r.side || "Sea";
+      return {
+        active: true,
+        id: r.id || `raid:${r.level}:${r.side}`,
+        tier: "raid",
+        variant: "sea_raid",
+        title: `SEA RAID \xB7 LV.${r.level}`,
+        subtitle: `${flankName} Flank \xB7 ${r.remaining} Hostiles`,
+        flank: r.side,
+        intensity: Math.min(0.75, 0.36 + r.level * 0.08),
+        remainingEnemies: threat.remainingEnemies
+      };
+    }
+    if (threat.phase === "battle" && threat.remainingEnemies > 0) {
+      const flankName = SIDE_WORD[threat.primaryFlank] || "Harbour";
+      return {
+        active: true,
+        id: `skirmish:${threat.primaryFlank || "any"}:${this.engine.turn}`,
+        tier: "raid",
+        variant: "sea_raid",
+        title: "HARBOUR SKIRMISH",
+        subtitle: `${flankName} Flank \xB7 ${threat.remainingEnemies} Hostiles`,
+        flank: threat.primaryFlank,
+        intensity: 0.45,
+        remainingEnemies: threat.remainingEnemies
+      };
+    }
+    return {
+      active: false,
+      id: "",
+      tier: "none",
+      variant: "none",
+      title: "",
+      subtitle: "",
+      flank: null,
+      intensity: 0,
+      remainingEnemies: 0
+    };
+  }
+  getPortShopsState() {
+    const board = this.scene?.overworldBoard;
+    const neighbors = board?.getCardinalNeighbors?.() || {};
+    const out2 = {};
+    for (const side of CARDINAL_SIDES) {
+      const cell = neighbors[side];
+      if (cell?.terrain === "MARKET") {
+        out2[side] = {
+          cellId: cell.id,
+          offers: this.engine.getPortOffers(cell.id)
+        };
+      }
+    }
+    return out2;
   }
   getRouteRaidProbability(steps2 = 1, startPressure = this.engine.patrolPressure) {
     return computeRouteRaidProbability(steps2, startPressure);
@@ -199445,9 +201135,12 @@ var TownController = class {
         s.events?.once?.("shutdown", () => {
           this.buildingAnimator?.destroyAll?.();
           this.buildingAnimator = null;
+          this._clearBuildingProjectileBarriers();
         });
       }
-      Promise.all([loadV30Sprites(s), loadV33Sprites(s), loadV34Sprites(s), loadHarbourCast(s)]).then(() => {
+      s.v37Art = V37Art_exports;
+      const loadV37Safe = Promise.resolve(loadV37Sprites?.(s)).catch(() => null);
+      Promise.all([loadV30Sprites(s), loadV33Sprites(s), loadV34Sprites(s), loadV37Safe, loadHarbourCast(s)]).then(() => {
         if (this.isActive) {
           this._skinKeepSprite();
           this._attachKeepAnimator();
@@ -199612,6 +201305,11 @@ var TownController = class {
     const keep = this._getLivingTownKeep();
     if (!s?.textures || !keep?.sprite) return;
     keep.sprite.removeAllListeners?.("pointerdown");
+    keep.sprite.removeAllListeners?.("pointerover");
+    keep.sprite.removeAllListeners?.("pointerout");
+    keep.sprite.removeAllListeners?.("pointermove");
+    keep.isHovered = false;
+    keep._hidePanel?.();
     keep.sprite.setInteractive?.({ useHandCursor: true });
     if (s.textures.exists("v30_keep")) {
       const t = SQUARESIZE || TILE_FALLBACK2;
@@ -199970,6 +201668,7 @@ var TownController = class {
       this.townGround.sync(origin, this.engine.buildings, KEEP_RECT);
     }
     this._syncTownBuildingNav(origin);
+    this._syncBuildingProjectileBarriers(origin);
     const liveIds = new Set(this.engine.buildings.map((b) => b.id));
     for (const [id, vis] of [...this.buildingVisuals.entries()]) {
       if (!liveIds.has(id)) {
@@ -200072,6 +201771,85 @@ var TownController = class {
     }
     this._attachKeepAnimator();
     this._renderInspectAura();
+  }
+  _syncBuildingProjectileBarriers(origin) {
+    const s = this.scene;
+    if (!s || !origin || !Map2?.structureBarrier || !s.physics?.add) return;
+    const t = SQUARESIZE || TILE_FALLBACK2;
+    const activeIds = /* @__PURE__ */ new Set();
+    for (const b of this.engine.buildings) {
+      if (b.hp <= 0) continue;
+      activeIds.add(b.id);
+      const pos = localToWorld(origin, b.lx, b.ly, b.size, t);
+      const w = Math.max(20, b.size * t - 4);
+      const h = Math.max(20, b.size * t - 4);
+      let entry = this._buildingBarriers.get(b.id);
+      if (!entry || !entry.collider?.active) {
+        const collider = s.add.zone(pos.x, pos.y, w, h);
+        s.physics.add.existing(collider, true);
+        const owner = {
+          id: b.id,
+          team: 1,
+          teamNumber: 1,
+          isV30Building: true,
+          takeDamage: (dmg, meta2 = {}) => {
+            const cur = this.engine.buildings.find((x) => x.id === b.id);
+            if (!cur || cur.hp <= 0) return;
+            const liveOrigin = this.scene?.parcelManager?.mainIslandOrigin;
+            if (!liveOrigin) return;
+            const bPos = localToWorld(liveOrigin, cur.lx, cur.ly, cur.size, t);
+            if (meta2?.shooter) {
+              const now = this.scene.getSimulationNow?.() || Date.now();
+              meta2.shooter._v37LastProjBuildingHitAt = now;
+            }
+            this._applyEnemyDamageToTownTarget(
+              liveOrigin,
+              { kind: cur.typeId === "wall" ? "wall" : "building", b: cur, x: bPos.x, y: bPos.y },
+              Math.max(1, Math.round(Number(dmg || 14))),
+              { ignoreWall: true }
+            );
+          }
+        };
+        collider.team = 1;
+        collider.isV30Building = true;
+        collider.isWall = b.typeId === "wall";
+        collider.blocksProjectiles = true;
+        collider.blocksLineOfFire = b.typeId === "wall";
+        collider.buildingRef = owner;
+        collider.structureOwner = owner;
+        Map2.structureBarrier.add(collider);
+        collider.body?.updateFromGameObject?.();
+        entry = { collider, owner, lx: b.lx, ly: b.ly, size: b.size };
+        this._buildingBarriers.set(b.id, entry);
+      } else if (entry.lx !== b.lx || entry.ly !== b.ly || entry.size !== b.size) {
+        entry.lx = b.lx;
+        entry.ly = b.ly;
+        entry.size = b.size;
+        entry.collider.setPosition(pos.x, pos.y);
+        entry.collider.setSize(w, h);
+        entry.collider.body?.updateFromGameObject?.();
+      }
+    }
+    for (const [id, entry] of [...this._buildingBarriers.entries()]) {
+      if (!activeIds.has(id)) {
+        try {
+          Map2.structureBarrier.remove(entry.collider, true, true);
+        } catch {
+          entry.collider?.destroy?.();
+        }
+        this._buildingBarriers.delete(id);
+      }
+    }
+  }
+  _clearBuildingProjectileBarriers() {
+    for (const entry of this._buildingBarriers.values()) {
+      try {
+        Map2?.structureBarrier?.remove?.(entry.collider, true, true);
+      } catch {
+        entry.collider?.destroy?.();
+      }
+    }
+    this._buildingBarriers.clear();
   }
   _findBuildingAtLocal(lx, ly) {
     if (lx >= KEEP_RECT.x && lx < KEEP_RECT.x + KEEP_RECT.w && ly >= KEEP_RECT.y && ly < KEEP_RECT.y + KEEP_RECT.h) {
@@ -200362,12 +202140,29 @@ var TownController = class {
       reason: !preview.ok ? preview.reason : !navCheck.ok ? navCheck.reason : ""
     };
     const key4 = `m:${id}:${lx},${ly}:${ok ? preview.stars : 0}`;
+    const def = TOWN_BUILDINGS[b.typeId];
     if (ok && preview.stars > 0 && key4 !== this._lastStarPreviewKey) {
       this._lastStarPreviewKey = key4;
-      this.scene?.harbourFX?.playSfx?.("star_snap", { step: preview.stars });
+      this.scene?.harbourFX?.playSfx?.("star_snap", { step: preview.stars, family: def?.category || "eco", buildingType: b.typeId, count: preview.stars });
     }
     this._renderGhostVisual(this.movePreview);
     this.scene?.events?.emit?.("v30:inspect-change");
+  }
+  _celebrateCohesionCommit(origin, res, def) {
+    if (!origin || !res) return;
+    const t = SQUARESIZE || TILE_FALLBACK2;
+    for (const sh of res.newlyFormedShapes || []) {
+      const cx = (origin.x + (sh.centerLocal?.lx ?? 12.5)) * t;
+      const cy = (origin.y + (sh.centerLocal?.ly ?? 12.5)) * t;
+      this.scene?.harbourFX?.playSfx?.("shape_formed", { shapeId: sh.id });
+      this.scene?.harbourFX?.shapeFormationBurst?.(cx, cy, sh);
+      showGhostText?.(this.scene, cx, cy - 30, `${sh.symbol} ${sh.name.toUpperCase()}! +${sh.points} Cohesion`, 0, false, false, sh.color || "#fde047");
+    }
+    if (res.tierUpTo > 0) {
+      const tierName = this.engine.synergyCache?.cohesion?.tierName || `Tier ${res.tierUpTo}`;
+      this.scene?.harbourFX?.playSfx?.("cohesion_tier", { tier: res.tierUpTo });
+      showAlert?.(this.scene, `\u2605 Cohesion Tier ${res.tierUpTo}: ${tierName}! (${this.engine.synergyCache?.cohesion?.tierSummary || ""})`, "#fde68a", 2800);
+    }
   }
   confirmMoveAt(lx = null, ly = null) {
     const id = this.moveBuildingId;
@@ -200401,11 +202196,12 @@ var TownController = class {
     this.syncBuildingVisuals();
     const origin = this.scene?.parcelManager?.mainIslandOrigin;
     if (origin) {
+      const def = TOWN_BUILDINGS[res.building.typeId];
       const pos = localToWorld(origin, res.building.lx, res.building.ly, res.building.size);
       this.scene.harbourFX?.dustBurst?.(pos.x, pos.y, 6);
       this.scene.harbourFX?.playSfx?.("build_move");
       if (res.stars > 0) {
-        this.scene.harbourFX?.playSfx?.("star_snap", { step: res.stars });
+        this.scene.harbourFX?.playSfx?.("star_snap", { step: res.stars, family: def?.category || "eco", buildingType: res.building.typeId, count: res.stars });
       }
       if (res.unlockedCapstone && res.capstone) {
         this.scene.harbourFX?.starSnapBurst?.(pos.x, pos.y, 3, res.capstone);
@@ -200413,6 +202209,7 @@ var TownController = class {
       } else if (res.stars > 0) {
         showGhostText?.(this.scene, pos.x, pos.y - 24, `${"\u2605".repeat(res.stars)}${"\u2606".repeat(Math.max(0, 3 - res.stars))}`, 1, false, false, "#fef08a");
       }
+      this._celebrateCohesionCommit(origin, res, def);
     }
     this.bridge.emitUpdate();
     return res;
@@ -200457,12 +202254,13 @@ var TownController = class {
       unlockedCapstone: Boolean(preview.unlockedCapstone),
       starSlots: preview.starSlots || [],
       starNeighbors: preview.starNeighbors || [],
-      links: (preview.links || []).filter((l) => !l.inactive)
+      links: (preview.links || []).filter((l) => !l.inactive),
+      cohesionPreview: preview.cohesionPreview || null
     };
     const key4 = `p:${typeId}:${lx},${ly}:${okPlace ? preview.stars : 0}`;
     if (okPlace && preview.stars > 0 && key4 !== this._lastStarPreviewKey) {
       this._lastStarPreviewKey = key4;
-      this.scene?.harbourFX?.playSfx?.("star_snap", { step: preview.stars });
+      this.scene?.harbourFX?.playSfx?.("star_snap", { step: preview.stars, family: def?.category || "eco", buildingType: typeId, count: preview.stars });
     }
     this._renderGhostVisual(this.placementPreview);
   }
@@ -200543,7 +202341,7 @@ var TownController = class {
       this._spawnUnitForBuilding(res.building, rt);
     }
     if (res.stars > 0) {
-      this.scene.harbourFX?.playSfx?.("star_snap", { step: res.stars });
+      this.scene.harbourFX?.playSfx?.("star_snap", { step: res.stars, family: def?.category || "eco", buildingType: typeId, count: res.stars });
     }
     if (res.unlockedCapstone && res.capstone) {
       this.scene.harbourFX?.starSnapBurst?.(pos.x, pos.y, 3, res.capstone);
@@ -200552,6 +202350,7 @@ var TownController = class {
       const label = res.synergyLinks[0].label;
       showGhostText?.(this.scene, pos.x, pos.y - 26, `\u2605 ${label}`, 1, false, false, "#7efce0");
     }
+    this._celebrateCohesionCommit(origin, res, def);
     if (typeId !== "wall" || !this.engine.canAfford(this.engine.getBuildCost(typeId))) {
       this.cancelPlacement();
     } else {
@@ -200795,30 +202594,18 @@ var TownController = class {
   portShopBuy(side, offerId) {
     const cell = this.scene?.overworldBoard?.getCardinalNeighbors?.()?.[side];
     if (!cell || cell.terrain !== "MARKET") return { ok: false, reason: "Dock beside a Trading Port first." };
-    if (offerId === "card_pack") {
-      if (!this.engine.spendResources({ gold: 60 })) return { ok: false, reason: "Need 60 Gold." };
-      this.engine.queueDraft({ source: "market", tier: 2, title: "Port Guild Charter!", subtitle: "Pick 1 card or perk from the Trading Port." });
-    } else if (offerId === "aether_crate") {
-      if (!this.engine.spendResources({ gold: 75 })) return { ok: false, reason: "Need 75 Gold." };
-      this.engine.addResources({ aether: 3 });
-    } else if (offerId === "materials") {
-      if (!this.engine.spendResources({ gold: 50 })) return { ok: false, reason: "Need 50 Gold." };
-      this.engine.addResources({ wood: 6, stone: 4 });
-    } else if (offerId === "iron_ingots") {
-      if (!this.engine.spendResources({ gold: 65 })) return { ok: false, reason: "Need 65 Gold." };
-      this.engine.addResources({ iron: 3 });
-    } else if (offerId === "full_repair") {
-      if (!this.engine.spendResources({ gold: 45 })) return { ok: false, reason: "Need 45 Gold." };
-      this.engine.repairAllBuildings({ free: true });
-      this.engine.healKeep(45);
+    const res = this.engine.buyPortOffer(cell.id, offerId);
+    if (!res.ok) {
+      showAlert?.(this.scene, res.reason || "Purchase unavailable.", "#ffb399", 1800);
+      return res;
+    }
+    if (offerId === "full_repair") {
       this.syncBuildingVisuals();
-    } else {
-      return { ok: false, reason: "Unknown port offer." };
     }
     this._syncGoldToScene();
     this._syncPopupPauseState();
     this.bridge.emitUpdate();
-    return { ok: true };
+    return res;
   }
   /**
    * Pay permanent safe-passage Toll to pacify an ordinary fort.
@@ -201027,6 +202814,7 @@ var TownController = class {
     this._combatSideTimers.clear();
     this._fortSubTimers.clear();
     this._pendingEnemyMortars = [];
+    this._pendingFortClashPulses = [];
     this._clearBombCarts();
     for (const [rid, u] of [...battle.raiders?.entries?.() || []]) {
       battle.raiders.delete(rid);
@@ -201108,6 +202896,7 @@ var TownController = class {
     this._combatSideTimers.clear();
     this._fortSubTimers.clear();
     this._pendingEnemyMortars = [];
+    this._pendingFortClashPulses = [];
     this._activeAmbientRaid = null;
     this._clearBombCarts();
     const board = this.scene?.overworldBoard;
@@ -201358,11 +203147,13 @@ var TownController = class {
     this._stepHaulPresentation(dtSec, nowMs);
     this._stepAmbientRaid(dtSec);
     this._stepSpawners(dtSec, syn);
+    this._stepFrontierStaging(nowMs);
     this._stepBombCarts(dtSec);
     this._stepTowers(dtSec, syn);
     this._stepFortSubBuildingsAndCitadel(nowMs, dtSec);
     this._stepFortWavesAndBuildingDamage(nowMs, dtSec);
     this.buildingAnimator?.step?.(dtSec, nowMs);
+    if (s) s.v37BattleAtmosphere = this.getBattleAtmosphere();
     this._syncGoldToScene();
     if (timerExpired || nowMs - this._lastStateEmitMs >= 320 && (!s.islandView?.active || inCombat || Boolean(this._haulPlayback))) {
       this._lastStateEmitMs = nowMs;
@@ -201577,9 +203368,9 @@ var TownController = class {
     if (this._haulPlayback?.shoreDisplayRemaining?.has(side)) {
       return this._haulPlayback.shoreDisplayRemaining.get(side);
     }
-    const pending5 = this.engine.pendingHaulPresentation;
-    if (pending5?.initialRemaining && pending5.initialRemaining[side] != null) {
-      return pending5.initialRemaining[side];
+    const pending6 = this.engine.pendingHaulPresentation;
+    if (pending6?.initialRemaining && pending6.initialRemaining[side] != null) {
+      return pending6.initialRemaining[side];
     }
     return actualRemaining;
   }
@@ -201668,12 +203459,22 @@ var TownController = class {
       let shoreBeatIdx = 0;
       for (const alloc of shore.allocations) {
         const buildingId = alloc.isKeep ? "__keep__" : alloc.building.id;
+        const buildingTypeId = alloc.isKeep ? "keep" : alloc.building.typeId;
+        const lineStyle = buildingTypeId === "sawmill" ? "sawmill" : buildingTypeId === "mining_rig" || buildingTypeId === "salvage_yard" ? "mining_rig" : buildingTypeId === "dock_crane" ? "dock_crane" : buildingTypeId === "arcane_spire" || buildingTypeId === "storm_coil" || buildingTypeId === "golem_sanctum" ? "arcane" : "keep";
         const from = alloc.isKeep ? this._getKeepWorldCenter(origin, t) : localToWorld(origin, alloc.building.lx, alloc.building.ly, alloc.building.size, t);
         for (let d = 0; d < alloc.draws; d++) {
           const liveTarget = this._resolveSideHarvestTarget(shore.side, board);
           if (!liveTarget || liveTarget.remaining <= 0) break;
           const got = this._executeSingleTideDraw(liveTarget, from, alloc.level, alloc.mod, { deferVisual: true });
           if (!got?.ok || !got.products?.length) continue;
+          const nonGoldKind = got.products.find((pk) => ["wood", "stone", "iron", "aether"].includes(pk)) || null;
+          if (nonGoldKind) {
+            const cBonus = this.engine.consumeCohesionLandingHaulBonus(nonGoldKind);
+            if (cBonus) {
+              got.gains[cBonus.kind] = (got.gains[cBonus.kind] || 0) + cBonus.amount;
+              got.label = got.label ? `${got.label} \u2605+1` : `+1 ${cBonus.kind}`;
+            }
+          }
           participants.add(buildingId);
           allProducts.push(...got.products);
           for (const [k, amt] of Object.entries(got.gains || {})) {
@@ -201684,6 +203485,8 @@ var TownController = class {
           while (beats.length <= bIdx) beats.push([]);
           beats[bIdx].push({
             buildingId,
+            buildingTypeId,
+            lineStyle,
             side: shore.side,
             slotIndex: liveTarget.slotIndex ?? null,
             fromX: from.x,
@@ -201723,8 +203526,8 @@ var TownController = class {
       source,
       turn: this.engine.turn,
       coord: { row: board.town.row, col: board.town.col },
-      settleSec: source === "arrival" ? 0.25 : 0.08,
-      beatSec: 0.72,
+      settleSec: source === "arrival" ? 0.25 : 0.12,
+      beatSec: 1.12,
       initialRemaining,
       participants: [...participants],
       summaryItems,
@@ -201839,7 +203642,7 @@ var TownController = class {
     }
     if (pb.phase === "playing") {
       pb.elapsedSec += dtSec;
-      const beatSec = Math.max(0.25, Number(manifest.beatSec || 0.72));
+      const beatSec = Math.max(0.25, Number(manifest.beatSec || 1.12));
       const frac = Math.min(1, pb.elapsedSec / beatSec);
       for (const ln of this.activeWorkLines) {
         ln.progress = frac;
@@ -201889,6 +203692,8 @@ var TownController = class {
         toY: item.toY,
         kind: item.kind,
         lineKind: item.lineKind,
+        lineStyle: item.lineStyle || "keep",
+        buildingTypeId: item.buildingTypeId || "keep",
         products: item.products,
         amount: item.products?.length || 1,
         side: item.side
@@ -201907,6 +203712,8 @@ var TownController = class {
       }
       lines.push({
         buildingId: item.buildingId,
+        buildingTypeId: item.buildingTypeId || "keep",
+        lineStyle: item.lineStyle || "keep",
         side: item.side,
         slotIndex: item.slotIndex,
         remaining: item.remainingAfter,
@@ -202147,7 +203954,7 @@ var TownController = class {
         });
         continue;
       }
-      const retrainSec = this.engine.getSpawnerRetrainSec(b, mod);
+      const retrainSec = this.engine.getSpawnerRetrainSec(b, mod, { inCombat: this.isCombatActive() });
       if (active < activeCap) {
         rt.timerSec += dtSec;
         rt.progress = Math.min(1, rt.timerSec / retrainSec);
@@ -202182,16 +203989,20 @@ var TownController = class {
     const def = TOWN_BUILDINGS[b.typeId];
     if (!s || !origin || !def) return null;
     const synMod = mod || this.engine.synergyCache?.mods?.[b.id] || { dmgMult: 1, archerDrawMult: 1, armored: false, flaming: false };
-    const lvScale = this.engine.getSpawnerUnitStatMult(b);
-    const hp = Math.round((def.unitHp || 120) * lvScale * (synMod.armored ? 1.3 : 1));
-    const dmg = Math.round((def.unitDmg || 18) * lvScale * (synMod.dmgMult || 1));
+    const dmgScale = this.engine.getSpawnerUnitStatMult(b);
+    const hpScale = this.engine.getSpawnerUnitHpMult(b);
+    const hp = Math.round((def.unitHp || 120) * hpScale * (synMod.armored ? 1.3 : 1));
+    const dmg = Math.round((def.unitDmg || 18) * dmgScale * (synMod.dmgMult || 1));
     if (def.unitKind === "bomb_cart") {
       const pos = localToWorld(origin, b.lx, b.ly, b.size);
-      const hasArt = Boolean(s.textures?.exists?.("v30_bomb_cart"));
-      const sprite2 = hasArt ? s.add.image(pos.x, pos.y + 12, "v30_bomb_cart").setDisplaySize(34, 34).setDepth(5.6).setVisible(false) : s.add.circle(pos.x, pos.y + 12, 8, 14251782).setStrokeStyle(2, 1059382).setDepth(5.6).setVisible(false);
+      const hasV37 = Boolean(s.textures?.exists?.("v37_bomb_cart_sheet"));
+      const hasV30 = Boolean(s.textures?.exists?.("v30_bomb_cart"));
+      const sprite2 = hasV37 ? s.add.sprite(pos.x, pos.y + 12, "v37_bomb_cart_sheet", 0).setDisplaySize(44, 44).setDepth(5.6).setVisible(false) : hasV30 ? s.add.image(pos.x, pos.y + 12, "v30_bomb_cart").setDisplaySize(34, 34).setDepth(5.6).setVisible(false) : s.add.circle(pos.x, pos.y + 12, 8, 14251782).setStrokeStyle(2, 1059382).setDepth(5.6).setVisible(false);
       const cart = {
         id: `cart_${Date.now()}_${Math.random()}`,
         sprite: sprite2,
+        usingV37Sheet: hasV37,
+        rollDist: 0,
         homeX: pos.x,
         homeY: pos.y + 12,
         x: pos.x,
@@ -202277,12 +204088,17 @@ var TownController = class {
     if (crossingMs > 0 || moving) return false;
     const SIDE_NAME = { N: "NORTH", E: "EAST", S: "SOUTH", W: "WEST" };
     const side = this.engine.resolveRaidFlank(this.scene?.overworldBoard, raid.side);
-    const total = Math.max(1, Array.isArray(raid.enemies) ? raid.enemies.length : 3);
+    const pulses = buildRaidWaveSchedule(raid.level, raid.enemies);
+    const total = Math.max(1, pulses.reduce((sum, p) => sum + p.enemies.length, 0));
     this._activeAmbientRaid = {
       ...raid,
+      id: `raid:${++this._raidSeq}:lv${raid.level}:${side}`,
       side,
       phase: "telegraph",
       telegraphLeftSec: 1.5,
+      pulses,
+      elapsedActiveSec: 0,
+      lastPulseSpawnAtSec: -99,
       spawnedUnits: [],
       total,
       remaining: total
@@ -202296,6 +204112,27 @@ var TownController = class {
     this.bridge.emitUpdate();
     return true;
   }
+  _spawnAmbientRaidPulse(r, pulse) {
+    if (!r || !pulse || pulse.spawned) return 0;
+    pulse.spawned = true;
+    r.lastPulseSpawnAtSec = r.elapsedActiveSec;
+    const battle = this.scene?.overworldParcels?.battle;
+    const spawned = battle?.spawnDaytimePatrol ? battle.spawnDaytimePatrol(r.side, pulse.enemies.length, {
+      source: "v35_ambient_raid",
+      composition: pulse.enemies,
+      hpMult: 1
+    }) : [];
+    let count = 0;
+    for (const item of spawned) {
+      const u = item?.unit;
+      if (!u) continue;
+      u._isAmbientRaidUnit = true;
+      u.killReward = 0;
+      r.spawnedUnits.push(u);
+      count++;
+    }
+    return count;
+  }
   _stepAmbientRaid(dtSec) {
     if (!this._activeAmbientRaid) {
       if (this.engine.pendingAmbientRaid) {
@@ -202307,42 +204144,134 @@ var TownController = class {
     if (r.phase === "telegraph") {
       r.telegraphLeftSec = Math.max(0, r.telegraphLeftSec - dtSec);
       if (r.telegraphLeftSec > 0) return;
-      const battle = this.scene?.overworldParcels?.battle;
-      const spawned = battle?.spawnDaytimePatrol ? battle.spawnDaytimePatrol(r.side, r.enemies.length, {
-        source: "v35_ambient_raid",
-        composition: r.enemies,
-        hpMult: 1
-      }) : [];
-      const units = [];
-      for (const item of spawned) {
-        const u = item?.unit;
-        if (!u) continue;
-        u._isAmbientRaidUnit = true;
-        u.killReward = 0;
-        units.push(u);
-      }
-      r.spawnedUnits = units;
-      r.total = units.length;
-      r.remaining = units.length;
       r.phase = "active";
+      r.elapsedActiveSec = 0;
+      const firstPulse = r.pulses?.[0];
+      if (firstPulse) {
+        this._spawnAmbientRaidPulse(r, firstPulse);
+      }
+      const unspawned = (r.pulses || []).filter((p) => !p.spawned).reduce((s, p) => s + p.enemies.length, 0);
+      r.remaining = r.spawnedUnits.length + unspawned;
       this.bridge.emitUpdate();
-      if (units.length === 0) {
+      if (r.remaining === 0) {
         this._finishAmbientRaidVictory();
       }
       return;
     }
     if (r.phase === "active") {
+      r.elapsedActiveSec += dtSec;
       let alive2 = 0;
       for (const u of r.spawnedUnits) {
         if (u?.active && Number(u.health || 0) > 0) alive2++;
       }
-      if (alive2 !== r.remaining) {
-        r.remaining = alive2;
+      const nextPulse = (r.pulses || []).find((p) => !p.spawned);
+      if (nextPulse) {
+        const timeDue = r.elapsedActiveSec >= nextPulse.delaySec;
+        const earlyClear = alive2 === 0 && r.elapsedActiveSec - r.lastPulseSpawnAtSec >= 2.5;
+        if (timeDue || earlyClear) {
+          const added = this._spawnAmbientRaidPulse(r, nextPulse);
+          alive2 += added;
+          if (added > 0 && nextPulse.index > 0) {
+            this.scene?.harbourFX?.playSfx?.("raid_horn");
+          }
+        }
       }
-      if (alive2 === 0) {
+      const unspawned = (r.pulses || []).filter((p) => !p.spawned).reduce((s, p) => s + p.enemies.length, 0);
+      const totalLeft = alive2 + unspawned;
+      if (totalLeft !== r.remaining) {
+        r.remaining = totalLeft;
+      }
+      if (alive2 === 0 && unspawned === 0) {
         this._finishAmbientRaidVictory();
       }
     }
+  }
+  _findWalkableTownSlot(origin, desiredLx, desiredLy, claimedSet) {
+    for (let rad = 0; rad <= 6; rad++) {
+      for (let dy = -rad; dy <= rad; dy++) {
+        for (let dx = -rad; dx <= rad; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== rad) continue;
+          const lx = desiredLx + dx;
+          const ly = desiredLy + dy;
+          if (lx < 1 || ly < 1 || lx > TOWN_GRID_SIZE - 2 || ly > TOWN_GRID_SIZE - 2) continue;
+          const key4 = `${lx},${ly}`;
+          if (claimedSet.has(key4)) continue;
+          const gx = origin.x + lx;
+          const gy = origin.y + ly;
+          if (Map2.navGrid?.[gy]?.[gx] === 1) {
+            claimedSet.add(key4);
+            return { lx, ly, gx, gy };
+          }
+        }
+      }
+    }
+    return null;
+  }
+  _stepFrontierStaging(nowMs) {
+    const origin = this.scene?.parcelManager?.mainIslandOrigin;
+    if (!origin) return;
+    const threat = this.getThreatState();
+    const t = SQUARESIZE || TILE_FALLBACK2;
+    const allUnits = (getTeam12()?.playerList || []).filter(
+      (u) => u?.active && Number(u.health || 0) > 0 && u._v30SpawnerId && u._v30UnitKind !== "bomb_cart"
+    );
+    if (!allUnits.length) return;
+    const battle = this.scene?.overworldParcels?.battle;
+    const key4 = `${threat.primaryFlank || "none"}|${threat.hotFlanks.join(",")}|${threat.phase}|${this.engine.buildings.length}|${allUnits.length}`;
+    if (key4 === this._stagingKey && nowMs - this._lastStagingTickMs < 1900) return;
+    this._stagingKey = key4;
+    this._lastStagingTickMs = nowMs;
+    if (!threat.hotFlanks.length) return;
+    const flanks = [threat.primaryFlank, ...threat.hotFlanks.filter((f) => f !== threat.primaryFlank)].filter(Boolean);
+    const idleUnits = allUnits.filter((u) => {
+      if (u.track || u.forcedTarget || u.state === CONTROL_STATES.ATTACK_MODE || u.state === CONTROL_STATES.DESTROY_MODE || u.state === CONTROL_STATES.DESTROY_MODE_T) return false;
+      if (battle?.assaults?.has?.(u)) return false;
+      if (Number(u._v37StageLeaseUntil || 0) > nowMs && u._v37StageFlank === threat.primaryFlank) return false;
+      return true;
+    });
+    if (!idleUnits.length) return;
+    const claimed = /* @__PURE__ */ new Set();
+    const perFlankCount = new Map(flanks.map((f) => [f, 0]));
+    idleUnits.forEach((u, idx2) => {
+      const side = idx2 < flanks.length ? flanks[idx2] : flanks[0];
+      const rankIdx = perFlankCount.get(side) || 0;
+      perFlankCount.set(side, rankIdx + 1);
+      const isGolem = u._v30UnitKind === "golem" || u.isGolem;
+      const isRanged = u._v30UnitKind === "archer" || u.isArcher;
+      const depthFromWall = isRanged ? 5 : 3;
+      const fanOffsets = [0, -2, 2, -4, 4, -1, 1, -3, 3];
+      const fan = isGolem ? 0 : fanOffsets[rankIdx % fanOffsets.length];
+      let desiredLx = 12;
+      let desiredLy = 12;
+      if (side === "N") {
+        desiredLx = 12 + fan;
+        desiredLy = depthFromWall;
+      } else if (side === "S") {
+        desiredLx = 12 + fan;
+        desiredLy = TOWN_GRID_SIZE - 1 - depthFromWall;
+      } else if (side === "W") {
+        desiredLx = depthFromWall;
+        desiredLy = 12 + fan;
+      } else if (side === "E") {
+        desiredLx = TOWN_GRID_SIZE - 1 - depthFromWall;
+        desiredLy = 12 + fan;
+      }
+      const slot = this._findWalkableTownSlot(origin, desiredLx, desiredLy, claimed);
+      if (!slot) return;
+      const wx = (slot.gx + 0.5) * t;
+      const wy = (slot.gy + 0.5) * t;
+      if (Math.hypot(u.x - wx, u.y - wy) <= t * 1.15) {
+        u._v37StageFlank = side;
+        u._v37StageLeaseUntil = nowMs + 2200;
+        return;
+      }
+      const path = Player.pathTo?.(u, wx, wy, false);
+      if (path?.length) {
+        u._v37StageFlank = side;
+        u._v37StageLeaseUntil = nowMs + 2200;
+        Player.moveTo?.(u, path);
+      }
+    });
   }
   _finishAmbientRaidVictory() {
     const active = this._activeAmbientRaid;
@@ -202425,7 +204354,11 @@ var TownController = class {
         cart.sprite?.setVisible?.(false);
         continue;
       }
-      if (s?.textures?.exists?.("v30_bomb_cart") && cart.sprite?.texture?.key !== "v30_bomb_cart" && typeof cart.sprite?.setTexture !== "function") {
+      if (!cart.usingV37Sheet && s?.textures?.exists?.("v37_bomb_cart_sheet")) {
+        cart.sprite?.destroy?.();
+        cart.sprite = s.add.sprite(cart.x, cart.y, "v37_bomb_cart_sheet", 0).setDisplaySize(44, 44).setDepth(5.6);
+        cart.usingV37Sheet = true;
+      } else if (!cart.usingV37Sheet && s?.textures?.exists?.("v30_bomb_cart") && cart.sprite?.texture?.key !== "v30_bomb_cart" && typeof cart.sprite?.setTexture !== "function") {
         cart.sprite?.destroy?.();
         cart.sprite = s.add.image(cart.x, cart.y, "v30_bomb_cart").setDisplaySize(34, 34).setDepth(5.6);
       }
@@ -202452,9 +204385,19 @@ var TownController = class {
       const stepLen = Math.min(dist, cart.speed * dtSec);
       cart.x = prevX + dx / dist * stepLen;
       cart.y = prevY + dy / dist * stepLen;
+      cart.rollDist = (cart.rollDist || 0) + stepLen;
       cart.sprite.setPosition(cart.x, cart.y);
-      if (cart.sprite.setFlipX) cart.sprite.setFlipX(dx < 0);
-      if (Math.random() < 0.35) this.scene.harbourFX?.splinterBurst?.(cart.x, cart.y, 16347926, 1);
+      if (cart.usingV37Sheet) {
+        const rollStep = Math.floor(cart.rollDist / 9) % 4;
+        const frameFn = s.v37Art?.getBombCartFrame;
+        const frameIdx = typeof frameFn === "function" ? frameFn(dx, dy, rollStep) : Math.round((Math.atan2(dy, dx) + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 4)) % 8 * 4 + rollStep;
+        cart.sprite.setFrame?.(frameIdx);
+        cart.sprite.setFlipX?.(false);
+      } else if (cart.sprite.setFlipX) {
+        cart.sprite.setFlipX(dx < 0);
+      }
+      if (Math.random() < 0.48) this.scene.harbourFX?.splinterBurst?.(cart.x, cart.y - 8, 16347926, 1);
+      if (Math.random() < 0.25) this.scene.harbourFX?.dustBurst?.(cart.x, cart.y + 8, 1);
       let impactTarget = null;
       let bestHitD = Infinity;
       for (const tg of exposedTargets) {
@@ -203051,14 +204994,22 @@ var TownController = class {
         const sx = (sb.x + (sb.width || 2) / 2) * t;
         const sy = (sb.y + (sb.height || 2) / 2) * t;
         if (breached || sb.exposed) {
+          const left = sb.x * t;
+          const right = (sb.x + (sb.width || 2)) * t;
+          const top = sb.y * t;
+          const bottom = (sb.y + (sb.height || 2)) * t;
           for (const u of livingFighters) {
-            const reach = u.isArcher ? 6.2 * t : 2.3 * t;
-            if (Math.hypot(u.x - sx, u.y - sy) > reach) continue;
+            const cx = Math.max(left, Math.min(right, u.x));
+            const cy = Math.max(top, Math.min(bottom, u.y));
+            const edgeDist = Math.hypot(u.x - cx, u.y - cy);
+            const reach = u.isArcher ? 6.2 * t : 1.05 * t;
+            if (edgeDist > reach) continue;
             const lastSwing = this._unitSubHitCooldown.get(u) || 0;
             if (nowMs - lastSwing < 1e3) continue;
             this._unitSubHitCooldown.set(u, nowMs);
             const uDmg = Math.max(8, Number(u.weapon?.baseDmg || 18));
             if (u.isArcher) s.harbourFX?.arrowVolley?.(u.x, u.y - 8, sx, sy, Boolean(u._flaming));
+            else s.harbourFX?.meleeSlash?.(cx, cy, Math.atan2(sy - u.y, sx - u.x), u.isGolem ? 12616956 : 8322272);
             this._applyDamageToTarget({ kind: "fort_sub", obj: sb, fort: f, subKey: sb.key, x: sx, y: sy, side: f.side }, uDmg);
             if (sb.destroyed || sb.hp <= 0) break;
           }
@@ -203141,11 +205092,24 @@ var TownController = class {
       if (!hostile) continue;
       if (!isBoot) {
         const prof = this._fortWaveProfile(cell, side);
-        battle.spawnDaytimePatrol(side, prof.count, {
-          source: "v30_fort_clash",
-          composition: prof.comp,
-          hpMult: prof.hpMult
-        });
+        const fullComp = [];
+        for (let k = 0; k < prof.count; k++) fullComp.push(prof.comp[k % prof.comp.length]);
+        const splitPulses = splitFortClashWave(fullComp);
+        if (splitPulses[0]?.enemies?.length) {
+          battle.spawnDaytimePatrol(side, splitPulses[0].enemies.length, {
+            source: "v30_fort_clash",
+            composition: splitPulses[0].enemies,
+            hpMult: prof.hpMult
+          });
+        }
+        if (splitPulses[1]?.enemies?.length) {
+          this._pendingFortClashPulses.push({
+            side,
+            fireAtMs: now + Math.round(splitPulses[1].delaySec * 1e3),
+            comp: splitPulses[1].enemies,
+            hpMult: prof.hpMult
+          });
+        }
         this._combatSideTimers.set(side, now + prof.waveMs);
         const mounted = battle.rules?.getMountedFort?.(side);
         if (mounted) {
@@ -203165,6 +205129,20 @@ var TownController = class {
     if (!board || !battle || !origin) return;
     const t = SQUARESIZE || TILE_FALLBACK2;
     const scale = this._readinessCombatScale();
+    for (let i = this._pendingFortClashPulses.length - 1; i >= 0; i--) {
+      const pulse = this._pendingFortClashPulses[i];
+      if (nowMs < pulse.fireAtMs) continue;
+      this._pendingFortClashPulses.splice(i, 1);
+      const cell = neighbors[pulse.side];
+      const stillHostile = board.isHostileFort ? board.isHostileFort(cell) : cell?.fort && !cell.fort.defeated && !cell.fort.pacified;
+      if (stillHostile && pulse.comp?.length) {
+        battle.spawnDaytimePatrol(pulse.side, pulse.comp.length, {
+          source: "v30_fort_clash_p2",
+          composition: pulse.comp,
+          hpMult: pulse.hpMult || 1
+        });
+      }
+    }
     const neighbors = board.getCardinalNeighbors();
     const hasAdjacentCitadel = CARDINAL_SIDES.some((sd) => {
       const c = neighbors[sd];
@@ -203247,6 +205225,7 @@ var TownController = class {
       const cooldownMs = enemy.isHunter ? 1700 : 1150;
       if (nowMs - lastHit < cooldownMs) continue;
       if (enemy.isHunter) {
+        if (nowMs - Number(enemy._v37LastProjBuildingHitAt || 0) < 1400) continue;
         const rangePx = 5.5 * t;
         let bestTarget = null;
         let bestD = Infinity;
@@ -203463,7 +205442,7 @@ var TownController = class {
       const rt = this._getSpawnerRuntime(b.id);
       const active = (rt.units || []).filter((u) => u && u.active !== false && Number(u.health || 0) > 0).length;
       const activeCap = this.engine.getSpawnerActiveCap(b, syn);
-      const retrain = this.engine.getSpawnerRetrainSec(b, mod).toFixed(1);
+      const retrain = this.engine.getSpawnerRetrainSec(b, mod, { inCombat: this.isCombatActive() }).toFixed(1);
       spawner = { active, activeCap, retrainSec: Number(retrain) };
       liveStats.push(`${active}/${activeCap} \xB7 ${retrain}s`);
       if (mod.armored) badges.push("\u{1F6E1}");
@@ -203560,6 +205539,10 @@ var TownController = class {
       })),
       keepRect: KEEP_RECT,
       synergyLinks: syn.links,
+      cohesion: syn.cohesion,
+      threat: this.getThreatState(),
+      battleAtmosphere: this.getBattleAtmosphere(),
+      portShops: this.getPortShopsState(),
       activeWorkLines: this.activeWorkLines,
       spawnerRings: this.spawnerRings,
       catalog: this.engine.getBottomBarCatalog(this.activeCategory),
@@ -203602,6 +205585,8 @@ var TownController = class {
     }
     this.activeCategory = snap.activeCategory || "all";
     this._activeAmbientRaid = null;
+    this._pendingFortClashPulses = [];
+    this._clearBuildingProjectileBarriers();
     this._startupDone = false;
   }
 };
@@ -205038,7 +207023,7 @@ var HarbourBridge = class {
   }
   _finishActiveStokerJob(jobId) {
     const job = this.survival.activeJobs.get(jobId);
-    const meta = this._activeTimerJob;
+    const meta2 = this._activeTimerJob;
     this._activeTimerJob = null;
     const oven = (getTeam14()?.ovenList || []).find((o) => o && !o._destroyed);
     if (oven && !oven.cooking) oven.sprite?.anims?.play?.("oven_idle", true);
@@ -205055,8 +207040,8 @@ var HarbourBridge = class {
           return;
         }
         job.expectedYield = harvestRes.harvestedPrimary;
-        if (harvestRes.becamePlain && meta?.springSide) {
-          const slot = this.scene.overworldParcels?.slots?.get?.(meta.springSide);
+        if (harvestRes.becamePlain && meta2?.springSide) {
+          const slot = this.scene.overworldParcels?.slots?.get?.(meta2.springSide);
           if (slot) this.scene.overworldParcels.repaint?.(slot, this.scene.overworldBoard);
         }
       } else {
@@ -206404,8 +208389,8 @@ var HarbourBridge = class {
       tone = "#b7f486";
     } else if (kind === "bylaw") {
       const held = this.campaign.getHeldBylaws().length;
-      const pending5 = this.campaign.getPendingBylawChoices().length;
-      const triggered = held < 2 && pending5 === 0 ? this.campaign.triggerMilestoneOffer(`fish_${side}_${day}_${Date.now()}`, day) : false;
+      const pending6 = this.campaign.getPendingBylawChoices().length;
+      const triggered = held < 2 && pending6 === 0 ? this.campaign.triggerMilestoneOffer(`fish_${side}_${day}_${Date.now()}`, day) : false;
       if (triggered) {
         pop = "Bottled Card!";
         tone = "#a3f7ff";
@@ -279825,12 +281810,12 @@ function _destroyBarrierChildrenInBounds(group, bounds) {
     }
   }
 }
-function clearNorthFort({ scene, map, meta } = {}) {
-  if (!scene || !map || !meta?.bounds) return;
-  const bounds = meta.bounds;
+function clearNorthFort({ scene, map, meta: meta2 } = {}) {
+  if (!scene || !map || !meta2?.bounds) return;
+  const bounds = meta2.bounds;
   const enemyTeam = Teams.teamLists?.["0"];
   VisibilitySystem.clearSourcesInBounds(bounds.minx, bounds.miny, bounds.maxx, bounds.maxy);
-  const track = meta?.refs?.fortTrack;
+  const track = meta2?.refs?.fortTrack;
   if (track?.bodies?.length) {
     track.bodies.forEach((b) => {
       try {
@@ -279902,7 +281887,7 @@ function clearNorthFort({ scene, map, meta } = {}) {
     bounds.maxy - bounds.miny + 1,
     2
   );
-  const refreshBounds = meta?.refs?.parcelBounds || bounds;
+  const refreshBounds = meta2?.refs?.parcelBounds || bounds;
   const refreshArea = {
     x: refreshBounds.minx,
     y: refreshBounds.miny,
@@ -290558,8 +292543,8 @@ var SelectionCommandBar = class {
     this.clearContext("sell-confirm");
   }
   _confirmSellTroops() {
-    const pending5 = this.pendingSellConfirmation;
-    const troops = (pending5?.troops || []).filter((troop) => troop?.active);
+    const pending6 = this.pendingSellConfirmation;
+    const troops = (pending6?.troops || []).filter((troop) => troop?.active);
     if (!troops.length) {
       this._closeSellConfirmation();
       return;
@@ -290571,7 +292556,7 @@ var SelectionCommandBar = class {
     if (!result.ok) {
       return;
     }
-    this._dismissForCurrentSelection(pending5?.troops);
+    this._dismissForCurrentSelection(pending6?.troops);
     showAlert(this.scene, `Sold ${result.sold} troop${result.sold === 1 ? "" : "s"} for $${result.money}`, "#fcd34d");
   }
 };
@@ -291914,14 +293899,14 @@ var SaveManager = class {
     return;
   }
   static hasRunSave() {
-    const meta = this.getRunSaveMeta();
-    return !!meta?.hasContinue;
+    const meta2 = this.getRunSaveMeta();
+    return !!meta2?.hasContinue;
   }
   static getRunSaveMeta() {
     const snapshot = this.loadSnapshot();
     if (!snapshot) return null;
-    const meta = readRunSaveMeta();
-    if (meta?.hasContinue) return meta;
+    const meta2 = readRunSaveMeta();
+    if (meta2?.hasContinue) return meta2;
     return buildRunSaveMeta(snapshot);
   }
   static loadSnapshot() {
@@ -291990,12 +293975,12 @@ var SaveManager = class {
     if (!this.canSaveScene(scene)) return false;
     scene.overworldParcels?.battle?.sync();
     const snapshot = buildRunSnapshot(scene);
-    const meta = buildRunSaveMeta(snapshot);
+    const meta2 = buildRunSaveMeta(snapshot);
     const signature = JSON.stringify({
-      day: meta?.day,
-      money: meta?.money,
-      stageIndex: meta?.stageIndex,
-      seasonIndex: meta?.seasonIndex,
+      day: meta2?.day,
+      money: meta2?.money,
+      stageIndex: meta2?.stageIndex,
+      seasonIndex: meta2?.seasonIndex,
       simNowMs: snapshot?.progression?.simNowMs,
       runStats: snapshot?.progression?.runStats,
       townXp: snapshot?.progression?.townXp,
@@ -303122,11 +305107,11 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
     cam.scrollX = scrollX;
     cam.scrollY = scrollY;
   }
-  registerRunParcelClaim(type2, meta = {}) {
+  registerRunParcelClaim(type2, meta2 = {}) {
     const normalized = String(type2 || "").toUpperCase();
     if (!normalized || normalized === "PRESSURE" || normalized === "MILITIA") return;
     const stats = this._runStats || (this._runStats = this._createRunStats());
-    const key4 = meta?.contractId || `${normalized}:${meta?.slotId ?? "?"}:${stats.parcelsClaimed}`;
+    const key4 = meta2?.contractId || `${normalized}:${meta2?.slotId ?? "?"}:${stats.parcelsClaimed}`;
     if (stats.claimedContractIds.has(key4)) return;
     stats.claimedContractIds.add(key4);
     stats.parcelsClaimed += 1;
@@ -305742,7 +307727,7 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
       strokeThickness: 4,
       align: "center"
     }).setOrigin(0.5);
-    const meta = this.add.text(0, 24, "", {
+    const meta2 = this.add.text(0, 24, "", {
       fontFamily: "Bungee",
       fontSize: "11px",
       color: "#ead9ff",
@@ -305765,11 +307750,11 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
     timer.setPosition(0, -4);
     timer.setFontSize("76px");
     timer.setStroke("#14071f", 8);
-    meta.setPosition(0, 128);
-    meta.setFontSize("16px");
-    meta.setAlign("center");
-    meta.setLineSpacing(8);
-    meta.setWordWrapWidth(PARCEL.SIZE * SQUARESIZE - 72);
+    meta2.setPosition(0, 128);
+    meta2.setFontSize("16px");
+    meta2.setAlign("center");
+    meta2.setLineSpacing(8);
+    meta2.setWordWrapWidth(PARCEL.SIZE * SQUARESIZE - 72);
     const detailStatus = this.add.text(0, 74, "3 DAYS LEFT", {
       fontFamily: "Bungee",
       fontSize: "28px",
@@ -305796,7 +307781,7 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
       lineSpacing: 10,
       wordWrap: { width: PARCEL.SIZE * SQUARESIZE - 72 }
     }).setOrigin(0.5);
-    root.add([plate, badge, tower, crown, title, timer, detailStatus, meta, overviewPrimary, overviewSecondary]);
+    root.add([plate, badge, tower, crown, title, timer, detailStatus, meta2, overviewPrimary, overviewSecondary]);
     root.setAlpha(0);
     root.setScale(0.9);
     const pulse = this.tweens.add({
@@ -305824,7 +307809,7 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
       title,
       timer,
       detailStatus,
-      meta,
+      meta: meta2,
       overviewPrimary,
       overviewSecondary,
       pulse,
@@ -308433,11 +310418,11 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
   getPendingFarmSeedAccounting(teamNumber = "1") {
     const team3 = Teams.teamLists?.[`${teamNumber}`] ?? Teams.teamLists?.[teamNumber];
     const pendingTasks = (team3?.tileList || []).filter((task) => task && typeof task.x === "number" && typeof task.y === "number");
-    const pending5 = new Set(pendingTasks.map((task) => `${task.x},${task.y}`));
+    const pending6 = new Set(pendingTasks.map((task) => `${task.x},${task.y}`));
     const reservedOrCommitted = /* @__PURE__ */ new Set();
     const seedItem = UI_ITEM_TYPES.seedCrop;
     const markIfFarmTask = (task) => {
-      if (!task || !pending5.has(`${task.x},${task.y}`)) return false;
+      if (!task || !pending6.has(`${task.x},${task.y}`)) return false;
       reservedOrCommitted.add(task);
       return true;
     };
@@ -308462,8 +310447,8 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
     const availableStoredSeeds = StorageManager.getAvailableStoredItemCountForTeam(teamNumber, seedItem);
     const availableNewSeeds = Math.max(0, availableStoredSeeds - pendingNeedsStoredCount);
     return {
-      pending: pending5,
-      pendingCount: pending5.size,
+      pending: pending6,
+      pendingCount: pending6.size,
       pendingNeedsStoredCount,
       availableStoredSeeds,
       availableNewSeeds
@@ -308471,7 +310456,7 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
   }
   getFarmSelectionPreviewData(minX, maxX, minY, maxY) {
     const seedAccounting = this.getPendingFarmSeedAccounting("1");
-    const pending5 = seedAccounting.pending;
+    const pending6 = seedAccounting.pending;
     const cells = [];
     const availableNewSeeds = seedAccounting.availableNewSeeds;
     const startX = import_phaser35.default.Math.Clamp(minX, 0, WORLD_DIMENSIONX - 1);
@@ -308480,7 +310465,7 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
     const endY = import_phaser35.default.Math.Clamp(maxY, 0, WORLD_DIMENSIONY - 1);
     if (startX > endX || startY > endY) {
       return {
-        pendingCount: pending5.size,
+        pendingCount: pending6.size,
         pendingNeedsStoredCount: seedAccounting.pendingNeedsStoredCount,
         availableStoredSeeds: seedAccounting.availableStoredSeeds,
         newCount: 0,
@@ -308522,7 +310507,7 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
         const kind = this.getFarmTilePlacementType(x, y);
         if (!kind) continue;
         const key4 = `${x},${y}`;
-        if (pending5.has(key4)) continue;
+        if (pending6.has(key4)) continue;
         const overBudget = newCount >= availableNewSeeds;
         const tint = overBudget ? 16734810 : kind === "reseed" ? 6872319 : 5439354;
         const queuedTint = kind === "reseed" ? 4573695 : 8191895;
@@ -308540,7 +310525,7 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
     const plantableNewCount = Math.min(newCount, availableNewSeeds);
     const cappedTotal = plantableNewCount;
     return {
-      pendingCount: pending5.size,
+      pendingCount: pending6.size,
       pendingNeedsStoredCount: seedAccounting.pendingNeedsStoredCount,
       availableStoredSeeds: seedAccounting.availableStoredSeeds,
       newCount,
@@ -309196,13 +311181,13 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
     spr.destroy();
     AudioManager.playMenuClick({ volume: 0.1, rate: 1.04 });
   }
-  startStageCompleteSequence(stageIndex, meta) {
+  startStageCompleteSequence(stageIndex, meta2) {
     if (this.stageCompleteLock) return;
     this.stageCompleteLock = true;
     const cam = this.cameras.main;
     this._movementLocked = true;
     this.parcelManager?.stopTowerPressureForStageEnd?.();
-    this._sendFortPlayersBackToTown(meta);
+    this._sendFortPlayersBackToTown(meta2);
     if (this.zoomMixer) {
       const idealZoom = this.getIdealTownZoom?.() ?? 1;
       this.zoomMixer.detailedZoom = idealZoom;
@@ -309226,17 +311211,17 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
           duration: 1e3,
           ease: "Quad.easeOut"
         });
-        this._playFortExplosions(meta, () => {
+        this._playFortExplosions(meta2, () => {
           this._showStageCompletedGhost(stageIndex);
-          this._waitForFortEvacuation(meta, null, () => {
-            this._openFortRewards(stageIndex, meta);
+          this._waitForFortEvacuation(meta2, null, () => {
+            this._openFortRewards(stageIndex, meta2);
           });
         });
         this.parcelManager?.clearAllFortGrunts?.();
       }
     });
   }
-  _openFortRewards(stageIndex, meta) {
+  _openFortRewards(stageIndex, meta2) {
     this.clock.paused = true;
     this.applySimulationSpeed(true);
     const finalizeStageCompletion = () => {
@@ -309251,7 +311236,7 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
         delayDays: 1,
         reason: "fort_cleared",
         mainIslandOrigin,
-        oldMeta: meta
+        oldMeta: meta2
       });
       this._movementLocked = false;
       this.stageCompleteLock = false;
@@ -309382,23 +311367,23 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
   _isFriendlyFighter(troop) {
     return !!(troop?.isBrawler || troop?.isBlademaster || troop?.isGunslinger || troop?.isArcher || troop?.isGolem);
   }
-  _getTowerCenter(meta) {
-    const tower = meta?.refs?.tower;
+  _getTowerCenter(meta2) {
+    const tower = meta2?.refs?.tower;
     if (tower?.sprite) {
       return {
         x: tower.sprite.x,
         y: tower.sprite.y
       };
     }
-    const b = meta?.bounds;
+    const b = meta2?.bounds;
     return {
       x: (b.minx + b.maxx) / 2 * SQUARESIZE,
       y: (b.miny + b.maxy) / 2 * SQUARESIZE
     };
   }
-  _playFortExplosions(meta, onDone) {
-    const bounds = meta?.bounds;
-    const tower = meta?.refs?.tower;
+  _playFortExplosions(meta2, onDone) {
+    const bounds = meta2?.bounds;
+    const tower = meta2?.refs?.tower;
     const spots = [];
     if (tower?.sprite) {
       spots.push({
@@ -309426,9 +311411,9 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
       });
     });
   }
-  _fadeOutFortStructures(meta) {
-    const track = meta?.refs?.fortTrack;
-    const bounds = meta?.bounds;
+  _fadeOutFortStructures(meta2) {
+    const track = meta2?.refs?.fortTrack;
+    const bounds = meta2?.bounds;
     if (bounds) {
       VisibilitySystem.clearSourcesInBounds(bounds.minx, bounds.miny, bounds.maxx, bounds.maxy);
     }
@@ -312096,19 +314081,19 @@ var _Map = class _Map {
     _Map.worldStaticLayer?.remove(obj);
     if (destroy && obj.destroy) obj.destroy();
   }
-  static addStructureBarrier(centerX, centerY, width, height, meta = {}) {
+  static addStructureBarrier(centerX, centerY, width, height, meta2 = {}) {
     if (!this.scene?.physics?.add?.staticImage || !this.structureBarrier) return null;
     const collider = this.scene.physics.add.staticImage(centerX, centerY, "barrier");
     collider.setAlpha?.(0);
     collider.setDisplaySize?.(width, height);
     collider.refreshBody?.();
     collider.body?.setSize?.(width, height, true);
-    collider.team = meta.team ?? collider.team ?? null;
-    collider.blocksLineOfFire = meta.blocksLineOfFire !== false;
-    collider.blocksProjectiles = meta.blocksProjectiles !== false;
-    if (meta.wallRef) collider.wallRef = meta.wallRef;
-    if (meta.buildingRef) collider.buildingRef = meta.buildingRef;
-    if (meta.structureOwner) collider.structureOwner = meta.structureOwner;
+    collider.team = meta2.team ?? collider.team ?? null;
+    collider.blocksLineOfFire = meta2.blocksLineOfFire !== false;
+    collider.blocksProjectiles = meta2.blocksProjectiles !== false;
+    if (meta2.wallRef) collider.wallRef = meta2.wallRef;
+    if (meta2.buildingRef) collider.buildingRef = meta2.buildingRef;
+    if (meta2.structureOwner) collider.structureOwner = meta2.structureOwner;
     this.structureBarrier.add(collider);
     return collider;
   }
@@ -313542,12 +315527,12 @@ var NavMeshUpdater = class {
         tags.push(tag);
       }
     };
-    const readMeta = (meta) => {
-      if (!meta) return;
-      if (Array.isArray(meta.parcelTags)) {
-        for (const tag of meta.parcelTags) addTag(tag);
+    const readMeta = (meta2) => {
+      if (!meta2) return;
+      if (Array.isArray(meta2.parcelTags)) {
+        for (const tag of meta2.parcelTags) addTag(tag);
       }
-      addTag(meta.parcelTag);
+      addTag(meta2.parcelTag);
     };
     readMeta(poly);
     readMeta(poly.navMeta);
@@ -314481,12 +316466,12 @@ var NavMesh = class {
         tags.push(tag);
       }
     };
-    const readMeta = (meta) => {
-      if (!meta) return;
-      if (Array.isArray(meta.parcelTags)) {
-        for (const tag of meta.parcelTags) addTag(tag);
+    const readMeta = (meta2) => {
+      if (!meta2) return;
+      if (Array.isArray(meta2.parcelTags)) {
+        for (const tag of meta2.parcelTags) addTag(tag);
       }
-      addTag(meta.parcelTag);
+      addTag(meta2.parcelTag);
     };
     readMeta(poly);
     readMeta(poly.navMeta);
@@ -317247,35 +319232,35 @@ var DraftStartMenu = class _DraftStartMenu {
     };
   }
   _getBuildingHoverInfo(typeKey) {
-    const meta = this._getBuildingMeta(typeKey);
+    const meta2 = this._getBuildingMeta(typeKey);
     return {
-      title: `${meta.emoji} ${meta.label}`,
-      color: meta.color
+      title: `${meta2.emoji} ${meta2.label}`,
+      color: meta2.color
     };
   }
   _getPlayerHoverInfo(typeKey) {
-    const meta = this._getPlayerMeta(typeKey);
+    const meta2 = this._getPlayerMeta(typeKey);
     return {
-      title: `${meta.emoji} ${meta.label}`,
-      color: meta.color
+      title: `${meta2.emoji} ${meta2.label}`,
+      color: meta2.color
     };
   }
   _getResourceHoverCard(resourceKey) {
-    const meta = this._getResourceMeta(resourceKey);
+    const meta2 = this._getResourceMeta(resourceKey);
     return {
-      image: meta.icon,
-      name: meta.label,
-      text: meta.description,
-      color: meta.color
+      image: meta2.icon,
+      name: meta2.label,
+      text: meta2.description,
+      color: meta2.color
     };
   }
   _getPlayerHoverCard(typeKey, image = null) {
-    const meta = this._getPlayerMeta(typeKey);
+    const meta2 = this._getPlayerMeta(typeKey);
     return {
       image,
-      name: meta.label,
-      text: meta.description,
-      color: meta.color
+      name: meta2.label,
+      text: meta2.description,
+      color: meta2.color
     };
   }
   _countPlacedBuildings(typeKeys) {
@@ -317442,10 +319427,10 @@ var DraftStartMenu = class _DraftStartMenu {
     const distance = this._getLayoutMoveDistance(building, gridX, gridY);
     const remaining = Math.max(0, range - distance);
     const inRange = distance <= range;
-    const meta = this._getBuildingMeta(building.typeKey ?? building.type?.name);
+    const meta2 = this._getBuildingMeta(building.typeKey ?? building.type?.name);
     const spotsWord = remaining === 1 ? "spot" : "spots";
     const status = inRange ? `${remaining} ${spotsWord} left` : "too far";
-    label.setText(`${meta.emoji} Moving ${meta.label} | ${status}`);
+    label.setText(`${meta2.emoji} Moving ${meta2.label} | ${status}`);
     label.setColor(inRange ? TEXT_GOOD : TEXT_DANGER);
     this._drawLayoutMoveHudBg(inRange);
     hud.setVisible(true).setAlpha(1);
@@ -318447,8 +320432,8 @@ var DraftStartMenu = class _DraftStartMenu {
       let chipX = -rowWidth / 2 + chipWidth / 2;
       const chipY = centerY - Math.round(18 * contentScale) + rowIndex * Math.round(34 * contentScale);
       row.forEach((entry) => {
-        const meta = this._getResourceMeta(entry.key);
-        const accent = hexToColorInt(meta.color, 16777215);
+        const meta2 = this._getResourceMeta(entry.key);
+        const accent = hexToColorInt(meta2.color, 16777215);
         const chip = this._makeRoundedPanel(chipWidth, chipHeight, {
           fillColor: 16777215,
           fillAlpha: 0.05,
@@ -318612,8 +320597,8 @@ var DraftStartMenu = class _DraftStartMenu {
     return REQUIRED_STARTER_TYPES.map((typeKey, index2) => {
       const unit = createStarterPortraitUnit(typeKey);
       const portraitKey = getPlayerPortraitKey(unit);
-      const meta = this._getPlayerMeta(typeKey);
-      const accent = hexToColorInt(meta.color, 16777215);
+      const meta2 = this._getPlayerMeta(typeKey);
+      const accent = hexToColorInt(meta2.color, 16777215);
       const x = startX + index2 * chipWidth;
       const chip = this._makeRoundedPanel(chipWidth - 8, chipHeight, {
         fillColor: 16777215,
@@ -323790,8 +325775,8 @@ async function paintHarbour(canvas) {
 function voyageMenu(scene, saveInfo, onLaunch, onResume) {
   document.querySelector("permit-menu")?.remove();
   if (scene.textures) loadV30Sprites(scene);
-  const meta = typeof saveInfo === "object" && saveInfo ? saveInfo : { day: Number(saveInfo || 0) };
-  const day = Math.max(0, Number(meta.day || 0));
+  const meta2 = typeof saveInfo === "object" && saveInfo ? saveInfo : { day: Number(saveInfo || 0) };
+  const day = Math.max(0, Number(meta2.day || 0));
   const host = document.createElement("permit-menu"), r = host.attachShadow({ mode: "open" });
   document.body.append(host);
   const params = new URLSearchParams(location.search);
@@ -323849,7 +325834,7 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
   function confirm(cfg, onBack = home) {
     if (!day) return leave(() => onLaunch(cfg));
     markSubView("confirm");
-    show(`<div class="sheet paper confirm-box"><h2>Start a new voyage?</h2><p>Your Day ${day}${meta.townName ? " (" + esc(meta.townName) + ")" : ""} save will be replaced.</p><div class="confirm-actions"><button class="go" id="replace">Replace save</button><button id="back">Keep voyage</button></div></div>`);
+    show(`<div class="sheet paper confirm-box"><h2>Start a new voyage?</h2><p>Your Day ${day}${meta2.townName ? " (" + esc(meta2.townName) + ")" : ""} save will be replaced.</p><div class="confirm-actions"><button class="go" id="replace">Replace save</button><button id="back">Keep voyage</button></div></div>`);
     bind("replace", () => leave(() => onLaunch(cfg)));
     bind("back", onBack);
   }
@@ -323966,8 +325951,8 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
   }
   function home() {
     view = "home";
-    const savedTown = meta.townName ? esc(meta.townName) + " \xB7 " : "";
-    const chartTag = meta.seedCode ? (chartLabels[meta.chartId] || "Archipelago") + " \xB7 " + esc(meta.seedCode) : meta.chartId ? chartLabels[meta.chartId] || "" : "";
+    const savedTown = meta2.townName ? esc(meta2.townName) + " \xB7 " : "";
+    const chartTag = meta2.seedCode ? (chartLabels[meta2.chartId] || "Archipelago") + " \xB7 " + esc(meta2.seedCode) : meta2.chartId ? chartLabels[meta2.chartId] || "" : "";
     const resumeLabel = day ? `<button id="resume" class="go"><span class="cta-main">${savedTown}Day ${day} ${icon("sail")}</span>${chartTag ? `<span class="cta-sub">Continue \xB7 ${chartTag}</span>` : `<span class="cta-sub">Continue voyage</span>`}</button>` : "";
     show(`<main>
     <h1>${logotype}</h1>

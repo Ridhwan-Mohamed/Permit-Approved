@@ -153803,7 +153803,8 @@ var CombatSpacingCoordinator = class {
     for (const slot of slots) {
       const stabilityBonus = slot.key === currentKey ? -(SQUARESIZE * 2.5) : 0;
       const rangedOverflowBias = troop.weapon?.projectile && slot.ring === "overflow" ? -(SQUARESIZE * 0.5) : 0;
-      const score = worldDistance(troop, slot.world) + stabilityBonus + rangedOverflowBias;
+      const meleeCardinalBias = !troop.weapon?.projectile && slot.ring === "primary" && slot.cardinal ? -(SQUARESIZE * 0.85) : 0;
+      const score = worldDistance(troop, slot.world) + stabilityBonus + rangedOverflowBias + meleeCardinalBias;
       if (score < bestScore) {
         bestScore = score;
         best = slot;
@@ -153839,6 +153840,7 @@ var CombatSpacingCoordinator = class {
       out2.push({
         key: `${radiusTiles}:${slot.name}:${slot.gx},${slot.gy}`,
         ring: radiusTiles === 1 ? "primary" : "overflow",
+        cardinal: slot.name.length === 1,
         gx: slot.gx,
         gy: slot.gy,
         world: toWorld(slot.gx, slot.gy)
@@ -159762,7 +159764,7 @@ var weapons = {
     critProb: 20,
     accuracy: 75,
     duration: 700,
-    range: 30,
+    range: 40,
     projectile: false,
     attackSfxKey: "sfx_hand_punch",
     moveSlowMultiplier: 0.65,
@@ -159775,7 +159777,7 @@ var weapons = {
     critProb: 25,
     accuracy: 80,
     duration: 700,
-    range: 30,
+    range: 42,
     projectile: false,
     attackSfxKey: "sfx_boxing_punch",
     moveSlowMultiplier: 0.58,
@@ -159788,7 +159790,7 @@ var weapons = {
     critProb: 30,
     accuracy: 90,
     duration: 1e3,
-    range: 34,
+    range: 46,
     projectile: false,
     attackSfxKey: "sfx_sword_hit",
     moveSlowMultiplier: 0.62,
@@ -159801,7 +159803,7 @@ var weapons = {
     critProb: 22,
     accuracy: 95,
     duration: 1150,
-    range: 38,
+    range: 52,
     projectile: false,
     attackSfxKey: "sfx_boxing_punch",
     moveSlowMultiplier: 0.72,
@@ -166021,12 +166023,14 @@ var _Raider = class _Raider {
     const chaseAge = now - Number(chase?.startedAt || now);
     const isRetaliation = !!chase?.retaliation;
     const hunterChase = chase?.role === "hunter";
-    if (!isRetaliation && !hunterChase && chaseAge >= _Raider.PLAYER_CHASE_MAX_MS) return true;
-    if (hunterChase && chaseAge >= _Raider.PLAYER_CHASE_MAX_MS * 2.2) return true;
     const targetDist = Phaser.Math.Distance.Between(troop.x, troop.y, target.x, target.y);
+    const engageRadius = Math.max(Number(troop.weapon?.range || 40) + 28, SQUARESIZE * 2.1);
+    const activelyDueling = troop.state === CONTROL_STATES.ATTACK_MODE || targetDist <= engageRadius;
+    if (!activelyDueling && !isRetaliation && !hunterChase && chaseAge >= _Raider.PLAYER_CHASE_MAX_MS) return true;
+    if (!activelyDueling && hunterChase && chaseAge >= _Raider.PLAYER_CHASE_MAX_MS * 2.2) return true;
     const maxDropDist = isRetaliation ? _Raider.PLAYER_CHASE_DROP_DIST * 2.5 : hunterChase ? _Raider.PLAYER_CHASE_DROP_DIST * 2 : _Raider.PLAYER_CHASE_DROP_DIST;
     if (targetDist > maxDropDist) return true;
-    if (!isRetaliation && !hunterChase && troop._raidMissionTask && _Raider._isBuildingTaskValid(troop._raidMissionTask)) {
+    if (!activelyDueling && !isRetaliation && !hunterChase && troop._raidMissionTask && _Raider._isBuildingTaskValid(troop._raidMissionTask)) {
       if (_Raider._distanceFromMission(troop) > _Raider.PLAYER_CHASE_MAX_MISSION_DIST) return true;
     }
     if (!Player._canReachWorldForTroop?.(troop, target.x, target.y)) {
@@ -173183,6 +173187,9 @@ var _Player = class _Player {
           this.doAction(sprite2);
           return;
         }
+      } else if (attackTarget && sprite2.state === CONTROL_STATES.ATTACK_MODE && !fightManager.hasAttackRecovery?.(sprite2) && (!sprite2.currentPath || sprite2.currentPath.length === 0)) {
+        Teams.movePlayerState(sprite2, CONTROL_STATES.TRACK_TARGET);
+        this._chaseOrBreachTarget(sprite2, attackTarget, true);
       }
     }
     if (!sprite2.currentPath || sprite2.currentPath.length === 0) {
@@ -173511,7 +173518,7 @@ var _Player = class _Player {
       const currentTarget = troop.track?.[0]?.gameObject ?? null;
       let bestTarget = null;
       if (troop.body?.team === 1 && _Player._isFighterUnit?.(troop)) {
-        bestTarget = troop.isGunslinger ? this._chooseGunslingerCombatTarget(troop, candidates, { currentTarget }) : this._chooseImmediateFighterTarget(troop, candidates, currentTarget);
+        bestTarget = troop.isGunslinger || troop.isArcher ? this._chooseGunslingerCombatTarget(troop, candidates, { currentTarget }) : this._chooseImmediateFighterTarget(troop, candidates, currentTarget);
       }
       if (!bestTarget) {
         bestTarget = CombatSpacingCoordinator.chooseBestEnemyTarget(troop, candidates, {
@@ -173546,7 +173553,8 @@ var _Player = class _Player {
       const lastTileY = Math.floor(troop.track[1].y / SQUARESIZE);
       const curTileX = Math.floor(go.x / SQUARESIZE);
       const curTileY = Math.floor(go.y / SQUARESIZE);
-      if (lastTileX === curTileX && lastTileY === curTileY) {
+      const movedDist = Math.hypot(go.x - troop.track[1].x, go.y - troop.track[1].y);
+      if (lastTileX === curTileX && lastTileY === curTileY && movedDist < 10) {
         return false;
       }
       troop.track[1].x = go.x;
@@ -174628,7 +174636,8 @@ var _Player = class _Player {
       const lastTileY = Math.floor(lastWorldY / SQUARESIZE);
       const curTileX = Math.floor(target.x / SQUARESIZE);
       const curTileY = Math.floor(target.y / SQUARESIZE);
-      movedTile = lastTileX !== curTileX || lastTileY !== curTileY;
+      const movedDist = Math.hypot(target.x - lastWorldX, target.y - lastWorldY);
+      movedTile = lastTileX !== curTileX || lastTileY !== curTileY || movedDist >= 10;
       if (movedTile && regionSystem?.getRegionIdForWorldPoint) {
         const troopRegion = regionSystem.getRegionIdForWorldPoint(troop.x, troop.y);
         const lastTargetRegion = regionSystem.getRegionIdForWorldPoint(lastWorldX, lastWorldY);
@@ -174746,8 +174755,35 @@ var _Player = class _Player {
     const previousApproachMode = troop._combatApproachMode ?? null;
     const approach = CombatSpacingCoordinator.getCombatApproach(troop, target);
     const assignmentChanged = previousApproachKey !== (approach?.key ?? null) || previousApproachMode !== (approach?.mode ?? null);
-    if (!shouldRepath && !assignmentChanged && troop.currentPath?.length) return false;
-    const chaseDest = approach?.destination ?? { x: target.x, y: target.y };
+    const isMelee = !troop.weapon?.projectile;
+    const effRange = this.getEffectiveWeaponRange(troop, target, troop.weapon);
+    const distToTarget = this._combatDistance(troop, target);
+    let chaseDest = approach?.destination ?? { x: target.x, y: target.y };
+    let forceCloseIn = false;
+    if (isMelee && effRange > 0 && distToTarget > effRange) {
+      const slotDistToTarget = Math.hypot(chaseDest.x - target.x, chaseDest.y - target.y);
+      const alreadyAtSlot = Math.hypot(troop.x - chaseDest.x, troop.y - chaseDest.y) <= 14;
+      if (slotDistToTarget > effRange - 4 || alreadyAtSlot) {
+        const vx = troop.x - target.x;
+        const vy = troop.y - target.y;
+        const vLen = Math.hypot(vx, vy) || 1;
+        const standOff = Math.max(10, Math.min(effRange * 0.62, effRange - 8));
+        const closeX = target.x + vx / vLen * standOff;
+        const closeY = target.y + vy / vLen * standOff;
+        const { navGrid } = this._getNavForTroop(troop);
+        const cgx = Math.floor(closeX / SQUARESIZE);
+        const cgy = Math.floor(closeY / SQUARESIZE);
+        chaseDest = navGrid?.[cgy]?.[cgx] === 1 ? { x: closeX, y: closeY } : { x: target.x, y: target.y };
+        forceCloseIn = true;
+      }
+    }
+    const currentGoal = troop.currentPath?.length ? troop.currentPath[troop.currentPath.length - 1] : null;
+    const goalOutOfMeleeRange = Boolean(
+      isMelee && effRange > 0 && currentGoal && Math.hypot(currentGoal.x - target.x, currentGoal.y - target.y) > effRange - 2
+    );
+    if (!shouldRepath && !assignmentChanged && !forceCloseIn && !goalOutOfMeleeRange && troop.currentPath?.length) {
+      return false;
+    }
     let path = _Player.pathTo(troop, chaseDest.x, chaseDest.y, false);
     if ((!path || !path.length) && (chaseDest.x !== target.x || chaseDest.y !== target.y)) {
       path = _Player.pathTo(troop, target.x, target.y, false);
@@ -174755,6 +174791,15 @@ var _Player = class _Player {
     if (path?.length) {
       _Player.moveTo(troop, path);
       return true;
+    }
+    if (isMelee && distToTarget > effRange && distToTarget <= SQUARESIZE * 2.4) {
+      const { navGrid } = this._getNavForTroop(troop);
+      const midX = Math.floor((troop.x + target.x) * 0.5 / SQUARESIZE);
+      const midY = Math.floor((troop.y + target.y) * 0.5 / SQUARESIZE);
+      if (!navGrid || navGrid[midY]?.[midX] === 1) {
+        _Player.moveTo(troop, [{ x: chaseDest.x, y: chaseDest.y }]);
+        return true;
+      }
     }
     troop.currentPath = [];
     troop.finalPos = null;
@@ -174824,9 +174869,6 @@ var _Player = class _Player {
       const target = troop.forcedTarget;
       const movedTile = this._syncTrackToTarget(troop, target);
       troop.roam = false;
-      if (troop.state !== CONTROL_STATES.ATTACK_MODE) {
-        Teams.movePlayerState(troop, CONTROL_STATES.TRACK_TARGET);
-      }
       if ((troop.isGunslinger || troop.isArcher) && this._tryGunslingerKite(troop, target)) {
         return;
       }
@@ -174834,7 +174876,18 @@ var _Player = class _Player {
         this.clearGunslingerKiteState(troop);
         troop.currentPath?.splice?.(0);
         troop.body?.setVelocity?.(0, 0);
+        Teams.movePlayerState(troop, CONTROL_STATES.ATTACK_MODE);
+        this.doAction(troop);
         return;
+      }
+      const inRangeDuringRecovery2 = fightManager.hasAttackRecovery?.(troop) && this.isTargetInWeaponRange(troop, target, troop.weapon) && (!troop.weapon?.projectile || Projectile.hasLineOfSight(troop, target));
+      if (inRangeDuringRecovery2) {
+        troop.currentPath?.splice?.(0);
+        troop.body?.setVelocity?.(0, 0);
+        return;
+      }
+      if (troop.state !== CONTROL_STATES.TRACK_TARGET) {
+        Teams.movePlayerState(troop, CONTROL_STATES.TRACK_TARGET);
       }
       this._chaseOrBreachTarget(troop, target, movedTile || !troop.currentPath?.length);
       return;
@@ -174861,9 +174914,6 @@ var _Player = class _Player {
       return;
     }
     troop.roam = false;
-    if (troop.state !== CONTROL_STATES.ATTACK_MODE) {
-      Teams.movePlayerState(troop, CONTROL_STATES.TRACK_TARGET);
-    }
     if ((troop.isGunslinger || troop.isArcher) && this._tryGunslingerKite(troop, trackedGO)) {
       return;
     }
@@ -174871,7 +174921,18 @@ var _Player = class _Player {
       this.clearGunslingerKiteState(troop);
       troop.currentPath?.splice?.(0);
       troop.body?.setVelocity?.(0, 0);
+      Teams.movePlayerState(troop, CONTROL_STATES.ATTACK_MODE);
+      this.doAction(troop);
       return;
+    }
+    const inRangeDuringRecovery = fightManager.hasAttackRecovery?.(troop) && this.isTargetInWeaponRange(troop, trackedGO, troop.weapon) && (!troop.weapon?.projectile || Projectile.hasLineOfSight(troop, trackedGO));
+    if (inRangeDuringRecovery) {
+      troop.currentPath?.splice?.(0);
+      troop.body?.setVelocity?.(0, 0);
+      return;
+    }
+    if (troop.state !== CONTROL_STATES.TRACK_TARGET) {
+      Teams.movePlayerState(troop, CONTROL_STATES.TRACK_TARGET);
     }
     this._chaseOrBreachTarget(
       troop,
@@ -204480,6 +204541,25 @@ var TownController = class {
     );
     if (!allUnits.length) return;
     const battle = this.scene?.overworldParcels?.battle;
+    const hasLiveEnemyTroops = (Teams.teamLists?.["0"]?.playerList || []).some(
+      (e) => e?.active && Number(e.health || 0) > 0 && !e.dontTrack
+    );
+    if (hasLiveEnemyTroops) return;
+    if (battle?.rules?.mountedForts?.size) {
+      const idleForAssault = allUnits.filter((u) => {
+        if (u.track || u.forcedTarget || u.task) return false;
+        if (u.state === CONTROL_STATES.ATTACK_MODE || u.state === CONTROL_STATES.TRACK_TARGET || u.state === CONTROL_STATES.DESTROY_MODE || u.state === CONTROL_STATES.DESTROY_MODE_T) return false;
+        if (battle.assaults?.has?.(u)) return false;
+        return true;
+      });
+      if (idleForAssault.length) {
+        const mountedList = [...battle.rules.mountedForts.values()].filter((mf) => mf?.handles?.tower?.sprite?.active);
+        if (mountedList.length) {
+          battle.orderTroopsAttackFort({ side: mountedList[0].side, troops: idleForAssault, mountedFort: mountedList[0] });
+          return;
+        }
+      }
+    }
     const key4 = `${threat.primaryFlank || "none"}|${threat.hotFlanks.join(",")}|${threat.phase}|${this.engine.buildings.length}|${allUnits.length}`;
     if (key4 === this._stagingKey && nowMs - this._lastStagingTickMs < 1900) return;
     this._stagingKey = key4;
@@ -204487,7 +204567,7 @@ var TownController = class {
     if (!threat.hotFlanks.length) return;
     const flanks = [threat.primaryFlank, ...threat.hotFlanks.filter((f) => f !== threat.primaryFlank)].filter(Boolean);
     const idleUnits = allUnits.filter((u) => {
-      if (u.track || u.forcedTarget || u.state === CONTROL_STATES.ATTACK_MODE || u.state === CONTROL_STATES.DESTROY_MODE || u.state === CONTROL_STATES.DESTROY_MODE_T) return false;
+      if (u.track || u.forcedTarget || u.task || u.state === CONTROL_STATES.ATTACK_MODE || u.state === CONTROL_STATES.TRACK_TARGET || u.state === CONTROL_STATES.DESTROY_MODE || u.state === CONTROL_STATES.DESTROY_MODE_T) return false;
       if (battle?.assaults?.has?.(u)) return false;
       if (Number(u._v37StageLeaseUntil || 0) > nowMs && u._v37StageFlank === threat.primaryFlank) return false;
       return true;
@@ -205392,6 +205472,7 @@ var TownController = class {
     if (!board || !battle || !origin) return;
     const t = SQUARESIZE || TILE_FALLBACK2;
     const scale = this._readinessCombatScale();
+    const neighbors = board.getCardinalNeighbors();
     for (let i = this._pendingFortClashPulses.length - 1; i >= 0; i--) {
       const pulse = this._pendingFortClashPulses[i];
       if (nowMs < pulse.fireAtMs) continue;
@@ -205406,7 +205487,6 @@ var TownController = class {
         });
       }
     }
-    const neighbors = board.getCardinalNeighbors();
     const hasAdjacentCitadel = CARDINAL_SIDES.some((sd) => {
       const c = neighbors[sd];
       return c?.fort && !c.fort.defeated && !c.fort.pacified && (c.fort.tier === "citadel" || c.terrain === "CITADEL");

@@ -164587,7 +164587,8 @@ var _Hunter = class _Hunter {
     return Raider._dropPlayerChase(troop);
   }
 };
-__publicField(_Hunter, "speed", 70);
+__publicField(_Hunter, "speed", 60);
+// slower than player melee (Golem 78, Corsair 95, Knight 130) so melee can close on kiting hunters
 __publicField(_Hunter, "stamina", 0);
 __publicField(_Hunter, "awareness", 180);
 __publicField(_Hunter, "tint", 16747069);
@@ -165458,11 +165459,16 @@ var _Raider = class _Raider {
         troop._raiderPlayerChase = {
           startedAt: _Raider._now(troop),
           targetId: troop.forcedTarget.id ?? null,
-          retaliation: false
+          retaliation: false,
+          role: troop?.isHunter ? "hunter" : "raider"
         };
       }
-      Player._syncTrackToTarget(troop, troop.forcedTarget);
-      Player._chaseOrBreachTarget?.(troop, troop.forcedTarget, true);
+      if (Player._isRangedKiter?.(troop)) {
+        Player.updateTracking(troop);
+      } else {
+        Player._syncTrackToTarget(troop, troop.forcedTarget);
+        Player._chaseOrBreachTarget?.(troop, troop.forcedTarget, true);
+      }
       return false;
     }
     if (_Raider._tryAggroNearbyPlayer(troop, { onMission: false })) {
@@ -166034,7 +166040,10 @@ var _Raider = class _Raider {
     if (!activelyDueling && !isRetaliation && !hunterChase && troop._raidMissionTask && _Raider._isBuildingTaskValid(troop._raidMissionTask)) {
       if (_Raider._distanceFromMission(troop) > _Raider.PLAYER_CHASE_MAX_MISSION_DIST) return true;
     }
-    if (!Player._canReachWorldForTroop?.(troop, target.x, target.y)) {
+    const hasValidRangedShot = Boolean(
+      troop?.weapon?.projectile && Player.isTargetInWeaponRange?.(troop, target, troop.weapon) && Player._hasLineOfSightFromPoint?.(troop, target, troop.x, troop.y)
+    );
+    if (!hasValidRangedShot && !Player._canReachWorldForTroop?.(troop, target.x, target.y)) {
       return true;
     }
     return false;
@@ -166046,6 +166055,7 @@ var _Raider = class _Raider {
     troop._nextPlayerChaseAt = now + _Raider.PLAYER_CHASE_COOLDOWN_MS;
     troop.forcedTarget = null;
     troop.track = null;
+    Player.clearGunslingerKiteState?.(troop);
     fightManager.clearAttackRecovery?.(troop);
     troop.currentPath?.splice?.(0);
     troop.body?.setVelocity?.(0, 0);
@@ -166961,7 +166971,8 @@ var _Gunslinger = class _Gunslinger {
     troop.destroy();
   }
 };
-__publicField(_Gunslinger, "speed", 70);
+__publicField(_Gunslinger, "speed", 62);
+// slower than all melee fighters so kiting has fair counterplay
 __publicField(_Gunslinger, "stamina", 0.01);
 var Gunslinger = _Gunslinger;
 
@@ -171847,7 +171858,8 @@ var _Archer = class _Archer {
     troop.destroy();
   }
 };
-__publicField(_Archer, "speed", 90);
+__publicField(_Archer, "speed", 64);
+// slower than all melee fighters (78-130) so melee can catch kiting archers
 __publicField(_Archer, "stamina", 0.01);
 var Archer = _Archer;
 
@@ -172103,6 +172115,276 @@ __publicField(PathDebugDrawer, "_gfxByUnitId", /* @__PURE__ */ new Map());
 __publicField(PathDebugDrawer, "_lastDrawAt", /* @__PURE__ */ new Map());
 // adjust: lower = smoother, higher = cheaper
 __publicField(PathDebugDrawer, "REDRAW_EVERY_MS", 50);
+
+// ai/RangedKiteMath.js
+var RANGED_KITE_CONFIG = Object.freeze({
+  tileSize: 32,
+  enterRangeFrac: 0.7,
+  // start kiting once a threat closes within ~70% of weapon range (or 3.8 tiles)
+  enterMinTiles: 3.8,
+  exitBufferTiles: 1.15,
+  // >= 36.8px hysteresis band between enter & exit radii
+  exitMaxRangeFrac: 0.92,
+  preferredStandoffFrac: 0.9,
+  // prefer setting up near max range (~5.6 tiles Archer / ~4.8 tiles Hunter)
+  maxShotRangeFrac: 0.96,
+  // slight safety margin inside weapon.range so targets don't step out on arrival
+  minSafeGainPx: 18,
+  // must gain >= 18px from closest threat to justify moving (prevents corner twitching)
+  commitCooldownMs: 650,
+  // commit to chosen kite path before repathing
+  destHysteresisPx: 42,
+  // ~1.3 tiles stability radius around committed destination
+  kiteBackpedalMult: 0.84
+  // slight speed reduction while backpedaling/shooting so melee can catch up
+});
+var KITE_ANGLE_OFFSETS = Object.freeze([
+  0,
+  -Math.PI / 12,
+  Math.PI / 12,
+  -Math.PI / 6,
+  Math.PI / 6,
+  -Math.PI / 4,
+  Math.PI / 4,
+  -Math.PI / 3,
+  Math.PI / 3,
+  -Math.PI * 5 / 12,
+  Math.PI * 5 / 12,
+  -Math.PI / 2,
+  Math.PI / 2,
+  -Math.PI * 2 / 3,
+  Math.PI * 2 / 3,
+  Math.PI
+]);
+var STANDOFF_ANGLE_OFFSETS = Object.freeze([
+  0,
+  -Math.PI / 7,
+  Math.PI / 7,
+  -Math.PI * 2 / 7,
+  Math.PI * 2 / 7,
+  -Math.PI * 3 / 7,
+  Math.PI * 3 / 7,
+  -Math.PI * 4 / 7,
+  Math.PI * 4 / 7,
+  -Math.PI * 5 / 7,
+  Math.PI * 5 / 7,
+  Math.PI
+]);
+function dist2D(a, b) {
+  return Math.hypot((a?.x ?? 0) - (b?.x ?? 0), (a?.y ?? 0) - (b?.y ?? 0));
+}
+function wrapAngleDiff(a, b) {
+  let d = a - b;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return Math.abs(d);
+}
+function computeRangedThreatBand(range, tileSize = RANGED_KITE_CONFIG.tileSize) {
+  const t = Math.max(16, Number(tileSize) || RANGED_KITE_CONFIG.tileSize);
+  const r = Math.max(t * 2, Number(range) || t * 5);
+  const enterRadius = Math.min(r * 0.82, Math.max(t * RANGED_KITE_CONFIG.enterMinTiles, r * RANGED_KITE_CONFIG.enterRangeFrac));
+  const exitRadius = Math.min(r * RANGED_KITE_CONFIG.exitMaxRangeFrac, Math.max(enterRadius + t * 0.75, enterRadius + t * RANGED_KITE_CONFIG.exitBufferTiles));
+  const preferredDist = Math.min(r * RANGED_KITE_CONFIG.maxShotRangeFrac, Math.max(exitRadius, r * RANGED_KITE_CONFIG.preferredStandoffFrac));
+  return { enterRadius, exitRadius, preferredDist, maxShotRange: r * RANGED_KITE_CONFIG.maxShotRangeFrac };
+}
+function countOpenNeighbors(x, y, tileSize, isWalkable2) {
+  let open = 0;
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+  for (const [dx, dy] of dirs) {
+    if (isWalkable2(x + dx * tileSize, y + dy * tileSize)) open++;
+  }
+  return open;
+}
+function selectRangedKiteDestination({
+  troop,
+  target,
+  range,
+  threats = [],
+  isKiting = false,
+  currentDest = null,
+  currentHeadingAngle = null,
+  tileSize = RANGED_KITE_CONFIG.tileSize,
+  isWalkable: isWalkable2 = () => true,
+  canReach = () => true,
+  hasLoS = () => true
+} = {}) {
+  if (!troop || !target) return { shouldKite: false, dest: null, reason: "invalid" };
+  const t = Math.max(16, Number(tileSize) || RANGED_KITE_CONFIG.tileSize);
+  const band = computeRangedThreatBand(range, t);
+  const triggerRadius = isKiting ? band.exitRadius : band.enterRadius;
+  const activeThreats = [];
+  let minCurThreatDist = Infinity;
+  for (const enemy of threats || []) {
+    if (!enemy) continue;
+    const d = dist2D(troop, enemy);
+    if (d <= band.exitRadius) {
+      activeThreats.push({ enemy, dist: d });
+      if (d < minCurThreatDist) minCurThreatDist = d;
+    }
+  }
+  if (!activeThreats.length || minCurThreatDist > triggerRadius) {
+    return { shouldKite: false, dest: null, reason: "safe" };
+  }
+  let repX = 0;
+  let repY = 0;
+  for (const item of activeThreats) {
+    const dx = troop.x - item.enemy.x;
+    const dy = troop.y - item.enemy.y;
+    const d = Math.max(1, item.dist);
+    const urgency = Math.max(0, (band.exitRadius - d) / band.exitRadius);
+    const w = 0.35 + urgency * urgency * 4;
+    repX += dx / d * w;
+    repY += dy / d * w;
+  }
+  if (Math.hypot(repX, repY) < 1e-3) {
+    const dx = troop.x - target.x;
+    const dy = troop.y - target.y;
+    const d = Math.max(1, Math.hypot(dx, dy));
+    repX = dx / d;
+    repY = dy / d;
+  }
+  const baseAngle = Math.atan2(repY, repX);
+  const strides = [t * 2, t * 3, t * 4];
+  const candidates = [];
+  if (currentDest && Number.isFinite(currentDest.x) && Number.isFinite(currentDest.y)) {
+    candidates.push({ x: currentDest.x, y: currentDest.y, isCurrent: true });
+  }
+  for (const step of strides) {
+    for (const off of KITE_ANGLE_OFFSETS) {
+      const ang = baseAngle + off;
+      const cx = troop.x + Math.cos(ang) * step;
+      const cy = troop.y + Math.sin(ang) * step;
+      const gx = Math.floor(cx / t);
+      const gy = Math.floor(cy / t);
+      const wx = gx * t + t * 0.5;
+      const wy = gy * t + t * 0.5;
+      candidates.push({ x: wx, y: wy, isCurrent: false });
+    }
+  }
+  const curTargetDist = dist2D(troop, target);
+  const curHasShot = curTargetDist <= band.maxShotRange && hasLoS(troop.x, troop.y);
+  const seen = /* @__PURE__ */ new Set();
+  let best = null;
+  let bestScore = Infinity;
+  let bestMinThreatDist = -Infinity;
+  let bestKeepsShot = false;
+  for (const cand of candidates) {
+    if (!Number.isFinite(cand.x) || !Number.isFinite(cand.y)) continue;
+    const key4 = `${Math.floor(cand.x / t)},${Math.floor(cand.y / t)}`;
+    if (!cand.isCurrent && seen.has(key4)) continue;
+    seen.add(key4);
+    if (!isWalkable2(cand.x, cand.y)) continue;
+    if (!canReach(cand.x, cand.y)) continue;
+    const travel = dist2D(troop, cand);
+    if (travel < t * 0.55) continue;
+    let minThreatDist = Infinity;
+    let dangerPenalty = 0;
+    for (const item of activeThreats) {
+      const d = dist2D(cand, item.enemy);
+      if (d < minThreatDist) minThreatDist = d;
+      const deficit = Math.max(0, band.exitRadius - d);
+      dangerPenalty += deficit * deficit;
+    }
+    const targetDist = dist2D(cand, target);
+    const inRange = targetDist <= band.maxShotRange;
+    const losOk = inRange && hasLoS(cand.x, cand.y);
+    const openNeighbors = countOpenNeighbors(cand.x, cand.y, t, isWalkable2);
+    const safetyReward = -Math.min(minThreatDist, band.exitRadius * 1.4) * 5.2;
+    const closePenalty = dangerPenalty * 0.09;
+    const losPenalty = losOk ? 0 : inRange ? 1800 : 1200 + Math.max(0, targetDist - band.maxShotRange) * 14;
+    const bandPenalty = Math.abs(targetDist - band.preferredDist) * 2.2;
+    const cornerPenalty = openNeighbors <= 2 ? 420 : openNeighbors <= 4 ? 120 : 0;
+    const moveAng = Math.atan2(cand.y - troop.y, cand.x - troop.x);
+    const escapeAlignPenalty = wrapAngleDiff(moveAng, baseAngle) * 55;
+    const headingContinuityBonus = Number.isFinite(currentHeadingAngle) ? wrapAngleDiff(moveAng, currentHeadingAngle) <= Math.PI / 4 ? -95 : wrapAngleDiff(moveAng, currentHeadingAngle) * 35 : 0;
+    const sameDestBonus = currentDest && dist2D(cand, currentDest) <= RANGED_KITE_CONFIG.destHysteresisPx ? -165 : 0;
+    const score = closePenalty + safetyReward + losPenalty + bandPenalty + cornerPenalty + escapeAlignPenalty + headingContinuityBonus + sameDestBonus + travel * 0.35;
+    if (score < bestScore) {
+      bestScore = score;
+      best = { x: cand.x, y: cand.y };
+      bestMinThreatDist = minThreatDist;
+      bestKeepsShot = losOk;
+    }
+  }
+  if (!best) {
+    return { shouldKite: false, dest: null, reason: "no_escape" };
+  }
+  const safetyGain = bestMinThreatDist - minCurThreatDist;
+  const rescuesShot = !curHasShot && bestKeepsShot && bestMinThreatDist >= minCurThreatDist - 8;
+  if (safetyGain < RANGED_KITE_CONFIG.minSafeGainPx && !rescuesShot) {
+    return { shouldKite: false, dest: null, reason: "cornered" };
+  }
+  return {
+    shouldKite: true,
+    dest: best,
+    reason: "kite",
+    escapeAngle: Math.atan2(best.y - troop.y, best.x - troop.x),
+    safetyGain
+  };
+}
+function selectRangedStandoffDestination({
+  troop,
+  target,
+  range,
+  threats = [],
+  currentDest = null,
+  tileSize = RANGED_KITE_CONFIG.tileSize,
+  isWalkable: isWalkable2 = () => true,
+  canReach = () => true,
+  hasLoS = () => true
+} = {}) {
+  if (!troop || !target) return null;
+  const t = Math.max(16, Number(tileSize) || RANGED_KITE_CONFIG.tileSize);
+  const band = computeRangedThreatBand(range, t);
+  const bearingFromTarget = Math.atan2(troop.y - target.y, troop.x - target.x);
+  const radii = [band.preferredDist, Math.max(band.enterRadius, range * 0.8), Math.max(t * 2.5, range * 0.68)];
+  const seen = /* @__PURE__ */ new Set();
+  let best = null;
+  let bestScore = Infinity;
+  const evalCandidate = (wx, wy) => {
+    if (!Number.isFinite(wx) || !Number.isFinite(wy)) return;
+    const gx = Math.floor(wx / t);
+    const gy = Math.floor(wy / t);
+    const key4 = `${gx},${gy}`;
+    if (seen.has(key4)) return;
+    seen.add(key4);
+    const cx = gx * t + t * 0.5;
+    const cy = gy * t + t * 0.5;
+    if (!isWalkable2(cx, cy)) return;
+    if (!canReach(cx, cy)) return;
+    const targetDist = dist2D({ x: cx, y: cy }, target);
+    if (targetDist > band.maxShotRange) return;
+    if (!hasLoS(cx, cy)) return;
+    let minThreatDist = targetDist;
+    let closePenalty = 0;
+    for (const enemy of threats || []) {
+      if (!enemy) continue;
+      const d = dist2D({ x: cx, y: cy }, enemy);
+      if (d < minThreatDist) minThreatDist = d;
+      if (d < band.enterRadius) {
+        const deficit = band.enterRadius - d;
+        closePenalty += deficit * deficit * 0.08;
+      }
+    }
+    const travel = dist2D(troop, { x: cx, y: cy });
+    const distFromPreferred = Math.abs(targetDist - band.preferredDist);
+    const safetyBonus = -Math.min(minThreatDist, band.preferredDist * 1.1) * 3.2;
+    const stabilityBonus = currentDest && dist2D({ x: cx, y: cy }, currentDest) <= RANGED_KITE_CONFIG.destHysteresisPx ? -120 : 0;
+    const score = travel * 0.95 + distFromPreferred * 2.4 + closePenalty + safetyBonus + stabilityBonus;
+    if (score < bestScore) {
+      bestScore = score;
+      best = { x: cx, y: cy };
+    }
+  };
+  if (currentDest) evalCandidate(currentDest.x, currentDest.y);
+  for (const rad of radii) {
+    for (const off of STANDOFF_ANGLE_OFFSETS) {
+      const ang = bearingFromTarget + off;
+      evalCandidate(target.x + Math.cos(ang) * rad, target.y + Math.sin(ang) * rad);
+    }
+  }
+  return best;
+}
 
 // players/Player.js
 var _Player = class _Player {
@@ -172464,6 +172746,9 @@ var _Player = class _Player {
   }
   static _isReloadIndicatorTroop(troop) {
     return !!(troop?.isGunslinger || troop?.isArcher || troop?.isHunter);
+  }
+  static _isRangedKiter(troop) {
+    return !!(troop?.active && troop?.weapon?.projectile && (troop.isGunslinger || troop.isArcher || troop.isHunter || troop.isRangedFighter));
   }
   static _isReloadingRangedWeapon(troop) {
     if (!this._isReloadIndicatorTroop(troop) || !troop?.weapon?.projectile) return false;
@@ -173177,7 +173462,7 @@ var _Player = class _Player {
     if ((sprite2.state === CONTROL_STATES.TRACK_MODE || sprite2.state === CONTROL_STATES.TRACK_TARGET || sprite2.state === CONTROL_STATES.ATTACK_MODE) && sprite2.weapon) {
       const attackTarget = sprite2.forcedTarget?.active && sprite2.forcedTarget || sprite2.track?.[0]?.gameObject || null;
       if (attackTarget && this._isAttackReady(sprite2, attackTarget)) {
-        if ((sprite2.isGunslinger || sprite2.isArcher) && sprite2._gunslingerKiting && sprite2.currentPath?.length) {
+        if (this._isRangedKiter(sprite2) && sprite2._gunslingerKiting && sprite2.currentPath?.length) {
           fightManager.attack(sprite2);
         } else {
           this.clearGunslingerKiteState(sprite2);
@@ -173259,6 +173544,9 @@ var _Player = class _Player {
     currentSpeed *= Math.max(0.5, Number(sprite2.moveSpeedMultiplier ?? 1) || 1);
     currentSpeed *= getMarketMoveMultiplier(sprite2);
     currentSpeed *= this.getMovementSlowFactor(sprite2);
+    if (this._isRangedKiter(sprite2) && sprite2._gunslingerKiting) {
+      currentSpeed *= RANGED_KITE_CONFIG.kiteBackpedalMult;
+    }
     if (sprite2.body.team == 1) {
       this._updateVisibilityForTroop(sprite2);
       VisibilitySystem.applyFoWToSprite(sprite2);
@@ -173310,7 +173598,7 @@ var _Player = class _Player {
     sprite2.body.setVelocity(newVelocity.x, newVelocity.y);
     let faceVx = newVelocity.x;
     let faceVy = newVelocity.y;
-    if ((sprite2.isGunslinger || sprite2.isArcher) && sprite2._gunslingerKiting) {
+    if (this._isRangedKiter(sprite2) && sprite2._gunslingerKiting) {
       const kiteTarget = sprite2.forcedTarget?.active && sprite2.forcedTarget || sprite2.track?.[0]?.gameObject || null;
       if (kiteTarget?.active) {
         faceVx = kiteTarget.x - sprite2.x;
@@ -174053,9 +174341,9 @@ var _Player = class _Player {
       _Player.moveTo(troop, path);
     }
   }
-  // Keep ranged units at comfortable distance (max range) while still in line of sight.
+  // Keep ranged units at comfortable max-range standoff while maintaining line of sight.
   static computeKiteDestination(troop, target, weapon, enemies = null) {
-    if (troop?.isGunslinger || troop?.isArcher) {
+    if (this._isRangedKiter(troop)) {
       return this._computeGunslingerKiteDestination(troop, target, weapon, enemies);
     }
     if (!target) return null;
@@ -174079,6 +174367,8 @@ var _Player = class _Player {
     troop._gunslingerKiting = false;
     troop._gunslingerKiteDest = null;
     troop._gunslingerKiteNextRepathAt = 0;
+    troop._gunslingerKiteHeading = null;
+    troop._rangedStandoffDest = null;
   }
   static _getKiteThreatCandidates(troop, enemies = null) {
     if (Array.isArray(enemies)) return enemies;
@@ -174095,91 +174385,55 @@ var _Player = class _Player {
   }
   static _computeGunslingerKiteDestination(troop, target, weapon, enemies = null) {
     if (!troop?.active || !target?.active || !weapon) return null;
-    const dangerRadius = Math.max(this.GUNSLINGER_DANGER_RADIUS, Number(weapon.range || 0) * 0.55);
-    const threats = this._getKiteThreatCandidates(troop, enemies).filter(
-      (enemy) => this._isEnemyCandidateForTroop(troop, enemy) && this._combatDistance(troop, enemy) <= dangerRadius
-    );
-    if (!threats.length) {
+    const effRange = Math.max(Number(weapon.range || 0), this.getEffectiveWeaponRange(troop, target, weapon));
+    const threats = this._getKiteThreatCandidates(troop, enemies).filter((enemy) => this._isEnemyCandidateForTroop(troop, enemy));
+    const res = selectRangedKiteDestination({
+      troop,
+      target,
+      range: effRange,
+      threats,
+      isKiting: Boolean(troop._gunslingerKiting),
+      currentDest: troop._gunslingerKiteDest,
+      currentHeadingAngle: troop._gunslingerKiteHeading,
+      tileSize: SQUARESIZE,
+      isWalkable: (x, y) => this._worldTileIsWalkableForTroop(troop, x, y),
+      canReach: (x, y) => this._canReachWorldForTroop(troop, x, y),
+      hasLoS: (x, y) => this._hasLineOfSightFromPoint(troop, target, x, y)
+    });
+    if (!res?.shouldKite || !res.dest) {
       this.clearGunslingerKiteState(troop);
       return null;
     }
-    let pressureX = 0;
-    let pressureY = 0;
-    for (const enemy of threats) {
-      const dx = troop.x - enemy.x;
-      const dy = troop.y - enemy.y;
-      const dist = Math.max(1, Math.hypot(dx, dy));
-      const closeness = Math.max(0, (dangerRadius - dist) / dangerRadius);
-      const weight = 0.25 + closeness * closeness * 2.75;
-      pressureX += dx / dist * weight;
-      pressureY += dy / dist * weight;
-    }
-    if (Math.hypot(pressureX, pressureY) < 1e-3 && target) {
-      const dx = troop.x - target.x;
-      const dy = troop.y - target.y;
-      const dist = Math.max(1, Math.hypot(dx, dy));
-      pressureX = dx / dist;
-      pressureY = dy / dist;
-    }
-    const baseAngle = Math.atan2(pressureY, pressureX);
-    const offsets = [0, -Math.PI / 6, Math.PI / 6, -Math.PI / 3, Math.PI / 3, -Math.PI / 2, Math.PI / 2, Math.PI];
-    const steps2 = [SQUARESIZE * 1.5, SQUARESIZE * 2.4, SQUARESIZE * 3.2];
-    const range = Math.max(1, Number(weapon.range || 1));
-    const desiredTargetDist = range * 0.82;
-    let best = null;
-    let bestScore = Infinity;
-    const currentDest = troop._gunslingerKiteDest;
-    for (const step of steps2) {
-      for (const offset of offsets) {
-        const angle = baseAngle + offset;
-        const candidate = {
-          x: troop.x + Math.cos(angle) * step,
-          y: troop.y + Math.sin(angle) * step
-        };
-        if (!Number.isFinite(candidate.x) || !Number.isFinite(candidate.y)) continue;
-        if (!this._worldTileIsWalkableForTroop(troop, candidate.x, candidate.y)) continue;
-        if (!this._canReachWorldForTroop(troop, candidate.x, candidate.y)) continue;
-        const targetDist = this._combatDistance(candidate, target);
-        const keepsRange = targetDist <= range;
-        const keepsLos = keepsRange && this._hasLineOfSightFromPoint(troop, target, candidate.x, candidate.y);
-        let closePenalty = 0;
-        let minThreatDist = Infinity;
-        for (const enemy of threats) {
-          const dist = this._combatDistance(candidate, enemy);
-          minThreatDist = Math.min(minThreatDist, dist);
-          const danger = Math.max(0, dangerRadius - dist);
-          closePenalty += danger * danger;
-        }
-        const currentDestBonus = currentDest && this._combatDistance(candidate, currentDest) <= this.GUNSLINGER_KITE_DEST_EPSILON ? -SQUARESIZE * 2 : 0;
-        const losPenalty = keepsLos ? 0 : 2e5;
-        const rangePenalty = keepsRange ? 0 : 8e4 + Math.max(0, targetDist - range) * 600;
-        const targetBandPenalty = Math.abs(targetDist - desiredTargetDist) * 1.8;
-        const travelPenalty = this._combatDistance(troop, candidate) * 0.45;
-        const safetyBonus = -Math.min(minThreatDist, dangerRadius * 1.5) * 3;
-        const score = closePenalty * 3.5 + losPenalty + rangePenalty + targetBandPenalty + travelPenalty + safetyBonus + currentDestBonus;
-        if (score < bestScore) {
-          bestScore = score;
-          best = candidate;
-        }
-      }
-    }
-    return best;
+    return res.dest;
   }
   static _tryGunslingerKite(troop, target, enemies = null) {
-    if (!troop?.isGunslinger && !troop?.isArcher || !target?.active || !troop.weapon) return false;
+    if (!this._isRangedKiter(troop) || !target?.active || !troop.weapon) return false;
+    const now = this._sceneNowMs(troop);
+    const committedDest = troop._gunslingerKiteDest;
+    if (troop._gunslingerKiting && committedDest && troop.currentPath?.length && now < Number(troop._gunslingerKiteNextRepathAt || 0)) {
+      const threats = this._getKiteThreatCandidates(troop, enemies).filter((enemy) => this._isEnemyCandidateForTroop(troop, enemy));
+      const destEndangered = threats.some((enemy) => this._combatDistance(committedDest, enemy) < SQUARESIZE * 1.45);
+      if (!destEndangered) {
+        if (this._isAttackReady(troop, target)) fightManager.attack(troop);
+        return true;
+      }
+    }
     const kiteDest = this.computeKiteDestination(troop, target, troop.weapon, enemies);
     if (!kiteDest) return false;
-    const now = this._sceneNowMs(troop);
-    const previousDest = troop._gunslingerKiteDest;
-    const sameDest = previousDest && this._combatDistance(previousDest, kiteDest) <= this.GUNSLINGER_KITE_DEST_EPSILON;
-    if (troop._gunslingerKiting && troop.currentPath?.length && sameDest && now < Number(troop._gunslingerKiteNextRepathAt || 0)) {
+    const sameDest = committedDest && this._combatDistance(committedDest, kiteDest) <= this.GUNSLINGER_KITE_DEST_EPSILON;
+    if (troop._gunslingerKiting && troop.currentPath?.length && sameDest) {
+      troop._gunslingerKiteNextRepathAt = now + this.GUNSLINGER_KITE_REPATH_COOLDOWN_MS;
       if (this._isAttackReady(troop, target)) fightManager.attack(troop);
       return true;
     }
     const path = _Player.pathTo(troop, kiteDest.x, kiteDest.y, false);
-    if (!path?.length) return false;
+    if (!path?.length) {
+      this.clearGunslingerKiteState(troop);
+      return false;
+    }
     troop._gunslingerKiting = true;
     troop._gunslingerKiteDest = { x: kiteDest.x, y: kiteDest.y };
+    troop._gunslingerKiteHeading = Math.atan2(kiteDest.y - troop.y, kiteDest.x - troop.x);
     troop._gunslingerKiteNextRepathAt = now + this.GUNSLINGER_KITE_REPATH_COOLDOWN_MS;
     _Player.moveTo(troop, path);
     if (this._isAttackReady(troop, target)) fightManager.attack(troop);
@@ -174757,8 +175011,41 @@ var _Player = class _Player {
     const approach = CombatSpacingCoordinator.getCombatApproach(troop, target);
     const assignmentChanged = previousApproachKey !== (approach?.key ?? null) || previousApproachMode !== (approach?.mode ?? null);
     const isMelee = !troop.weapon?.projectile;
+    const isRangedKiter = this._isRangedKiter(troop);
     const effRange = this.getEffectiveWeaponRange(troop, target, troop.weapon);
     const distToTarget = this._combatDistance(troop, target);
+    if (isRangedKiter && effRange > 0) {
+      if (distToTarget <= effRange && Projectile.hasLineOfSight(troop, target)) {
+        troop._rangedStandoffDest = null;
+        troop.currentPath?.splice?.(0);
+        troop.body?.setVelocity?.(0, 0);
+        return false;
+      }
+      const threats = this._getKiteThreatCandidates(troop).filter((enemy) => this._isEnemyCandidateForTroop(troop, enemy));
+      const standoffDest = selectRangedStandoffDestination({
+        troop,
+        target,
+        range: effRange,
+        threats,
+        currentDest: troop._rangedStandoffDest,
+        tileSize: SQUARESIZE,
+        isWalkable: (x, y) => this._worldTileIsWalkableForTroop(troop, x, y),
+        canReach: (x, y) => this._canReachWorldForTroop(troop, x, y),
+        hasLoS: (x, y) => this._hasLineOfSightFromPoint(troop, target, x, y)
+      });
+      if (standoffDest) {
+        const sameStandoff = troop._rangedStandoffDest && this._combatDistance(troop._rangedStandoffDest, standoffDest) <= this.GUNSLINGER_KITE_DEST_EPSILON;
+        if (!shouldRepath && sameStandoff && troop.currentPath?.length) {
+          return false;
+        }
+        const path2 = _Player.pathTo(troop, standoffDest.x, standoffDest.y, false);
+        if (path2?.length) {
+          troop._rangedStandoffDest = standoffDest;
+          _Player.moveTo(troop, path2);
+          return true;
+        }
+      }
+    }
     let chaseDest = approach?.destination ?? { x: target.x, y: target.y };
     let forceCloseIn = false;
     if (isMelee && effRange > 0 && distToTarget > effRange) {
@@ -174821,7 +175108,7 @@ var _Player = class _Player {
     }
     const hasWeapon = !!troop.weapon;
     const raidLaneSearchDist = troop.body?.team === 1 && this._isFighterUnit(troop) && hasWeapon ? this.RAID_LANE_ATTACK_RANGE_FLOOR : 0;
-    const fallbackDist = troop.body.team ? (troop.isGunslinger || troop.isArcher) && hasWeapon ? Math.max(100, Number(troop.weapon?.range || 0), this.GUNSLINGER_DANGER_RADIUS, raidLaneSearchDist) : Math.max(100, Number(troop.weapon?.range || 0), raidLaneSearchDist) : 20;
+    const fallbackDist = troop.body.team ? this._isRangedKiter(troop) && hasWeapon ? Math.max(100, Number(troop.weapon?.range || 0), this.GUNSLINGER_DANGER_RADIUS, raidLaneSearchDist) : Math.max(100, Number(troop.weapon?.range || 0), raidLaneSearchDist) : this._isRangedKiter(troop) && hasWeapon ? Math.max(120, Number(troop.weapon?.range || 0)) : 20;
     const awareness = troop?.awareness ?? troop?.type?.awareness;
     const overlapDist = Math.max(
       fallbackDist,
@@ -174842,11 +175129,13 @@ var _Player = class _Player {
         const nowMs = this._sceneNowMs(troop);
         const committed = nowMs < Number(troop._commitUntilMs || 0);
         const recentAttacker = this._getRecentCombatAttacker(troop);
-        const personalThreat = recentAttacker?.active && recentAttacker.health > 0 && this._combatDistance(troop, recentAttacker) <= SQUARESIZE * 2.5 ? recentAttacker : null;
+        const peelRadius = this._isRangedKiter(troop) ? SQUARESIZE * 3.8 : SQUARESIZE * 2.5;
+        const personalThreat = recentAttacker?.active && recentAttacker.health > 0 && this._combatDistance(troop, recentAttacker) <= peelRadius ? recentAttacker : this._isRangedKiter(troop) ? this.findClosestEnemyBody(troop, neighbours)?.gameObject ?? null : null;
+        const closeRangedThreat = personalThreat && this._combatDistance(troop, personalThreat) <= peelRadius ? personalThreat : null;
         if (troop.isBlademaster || troop.isGolem || troop.isArcher) {
-          if (!personalThreat || committed) return;
+          if (!closeRangedThreat || committed && !troop.isArcher) return;
           _Player.handleStateIntteruptStart(troop, CONTROL_STATES.TRACK_TARGET);
-          this._syncTrackToTarget(troop, personalThreat);
+          this._syncTrackToTarget(troop, closeRangedThreat);
           troop.roam = false;
         } else {
           if (committed && !personalThreat) return;
@@ -174870,7 +175159,7 @@ var _Player = class _Player {
       const target = troop.forcedTarget;
       const movedTile = this._syncTrackToTarget(troop, target);
       troop.roam = false;
-      if ((troop.isGunslinger || troop.isArcher) && this._tryGunslingerKite(troop, target)) {
+      if (this._isRangedKiter(troop) && this._tryGunslingerKite(troop, target)) {
         return;
       }
       if (this._isAttackReady(troop, target)) {
@@ -174915,7 +175204,7 @@ var _Player = class _Player {
       return;
     }
     troop.roam = false;
-    if ((troop.isGunslinger || troop.isArcher) && this._tryGunslingerKite(troop, trackedGO)) {
+    if (this._isRangedKiter(troop) && this._tryGunslingerKite(troop, trackedGO)) {
       return;
     }
     if (this._isAttackReady(troop, trackedGO)) {
@@ -175604,9 +175893,9 @@ __publicField(_Player, "FIGHTER_TARGET_STICKY_MS", 4200);
 __publicField(_Player, "FIGHTER_TARGET_PRIORITY_BREAK_DELTA", 20);
 __publicField(_Player, "FIGHTER_SPREAD_MAX_EXTRA_DISTANCE", SQUARESIZE * 4);
 __publicField(_Player, "FIGHTER_SPREAD_MAX_RATIO", 1.8);
-__publicField(_Player, "GUNSLINGER_DANGER_RADIUS", SQUARESIZE * 4);
-__publicField(_Player, "GUNSLINGER_KITE_REPATH_COOLDOWN_MS", 240);
-__publicField(_Player, "GUNSLINGER_KITE_DEST_EPSILON", SQUARESIZE * 0.55);
+__publicField(_Player, "GUNSLINGER_DANGER_RADIUS", SQUARESIZE * RANGED_KITE_CONFIG.enterMinTiles);
+__publicField(_Player, "GUNSLINGER_KITE_REPATH_COOLDOWN_MS", RANGED_KITE_CONFIG.commitCooldownMs);
+__publicField(_Player, "GUNSLINGER_KITE_DEST_EPSILON", RANGED_KITE_CONFIG.destHysteresisPx);
 __publicField(_Player, "RAID_LANE_ATTACK_RANGE_FLOOR", SQUARESIZE * 6.75);
 __publicField(_Player, "WORK_STAMINA_MULTIPLIER", 80);
 __publicField(_Player, "FORAGE_STAMINA_MULTIPLIER", 250);
@@ -206258,12 +206547,9 @@ var TownController = class {
           continue;
         }
       }
-      const lastHit = this._enemyHitCooldown.get(enemy) || 0;
-      const cooldownMs = enemy.isHunter ? 1700 : 1150;
-      if (nowMs - lastHit < cooldownMs) continue;
-      if (enemy.isHunter) {
-        if (nowMs - Number(enemy._v37LastProjBuildingHitAt || 0) < 1400) continue;
+      if (enemy.isHunter && !enemy.forcedTarget && !enemy._gunslingerKiting) {
         const rangePx = 5.5 * t;
+        const holdRangePx = 5.15 * t;
         let bestTarget = null;
         let bestD = Infinity;
         for (const b of this.engine.buildings) {
@@ -206277,9 +206563,16 @@ var TownController = class {
         }
         const dKeep = Math.hypot(enemy.x - kc.x, enemy.y - kc.y);
         if (!bestTarget && dKeep <= rangePx) {
+          bestD = dKeep;
           bestTarget = { kind: "keep", x: kc.x, y: kc.y };
         }
-        if (bestTarget) {
+        if (bestTarget && bestD <= holdRangePx) {
+          if (enemy.currentPath?.length) enemy.currentPath.length = 0;
+          enemy.body?.setVelocity?.(0, 0);
+          Player.faceTarget?.(enemy, bestTarget);
+        }
+        const lastHitHunter = this._enemyHitCooldown.get(enemy) || 0;
+        if (bestTarget && nowMs - lastHitHunter >= 1700 && nowMs - Number(enemy._v37LastProjBuildingHitAt || 0) >= 1400) {
           this._enemyHitCooldown.set(enemy, nowMs);
           this._applyEnemyDamageToTownTarget(origin, bestTarget, Math.round(20 * scale.dmgMult), {
             ignoreWall: false,
@@ -206287,9 +206580,12 @@ var TownController = class {
             sourceY: enemy.y,
             kind: "bolt"
           });
-          continue;
         }
+        if (bestTarget) continue;
       }
+      const lastHit = this._enemyHitCooldown.get(enemy) || 0;
+      const cooldownMs = enemy.isHunter ? 1700 : 1150;
+      if (nowMs - lastHit < cooldownMs) continue;
       let hitBuilding = null;
       let hitDist = Infinity;
       for (const b of this.engine.buildings) {

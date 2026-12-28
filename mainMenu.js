@@ -180655,9 +180655,13 @@ var cargo2 = [
   ["crew", "crew", "Crew", "Housing and villagers", "legacy"]
 ];
 var opens = { keepHp: "log", hullHp: "rims", salvage: "rims", wood: "cash", stone: "cash", iron: "cash", aether: "log", seeds: "food", rawGrain: "food", localMeals: "food", water: "water", money: "rims", squads: "hire", crew: "crew" };
-var crates = cargo2.map(([key4, art2, label, tip, scope]) => `<button id="${key4 === "localMeals" ? "food" : key4 === "money" ? "cash" : key4 === "hullHp" ? "hull" : key4 === "keepHp" ? "keep" : key4}" class="crate" data-count="${key4}" data-scope="${scope}" data-do="${opens[key4]}" title="${label} \xB7 ${tip}">${safeTally(art2)}<span><b></b><small>${label}</small></span></button>`).join("");
+var crates = cargo2.map(([key4, art2, label, tip, scope]) => {
+  const btn = `<button id="${key4 === "localMeals" ? "food" : key4 === "money" ? "cash" : key4 === "hullHp" ? "hull" : key4 === "keepHp" ? "keep" : key4}" class="crate" data-count="${key4}" data-scope="${scope}" data-do="${opens[key4]}" title="${label} \xB7 ${tip}">${safeTally(art2)}<span><b></b><small>${label}</small></span></button>`;
+  if (key4 === "keepHp") return btn + `<button id="v37CohesionBtn" class="crate harmony-crate" data-do="v37cohesion" aria-controls="v37HarmonySheet" aria-expanded="false" title="Harbour Harmony \xB7 Click for blueprints &amp; bonuses" hidden></button>`;
+  return btn;
+}).join("");
 function watchStock(root) {
-  const items = Array.from(root.querySelectorAll(".crate"), (el) => ({
+  const items = Array.from(root.querySelectorAll(".crate[data-count]"), (el) => ({
     el,
     key: el.dataset.count,
     scope: el.dataset.scope,
@@ -180877,17 +180881,17 @@ aside h2,dialog h2{font-family:var(--hand);line-height:1.34}
   header.v30-bar #town b{display:block!important;max-width:100%;font-size:clamp(10px,2.7vw,12px);flex:1;min-width:0}
   header.v30-bar #town svg{width:13px;flex:none}
   header.v30-bar #v35PatrolBtn{grid-column:3 / span 2;grid-row:1;width:100%;height:28px;min-height:28px;margin:0;padding:0 3px;font-size:clamp(9px,2.5vw,10.5px);justify-content:center}
-  header.v30-bar #v37CohesionBtn{grid-column:5 / span 2;grid-row:1;width:100%;min-width:0;height:28px;min-height:28px;margin:0;padding:0 4px;font-size:clamp(9.5px,2.6vw,11px);justify-content:center}
-  header.v30-bar #keep{grid-column:7 / span 2;grid-row:1;height:30px;min-height:30px;gap:2px;flex-direction:row;padding:0}
+  header.v30-bar #keep{grid-column:5 / span 2;grid-row:1;height:30px;min-height:30px;gap:2px;flex-direction:row;padding:0}
   header.v30-bar #keep b{font-size:clamp(9.5px,2.7vw,12px)}
   header.v30-bar #keep svg{width:15px;height:15px}
+  header.v30-bar #v37CohesionBtn{grid-column:7 / span 2;grid-row:1;width:100%;min-width:0;height:30px;min-height:30px;margin:0!important;padding:0 3px;flex-direction:row;justify-content:center;gap:3px;border-radius:7px!important}
   header.v30-bar #speed{grid-column:9 / span 1;grid-row:1;height:30px;min-height:30px;min-width:0;padding:0 2px}
   header.v30-bar #pause{grid-column:10 / span 1;grid-row:1;height:30px;min-height:30px;min-width:0;padding:0 2px}
-  header.v30-bar button.crate:not(#keep){grid-column:span 2;grid-row:2;height:36px;min-height:36px;padding:2px;flex-direction:row;justify-content:center;gap:3px}
-  header.v30-bar button.crate b{font-size:clamp(11px,3.3vw,14px)}
-  header.v30-bar button.crate svg{width:clamp(16px,5vw,22px);height:22px;flex:none}
-  header.v30-bar button.crate span{flex-direction:column;gap:1px}
-  header.v30-bar button.crate:not(#keep) small{display:block!important;font-size:10px;line-height:1}
+  header.v30-bar button.crate:not(#keep):not(#v37CohesionBtn){grid-column:span 2;grid-row:2;height:36px;min-height:36px;padding:2px;flex-direction:row;justify-content:center;gap:3px}
+  header.v30-bar button.crate:not(#keep):not(#v37CohesionBtn) b{font-size:clamp(11px,3.3vw,14px)}
+  header.v30-bar button.crate:not(#keep):not(#v37CohesionBtn) svg{width:clamp(16px,5vw,22px);height:22px;flex:none}
+  header.v30-bar button.crate:not(#keep):not(#v37CohesionBtn) span{flex-direction:column;gap:1px}
+  header.v30-bar button.crate:not(#keep):not(#v37CohesionBtn) small{display:block!important;font-size:10px;line-height:1}
   header.v20-bar #clock{grid-column:1 / span 2;grid-row:1}
   header.v20-bar #trip{grid-column:3;grid-row:1;display:none!important}
   header.v20-bar #speed{grid-column:3;grid-row:1}
@@ -181247,7 +181251,9 @@ function edge(c, type2, direction) {
 }
 function shoreEdges(scene) {
   const diagonal = [], strips = [];
-  let horizon = null, horizonMist = null;
+  let horizon = null, horizonTex = null, horizonKey = "", horizonMist = null;
+  const HORIZON_TEX_KEY = "v37-horizon-terrain";
+  const HORIZON_CELL_PX = 96;
   function surface(id, w, h, z) {
     const tex = scene.textures.createCanvas("v08-coast-" + id, w, h);
     const sprite2 = scene.add.image(0, 0, tex.key).setVisible(false).setDepth(z);
@@ -181259,35 +181265,67 @@ function shoreEdges(scene) {
   }
   let lastCheck = -Infinity;
   function syncHorizon(board, g, visible) {
-    if (!visible || !scene.textures.exists("survey-ground")) {
+    if (!visible || !board?.cells?.length || !g?.pitch) {
       horizon?.setVisible(false);
       horizonMist?.setVisible(false);
       return;
     }
-    const tex = scene.textures.get("survey-ground");
-    if (!horizon) {
-      horizon = scene.add.image(0, 0, "survey-ground").setOrigin(0).setDepth(1.02).setAlpha(0.52).setTint(12046018);
-      horizonMist = scene.add.graphics().setDepth(1.04);
-    }
     const rows = board.cells.length, cols = board.cells[0]?.length || 0;
-    const meta2 = tex.v37SurveyGrid || {};
-    const source = tex.getSourceImage?.();
-    const sourcePitch = meta2.pitch || Math.floor((source?.width || cols) / Math.max(1, cols));
     const { row, col } = board.town;
-    const startRow = Math.max(0, Math.min(Math.max(0, rows - 5), row - 2));
-    const startCol = Math.max(0, Math.min(Math.max(0, cols - 5), col - 2));
-    const spanRows = Math.min(5, rows - startRow), spanCols = Math.min(5, cols - startCol);
+    const startRow = Math.max(0, row - 2), endRow = Math.min(rows - 1, row + 2);
+    const startCol = Math.max(0, col - 2), endCol = Math.min(cols - 1, col + 2);
+    const spanRows = Math.max(1, endRow - startRow + 1), spanCols = Math.max(1, endCol - startCol + 1);
+    const innerR0 = Math.max(startRow, row - 1), innerR1 = Math.min(endRow, row + 1);
+    const innerC0 = Math.max(startCol, col - 1), innerC1 = Math.min(endCol, col + 1);
+    let key4 = `${board.seedCode || ""}|${row},${col}|${startRow},${startCol},${spanRows},${spanCols}`;
+    for (let r = startRow; r <= endRow; r++) {
+      for (let c = startCol; c <= endCol; c++) {
+        if (r >= innerR0 && r <= innerR1 && c >= innerC0 && c <= innerC1) continue;
+        const cell = board.cells[r]?.[c];
+        key4 += "/" + String(cell?.terrain || "") + ":" + String(cell?.initialTerrain || "");
+      }
+    }
+    const wPx = spanCols * HORIZON_CELL_PX, hPx = spanRows * HORIZON_CELL_PX;
+    if (!horizonTex || !scene.textures.exists(HORIZON_TEX_KEY)) {
+      if (scene.textures.exists(HORIZON_TEX_KEY)) scene.textures.remove(HORIZON_TEX_KEY);
+      horizonTex = scene.textures.createCanvas(HORIZON_TEX_KEY, wPx, hPx);
+      horizon = scene.add.image(0, 0, HORIZON_TEX_KEY).setOrigin(0).setDepth(1.01).setAlpha(0.72).setTint(13622482);
+      horizonMist = scene.add.graphics().setDepth(1.03);
+      horizonKey = "";
+    } else if (horizonTex.width !== wPx || horizonTex.height !== hPx) {
+      horizonTex.setSize(wPx, hPx);
+      horizonKey = "";
+    }
+    if (key4 !== horizonKey) {
+      horizonKey = key4;
+      const ctx = horizonTex.getContext();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, wPx, hPx);
+      const holeX = (innerC0 - startCol) * HORIZON_CELL_PX - 2;
+      const holeY = (innerR0 - startRow) * HORIZON_CELL_PX - 2;
+      const holeW = (innerC1 - innerC0 + 1) * HORIZON_CELL_PX + 4;
+      const holeH = (innerR1 - innerR0 + 1) * HORIZON_CELL_PX + 4;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, wPx, hPx);
+      ctx.rect(holeX, holeY, holeW, holeH);
+      ctx.clip("evenodd");
+      paintAtlas(ctx, board, HORIZON_CELL_PX, false, { col: startCol, row: startRow, cols: spanCols, rows: spanRows });
+      ctx.restore();
+      ctx.clearRect(holeX, holeY, holeW, holeH);
+      horizonTex.refresh();
+    }
     const left = g.townX + (startCol - col - 0.5) * g.pitch;
     const top = g.townY + (startRow - row - 0.5) * g.pitch;
-    const boardLeft = g.townX - (col + 0.5) * g.pitch, boardTop = g.townY - (row + 0.5) * g.pitch;
-    horizon.setCrop(startCol * sourcePitch, startRow * sourcePitch, spanCols * sourcePitch, spanRows * sourcePitch).setDisplaySize(cols * g.pitch, rows * g.pitch).setPosition(boardLeft, boardTop).setVisible(true);
-    const innerLeft = g.townX - 1.5 * g.pitch, innerTop = g.townY - 1.5 * g.pitch;
+    horizon.setPosition(left, top).setDisplaySize(spanCols * g.pitch, spanRows * g.pitch).setVisible(true);
+    const innerLeft = g.townX + (innerC0 - col - 0.5) * g.pitch, innerTop = g.townY + (innerR0 - row - 0.5) * g.pitch;
+    const innerRight = innerLeft + (innerC1 - innerC0 + 1) * g.pitch, innerBottom = innerTop + (innerR1 - innerR0 + 1) * g.pitch;
     const right = left + spanCols * g.pitch, bottom = top + spanRows * g.pitch;
-    horizonMist.clear().fillStyle(14213319, 0.1);
+    horizonMist.clear().fillStyle(14214356, 0.12);
     if (innerTop > top) horizonMist.fillRect(left, top, right - left, innerTop - top);
-    if (bottom > innerTop + 3 * g.pitch) horizonMist.fillRect(left, innerTop + 3 * g.pitch, right - left, bottom - (innerTop + 3 * g.pitch));
-    if (innerLeft > left) horizonMist.fillRect(left, innerTop, innerLeft - left, 3 * g.pitch);
-    if (right > innerLeft + 3 * g.pitch) horizonMist.fillRect(innerLeft + 3 * g.pitch, innerTop, right - (innerLeft + 3 * g.pitch), 3 * g.pitch);
+    if (bottom > innerBottom) horizonMist.fillRect(left, innerBottom, right - left, bottom - innerBottom);
+    if (innerLeft > left) horizonMist.fillRect(left, innerTop, innerLeft - left, innerBottom - innerTop);
+    if (right > innerRight) horizonMist.fillRect(innerRight, innerTop, right - innerRight, innerBottom - innerTop);
     horizonMist.setVisible(true);
   }
   function sync(board, g, wide, now) {
@@ -181333,6 +181371,8 @@ function shoreEdges(scene) {
   return { sync, destroy() {
     horizon?.destroy();
     horizonMist?.destroy();
+    if (scene.textures.exists(HORIZON_TEX_KEY)) scene.textures.remove(HORIZON_TEX_KEY);
+    horizonTex = null;
     for (const { sprite: sprite2, tex } of [...diagonal, ...strips]) {
       if (sprite2.scene) sprite2.destroy();
       if (scene.textures.exists(tex.key)) scene.textures.remove(tex.key);
@@ -184201,46 +184241,72 @@ header small{font-size:.75em;color:#bfdde0;font-weight:590;text-transform:none;l
   #v35PatrolCard div+div{margin-top:3px;padding-top:3px;border-top:1px solid #d7ad6338}
   #v35PatrolCard .risk{color:#ffe082;font-weight:850}
   #v35PatrolCard .reset{color:#c6ece9;font-size:11.5px}
-  header:has(#v37CohesionBtn:not([hidden])) #town,header:has(#v37CohesionBtn:not([hidden])) #v35PatrolBtn{margin-right:0}
-  #v37CohesionBtn{flex:none;margin-right:auto;height:38px;min-width:66px;padding:3px 9px 3px 5px;border:2px solid var(--cohesion,#d7ad63);border-radius:12px 10px 12px 9px;background:linear-gradient(180deg,#1b4d5d,#0f323f);color:#fff6d1;
-    display:inline-flex;align-items:center;gap:5px;font:900 13px/1 "Source Sans 3",sans-serif;white-space:nowrap;box-shadow:inset 0 1px #ffffff24,0 2px #09202b;transition:transform .12s,filter .12s}
-  #v37CohesionBtn:hover{transform:translateY(-1px);filter:brightness(1.1)}
-  #v37CohesionBtn[hidden]{display:none}#v37CohesionBtn svg.co-crest{width:24px;height:24px;flex:none;display:block;filter:drop-shadow(0 1px 1px #061822aa)}
-  #v37CohesionBtn .co-val{font:900 14px/1 "Source Sans 3",sans-serif;font-variant-numeric:tabular-nums;color:#fff7d6}
-  #v37CohesionBtn .co-pips{display:inline-flex;flex-direction:column;gap:2px;margin-left:1px}#v37CohesionBtn .co-pips i{display:block;width:4px;height:4px;border-radius:1px;background:#325866;border:1px solid #0b2430}#v37CohesionBtn .co-pips i.on{background:var(--cohesion,#ffd452);box-shadow:0 0 5px var(--cohesion,#ffd452)}
-  #v37CohesionCard{box-sizing:border-box;position:fixed;z-index:13;width:min(368px,calc(100vw - 16px));padding:0;border:2.5px solid #133645;border-radius:14px 11px 14px 11px;background:linear-gradient(168deg,#fff5d6,#ebd195);color:#143644;box-shadow:inset 0 0 0 2px #fff9e388,0 10px 28px #051c27cc;font:760 12px/1.15 "Source Sans 3",sans-serif;pointer-events:auto;overflow:hidden}
+  #v37CohesionBtn.harmony-crate{flex:1.05;background:linear-gradient(180deg,#fff6d8,#e8f4ee);border-right:1px dashed #bc9557;box-shadow:inset 0 -3px 0 var(--cohesion,#5fd4ff);color:#142f40;gap:.34em;cursor:pointer}
+  #v37CohesionBtn.harmony-crate:hover{background:linear-gradient(180deg,#fff2b8,#dff4ea)}
+  #v37CohesionBtn[hidden]{display:none}#v37CohesionBtn svg.co-crest{width:28px;height:28px;max-width:none;transform:none;flex:none;display:block;filter:drop-shadow(0 1px 1px #0d2b3844)}
+  #v37CohesionBtn .co-stack{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1}
+  #v37CohesionBtn .co-top{display:inline-flex;align-items:center;gap:4px}
+  #v37CohesionBtn .co-val{font:900 1.16em/1 "Source Sans 3",sans-serif;font-variant-numeric:tabular-nums;color:#142f40}
+  #v37CohesionBtn .co-pips{display:inline-flex;gap:2px;align-items:center}#v37CohesionBtn .co-pips i{display:block;width:4px;height:7px;border-radius:1.5px;background:#b9c7c4;border:1px solid #355863}#v37CohesionBtn .co-pips i.on{background:var(--cohesion,#0ea5e9);border-color:#133340}
+  #v37CohesionBtn .co-lbl{font:720 max(11px,.72em)/1 "Source Sans 3",sans-serif;color:#275860;letter-spacing:.01em}
+  #v37CohesionCard{box-sizing:border-box;position:fixed;z-index:42;width:min(336px,calc(100vw - 16px));padding:0;border:2.5px solid #133645;border-radius:13px 10px 13px 10px;background:linear-gradient(168deg,#fff7dc,#efdaa4);color:#143644;box-shadow:0 10px 26px #051c27cc;font:720 12px/1.25 "Source Sans 3",sans-serif;pointer-events:none;overflow:hidden}
   #v37CohesionCard[hidden]{display:none}
-  .v37-co-banner{display:flex;align-items:center;gap:10px;padding:9px 11px 10px;background:linear-gradient(180deg,#184959,#103340);border-bottom:2.5px solid #d7ad63;color:#fff5d6}
-  .v37-co-banner svg.co-hero{width:44px;height:44px;flex:none;display:block;filter:drop-shadow(0 2px 3px #05172299)}
+  .v37-peek-head{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(180deg,#184959,#103340);border-bottom:2px solid #d7ad63;color:#fff6d6}
+  .v37-peek-head svg.co-crest{width:28px;height:28px;flex:none}.v37-peek-head b{display:block;font:860 14px/1.05 Bitter,Georgia,serif;color:#ffe69b}.v37-peek-head small{display:block;font:720 11px/1.15 "Source Sans 3",sans-serif;color:#bce8e8}
+  .v37-peek-head strong{margin-left:auto;font:900 13px/1 "Source Sans 3",sans-serif;padding:3px 7px;border-radius:99px;background:#0a242f;border:1.5px solid var(--cohesion,#5fd4ff);color:#fff7d6}
+  .v37-peek-body{padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+  .v37-peek-chips{display:flex;flex-wrap:wrap;gap:4px}
+  .v37-peek-next{padding:5px 7px;border-radius:7px;background:#133a4914;border:1px dashed #9d7a44;color:#284d56;font:740 11px/1.2 "Source Sans 3",sans-serif}
+  .v37-peek-next b{color:#7c4a12}
+  .v37-peek-cta{padding:5px 10px;background:#143b49;color:#ffe59b;font:820 11px/1 "Source Sans 3",sans-serif;text-align:center;letter-spacing:.03em}
+  #v37HarmonySheet{position:fixed;inset:0;z-index:46;display:grid;place-items:center;padding:12px;background:#061f2cc2;pointer-events:auto}
+  #v37HarmonySheet[hidden]{display:none}
+  .v37-h-dialog{box-sizing:border-box;width:min(540px,96vw);max-height:86dvh;display:flex;flex-direction:column;border:3px solid #133645;border-radius:16px 13px 16px 13px;background:linear-gradient(168deg,#fff6d8,#ebd298);color:#143644;box-shadow:inset 0 0 0 2px #fffbe888,0 16px 46px #041722d8;overflow:hidden;font:720 13px/1.28 "Source Sans 3",sans-serif}
+  .v37-co-banner{flex:none;display:flex;align-items:center;gap:11px;padding:11px 13px 13px;background:linear-gradient(180deg,#184959,#103340);border-bottom:2.5px solid #d7ad63;color:#fff5d6}
+  .v37-co-banner svg.co-hero{width:48px;height:48px;flex:none;display:block;filter:drop-shadow(0 2px 3px #05172299)}
   .v37-co-meta{flex:1;min-width:0}
-  .v37-co-title{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:7px}
-  .v37-co-title b{font:880 15.5px/1 Bitter,Georgia,serif;color:#ffe69b;letter-spacing:.01em}.v37-co-title strong{font:900 13px/1 "Source Sans 3",sans-serif;padding:2px 7px;border-radius:99px;background:#0a242f;border:1px solid var(--cohesion,#d7ad63);color:#fff6d1;font-variant-numeric:tabular-nums}
-  .v37-co-gauge{position:relative;height:9px;border-radius:99px;background:#08222d;border:1.5px solid #3f6e7c;margin:2px 0 8px}
+  .v37-co-title{display:flex;align-items:center;gap:7px;margin-bottom:7px;flex-wrap:wrap}
+  .v37-co-title b{font:880 18px/1 Bitter,Georgia,serif;color:#ffe69b}.v37-co-title .rank-pill{font:850 11px/1 "Source Sans 3",sans-serif;padding:3px 8px;border-radius:99px;background:#0b2733;border:1.5px solid var(--cohesion,#5fd4ff);color:#e4f9ff}
+  .v37-co-close{flex:none;width:36px;height:36px;min-height:36px;padding:0;border-radius:9px;border:2px solid #d7ad63;background:#0d2c39;color:#ffe8a3;font:900 17px/1 "Source Sans 3",sans-serif;cursor:pointer}
+  .v37-co-close:hover{background:#1d5466}
+  .v37-co-gauge{position:relative;height:9px;border-radius:99px;background:#08222d;border:1.5px solid #3f6e7c;margin:2px 0 9px}
   .v37-co-gauge .fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5eead4,#5fd4ff 48%,#d8b4fe 76%,#ffd452)}
   .v37-co-gauge .pin{position:absolute;top:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#183d4b;border:1.5px solid #799ea8;border-radius:2px}
   .v37-co-gauge .pin.on{background:#ffd452;border-color:#133340;box-shadow:0 0 6px #ffd452bb}
-  .v37-co-gauge .pin-lbl{position:absolute;top:12px;transform:translateX(-50%);font:850 8.5px/1 "Source Sans 3",sans-serif;color:#a9d2d8;white-space:nowrap}
+  .v37-co-gauge .pin-lbl{position:absolute;top:12px;transform:translateX(-50%);font:850 9px/1 "Source Sans 3",sans-serif;color:#a9d2d8;white-space:nowrap}
   .v37-co-gauge .pin-lbl.on{color:#ffe699}
-  .v37-co-body{padding:9px 10px 10px;display:flex;flex-direction:column;gap:8px}
-  .v37-tier-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-  .v37-tier{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 5px;border-radius:9px;border:1.5px solid #7c8f94;background:#163946;color:#9cc0c7;text-align:center}
-  .v37-tier.on{border-color:#b67c24;background:linear-gradient(180deg,#fff9e3,#f4d996);color:#143644;box-shadow:0 2px #8e612244}
-  .v37-tier .t-top{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 2px;font:900 9.5px/1 "Source Sans 3",sans-serif;letter-spacing:.03em;opacity:.88}
-  .v37-tier.on .t-top{color:#7c4a12;opacity:1}.v37-tier .t-ok{color:#15803d;font-size:10px}
-  .v37-tier .t-stats{display:flex;flex-direction:column;gap:3px;width:100%}
-  .v37-stat{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:2px 4px;border-radius:6px;background:#0e2a35;color:#d6edf0;font:860 10.5px/1 "Source Sans 3",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .v37-tier.on .v37-stat{background:#143c4a;color:#fff4c7}
-  .v37-stat svg{width:13px;height:13px;flex:none;display:block}
-  .v37-shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .v37-shape{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 5px 5px;border-radius:10px;border:2px solid #4d6e79;background:#133644;color:#a5c9cf;text-align:center}
+  .v37-h-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:12px 13px 15px;display:flex;flex-direction:column;gap:12px;scrollbar-color:#b88d48 #f4dfa8;scrollbar-width:thin}
+  .v37-h-sec h3{margin:0 0 6px;font:880 12px/1 "Source Sans 3",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#6e4618;display:flex;align-items:center;justify-content:space-between}
+  .v37-h-now{padding:9px 10px;border-radius:11px;background:#fff9e6;border:2px solid #c79a4c;display:flex;flex-direction:column;gap:7px}
+  .v37-h-next{padding:7px 9px;border-radius:8px;background:#143c4a;color:#fff4ce;display:flex;align-items:center;gap:7px;font:780 12px/1.25 "Source Sans 3",sans-serif}
+  .v37-h-next strong{color:#ffd866}
+  .v37-how-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .v37-how-card{padding:7px 8px;border-radius:9px;background:#fff8e1;border:1.5px solid #c9a462;display:flex;flex-direction:column;gap:3px}
+  .v37-how-card b{display:inline-flex;align-items:center;gap:5px;font:850 11.5px/1.1 Bitter,Georgia,serif;color:#143644}.v37-how-card b svg{width:15px;height:15px;flex:none;display:block}.v37-how-card span{font:680 11px/1.2 "Source Sans 3",sans-serif;color:#395a61}
+  .v37-tier-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .v37-tier{display:flex;flex-direction:column;gap:5px;padding:8px 9px;border-radius:10px;border:1.5px solid #597680;background:#163946;color:#b2d2d8}
+  .v37-tier.on{border-color:#b67c24;background:linear-gradient(180deg,#fff9e4,#f5dca0);color:#143644;box-shadow:0 2px #8e612240}
+  .v37-tier .t-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .v37-tier .t-top b{font:860 13px/1.05 Bitter,Georgia,serif;color:#ffe69b}.v37-tier.on .t-top b{color:#143644}
+  .v37-tier .t-badge{font:880 10px/1 "Source Sans 3",sans-serif;padding:2px 7px;border-radius:99px;background:#0c2632;color:#b5d7dc}
+  .v37-tier.on .t-badge{background:#15803d;color:#f0fdf4}
+  .v37-tier .t-stats{display:flex;flex-direction:column;gap:4px}
+  .v37-stat{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:7px;background:#0e2a35;color:#e5f5f7;font:780 11.5px/1.15 "Source Sans 3",sans-serif}
+  .v37-tier.on .v37-stat,.v37-h-now .v37-stat,.v37-peek-chips .v37-stat,.v37-shape.on .v37-stat{background:#143c4a;color:#fff4c7}
+  .v37-stat svg{width:14px;height:14px;flex:none;display:block}
+  .v37-shapes{display:flex;flex-direction:column;gap:7px}
+  .v37-shape{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;border:2px solid #4d6e79;background:#133644;color:#b7d6dc}
   .v37-shape.on{border-color:var(--shape,#d7ad63);background:linear-gradient(180deg,#fff9e6,#f5e2b3);color:#143644;box-shadow:0 2px #10324040}
+  .v37-shape .s-diag-box{flex:none;width:64px;height:48px;border-radius:8px;background:#0b2632;border:1.5px solid #355b66;display:grid;place-items:center}
+  .v37-shape.on .s-diag-box{background:#133846;border-color:var(--shape,#d7ad63)}
   .v37-shape .s-diag{width:54px;height:38px;display:block}
-  .v37-shape b{font:860 10.5px/1.05 Bitter,Georgia,serif;white-space:nowrap}
-  .v37-shape .s-pay{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap}
-  .v37-shape .s-pay .v37-stat{padding:1.5px 4px;font-size:9.5px}
-  .v37-shape.on .s-pay .v37-stat{background:#143c4a;color:#fff4c7}
-  .v37-shape .s-pts{position:absolute;top:3px;right:4px;font:900 8.5px/1 "Source Sans 3",sans-serif;padding:1.5px 4px;border-radius:99px;background:#0a242f;color:#b2d7dc}
+  .v37-shape .s-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .v37-shape .s-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .v37-shape .s-head b{font:880 13.5px/1.1 Bitter,Georgia,serif;color:#ffe69b}.v37-shape.on .s-head b{color:#143644}
+  .v37-shape .s-pts{font:900 10px/1 "Source Sans 3",sans-serif;padding:2.5px 7px;border-radius:99px;background:#0a242f;color:#bfe0e4;white-space:nowrap}
   .v37-shape.on .s-pts{background:var(--shape,#d7ad63);color:#13303d}
+  .v37-shape .s-how{font:700 11.5px/1.2 "Source Sans 3",sans-serif;color:#a5cad1}.v37-shape.on .s-how{color:#35565e}
+  .v37-shape .s-pay{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
   .v37-co-preview{display:inline-flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;padding:3px 8px 3px 5px;border-radius:9px;background:#123e4c;border:1.5px solid #d7ad63;color:#fff1bf;font:850 12px/1 "Source Sans 3",sans-serif}.v37-co-preview svg.co-crest{width:18px;height:18px;display:block}.v37-co-preview .gain{color:#7ff0ad}.v37-co-preview .unlock{padding:2px 6px;border-radius:99px;background:#f1c75c;color:#163744;font-size:10px}
   .v37-draft-rewards{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.v37-draft-rewards .v30-price{padding:3px 5px;border-radius:6px;background:#123d4b;color:#fff1b8;font-size:11px}.v37-draft-rewards svg{width:16px;height:16px}
   #v30Float:has(.v37-port){max-width:min(96vw,680px)}
@@ -184249,7 +184315,7 @@ header small{font-size:.75em;color:#bfdde0;font-weight:590;text-transform:none;l
   #v37BattleRibbon.show{animation:v37BattleCrest 2.6s ease both}#v37BattleRibbon b{display:block;font:900 19px/1 Bitter,Georgia,serif;letter-spacing:.06em}#v37BattleRibbon small{font:800 11px/1.2 "Source Sans 3",sans-serif;color:#ffe096;text-transform:uppercase;letter-spacing:.1em}
   #v37BattleRibbon[data-tier="4"],#v37BattleRibbon[data-tier="5"]{background:linear-gradient(90deg,#4b1620,#bc2934 48%,#4b1620);min-width:min(620px,92vw)}
   @keyframes v37BattleCrest{0%{opacity:0;transform:translate(-50%,-20px) scale(.94)}12%,76%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-9px) scale(.98)}}
-  @media(max-width:760px){#v37CohesionBtn{min-width:48px;padding:2px 5px;gap:3px;font-size:11px}#v37CohesionBtn svg.co-crest{width:19px;height:19px}#v37CohesionBtn .co-val{font-size:11.5px}#v37CohesionBtn .co-pips{display:none}#v37CohesionCard{left:8px!important;width:calc(100vw - 16px)}.v37-tier-list{grid-template-columns:repeat(2,minmax(0,1fr))}.v37-tier .t-stats{flex-direction:row;justify-content:center}.v37-shape .s-diag{width:46px;height:32px}#v37BattleRibbon{top:calc(var(--bar) + 7px);min-width:92vw;padding-inline:14px}#v37BattleRibbon b{font-size:15px}.v37-port{width:min(95vw,372px)!important}.v37-port-grid{display:flex;overflow-x:auto;max-width:100%;gap:6px}.v37-port-offer{flex:none;width:114px}}
+  @media(max-width:760px){#v37CohesionBtn svg.co-crest{width:19px;height:19px}#v37CohesionBtn .co-val{font-size:12px}#v37CohesionBtn .co-pips,#v37CohesionBtn .co-lbl{display:none}#v37CohesionCard{display:none!important}.v37-h-dialog{width:96vw;max-height:86dvh}.v37-how-grid{grid-template-columns:1fr}.v37-tier-list{grid-template-columns:1fr}.v37-shape{align-items:flex-start}.v37-shape .s-diag-box{width:54px;height:42px}.v37-shape .s-diag{width:46px;height:32px}#v37BattleRibbon{top:calc(var(--bar) + 7px);min-width:92vw;padding-inline:14px}#v37BattleRibbon b{font-size:15px}.v37-port{width:min(95vw,372px)!important}.v37-port-grid{display:flex;overflow-x:auto;max-width:100%;gap:6px}.v37-port-offer{flex:none;width:114px}}
   @media(prefers-reduced-motion:reduce){#v37BattleRibbon.show{animation:none;opacity:1;transform:translate(-50%,0)}}
 #clock{border-right:1px solid #52828a;padding-right:1em}
 #clock svg{color:#ffdf80}header .low svg,header .low small{color:#ffb89a}
@@ -184623,12 +184689,12 @@ function createHarbourHUD(s, saves, open, overview) {
   root.innerHTML = `<style>${styles + watchStyle + workStyle + provisionsStyle + townMinimapCSS}</style><header>
  <button id="town" data-do="log" title="Town log" aria-label="Town log">${icon("anchor")}<b></b></button>
  <button id="v35PatrolBtn" data-do="v35patrol" aria-controls="v35PatrolCard" aria-expanded="false" hidden></button>
- <button id="v37CohesionBtn" data-do="v37cohesion" aria-controls="v37CohesionCard" aria-expanded="false" hidden></button>
  ${meter("clock", "dawn", "Clock and defences")}<button data-do="bell" id="militia" aria-label="Militia Bell" title="Militia Bell \xB7 Drop cargo and defend home" aria-pressed="false">${tally("bell")}<small>Militia</small></button>${meter("trip", "sail", "Island map")}${crates}
  <button data-do="speed" id="speed" title="Simulation speed">${icon("time")}<b></b></button>
  <button data-do="pause" id="pause" title="Pause and settings" aria-label="Pause and settings">${icon("pause")}</button></header>
  <div id="v35PatrolCard" role="status" hidden></div>
- <div id="v37CohesionCard" role="dialog" aria-label="Town Cohesion" hidden></div>
+ <div id="v37CohesionCard" role="tooltip" aria-label="Harbour Harmony preview" hidden></div>
+ <div id="v37HarmonySheet" role="dialog" aria-modal="true" aria-label="Harbour Harmony Guide" hidden></div>
  <div id="v37BattleRibbon" role="status" hidden><b></b><small></small></div>
  <div id="v36PerksStrip" hidden></div>
  <button id="find" data-do="collect" hidden></button><div id="passage" role="status" hidden></div>
@@ -184951,7 +185017,7 @@ function createHarbourHUD(s, saves, open, overview) {
     const colors2 = ["#6f8790", "#5eead4", "#5fd4ff", "#d8b4fe", "#ffd452"];
     const tCol = colors2[Math.max(0, Math.min(4, Number(cp.afterTier) || 0))];
     const unlock = cp.tierUnlockedName ? `${esc(cp.tierUnlockedName)}!` : shape2 ? `${esc(shape2.name || "Shape")}!` : "";
-    return `<div class="v37-co-preview" aria-label="Cohesion ${before} to ${after}, ${delta >= 0 ? "plus " : ""}${delta}">${cohesionCrestSvg(tCol, Number(cp.afterTier) || 0)}<span>${before} \u2192 ${after}</span><span class="gain">(${delta >= 0 ? "+" : ""}${delta})</span>${unlock ? `<span class="unlock">${unlock}</span>` : ""}</div>`;
+    return `<div class="v37-co-preview" aria-label="Harmony ${before} to ${after}, ${delta >= 0 ? "plus " : ""}${delta}">${cohesionCrestSvg(tCol, Number(cp.afterTier) || 0)}<span>Harmony ${before} \u2192 ${after}</span><span class="gain">(${delta >= 0 ? "+" : ""}${delta})</span>${unlock ? `<span class="unlock">${unlock}</span>` : ""}</div>`;
   }
   function starCohesion(b, { preview = false } = {}) {
     const max = Math.max(0, Number(b?.maxStars) || 0);
@@ -185028,18 +185094,19 @@ function createHarbourHUD(s, saves, open, overview) {
   };
   document.addEventListener("pointerdown", onPatrolOutside, true);
   const onCohesionOutside = (event) => {
-    if (!cohesionOpen) return;
+    if (!cohesionPinned) return;
     const path = event.composedPath?.() || [];
-    if (path.includes(q("#v37CohesionBtn")) || path.includes(q("#v37CohesionCard"))) return;
-    cohesionOpen = false;
+    if (path.includes(q("#v37CohesionBtn")) || path.includes(q(".v37-h-dialog"))) return;
     cohesionPinned = false;
+    cohesionOpen = false;
+    q("#v37HarmonySheet").hidden = true;
     q("#v37CohesionCard").hidden = true;
-    q("#v37CohesionBtn").setAttribute("aria-expanded", "false");
+    q("#v37CohesionBtn")?.setAttribute("aria-expanded", "false");
     next = 0;
   };
   document.addEventListener("pointerdown", onCohesionOutside, true);
   const openCohesionHover = (event) => {
-    if (event.pointerType === "touch" || !matchMedia("(hover:hover)").matches) return;
+    if (event.pointerType === "touch" || !matchMedia("(hover:hover)").matches || cohesionPinned) return;
     clearTimeout(cohesionLeaveTimer);
     if (!cohesionOpen) {
       cohesionOpen = true;
@@ -185054,14 +185121,20 @@ function createHarbourHUD(s, saves, open, overview) {
       if (!cohesionPinned) {
         cohesionOpen = false;
         q("#v37CohesionCard").hidden = true;
-        q("#v37CohesionBtn")?.setAttribute("aria-expanded", "false");
       }
-    }, 190);
+    }, 140);
   };
   q("#v37CohesionBtn")?.addEventListener("pointerenter", openCohesionHover);
   q("#v37CohesionBtn")?.addEventListener("pointerleave", scheduleCohesionLeave);
-  q("#v37CohesionCard")?.addEventListener("pointerenter", openCohesionHover);
-  q("#v37CohesionCard")?.addEventListener("pointerleave", scheduleCohesionLeave);
+  q("#v37HarmonySheet")?.addEventListener("click", (event) => {
+    if (event.target === q("#v37HarmonySheet")) {
+      cohesionPinned = false;
+      cohesionOpen = false;
+      q("#v37HarmonySheet").hidden = true;
+      q("#v37CohesionBtn")?.setAttribute("aria-expanded", "false");
+      next = 0;
+    }
+  });
   const closeHover = () => {
     hoverTip.hidden = true;
   };
@@ -185501,7 +185574,7 @@ function createHarbourHUD(s, saves, open, overview) {
     const [a, ...args] = id.split(":"), k = args.join(":"), c = api(), ui = s.uiScene;
     if (!c) return;
     if (a !== "v35patrol") patrolCardOpen = false;
-    if (a !== "v37cohesion") {
+    if (a !== "v37cohesion" && a !== "v37harmonyclose") {
       cohesionOpen = false;
       cohesionPinned = false;
     }
@@ -185510,15 +185583,20 @@ function createHarbourHUD(s, saves, open, overview) {
       next = 0;
       return;
     }
+    if (a === "v37harmonyclose") {
+      clearTimeout(cohesionLeaveTimer);
+      cohesionOpen = false;
+      cohesionPinned = false;
+      q("#v37HarmonySheet").hidden = true;
+      q("#v37CohesionCard").hidden = true;
+      q("#v37CohesionBtn")?.setAttribute("aria-expanded", "false");
+      next = 0;
+      return;
+    }
     if (a === "v37cohesion") {
       clearTimeout(cohesionLeaveTimer);
-      if (cohesionOpen && cohesionPinned) {
-        cohesionOpen = false;
-        cohesionPinned = false;
-      } else {
-        cohesionOpen = true;
-        cohesionPinned = true;
-      }
+      cohesionPinned = !cohesionPinned;
+      cohesionOpen = false;
       patrolCardOpen = false;
       next = 0;
       return;
@@ -185591,7 +185669,7 @@ function createHarbourHUD(s, saves, open, overview) {
       change();
       return;
     }
-    if (overview.active && !["pause", "speed", "chart", "trip", "stay", "skipnight", "bell", "v30pick", "v30shrine"].includes(a)) overview.show("town", null, 0);
+    if (overview.active && !["pause", "speed", "chart", "trip", "stay", "skipnight", "bell", "v30pick", "v30shrine", "v35patrol", "v37cohesion", "v37harmonyclose"].includes(a)) overview.show("town", null, 0);
     if (a === "trip" || a === "chart") {
       change();
       if (layoutMode) stopBrush();
@@ -186129,6 +186207,11 @@ function createHarbourHUD(s, saves, open, overview) {
       togglePause();
       return;
     }
+    if (e.key === "Escape" && cohesionPinned) {
+      e.stopImmediatePropagation();
+      act("v37harmonyclose");
+      return;
+    }
     if (e.key === "Escape" && (page || layoutMode)) {
       e.stopImmediatePropagation();
       if (layoutMode) stopBrush();
@@ -186270,61 +186353,105 @@ function createHarbourHUD(s, saves, open, overview) {
       patrolBtn.removeAttribute("data-active");
       patrolBtn.setAttribute("aria-expanded", "false");
     }
-    const cohesionBtn = q("#v37CohesionBtn"), cohesionCard = q("#v37CohesionCard"), cohesion = tv30?.cohesion || s.harbourBridge?.townCtrl?.engine?.synergyCache?.cohesion;
+    const cohesionBtn = q("#v37CohesionBtn"), cohesionCard = q("#v37CohesionCard"), harmonySheet = q("#v37HarmonySheet"), cohesion = tv30?.cohesion || s.harbourBridge?.townCtrl?.engine?.synergyCache?.cohesion;
     if (isV30 && cohesion) {
       const score = Math.max(0, Math.min(100, Math.round(Number(cohesion.score) || 0))), tier = Math.max(0, Math.min(4, Number(cohesion.tier) || 0));
-      const colors2 = ["#7a969e", "#5eead4", "#5fd4ff", "#d8b4fe", "#ffd452"], tierColor = colors2[tier];
+      const colors2 = ["#7a969e", "#14b8a6", "#0ea5e9", "#a855f7", "#eab308"], tierColor = colors2[tier];
+      const glowColors = ["#7a969e", "#5eead4", "#5fd4ff", "#d8b4fe", "#ffd452"], glowColor = glowColors[tier];
       cohesionBtn.hidden = false;
       cohesionBtn.style.setProperty("--cohesion", tierColor);
-      const pips = [4, 3, 2, 1].map((n) => `<i class="${tier >= n ? "on" : ""}"></i>`).join("");
-      setHTML(cohesionBtn, `${cohesionCrestSvg(tierColor, tier)}<b class="co-val">${score}</b><span class="co-pips" aria-hidden="true">${pips}</span>`);
-      cohesionBtn.setAttribute("aria-label", `Town Cohesion ${score} of 100, ${cohesion.tierName || "Unranked"}`);
-      if (board || tv30.activePopup) {
+      const pips = [1, 2, 3, 4].map((n) => `<i class="${tier >= n ? "on" : ""}"></i>`).join("");
+      setHTML(cohesionBtn, `${cohesionCrestSvg(glowColor, tier)}<span class="co-stack"><span class="co-top"><b class="co-val">${score}</b><span class="co-pips" aria-hidden="true">${pips}</span></span><small class="co-lbl">Harmony</small></span>`);
+      cohesionBtn.setAttribute("aria-label", `Harbour Harmony ${score} of 100, ${cohesion.tierName || "Unranked"}. Click for full guide`);
+      if (tv30.activePopup || pause.open) {
         cohesionOpen = false;
         cohesionPinned = false;
       }
-      cohesionBtn.setAttribute("aria-expanded", String(cohesionOpen));
-      cohesionCard.hidden = !cohesionOpen;
-      if (cohesionOpen) {
+      const showSheet = Boolean(cohesionPinned);
+      const showPeek = Boolean(cohesionOpen && !showSheet);
+      cohesionBtn.setAttribute("aria-expanded", String(showSheet));
+      cohesionCard.hidden = !showPeek;
+      harmonySheet.hidden = !showSheet;
+      if (showPeek || showSheet) {
         const activeShapes = cohesion.shapes || [], shapeById = new Map(activeShapes.map((shape2) => [shape2.id, shape2]));
         const tierCards = [
-          { tier: 1, roman: "I", min: 25, tip: "Shipshape: +8% Building HP \xB7 +5% Sail Gold", stats: [[cohesionStatSvg.bldg, "+8%"], [cohesionStatSvg.coin, "+5%"]] },
-          { tier: 2, roman: "II", min: 50, tip: "Well-Drilled: +8% Squad HP \xB7 +8% Retrain Speed", stats: [[cohesionStatSvg.squad, "+8%"], [cohesionStatSvg.speed, "+8%"]] },
-          { tier: 3, roman: "III", min: 75, tip: "Grand Harbour: +5% Tower/Magic Dmg \xB7 +1 Haul Material", stats: [[cohesionStatSvg.tower, "+5%"], [cohesionStatSvg.crate, "+1"]] },
-          { tier: 4, roman: "IV", min: 95, tip: "Masterwork: +10% Tower/Magic Dmg \xB7 15% Safe-Landing Heal", stats: [[cohesionStatSvg.tower, "+10%"], [cohesionStatSvg.heal, "15%"]] }
+          { tier: 1, roman: "I", name: "Shipshape", min: 25, stats: [[cohesionStatSvg.bldg, "+8% Building HP"], [cohesionStatSvg.coin, "+5% Sail Gold"]] },
+          { tier: 2, roman: "II", name: "Well-Drilled", min: 50, stats: [[cohesionStatSvg.squad, "+8% Squad HP"], [cohesionStatSvg.speed, "+8% Retrain Speed"]] },
+          { tier: 3, roman: "III", name: "Grand Harbour", min: 75, stats: [[cohesionStatSvg.tower, "+5% Tower & Magic Dmg"], [cohesionStatSvg.crate, "+1 Bonus Haul Material"]] },
+          { tier: 4, roman: "IV", name: "Masterwork", min: 95, stats: [[cohesionStatSvg.tower, "+10% Tower & Magic Dmg"], [cohesionStatSvg.heal, "15% Safe-Landing Repair"]] }
         ];
         const shapeCards = [
-          { id: "royal_court", name: "Royal Court", pts: "+10", color: "#f4b838", tip: "4 unique buildings on Keep N/E/S/W: +15% Keep HP & +$8 new landing", pay: [[cohesionStatSvg.bldg, "+15%"], [cohesionStatSvg.coin, "+8"]] },
-          { id: "bastion_line", name: "Bastion Line", pts: "+8", color: "#38bdf8", tip: "3+ connected Walls fronting 2+ Towers: +20% Wall & Tower HP", pay: [[cohesionStatSvg.bldg, "+20%"]] },
-          { id: "arcane_triad", name: "Arcane Triad", pts: "+12", color: "#c084fc", tip: "3 Magic buildings in a triangle: +1 Chain", pay: [[cohesionStatSvg.chain, "+1"]] }
+          { id: "royal_court", name: "Royal Court", pts: "+10 Harmony", color: "#f4b838", how: "Place 4 different buildings on Keep N, E, S & W", pay: [[cohesionStatSvg.bldg, "+15% Keep HP"], [cohesionStatSvg.coin, "+$8 per new island"]] },
+          { id: "bastion_line", name: "Bastion Line", pts: "+8 Harmony", color: "#38bdf8", how: "3+ connected Walls fronting 2+ Towers", pay: [[cohesionStatSvg.bldg, "+20% Wall & Tower HP"]] },
+          { id: "arcane_triad", name: "Arcane Triad", pts: "+12 Harmony", color: "#c084fc", how: "3 Magic buildings placed in a triangle", pay: [[cohesionStatSvg.chain, "+1 Magic chain target"]] }
         ];
-        cohesionCard.style.setProperty("--cohesion", tierColor);
-        setHTML(cohesionCard, `<div class="v37-co-banner">${cohesionHeroSvg(tierColor, score, tier)}<div class="v37-co-meta">
-           <div class="v37-co-title"><b>${esc(cohesion.tierName || "Unranked")}</b><strong>${score}/100</strong></div>
-           <div class="v37-co-gauge" aria-label="Town Cohesion ${score} of 100"><i class="fill" style="width:${score}%"></i>${tierCards.map((tc) => `<i class="pin ${score >= tc.min ? "on" : ""}" style="left:${tc.min}%"></i><span class="pin-lbl ${score >= tc.min ? "on" : ""}" style="left:${tc.min}%">${tc.min}</span>`).join("")}</div>
-         </div></div>
-         <div class="v37-co-body">
-           <div class="v37-tier-list">${tierCards.map((tc) => `<div class="v37-tier ${tier >= tc.tier ? "on" : ""}" title="${esc(tc.tip)}">
-             <div class="t-top"><span>${tc.roman}</span>${tier >= tc.tier ? '<span class="t-ok">\u2713</span>' : `<span>${tc.min}</span>`}</div>
-             <div class="t-stats">${tc.stats.map(([ico, val]) => `<span class="v37-stat">${ico}${val}</span>`).join("")}</div>
-           </div>`).join("")}</div>
-           <div class="v37-shapes">${shapeCards.map((sc) => {
-          const lit = Boolean(shapeById.get(sc.id));
-          return `<div class="v37-shape ${lit ? "on" : ""}" style="--shape:${sc.color}" title="${esc(sc.tip)}">
-             <span class="s-pts">${lit ? "\u2713" : sc.pts}</span>${shapeDiagramSvg(sc.id, lit)}<b>${sc.name}</b>
-             <div class="s-pay">${sc.pay.map(([ico, val]) => `<span class="v37-stat">${ico}${val}</span>`).join("")}</div>
-           </div>`;
-        }).join("")}</div>
-         </div>`);
-        const rect = cohesionBtn.getBoundingClientRect(), hdrBottom = q("header")?.getBoundingClientRect?.().bottom || rect.bottom, cardWidth = Math.min(368, innerWidth - 16);
-        cohesionCard.style.left = Math.max(8, Math.min(innerWidth - cardWidth - 8, room < 760 ? 8 : rect.left)) + "px";
-        cohesionCard.style.top = Math.round(Math.max(rect.bottom, hdrBottom) + 6) + "px";
+        const activeNow = [];
+        if (tier >= 1) {
+          activeNow.push([cohesionStatSvg.bldg, "+8% Building HP"], [cohesionStatSvg.coin, "+5% Sail Gold"]);
+        }
+        if (tier >= 2) {
+          activeNow.push([cohesionStatSvg.squad, "+8% Squad HP"], [cohesionStatSvg.speed, "+8% Retrain Speed"]);
+        }
+        if (tier === 3) {
+          activeNow.push([cohesionStatSvg.tower, "+5% Tower & Magic Dmg"], [cohesionStatSvg.crate, "+1 Bonus Haul Loot"]);
+        }
+        if (tier >= 4) {
+          activeNow.push([cohesionStatSvg.tower, "+10% Tower & Magic Dmg"], [cohesionStatSvg.heal, "15% Safe-Landing Repair"]);
+        }
+        for (const sc of shapeCards) if (shapeById.get(sc.id)) for (const item of sc.pay) activeNow.push(item);
+        const nextTier = tierCards.find((tc) => score < tc.min) || null;
+        const nextNeed = nextTier ? Math.max(1, nextTier.min - score) : 0;
+        if (showPeek) {
+          cohesionCard.style.setProperty("--cohesion", glowColor);
+          const activeHtml = activeNow.length ? activeNow.slice(0, 6).map(([ico, lbl]) => `<span class="v37-stat">${ico}${esc(lbl)}</span>`).join("") : `<span class="v37-stat">${cohesionStatSvg.bldg}Link neighbors to reach 25!</span>`;
+          const nextHtml = nextTier ? `<b>Next at ${nextTier.min} (${nextTier.name}):</b> ${nextTier.stats.map(([, l]) => esc(l)).join(" \xB7 ")}` : `<b>Max Rank Reached!</b> All Harbour Harmony ranks active.`;
+          setHTML(cohesionCard, `<div class="v37-peek-head">${cohesionCrestSvg(glowColor, tier)}<div><b>Harbour Harmony</b><small>${esc(cohesion.tierName || "Unranked")}</small></div><strong>${score}/100</strong></div>
+           <div class="v37-peek-body"><div class="v37-peek-chips">${activeHtml}</div><div class="v37-peek-next">${nextHtml}</div></div>
+           <div class="v37-peek-cta">Click for Blueprints &amp; Full Guide \u25B8</div>`);
+          const rect = cohesionBtn.getBoundingClientRect(), hdrBottom = q("header")?.getBoundingClientRect?.().bottom || rect.bottom, cardWidth = Math.min(336, innerWidth - 16);
+          cohesionCard.style.left = Math.max(8, Math.min(innerWidth - cardWidth - 8, rect.left)) + "px";
+          cohesionCard.style.top = Math.round(Math.max(rect.bottom, hdrBottom) + 6) + "px";
+        }
+        if (showSheet) {
+          harmonySheet.style.setProperty("--cohesion", glowColor);
+          const nowHtml = activeNow.length ? activeNow.map(([ico, lbl]) => `<span class="v37-stat">${ico}${esc(lbl)}</span>`).join("") : `<span class="v37-stat">${cohesionStatSvg.bldg}Place matching neighbors beside Keep to unlock Rank I (25)</span>`;
+          const nextBox = nextTier ? `<div class="v37-h-next"><span><strong>+${nextNeed} Harmony \u2192 ${nextTier.name} (${nextTier.min}):</strong> ${nextTier.stats.map(([, l]) => esc(l)).join(" \xB7 ")}</span></div>` : `<div class="v37-h-next"><span><strong>Masterwork Harbour!</strong> Every Harmony Rank is active.</span></div>`;
+          setHTML(harmonySheet, `<div class="v37-h-dialog">
+           <div class="v37-co-banner">${cohesionHeroSvg(glowColor, score, tier)}<div class="v37-co-meta">
+             <div class="v37-co-title"><b>Harbour Harmony</b><span class="rank-pill">${esc(cohesion.tierName || "Unranked")} \xB7 ${score}/100</span></div>
+             <div class="v37-co-gauge" aria-label="Harbour Harmony ${score} of 100"><i class="fill" style="width:${score}%"></i>${tierCards.map((tc) => `<i class="pin ${score >= tc.min ? "on" : ""}" style="left:${tc.min}%"></i><span class="pin-lbl ${score >= tc.min ? "on" : ""}" style="left:${tc.min}%">${tc.min}</span>`).join("")}</div>
+           </div><button class="v37-co-close" data-do="v37harmonyclose" aria-label="Close Harmony guide">\u2715</button></div>
+           <div class="v37-h-scroll">
+             <div class="v37-h-sec"><h3>Active Right Now</h3><div class="v37-h-now"><div class="v37-peek-chips">${nowHtml}</div>${nextBox}</div></div>
+             <div class="v37-h-sec"><h3>How to Build Harmony</h3><div class="v37-how-grid">
+               <div class="v37-how-card"><b>${cohesionCrestSvg(glowColor, Math.max(1, tier))}Neighbor Links</b><span>Place different buildings of the same group (Eco, War, or Magic) beside each other.</span></div>
+               <div class="v37-how-card"><b>${cohesionStatSvg.tower}Keep Wildcard</b><span>Harbour Keep links with any building on its N, E, S, or W side.</span></div>
+               <div class="v37-how-card"><b>${cohesionStatSvg.draft}Town Shapes</b><span>Match the 3 blueprint patterns below for extra Harmony &amp; combat perks.</span></div>
+             </div></div>
+             <div class="v37-h-sec"><h3>Harmony Ranks</h3><div class="v37-tier-list">${tierCards.map((tc) => `<div class="v37-tier ${tier >= tc.tier ? "on" : ""}">
+               <div class="t-top"><b>${tc.roman} \xB7 ${tc.name}</b><span class="t-badge">${tier >= tc.tier ? "\u2713 ACTIVE" : tc.min + " pts"}</span></div>
+               <div class="t-stats">${tc.stats.map(([ico, val]) => `<span class="v37-stat">${ico}${esc(val)}</span>`).join("")}</div>
+             </div>`).join("")}</div></div>
+             <div class="v37-h-sec"><h3>Town Shape Blueprints</h3><div class="v37-shapes">${shapeCards.map((sc) => {
+            const lit = Boolean(shapeById.get(sc.id));
+            return `<div class="v37-shape ${lit ? "on" : ""}" style="--shape:${sc.color}">
+               <div class="s-diag-box">${shapeDiagramSvg(sc.id, lit)}</div>
+               <div class="s-info">
+                 <div class="s-head"><b>${sc.name}</b><span class="s-pts">${lit ? "\u2713 ACTIVE" : sc.pts}</span></div>
+                 <div class="s-how">${esc(sc.how)}</div>
+                 <div class="s-pay">${sc.pay.map(([ico, val]) => `<span class="v37-stat">${ico}${esc(val)}</span>`).join("")}</div>
+               </div>
+             </div>`;
+          }).join("")}</div></div>
+           </div></div>`);
+        }
       }
     } else {
       cohesionOpen = false;
       cohesionPinned = false;
       cohesionBtn.hidden = true;
       cohesionCard.hidden = true;
+      harmonySheet.hidden = true;
       cohesionBtn.setAttribute("aria-expanded", "false");
     }
     const atmosphereCandidates = [tv30?.battleAtmosphere, s.harbourBridge?.townCtrl?.getBattleAtmosphere?.(), s.v37BattleAtmosphere].filter(Boolean);
@@ -202292,12 +202419,12 @@ var TownController = class {
       const cy = (origin.y + (sh.centerLocal?.ly ?? 12.5)) * t;
       this.scene?.harbourFX?.playSfx?.("shape_formed", { shapeId: sh.id });
       this.scene?.harbourFX?.shapeFormationBurst?.(cx, cy, sh);
-      showGhostText?.(this.scene, cx, cy - 30, `${sh.symbol} ${sh.name.toUpperCase()}! +${sh.points} Cohesion`, 0, false, false, sh.color || "#fde047");
+      showGhostText?.(this.scene, cx, cy - 30, `${sh.symbol} ${sh.name.toUpperCase()}! +${sh.points} Harmony`, 0, false, false, sh.color || "#fde047");
     }
     if (res.tierUpTo > 0) {
-      const tierName = this.engine.synergyCache?.cohesion?.tierName || `Tier ${res.tierUpTo}`;
+      const tierName = this.engine.synergyCache?.cohesion?.tierName || `Rank ${res.tierUpTo}`;
       this.scene?.harbourFX?.playSfx?.("cohesion_tier", { tier: res.tierUpTo });
-      showAlert?.(this.scene, `\u2605 Cohesion Tier ${res.tierUpTo}: ${tierName}! (${this.engine.synergyCache?.cohesion?.tierSummary || ""})`, "#fde68a", 2800);
+      showAlert?.(this.scene, `Harbour Harmony Rank ${res.tierUpTo}: ${tierName}! (${this.engine.synergyCache?.cohesion?.tierSummary || ""})`, "#fde68a", 2800);
     }
   }
   confirmMoveAt(lx = null, ly = null) {

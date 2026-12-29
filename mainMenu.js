@@ -179371,8 +179371,11 @@ function createIslandSurface(scene, board) {
 // overworld/IslandOverview.js
 var overviewStyle = guideCSS + crestStyle + `
   #survey[hidden],#survey [hidden]{display:none}
-  #survey{position:fixed;inset:46px 0 var(--foot,40px);overflow:hidden;pointer-events:auto;touch-action:none;
+  #survey{position:fixed;inset:46px 0 var(--foot,40px);overflow:hidden;pointer-events:auto;touch-action:none;overscroll-behavior:none;
     color:#fbf1cd;user-select:none;cursor:grab}
+  #survey #chart,#survey #chart button{touch-action:none}
+  #survey #chart button:not(:disabled):active{transform:none}
+  #survey #chart button.here:active{transform:translate(var(--slide-x,0px),var(--slide-y,0px))}
   #survey #chart .beacon{position:absolute;top:50%;left:50%;width:max-content;z-index:4;transform:translate(-50%,-50%) rotate(-3deg);color:#ffeab4;
      font:800 clamp(12px,calc(var(--pitch)*.31),18px)/1.2 "Segoe Print","Comic Sans MS",sans-serif;
      text-shadow:-1px -1px #10445c,0 2px #062b3a,1px 0 #123f51;pointer-events:none}
@@ -180550,7 +180553,10 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   };
   survey.addEventListener("pointermove", move);
   survey.addEventListener("pointercancel", stop);
-  survey.addEventListener("lostpointercapture", stop);
+  survey.addEventListener("lostpointercapture", (event) => {
+    if (event.target !== survey) return;
+    stop(event);
+  });
   survey.addEventListener("pointerup", stop);
   survey.addEventListener("pointerleave", () => {
     hover = null;

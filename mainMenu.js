@@ -182432,18 +182432,18 @@ function createTideFX(scene) {
   }
   const linkStyles = /* @__PURE__ */ new Set(["forge", "wind", "mint", "salvage", "arcane", "rampart", "timber", "spotter", "keep_lanyard", "cohesion"]);
   const linkPalette = {
-    keep_lanyard: { core: 16768888, glow: 16096779, spark: 16775116, w: 1.85, idle: 0.52, hot: 0.94 },
-    forge: { core: 16751172, glow: 15357964, spark: 16770229, w: 1.85, idle: 0.54, hot: 0.94 },
-    wind: { core: 6220500, glow: 959977, spark: 14745599, w: 1.75, idle: 0.5, hot: 0.92 },
-    mint: { core: 16436245, glow: 14251782, spark: 16776171, w: 1.75, idle: 0.5, hot: 0.92 },
-    salvage: { core: 3462041, glow: 1013358, spark: 13761253, w: 1.75, idle: 0.48, hot: 0.9 },
-    timber: { core: 15053416, glow: 11817737, spark: 16772565, w: 1.75, idle: 0.48, hot: 0.9 },
-    arcane: { core: 14202110, glow: 9647082, spark: 16115967, w: 1.9, idle: 0.56, hot: 0.96 },
-    rampart: { core: 14412542, glow: 3718648, spark: 16777215, w: 1.6, idle: 0.42, hot: 0.86 },
-    spotter: { core: 8246268, glow: 165063, spark: 14742270, w: 1.65, idle: 0.46, hot: 0.88 },
-    cohesion: { core: 16639626, glow: 15381256, spark: 16776171, w: 1.45, idle: 0.34, hot: 0.82 }
+    keep_lanyard: { core: 16498468, glow: 14251782, spark: 16775116, w: 2.9, idle: 0.74, hot: 0.96 },
+    forge: { core: 16747586, glow: 15357964, spark: 16770229, w: 2.95, idle: 0.78, hot: 0.98 },
+    wind: { core: 6220500, glow: 440020, spark: 14745599, w: 2.85, idle: 0.76, hot: 0.96 },
+    mint: { core: 16638023, glow: 13273604, spark: 16776171, w: 2.8, idle: 0.74, hot: 0.96 },
+    salvage: { core: 3462041, glow: 1013358, spark: 13761253, w: 2.7, idle: 0.72, hot: 0.95 },
+    timber: { core: 15053416, glow: 11817737, spark: 16772565, w: 2.7, idle: 0.72, hot: 0.95 },
+    arcane: { core: 12616956, glow: 9647082, spark: 16115967, w: 2.95, idle: 0.78, hot: 0.98 },
+    rampart: { core: 9684477, glow: 3900150, spark: 16777215, w: 2.55, idle: 0.64, hot: 0.92 },
+    spotter: { core: 8246268, glow: 165063, spark: 14742270, w: 2.65, idle: 0.7, hot: 0.94 },
+    cohesion: { core: 16639626, glow: 15381256, spark: 16776171, w: 2.5, idle: 0.62, hot: 0.92 }
   };
-  function dashedLine(g, x, y, u, v, color, width = 1.7, dash = 11, gap = 8, alpha = 0.78, phase = 0) {
+  function dashedLine(g, x, y, u, v, color, width = 2.1, dash = 11, gap = 8, alpha = 0.78, phase = 0) {
     const dx = u - x, dy = v - y, len = Math.max(1, Math.hypot(dx, dy)), period = dash + gap;
     for (let d = -phase % period; d < len; d += period) {
       const a = Math.max(0, d), b = Math.min(len, d + dash);
@@ -182453,66 +182453,80 @@ function createTideFX(scene) {
   function drawConnection(link, fx, fy, tx, ty, now, active) {
     const g = v30Gfx, style2 = linkStyles.has(link.style) ? link.style : "cohesion";
     const rawDx = tx - fx, rawDy = ty - fy, rawLen = Math.max(1, Math.hypot(rawDx, rawDy));
-    const ux = rawDx / rawLen, uy = rawDy / rawLen, nx = -uy, ny = ux;
-    const trim = Math.min(14, rawLen * 0.16);
+    const ux = rawDx / rawLen, uy = rawDy / rawLen;
+    const trim = Math.min(6, rawLen * 0.08);
     const sx = fx + ux * trim, sy = fy + uy * trim, ex = tx - ux * trim, ey = ty - uy * trim;
-    const dx = ex - sx, dy = ey - sy, len = Math.max(1, Math.hypot(dx, dy)), motion = !media();
+    const dx = ex - sx, dy = ey - sy, motion = !media();
     if (link.inactive === true) {
-      dashedLine(g, sx, sy, ex, ey, 9741240, 1.5, 5, 7, 0.3, 0);
+      dashedLine(g, sx, sy, ex, ey, 9741240, 2, 6, 7, 0.36, 0);
       return;
     }
     const pal = linkPalette[style2] || linkPalette.cohesion;
     const coreCol = pal.core || link.color || 6220500, glowCol = pal.glow || coreCol;
-    const coreAlpha = active ? pal.hot : pal.idle, glowAlpha = active ? 0.32 : 0.14;
-    g.lineStyle(pal.w + 3.4, glowCol, glowAlpha).lineBetween(sx, sy, ex, ey);
-    g.lineStyle(pal.w, coreCol, coreAlpha).lineBetween(sx, sy, ex, ey);
-    if (active || style2 === "keep_lanyard" || style2 === "arcane") {
-      const dotR = active ? 2.4 : 1.7;
-      g.fillStyle(pal.spark, active ? 0.92 : 0.58).fillCircle(sx, sy, dotR).fillCircle(ex, ey, dotR);
-    }
-    if (active && (style2 === "forge" || style2 === "wind" || style2 === "spotter" || style2 === "mint" || style2 === "timber" || style2 === "salvage")) {
-      const mx = sx + dx * 0.54, my = sy + dy * 0.54;
-      g.fillStyle(pal.spark, 0.9).fillTriangle(mx + ux * 5.5, my + uy * 5.5, mx - ux * 3.5 + nx * 3.5, my - uy * 3.5 + ny * 3.5, mx - ux * 3.5 - nx * 3.5, my - uy * 3.5 - ny * 3.5);
-    }
+    const w = active ? pal.w + 0.65 : pal.w;
+    const coreAlpha = active ? pal.hot : pal.idle, glowAlpha = active ? 0.38 : 0.24;
+    g.lineStyle(w + 4.4, glowCol, glowAlpha).lineBetween(sx, sy, ex, ey);
+    g.lineStyle(w, coreCol, coreAlpha).lineBetween(sx, sy, ex, ey);
+    const dotR = active ? 3.6 : 2.6;
+    g.fillStyle(glowCol, active ? 0.42 : 0.28).fillCircle(sx, sy, dotR + 1.6).fillCircle(ex, ey, dotR + 1.6);
+    g.fillStyle(pal.spark, active ? 0.96 : 0.78).fillCircle(sx, sy, dotR).fillCircle(ex, ey, dotR);
     if (motion) {
-      const count = active ? preset === "low" ? 1 : 2 : style2 === "cohesion" || style2 === "rampart" ? 0 : 1;
+      const count = active ? preset === "low" ? 1 : 2 : style2 === "rampart" ? 0 : 1;
       const speed = active ? 72e-5 : style2 === "wind" ? 46e-5 : style2 === "arcane" ? 42e-5 : 32e-5;
       const seed2 = (Math.round(fx) * 13 + Math.round(fy) * 7) % 97 / 97;
       for (let i = 0; i < count; i++) {
         const p = (now * speed + seed2 + i / Math.max(1, count)) % 1;
         const px = sx + dx * p, py = sy + dy * p;
-        g.fillStyle(glowCol, active ? 0.42 : 0.26).fillCircle(px, py, active ? 4.6 : 3.2);
-        g.fillStyle(pal.spark, active ? 0.95 : 0.72).fillCircle(px, py, active ? 2.1 : 1.55);
+        g.fillStyle(glowCol, active ? 0.46 : 0.3).fillCircle(px, py, active ? 5.2 : 3.8);
+        g.fillStyle(pal.spark, active ? 0.96 : 0.82).fillCircle(px, py, active ? 2.5 : 1.9);
       }
     }
   }
   function drawCohesionStencils(ctrl, o, t, now) {
     const cohesion = ctrl.engine?.synergyCache?.cohesion || ctrl.cohesion || null;
-    const shapes = (cohesion?.shapes || []).slice(0, 3), inspected = ctrl.selectedBuildingId || ctrl.engine?.selectedBuildingId;
+    const shapes = (cohesion?.shapes || []).slice(0, 4), inspected = ctrl.selectedBuildingId || ctrl.engine?.selectedBuildingId;
     const preview = Boolean(ctrl.placementTypeId || ctrl.moveBuildingId || ctrl.placementPreview || ctrl.movePreview);
     cohesionGfx.setVisible(!view && cam.zoom > 0.22 && (shapes.length > 0 || Number(cohesion?.tier) >= 4));
     cohesionGfx.clear();
     if (!cohesionGfx.visible) return;
+    const toWorld2 = (p) => ({ x: (o.x + p.lx) * t, y: (o.y + p.ly) * t });
     for (const shape2 of shapes) {
-      const points2 = (shape2.pointsLocal || []).map((p) => ({ x: (o.x + p.lx) * t, y: (o.y + p.ly) * t }));
-      const hot = preview || shape2.memberIds?.includes(inspected), alpha = hot ? 0.25 : 0.1, col = shape2.colorHex || parseInt(String(shape2.color || "#d9ae55").replace("#", ""), 16) || 14265941;
-      if (shape2.id === "royal_court") {
-        const c = shape2.centerLocal || { lx: 12.5, ly: 12.5 }, x = (o.x + c.lx) * t, y = (o.y + c.ly) * t, r = Math.max(t * 1.8, Math.max(0, ...points2.map((p) => Math.hypot(p.x - x, p.y - y))) + t * 0.55);
-        cohesionGfx.lineStyle(Math.max(2, t * 0.09), col, alpha).strokeCircle(x, y, r);
-        cohesionGfx.lineStyle(1, 16773552, alpha * 0.8).strokeCircle(x, y, r - t * 0.18);
-      } else if (shape2.id === "bastion_line" && points2.length >= 2) {
-        cohesionGfx.lineStyle(Math.max(2, t * 0.08), col, alpha).strokePoints(points2);
-        for (let i = 0; i < points2.length - 1; i++) {
-          const a = points2[i], b = points2[i + 1], dx = b.x - a.x, dy = b.y - a.y, len = Math.max(1, Math.hypot(dx, dy)), nx = -dy / len, ny = dx / len;
-          for (let d = t * 0.3; d < len; d += t * 0.65) {
-            const x = a.x + dx * d / len, y = a.y + dy * d / len;
-            cohesionGfx.lineStyle(1.5, 15266548, alpha).lineBetween(x - nx * t * 0.17, y - ny * t * 0.17, x + dx / len * t * 0.22, y + dy / len * t * 0.22).lineBetween(x + dx / len * t * 0.22, y + dy / len * t * 0.22, x + nx * t * 0.17, y + ny * t * 0.17);
-          }
+      const hot = preview || shape2.memberIds?.includes(inspected), alpha = hot ? 0.34 : 0.16;
+      const col = shape2.colorHex || parseInt(String(shape2.color || "#d9ae55").replace("#", ""), 16) || 14265941;
+      if (shape2.id === "triangle") {
+        const polys = shape2.polygonsLocal?.length ? shape2.polygonsLocal : shape2.pointsLocal?.length >= 3 ? [shape2.pointsLocal] : [];
+        for (const poly of polys) {
+          const pts = poly.map(toWorld2);
+          if (pts.length < 3) continue;
+          cohesionGfx.fillStyle(col, alpha * 0.32).fillPoints(pts, true);
+          cohesionGfx.lineStyle(Math.max(2.4, t * 0.09), col, alpha).strokePoints([...pts, pts[0]]);
         }
-      } else if (shape2.id === "arcane_triad" && points2.length >= 3) {
-        const tri = [points2[0], points2[1], points2[2], points2[0]];
-        cohesionGfx.lineStyle(Math.max(2, t * 0.085), col, alpha).strokePoints(tri);
-        for (const p of points2) cohesionGfx.lineStyle(1.5, 15849983, alpha).strokeCircle(p.x, p.y, t * 0.22);
+      } else if (shape2.id === "square") {
+        const polys = shape2.polygonsLocal?.length ? shape2.polygonsLocal : shape2.pointsLocal?.length >= 4 ? [shape2.pointsLocal] : [];
+        for (const poly of polys) {
+          const pts = poly.map(toWorld2);
+          if (pts.length < 4) continue;
+          cohesionGfx.fillStyle(col, alpha * 0.28).fillPoints(pts, true);
+          cohesionGfx.lineStyle(Math.max(2.6, t * 0.095), col, alpha).strokePoints([...pts, pts[0]]);
+        }
+      } else if (shape2.id === "cross_hub") {
+        const hubs = shape2.hubsLocal?.length ? shape2.hubsLocal : shape2.centerLocal ? [{ center: shape2.centerLocal, spokes: shape2.pointsLocal || [] }] : [];
+        for (const hub of hubs) {
+          const c = toWorld2(hub.center), r = t * 1.18;
+          cohesionGfx.fillStyle(col, alpha * 0.22).fillCircle(c.x, c.y, r);
+          cohesionGfx.lineStyle(Math.max(2.4, t * 0.09), col, alpha * 1.1).strokeCircle(c.x, c.y, r);
+          cohesionGfx.lineStyle(1.3, 16774084, alpha * 0.9).strokeCircle(c.x, c.y, r - t * 0.18);
+        }
+      } else if (shape2.id === "line_row") {
+        const lines = shape2.linesLocal?.length ? shape2.linesLocal : shape2.pointsLocal?.length >= 2 ? [shape2.pointsLocal] : [];
+        for (const ln of lines) {
+          const pts = ln.map(toWorld2);
+          if (pts.length < 2) continue;
+          cohesionGfx.lineStyle(Math.max(5, t * 0.18), col, alpha * 0.38).strokePoints(pts);
+          cohesionGfx.lineStyle(Math.max(2.2, t * 0.08), col, alpha * 1.05).strokePoints(pts);
+          const first = pts[0], last = pts[pts.length - 1];
+          cohesionGfx.fillStyle(col, alpha * 1.1).fillCircle(first.x, first.y, t * 0.18).fillCircle(last.x, last.y, t * 0.18);
+        }
       }
     }
     if (Number(cohesion?.tier) >= 4) {
@@ -183715,7 +183729,7 @@ function createTideFX(scene) {
   function shapeFormationBurst(x, y, shape2 = {}) {
     playSfx("shape_formed", { family: shape2.id || shape2.family });
     if (destroyed) return null;
-    const symbol = shape2.symbol || { royal_court: "\u25CE", bastion_line: "\u2550", arcane_triad: "\u25B3" }[shape2.id] || "\u25CE";
+    const symbol = shape2.symbol || { triangle: "\u25B3", square: "\u25A1", cross_hub: "\u271A", line_row: "\u2501" }[shape2.id] || "\u271A";
     const label = shape2.name || "Shape Formed", tint = colourNumber(shape2.color || shape2.colorHex || 14988627);
     const text = scene.add?.text?.(x, y - 26, `${symbol} ${label}`, { fontFamily: "Bitter,Georgia,serif", fontSize: "16px", fontStyle: "bold", color: "#fff0b2", stroke: "#102a36", strokeThickness: 5 })?.setOrigin(0.5)?.setDepth(9532);
     if (media()) {
@@ -183728,7 +183742,7 @@ function createTideFX(scene) {
       const fade = 1 - p, r = 12 + p * 56;
       gfx.lineStyle(2.5, tint, fade).strokeCircle(x, y, r);
       for (let i = 0; i < 9; i++) {
-        const a = i * Math.PI * 2 / 9 + (shape2.id === "arcane_triad" ? Math.PI / 6 : 0), rr = 14 + p * (34 + i % 3 * 8);
+        const a = i * Math.PI * 2 / 9 + (shape2.id === "triangle" ? Math.PI / 6 : 0), rr = 14 + p * (34 + i % 3 * 8);
         gfx.fillStyle(i % 2 ? 16773821 : tint, fade).fillCircle(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.72, 2.5);
       }
       if (text) {
@@ -185461,10 +185475,10 @@ function createHarbourHUD(s, saves, open, overview) {
   }
   function shapeDiagramSvg(id, active) {
     const ink4 = active ? "#133644" : "#09202b";
-    if (id === "royal_court") {
+    if (id === "cross_hub") {
       const c2 = active ? "#f4b838" : "#5c818a", node2 = active ? "#ffe899" : "#365d68";
       return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
-       <path d="M27 7v24M11 19h32" stroke="${c2}" stroke-width="2" stroke-linecap="round"/>
+       <path d="M27 7v24M11 19h32" stroke="${c2}" stroke-width="2.4" stroke-linecap="round"/>
        <rect x="21.5" y="13.5" width="11" height="11" rx="2.5" fill="${c2}" stroke="${ink4}" stroke-width="1.6"/>
        <circle cx="27" cy="6.5" r="3.6" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
        <circle cx="27" cy="31.5" r="3.6" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
@@ -185472,23 +185486,35 @@ function createHarbourHUD(s, saves, open, overview) {
        <circle cx="43" cy="19" r="3.6" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
      </svg>`;
     }
-    if (id === "bastion_line") {
-      const c2 = active ? "#38bdf8" : "#5c818a", w = active ? "#e8b36d" : "#365d68", tw = active ? "#5eead4" : "#476e78";
+    if (id === "square") {
+      const c2 = active ? "#38bdf8" : "#5c818a", node2 = active ? "#bae6fd" : "#365d68";
       return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
-       <path d="M19 11h14M19 27h14" stroke="${c2}" stroke-width="2" stroke-linecap="round"/>
-       <rect x="10" y="6.5" width="9.5" height="9.5" rx="2" fill="${tw}" stroke="${ink4}" stroke-width="1.5"/>
-       <rect x="10" y="22" width="9.5" height="9.5" rx="2" fill="${tw}" stroke="${ink4}" stroke-width="1.5"/>
-       <rect x="33.5" y="5" width="8.5" height="8.5" rx="1.6" fill="${w}" stroke="${ink4}" stroke-width="1.4"/>
-       <rect x="33.5" y="14.7" width="8.5" height="8.5" rx="1.6" fill="${w}" stroke="${ink4}" stroke-width="1.4"/>
-       <rect x="33.5" y="24.4" width="8.5" height="8.5" rx="1.6" fill="${w}" stroke="${ink4}" stroke-width="1.4"/>
+       <rect x="10" y="9" width="17" height="20" fill="${active ? "#38bdf824" : "none"}" stroke="${c2}" stroke-width="2.3" stroke-linejoin="round"/>
+       <rect x="27" y="9" width="17" height="20" fill="${active ? "#38bdf816" : "none"}" stroke="${c2}" stroke-width="2.1" stroke-dasharray="3 2" stroke-linejoin="round" opacity=".88"/>
+       <circle cx="10" cy="9" r="3.5" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
+       <circle cx="27" cy="9" r="3.5" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
+       <circle cx="44" cy="9" r="3.3" fill="${node2}" stroke="${ink4}" stroke-width="1.3" opacity=".88"/>
+       <circle cx="10" cy="29" r="3.5" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
+       <circle cx="27" cy="29" r="3.5" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
+       <circle cx="44" cy="29" r="3.3" fill="${node2}" stroke="${ink4}" stroke-width="1.3" opacity=".88"/>
+     </svg>`;
+    }
+    if (id === "line_row") {
+      const c2 = active ? "#34d399" : "#5c818a", node2 = active ? "#a7f3d0" : "#365d68";
+      return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
+       <line x1="8" y1="19" x2="46" y2="19" stroke="${c2}" stroke-width="2.8" stroke-linecap="round"/>
+       <circle cx="8.5" cy="19" r="3.8" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
+       <circle cx="20.8" cy="19" r="3.8" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
+       <circle cx="33.2" cy="19" r="3.8" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
+       <circle cx="45.5" cy="19" r="3.8" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
      </svg>`;
     }
     const c = active ? "#c084fc" : "#5c818a", node = active ? "#e9d5ff" : "#365d68";
     return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
-     <polygon points="27,7 12,30 42,30" fill="${active ? "#c084fc24" : "none"}" stroke="${c}" stroke-width="2.1" stroke-linejoin="round"/>
-     <polygon points="27,3.2 31.2,7.4 27,11.6 22.8,7.4" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
-     <polygon points="12,26 16.2,30.2 12,34.4 7.8,30.2" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
-     <polygon points="42,26 46.2,30.2 42,34.4 37.8,30.2" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
+     <polygon points="27,7 12,30 42,30" fill="${active ? "#c084fc24" : "none"}" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>
+     <circle cx="27" cy="7.2" r="3.8" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
+     <circle cx="12" cy="30" r="3.8" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
+     <circle cx="42" cy="30" r="3.8" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
    </svg>`;
   }
   function portOfferVisual(offer) {
@@ -186908,9 +186934,10 @@ function createHarbourHUD(s, saves, open, overview) {
           { tier: 4, roman: "IV", name: "Masterwork", min: 95, stats: [[cohesionStatSvg.tower, "+10% Tower & Magic Dmg"], [cohesionStatSvg.heal, "15% Safe-Landing Repair"]] }
         ];
         const shapeCards = [
-          { id: "royal_court", name: "Royal Court", pts: "+10 Harmony", color: "#f4b838", how: "Place 4 different buildings on Keep N, E, S & W", pay: [[cohesionStatSvg.bldg, "+15% Keep HP"], [cohesionStatSvg.coin, "+$8 per new island"]] },
-          { id: "bastion_line", name: "Bastion Line", pts: "+8 Harmony", color: "#38bdf8", how: "3+ connected Walls fronting 2+ Towers", pay: [[cohesionStatSvg.bldg, "+20% Wall & Tower HP"]] },
-          { id: "arcane_triad", name: "Arcane Triad", pts: "+12 Harmony", color: "#c084fc", how: "3 Magic buildings placed in a triangle", pay: [[cohesionStatSvg.chain, "+1 Magic chain target"]] }
+          { id: "triangle", name: "Triangle", pts: "+5+ Harmony", color: "#c084fc", how: "Connect any 3 buildings into a closed triangle", pay: [[cohesionStatSvg.tower, "+10% Power & Speed"]] },
+          { id: "square", name: "Square", pts: "+6\u201318 Harmony", color: "#38bdf8", how: "Connect 4 buildings in a square \u2014 chain more squares to stack!", pay: [[cohesionStatSvg.bldg, "+12%\u201324% Bldg HP"]] },
+          { id: "cross_hub", name: "4-Way Hub", pts: "+6+ Harmony", color: "#f4b838", how: "Give any 1 building (or Keep) 4+ connections", pay: [[cohesionStatSvg.bldg, "+15% Hub HP"], [cohesionStatSvg.coin, "+$6 per new island"]] },
+          { id: "line_row", name: "Straight Line", pts: "+5+ Harmony", color: "#34d399", how: "Connect 4+ buildings in a straight row or column", pay: [[cohesionStatSvg.bldg, "+10% Bldg HP"], [cohesionStatSvg.tower, "+12% Tower Range"]] }
         ];
         const activeNow = [];
         if (tier >= 1) {
@@ -186923,7 +186950,19 @@ function createHarbourHUD(s, saves, open, overview) {
         if (tier >= 4) {
           activeNow.push([cohesionStatSvg.tower, "+10% Tower & Magic Dmg"], [cohesionStatSvg.heal, "15% Safe-Landing Repair"]);
         }
-        for (const sc of shapeCards) if (shapeById.get(sc.id)) for (const item of sc.pay) activeNow.push(item);
+        for (const sc of shapeCards) {
+          const sh = shapeById.get(sc.id);
+          if (!sh) continue;
+          const cnt = Math.max(1, Number(sh.count || 1));
+          if (sc.id === "square") {
+            const hpPct = Math.min(24, 12 + (cnt - 1) * 4);
+            activeNow.push([cohesionStatSvg.bldg, `+${hpPct}% Square HP${cnt > 1 ? " (\xD7" + cnt + ")" : ""}`]);
+          } else if (sc.id === "cross_hub") {
+            activeNow.push([cohesionStatSvg.bldg, "+15% Hub HP"], [cohesionStatSvg.coin, `+$${Math.min(12, cnt * 6)}/Island`]);
+          } else {
+            for (const item of sc.pay) activeNow.push(item);
+          }
+        }
         const nextTier = tierCards.find((tc) => score < tc.min) || null;
         const nextStats = nextTier?.stats.map(([ico, l]) => (nextTier.tier === 2 ? ico : "") + esc(l)).join(" \xB7 ");
         const nextNeed = nextTier ? Math.max(1, nextTier.min - score) : 0;
@@ -186952,18 +186991,19 @@ function createHarbourHUD(s, saves, open, overview) {
              <div class="v37-h-sec"><h3>How to Build Harmony</h3><div class="v37-how-grid">
                <div class="v37-how-card"><b>${cohesionCrestSvg(glowColor, Math.max(1, tier))}Neighbor Links</b><span>Place different buildings of the same group (Eco, War, or Magic) beside each other.</span></div>
                <div class="v37-how-card"><b>${cohesionStatSvg.tower}Keep Wildcard</b><span>Harbour Keep links with any building on its N, E, S, or W side.</span></div>
-               <div class="v37-how-card"><b>${cohesionStatSvg.draft}Town Shapes</b><span>Match the 3 blueprint patterns below for extra Harmony &amp; combat perks.</span></div>
+               <div class="v37-how-card"><b>${cohesionStatSvg.draft}Town Shapes</b><span>Connect any buildings into Triangles, Squares, 4-Way Hubs, or Straight Lines.</span></div>
              </div></div>
              <div class="v37-h-sec"><h3>Harmony Ranks</h3><div class="v37-tier-list">${tierCards.map((tc) => `<div class="v37-tier ${tier >= tc.tier ? "on" : ""}">
                <div class="t-top"><b>${tc.roman} \xB7 ${tc.name}</b><span class="t-badge">${tier >= tc.tier ? "\u2713 ACTIVE" : tc.min + " pts"}</span></div>
                <div class="t-stats">${tc.stats.map(([ico, val]) => `<span class="v37-stat">${ico}${esc(val)}</span>`).join("")}</div>
              </div>`).join("")}</div></div>
              <div class="v37-h-sec"><h3>Town Shape Blueprints</h3><div class="v37-shapes">${shapeCards.map((sc) => {
-            const lit = Boolean(shapeById.get(sc.id));
+            const sh = shapeById.get(sc.id), lit = Boolean(sh), cnt = Number(sh?.count || 1);
+            const badge = lit ? cnt > 1 ? `\u2713 \xD7${cnt} (+${sh.points})` : `\u2713 ACTIVE (+${sh.points})` : sc.pts;
             return `<div class="v37-shape ${lit ? "on" : ""}" style="--shape:${sc.color}">
                <div class="s-diag-box">${shapeDiagramSvg(sc.id, lit)}</div>
                <div class="s-info">
-                 <div class="s-head"><b>${sc.name}</b><span class="s-pts">${lit ? "\u2713 ACTIVE" : sc.pts}</span></div>
+                 <div class="s-head"><b>${sc.name}</b><span class="s-pts">${badge}</span></div>
                  <div class="s-how">${esc(sc.how)}</div>
                  <div class="s-pay">${sc.pay.map(([ico, val]) => `<span class="v37-stat">${ico}${esc(val)}</span>`).join("")}</div>
                </div>
@@ -196773,32 +196813,41 @@ function getFortRepeatWavePlan(cell) {
   return FORT_REPEAT_PLANS.timber_outpost;
 }
 var COHESION_SHAPES_META = Object.freeze({
-  royal_court: Object.freeze({
-    id: "royal_court",
-    name: "Royal Court",
-    symbol: "\u25CE",
-    color: "#fbbf24",
-    colorHex: 16498468,
-    points: 10,
-    bonusShort: "+15% Keep HP \xB7 +8g New Sail"
-  }),
-  bastion_line: Object.freeze({
-    id: "bastion_line",
-    name: "Bastion Line",
-    symbol: "\u2550",
-    color: "#93c5fd",
-    colorHex: 9684477,
-    points: 8,
-    bonusShort: "+20% Wall/Tower HP"
-  }),
-  arcane_triad: Object.freeze({
-    id: "arcane_triad",
-    name: "Arcane Triad",
+  triangle: Object.freeze({
+    id: "triangle",
+    name: "Triangle",
     symbol: "\u25B3",
     color: "#c084fc",
     colorHex: 12616956,
-    points: 12,
-    bonusShort: "+1 Chain (Triad)"
+    points: 5,
+    bonusShort: "+10% Power & Speed"
+  }),
+  square: Object.freeze({
+    id: "square",
+    name: "Square",
+    symbol: "\u25A1",
+    color: "#38bdf8",
+    colorHex: 3718648,
+    points: 6,
+    bonusShort: "+12%\u201324% Bldg HP (chains!)"
+  }),
+  cross_hub: Object.freeze({
+    id: "cross_hub",
+    name: "4-Way Hub",
+    symbol: "\u271A",
+    color: "#fbbf24",
+    colorHex: 16498468,
+    points: 6,
+    bonusShort: "+15% Hub HP \xB7 +$6/Island"
+  }),
+  line_row: Object.freeze({
+    id: "line_row",
+    name: "Straight Line",
+    symbol: "\u2501",
+    color: "#34d399",
+    colorHex: 3462041,
+    points: 5,
+    bonusShort: "+10% HP \xB7 +12% Range"
   })
 });
 var PORT_SHOP_OFFERS = Object.freeze([
@@ -198782,7 +198831,7 @@ var TownEngine = class _TownEngine {
       ...isHarvester ? { haulState: "idle", lastHaulTurn: null } : {}
     };
     const beforeCohesion = this.synergyCache?.cohesion || { score: 0, tier: 0, shapes: [] };
-    const beforeShapeIds = new Set((beforeCohesion.shapes || []).map((s) => s.id));
+    const beforeShapeCounts = new Map((beforeCohesion.shapes || []).map((s) => [s.id, Number(s.count || 1)]));
     this.buildings.push(building);
     this.synergyCache = this.computeSynergies();
     this._syncDerivedMaxHps({ preserveRatio: true });
@@ -198794,7 +198843,7 @@ var TownEngine = class _TownEngine {
       prevTier: beforeCohesion.tier
     });
     const afterCohesion = this.synergyCache.cohesion || { score: 0, tier: 0, shapes: [] };
-    const newlyFormedShapes = (afterCohesion.shapes || []).filter((s) => !beforeShapeIds.has(s.id));
+    const newlyFormedShapes = (afterCohesion.shapes || []).filter((s) => Number(s.count || 1) > (beforeShapeCounts.get(s.id) || 0));
     const tierUpTo = afterCohesion.tier > beforeCohesion.tier ? afterCohesion.tier : 0;
     const xpGain = def.role === "wall" ? 4 : 12;
     const lvlRes = this.addXp(xpGain);
@@ -198842,8 +198891,8 @@ var TownEngine = class _TownEngine {
         b.damaged = b.hp < b.maxHp;
       }
     }
-    const hasRoyalCourt = Boolean((syn?.cohesion?.shapes || []).some((s) => s.id === "royal_court"));
-    const targetKeepMax = Math.max(60, Math.round(this.baseKeepMaxHp * (hasRoyalCourt ? 1.15 : 1)));
+    const hasKeepHub = Boolean((syn?.cohesion?.shapes || []).some((s) => s.id === "cross_hub" && (s.hubIds || []).includes("__keep__")));
+    const targetKeepMax = Math.max(60, Math.round(this.baseKeepMaxHp * (hasKeepHub ? 1.15 : 1)));
     if (targetKeepMax !== this.keepMaxHp) {
       const prevKeepMax = Math.max(1, this.keepMaxHp || this.baseKeepMaxHp);
       this.keepMaxHp = targetKeepMax;
@@ -198911,10 +198960,10 @@ var TownEngine = class _TownEngine {
     }
     const ghost = { ...b, lx: check.x, ly: check.y, hp: Math.max(1, b.hp || b.maxHp) };
     const beforeCohesion = this.synergyCache?.cohesion || { score: 0, tier: 0, shapes: [] };
-    const beforeShapeIds = new Set((beforeCohesion.shapes || []).map((s) => s.id));
+    const beforeShapeCounts = new Map((beforeCohesion.shapes || []).map((s) => [s.id, Number(s.count || 1)]));
     const preview = this.computeSynergies(ghost, { replaceId: id });
     const afterCohesion = preview.cohesion || beforeCohesion;
-    const newShapes = (afterCohesion.shapes || []).filter((s) => !beforeShapeIds.has(s.id));
+    const newShapes = (afterCohesion.shapes || []).filter((s) => Number(s.count || 1) > (beforeShapeCounts.get(s.id) || 0));
     const mod = preview.mods[id] || {};
     const links = preview.links.filter((l) => (l.fromId === id || l.toId === id) && !l.inactive);
     return {
@@ -198951,7 +199000,7 @@ var TownEngine = class _TownEngine {
     const b = check.building;
     const prevStars = this.synergyCache?.mods?.[id]?.stars || 0;
     const beforeCohesion = this.synergyCache?.cohesion || { score: 0, tier: 0, shapes: [] };
-    const beforeShapeIds = new Set((beforeCohesion.shapes || []).map((s) => s.id));
+    const beforeShapeCounts = new Map((beforeCohesion.shapes || []).map((s) => [s.id, Number(s.count || 1)]));
     b.lx = check.x;
     b.ly = check.y;
     this.synergyCache = this.computeSynergies();
@@ -198961,7 +199010,7 @@ var TownEngine = class _TownEngine {
       prevTier: beforeCohesion.tier
     });
     const afterCohesion = this.synergyCache.cohesion || beforeCohesion;
-    const newlyFormedShapes = (afterCohesion.shapes || []).filter((s) => !beforeShapeIds.has(s.id));
+    const newlyFormedShapes = (afterCohesion.shapes || []).filter((s) => Number(s.count || 1) > (beforeShapeCounts.get(s.id) || 0));
     const tierUpTo = afterCohesion.tier > beforeCohesion.tier ? afterCohesion.tier : 0;
     const mod = this.synergyCache.mods?.[id] || {};
     const stars = mod.stars || 0;
@@ -199294,13 +199343,13 @@ var TownEngine = class _TownEngine {
           weight: keepStarWeight
         });
         if (claimedKeep) {
-          const keepCx = KEEP_RECT.x + KEEP_RECT.w / 2;
-          const keepCy = KEEP_RECT.y + KEEP_RECT.h / 2;
+          const keepCx2 = KEEP_RECT.x + KEEP_RECT.w / 2;
+          const keepCy2 = KEEP_RECT.y + KEEP_RECT.h / 2;
           links.push({
             fromId: "__keep__",
             toId: b.id,
-            fromLx: keepCx,
-            fromLy: keepCy,
+            fromLx: keepCx2,
+            fromLy: keepCy2,
             toLx: bc.cx,
             toLy: bc.cy,
             kind: "keep_lanyard",
@@ -199416,150 +199465,266 @@ var TownEngine = class _TownEngine {
       const d = TOWN_BUILDINGS[b.typeId];
       return d && d.role !== "wall" && b.hp > 0;
     });
+    const nodePos = /* @__PURE__ */ new Map();
+    const keepCx = KEEP_RECT.x + KEEP_RECT.w / 2;
+    const keepCy = KEEP_RECT.y + KEEP_RECT.h / 2;
+    nodePos.set("__keep__", { lx: keepCx, ly: keepCy });
+    for (const b of intactNonWalls) {
+      const c = centers.get(b.id);
+      if (c) nodePos.set(b.id, { lx: c.cx, ly: c.cy });
+    }
+    const adj = /* @__PURE__ */ new Map();
+    for (const id of nodePos.keys()) adj.set(id, /* @__PURE__ */ new Set());
+    for (const lk of links) {
+      if (lk.inactive) continue;
+      if (!nodePos.has(lk.fromId) || !nodePos.has(lk.toId) || lk.fromId === lk.toId) continue;
+      adj.get(lk.fromId).add(lk.toId);
+      adj.get(lk.toId).add(lk.fromId);
+    }
+    const sortedNodeIds = [...nodePos.keys()].sort((a, b) => a === "__keep__" ? -1 : b === "__keep__" ? 1 : String(a).localeCompare(String(b)));
     {
-      const keepCx = KEEP_RECT.x + KEEP_RECT.w / 2;
-      const keepCy = KEEP_RECT.y + KEEP_RECT.h / 2;
-      const sideOrder2 = ["N", "E", "S", "W"];
-      const bySide = { N: [], E: [], S: [], W: [] };
-      for (const b of intactNonWalls) {
-        const rel = getDirectionalRelation(KEEP_RECT, rects.get(b.id), maxGap);
-        if (rel && rel.cardinal && bySide[rel.side]) {
-          bySide[rel.side].push({ b, gap: rel.gap, c: centers.get(b.id) });
+      const foundTriangles = [];
+      for (let i = 0; i < sortedNodeIds.length; i++) {
+        const a = sortedNodeIds[i];
+        const pa = nodePos.get(a);
+        const adjA = adj.get(a);
+        for (const b of adjA) {
+          if (b <= a) continue;
+          const pb = nodePos.get(b);
+          const adjB = adj.get(b);
+          for (const c of adjA) {
+            if (c <= b || !adjB.has(c)) continue;
+            const pc = nodePos.get(c);
+            const area = Math.abs((pb.lx - pa.lx) * (pc.ly - pa.ly) - (pb.ly - pa.ly) * (pc.lx - pa.lx)) * 0.5;
+            if (area < 0.75) continue;
+            foundTriangles.push({
+              ids: [a, b, c],
+              pts: [pa, pb, pc],
+              center: { lx: (pa.lx + pb.lx + pc.lx) / 3, ly: (pa.ly + pb.ly + pc.ly) / 3 }
+            });
+          }
         }
       }
-      for (const s of sideOrder2) {
-        bySide[s].sort((a, bItem) => a.gap - bItem.gap || String(a.b.id).localeCompare(String(bItem.b.id)));
+      if (foundTriangles.length > 0) {
+        const count = foundTriangles.length;
+        const points = Math.min(10, 5 + (count - 1) * 2);
+        const memberIds = [...new Set(foundTriangles.flatMap((tr) => tr.ids))];
+        const meta2 = COHESION_SHAPES_META.triangle;
+        shapes.push({
+          ...meta2,
+          name: count > 1 ? `Triangle \xD7${count}` : meta2.name,
+          count,
+          points,
+          memberIds,
+          pointsLocal: foundTriangles[0].pts,
+          polygonsLocal: foundTriangles.slice(0, 8).map((tr) => tr.pts),
+          centerLocal: foundTriangles[0].center
+        });
       }
-      if (sideOrder2.every((s) => bySide[s].length > 0)) {
-        let picked = null;
-        const usedTypes = /* @__PURE__ */ new Set();
-        const usedIds = /* @__PURE__ */ new Set();
-        const cur = [];
-        const pickSide = (idx2) => {
-          if (picked) return;
-          if (idx2 === 4) {
-            picked = [...cur];
-            return;
+    }
+    {
+      const seenQuadKeys = /* @__PURE__ */ new Set();
+      const foundSquares = [];
+      for (let i = 0; i < sortedNodeIds.length; i++) {
+        const u = sortedNodeIds[i];
+        const adjU = adj.get(u);
+        if (adjU.size < 2) continue;
+        for (let j = i + 1; j < sortedNodeIds.length; j++) {
+          const v = sortedNodeIds[j];
+          const adjV = adj.get(v);
+          if (adjV.size < 2) continue;
+          const common = [];
+          for (const w of adjU) {
+            if (w !== v && adjV.has(w)) common.push(w);
           }
-          for (const item of bySide[sideOrder2[idx2]]) {
-            if (usedIds.has(item.b.id) || usedTypes.has(item.b.typeId)) continue;
-            usedIds.add(item.b.id);
-            usedTypes.add(item.b.typeId);
-            cur.push(item);
-            pickSide(idx2 + 1);
-            cur.pop();
-            usedIds.delete(item.b.id);
-            usedTypes.delete(item.b.typeId);
-            if (picked) return;
+          if (common.length < 2) continue;
+          for (let aIdx = 0; aIdx < common.length; aIdx++) {
+            for (let bIdx = aIdx + 1; bIdx < common.length; bIdx++) {
+              const a = common[aIdx];
+              const b = common[bIdx];
+              const quadIds = [u, v, a, b].sort();
+              const key4 = quadIds.join("|");
+              if (seenQuadKeys.has(key4)) continue;
+              seenQuadKeys.add(key4);
+              const rawPts = quadIds.map((id) => ({ id, ...nodePos.get(id) }));
+              const mx = rawPts.reduce((s, p) => s + p.lx, 0) / 4;
+              const my = rawPts.reduce((s, p) => s + p.ly, 0) / 4;
+              rawPts.sort((p1, p2) => Math.atan2(p1.ly - my, p1.lx - mx) - Math.atan2(p2.ly - my, p2.lx - mx));
+              let perimeterOk = true;
+              let maxSide = 0;
+              for (let k = 0; k < 4; k++) {
+                const cur = rawPts[k];
+                const nxt = rawPts[(k + 1) % 4];
+                if (!adj.get(cur.id).has(nxt.id)) {
+                  perimeterOk = false;
+                  break;
+                }
+                maxSide = Math.max(maxSide, Math.hypot(nxt.lx - cur.lx, nxt.ly - cur.ly));
+              }
+              if (!perimeterOk || maxSide > 6.5) continue;
+              let sign = 0;
+              let convex = true;
+              let area2 = 0;
+              for (let k = 0; k < 4; k++) {
+                const p0 = rawPts[k];
+                const p1 = rawPts[(k + 1) % 4];
+                const p2 = rawPts[(k + 2) % 4];
+                const cross = (p1.lx - p0.lx) * (p2.ly - p1.ly) - (p1.ly - p0.ly) * (p2.lx - p1.lx);
+                if (Math.abs(cross) < 0.25) {
+                  convex = false;
+                  break;
+                }
+                const s = cross > 0 ? 1 : -1;
+                if (sign === 0) sign = s;
+                else if (sign !== s) {
+                  convex = false;
+                  break;
+                }
+                area2 += p0.lx * p1.ly - p1.lx * p0.ly;
+              }
+              if (!convex || Math.abs(area2) * 0.5 < 2) continue;
+              foundSquares.push({
+                ids: rawPts.map((p) => p.id),
+                pts: rawPts.map((p) => ({ lx: p.lx, ly: p.ly })),
+                center: { lx: mx, ly: my }
+              });
+            }
+          }
+        }
+      }
+      if (foundSquares.length > 0) {
+        const count = foundSquares.length;
+        const points = Math.min(18, 6 + (count - 1) * 4);
+        const memberIds = [...new Set(foundSquares.flatMap((sq) => sq.ids))];
+        const hpPct = Math.min(24, 12 + (count - 1) * 4);
+        const meta2 = COHESION_SHAPES_META.square;
+        shapes.push({
+          ...meta2,
+          name: count > 1 ? `Square Chain \xD7${count}` : meta2.name,
+          bonusShort: `+${hpPct}% Bldg HP`,
+          count,
+          points,
+          memberIds,
+          pointsLocal: foundSquares[0].pts,
+          polygonsLocal: foundSquares.slice(0, 12).map((sq) => sq.pts),
+          centerLocal: foundSquares[0].center
+        });
+      }
+    }
+    {
+      const hubs = [];
+      for (const id of sortedNodeIds) {
+        const nbrs = [...adj.get(id)];
+        if (nbrs.length < 4) continue;
+        const c = nodePos.get(id);
+        hubs.push({
+          id,
+          degree: nbrs.length,
+          center: c,
+          spokes: nbrs.map((nid) => nodePos.get(nid)),
+          memberIds: [id, ...nbrs]
+        });
+      }
+      hubs.sort((a, b) => a.id === "__keep__" ? -1 : b.id === "__keep__" ? 1 : b.degree - a.degree || String(a.id).localeCompare(String(b.id)));
+      if (hubs.length > 0) {
+        const count = hubs.length;
+        const points = Math.min(12, 6 + (count - 1) * 3);
+        const sailBonus = Math.min(12, count * 6);
+        const memberIds = [...new Set(hubs.flatMap((h) => h.memberIds))];
+        const hubIds = hubs.map((h) => h.id);
+        const meta2 = COHESION_SHAPES_META.cross_hub;
+        shapes.push({
+          ...meta2,
+          name: count > 1 ? `4-Way Hub \xD7${count}` : meta2.name,
+          bonusShort: `+15% Hub HP \xB7 +$${sailBonus}/Island`,
+          count,
+          points,
+          hubIds,
+          memberIds,
+          pointsLocal: hubs[0].spokes,
+          hubsLocal: hubs.slice(0, 6).map((h) => ({ center: h.center, spokes: h.spokes })),
+          centerLocal: hubs[0].center
+        });
+      }
+    }
+    {
+      const foundLines = [];
+      const findAxisLines = (horizontal) => {
+        const fwd = /* @__PURE__ */ new Map();
+        const hasPrev = /* @__PURE__ */ new Set();
+        for (const id of sortedNodeIds) fwd.set(id, []);
+        for (const u of sortedNodeIds) {
+          const pu = nodePos.get(u);
+          for (const v of adj.get(u)) {
+            const pv = nodePos.get(v);
+            const primary = horizontal ? pv.lx - pu.lx : pv.ly - pu.ly;
+            const cross = Math.abs(horizontal ? pv.ly - pu.ly : pv.lx - pu.lx);
+            if (primary >= 1.5 && primary <= 5.5 && cross <= 1.15) {
+              fwd.get(u).push(v);
+              hasPrev.add(v);
+            }
+          }
+        }
+        const starts = sortedNodeIds.filter((id) => fwd.get(id).length > 0 && !hasPrev.has(id));
+        const seenChains = /* @__PURE__ */ new Set();
+        const walk = (chain, minCross, maxCross) => {
+          const tail = chain[chain.length - 1];
+          let extended = false;
+          for (const nxt of fwd.get(tail) || []) {
+            if (chain.includes(nxt)) continue;
+            const pn = nodePos.get(nxt);
+            const cVal = horizontal ? pn.ly : pn.lx;
+            const nextMin = Math.min(minCross, cVal);
+            const nextMax = Math.max(maxCross, cVal);
+            if (nextMax - nextMin > 1.5) continue;
+            extended = true;
+            chain.push(nxt);
+            walk(chain, nextMin, nextMax);
+            chain.pop();
+          }
+          if (!extended && chain.length >= 4) {
+            const key4 = `${horizontal ? "H" : "V"}:${chain.join(">")}`;
+            if (!seenChains.has(key4)) {
+              seenChains.add(key4);
+              const pts = chain.map((id) => nodePos.get(id));
+              const cx = pts.reduce((s, p) => s + p.lx, 0) / pts.length;
+              const cy = pts.reduce((s, p) => s + p.ly, 0) / pts.length;
+              foundLines.push({ ids: [...chain], pts, center: { lx: cx, ly: cy }, len: chain.length });
+            }
           }
         };
-        pickSide(0);
-        if (picked) {
-          const meta2 = COHESION_SHAPES_META.royal_court;
-          shapes.push({
-            ...meta2,
-            memberIds: ["__keep__", ...picked.map((x) => x.b.id)],
-            pointsLocal: picked.map((x) => ({ lx: x.c.cx, ly: x.c.cy })),
-            centerLocal: { lx: keepCx, ly: keepCy }
-          });
+        for (const stId of starts) {
+          const ps = nodePos.get(stId);
+          const cVal = horizontal ? ps.ly : ps.lx;
+          walk([stId], cVal, cVal);
         }
+      };
+      findAxisLines(true);
+      findAxisLines(false);
+      foundLines.sort((a, b) => b.len - a.len || a.ids[0].localeCompare(b.ids[0]));
+      const keptLines = [];
+      for (const ln of foundLines) {
+        const sSet = new Set(ln.ids);
+        const isSubset = keptLines.some((k) => ln.ids.every((id) => k.idSet.has(id)));
+        if (!isSubset) keptLines.push({ ...ln, idSet: sSet });
       }
-    }
-    {
-      const intactWalls = list.filter((b) => b.typeId === "wall" && b.hp > 0);
-      const intactTowers = list.filter((b) => b.hp > 0 && TOWN_BUILDINGS[b.typeId]?.role === "tower");
-      if (intactWalls.length >= 3 && intactTowers.length >= 2) {
-        const wallByCoord = new Map(intactWalls.map((w) => [`${w.lx},${w.ly}`, w]));
-        const visited = /* @__PURE__ */ new Set();
-        let bestBastion = null;
-        for (const startW of intactWalls) {
-          if (visited.has(startW.id)) continue;
-          const comp = [];
-          const q = [startW];
-          visited.add(startW.id);
-          for (let h = 0; h < q.length; h++) {
-            const w = q[h];
-            comp.push(w);
-            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-              const nb = wallByCoord.get(`${w.lx + dx},${w.ly + dy}`);
-              if (nb && !visited.has(nb.id)) {
-                visited.add(nb.id);
-                q.push(nb);
-              }
-            }
-          }
-          if (comp.length < 3) continue;
-          const frontedTowerIds = /* @__PURE__ */ new Set();
-          for (const w of comp) {
-            const wRect = rects.get(w.id);
-            for (const tw of intactTowers) {
-              const rel = getDirectionalRelation(wRect, rects.get(tw.id), maxGap);
-              if (rel && rel.cardinal) frontedTowerIds.add(tw.id);
-            }
-          }
-          if (frontedTowerIds.size < 2) continue;
-          comp.sort((a, bItem) => a.lx - bItem.lx || a.ly - bItem.ly || String(a.id).localeCompare(String(bItem.id)));
-          const scoreKey = comp.length + frontedTowerIds.size * 2;
-          if (!bestBastion || scoreKey > bestBastion.scoreKey) {
-            const memberIds = [...comp.map((w) => w.id), ...[...frontedTowerIds].sort()];
-            const pts = comp.map((w) => {
-              const c = centers.get(w.id);
-              return { lx: c.cx, ly: c.cy };
-            });
-            const cx = pts.reduce((s, p) => s + p.lx, 0) / pts.length;
-            const cy = pts.reduce((s, p) => s + p.ly, 0) / pts.length;
-            bestBastion = { scoreKey, memberIds, pointsLocal: pts, centerLocal: { lx: cx, ly: cy } };
-          }
-        }
-        if (bestBastion) {
-          const meta2 = COHESION_SHAPES_META.bastion_line;
-          shapes.push({
-            ...meta2,
-            memberIds: bestBastion.memberIds,
-            pointsLocal: bestBastion.pointsLocal,
-            centerLocal: bestBastion.centerLocal
-          });
-        }
-      }
-    }
-    {
-      const magicBldgs = intactNonWalls.filter((b) => TOWN_BUILDINGS[b.typeId]?.category === "magic").sort((a, bItem) => String(a.id).localeCompare(String(bItem.id)));
-      if (magicBldgs.length >= 3) {
-        let bestTriad = null;
-        for (let i = 0; i < magicBldgs.length; i++) {
-          for (let j = i + 1; j < magicBldgs.length; j++) {
-            for (let k = j + 1; k < magicBldgs.length; k++) {
-              const a = magicBldgs[i], b = magicBldgs[j], c = magicBldgs[k];
-              const ca = centers.get(a.id), cb = centers.get(b.id), cc = centers.get(c.id);
-              const d1 = Math.hypot(ca.cx - cb.cx, ca.cy - cb.cy);
-              const d2 = Math.hypot(cb.cx - cc.cx, cb.cy - cc.cy);
-              const d3 = Math.hypot(cc.cx - ca.cx, cc.cy - ca.cy);
-              if (Math.max(d1, d2, d3) > 6.5) continue;
-              const area = Math.abs((cb.cx - ca.cx) * (cc.cy - ca.cy) - (cb.cy - ca.cy) * (cc.cx - ca.cx)) * 0.5;
-              if (area < 1.5) continue;
-              const uniqTypes = (/* @__PURE__ */ new Set([a.typeId, b.typeId, c.typeId])).size;
-              const perim = d1 + d2 + d3;
-              if (!bestTriad || uniqTypes > bestTriad.uniqTypes || uniqTypes === bestTriad.uniqTypes && perim < bestTriad.perim) {
-                bestTriad = {
-                  uniqTypes,
-                  perim,
-                  memberIds: [a.id, b.id, c.id],
-                  pointsLocal: [{ lx: ca.cx, ly: ca.cy }, { lx: cb.cx, ly: cb.cy }, { lx: cc.cx, ly: cc.cy }],
-                  centerLocal: { lx: (ca.cx + cb.cx + cc.cx) / 3, ly: (ca.cy + cb.cy + cc.cy) / 3 }
-                };
-              }
-            }
-          }
-        }
-        if (bestTriad) {
-          const meta2 = COHESION_SHAPES_META.arcane_triad;
-          shapes.push({
-            ...meta2,
-            memberIds: bestTriad.memberIds,
-            pointsLocal: bestTriad.pointsLocal,
-            centerLocal: bestTriad.centerLocal
-          });
-        }
+      if (keptLines.length > 0) {
+        const bestLen = keptLines[0].len;
+        const count = keptLines.length;
+        const points = Math.min(10, 5 + Math.max(0, bestLen - 4) * 2 + Math.max(0, count - 1) * 2);
+        const memberIds = [...new Set(keptLines.flatMap((ln) => ln.ids))];
+        const meta2 = COHESION_SHAPES_META.line_row;
+        shapes.push({
+          ...meta2,
+          name: bestLen >= 5 ? `Line (${bestLen})` : count > 1 ? `Line \xD7${count}` : meta2.name,
+          count,
+          maxLen: bestLen,
+          points,
+          memberIds,
+          pointsLocal: keptLines[0].pts,
+          linesLocal: keptLines.slice(0, 6).map((ln) => ln.pts),
+          centerLocal: keptLines[0].center
+        });
       }
     }
     const nonWallCount = intactNonWalls.length;
@@ -199568,7 +199733,7 @@ var TownEngine = class _TownEngine {
     const maxStarsTotal = nonWallCount * 3;
     const fill2 = maxStarsTotal > 0 ? earnedStarsTotal / maxStarsTotal : 0;
     const shapePointsRaw = shapes.reduce((sum, sh) => sum + Number(sh.points || 0), 0);
-    const rawScore = 70 * fill2 * Math.min(1, nonWallCount / 5) + Math.min(15, Math.max(0, (nonWallCount - 4) * 2)) + Math.min(15, shapePointsRaw);
+    const rawScore = 70 * fill2 * Math.min(1, nonWallCount / 5) + Math.min(15, Math.max(0, (nonWallCount - 4) * 2)) + Math.min(20, shapePointsRaw);
     const computedScore = Math.max(0, Math.min(100, Math.round(rawScore)));
     const computedTier = resolveCohesionTierInfo(computedScore);
     let cohesion = {
@@ -199577,7 +199742,7 @@ var TownEngine = class _TownEngine {
       fill: Number(fill2.toFixed(3)),
       earnedStars: earnedStarsTotal,
       maxStars: maxStarsTotal,
-      shapePoints: Math.min(15, shapePointsRaw),
+      shapePoints: Math.min(20, shapePointsRaw),
       locked: false,
       shapes,
       tiers: COHESION_TIERS
@@ -199589,18 +199754,42 @@ var TownEngine = class _TownEngine {
         tiers: COHESION_TIERS
       };
     }
-    const bastionMembers = new Set(cohesion.shapes.find((s) => s.id === "bastion_line")?.memberIds || []);
-    const triadMembers = new Set(cohesion.shapes.find((s) => s.id === "arcane_triad")?.memberIds || []);
-    for (const id of bastionMembers) {
-      if (mods[id]) mods[id].shapeHpMult = 1.2;
+    const squareShape = cohesion.shapes.find((s) => s.id === "square");
+    if (squareShape) {
+      const sqHpMult = Math.min(1.24, 1.12 + (Math.max(1, Number(squareShape.count || 1)) - 1) * 0.04);
+      for (const id of squareShape.memberIds || []) {
+        if (mods[id]) mods[id].shapeHpMult = Math.max(mods[id].shapeHpMult || 1, sqHpMult);
+      }
     }
-    for (const id of triadMembers) {
-      const m = mods[id];
-      const bObj = list.find((x) => x.id === id);
-      const dObj = bObj ? TOWN_BUILDINGS[bObj.typeId] : null;
-      if (!m || !dObj) continue;
-      if (dObj.role === "tower") m.bonusChainTargets += 1;
-      else if (dObj.role === "spawner") m.dmgMult += 0.15;
+    const hubShape = cohesion.shapes.find((s) => s.id === "cross_hub");
+    if (hubShape) {
+      for (const id of hubShape.hubIds || []) {
+        if (mods[id]) mods[id].shapeHpMult = Math.max(mods[id].shapeHpMult || 1, 1.15);
+      }
+    }
+    const triangleShape = cohesion.shapes.find((s) => s.id === "triangle");
+    if (triangleShape) {
+      for (const id of triangleShape.memberIds || []) {
+        const m = mods[id];
+        const bObj = list.find((x) => x.id === id);
+        const dObj = bObj ? TOWN_BUILDINGS[bObj.typeId] : null;
+        if (!m || !dObj) continue;
+        if (dObj.role === "tower" || dObj.role === "spawner") m.dmgMult += 0.1;
+        else if (dObj.role === "harvester") m.speedMult += 0.1;
+        else if (dObj.role === "income") m.goldMult += 0.1;
+      }
+    }
+    const lineShape = cohesion.shapes.find((s) => s.id === "line_row");
+    if (lineShape) {
+      for (const id of lineShape.memberIds || []) {
+        const m = mods[id];
+        const bObj = list.find((x) => x.id === id);
+        const dObj = bObj ? TOWN_BUILDINGS[bObj.typeId] : null;
+        if (!m || !dObj) continue;
+        m.shapeHpMult = Math.max(m.shapeHpMult || 1, 1.1);
+        if (dObj.role === "tower") m.rangeMult += 0.12;
+        else if (dObj.role === "harvester" || dObj.role === "spawner") m.speedMult += 0.08;
+      }
     }
     for (const c of activeBoosterLinks) {
       const m = mods[c.dst.id];
@@ -199705,10 +199894,10 @@ var TownEngine = class _TownEngine {
       hp: 100,
       maxHp: 100
     };
-    const beforeShapeIds = new Set((beforeCohesion.shapes || []).map((s) => s.id));
+    const beforeShapeCounts = new Map((beforeCohesion.shapes || []).map((s) => [s.id, Number(s.count || 1)]));
     const preview = this.computeSynergies(ghost);
     const afterCohesion = preview.cohesion || beforeCohesion;
-    const newShapes = (afterCohesion.shapes || []).filter((s) => !beforeShapeIds.has(s.id));
+    const newShapes = (afterCohesion.shapes || []).filter((s) => Number(s.count || 1) > (beforeShapeCounts.get(s.id) || 0));
     const mod = preview.mods.__ghost__ || {};
     const links = preview.links.filter((l) => l.fromId === "__ghost__" || l.toId === "__ghost__");
     return {
@@ -199948,10 +200137,11 @@ var TownEngine = class _TownEngine {
     if (Number(syn.cohesion?.tier || 0) >= 1 && totalGold > 0) {
       totalGold = Math.round(totalGold * 1.05);
     }
-    const hasRoyalCourt = Boolean((syn.cohesion?.shapes || []).some((s) => s.id === "royal_court"));
-    if (hasRoyalCourt) {
-      totalGold += 8;
-      perBuilding.push({ id: "__keep__", typeId: "keep", lx: KEEP_RECT.x, ly: KEEP_RECT.y, amount: 8 });
+    const hubShape = (syn.cohesion?.shapes || []).find((s) => s.id === "cross_hub");
+    if (hubShape) {
+      const hubGold = Math.min(12, Math.max(1, Number(hubShape.count || 1)) * 6);
+      totalGold += hubGold;
+      perBuilding.push({ id: "__keep__", typeId: "keep", lx: KEEP_RECT.x, ly: KEEP_RECT.y, amount: hubGold });
     }
     return { totalGold, perBuilding };
   }

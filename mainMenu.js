@@ -198350,6 +198350,20 @@ var TownEngine = class _TownEngine {
       cardReinforced: st.cardReinforced
     };
   }
+  setSpawnerTimerSec(buildingId, timerSec, syn = null) {
+    const b = this.buildings.find((item) => item.id === buildingId);
+    if (!b || TOWN_BUILDINGS[b.typeId]?.role !== "spawner") return 0;
+    const st = this._ensureSpawnerState(b, syn);
+    st.timerSec = Math.max(0, Number(timerSec) || 0);
+    return st.timerSec;
+  }
+  advanceSpawnerTimer(buildingId, dtSec, syn = null) {
+    const b = this.buildings.find((item) => item.id === buildingId);
+    if (!b || TOWN_BUILDINGS[b.typeId]?.role !== "spawner") return 0;
+    const st = this._ensureSpawnerState(b, syn);
+    st.timerSec = Math.max(0, (Number(st.timerSec) || 0) + Math.max(0, Number(dtSec) || 0));
+    return st.timerSec;
+  }
   syncSpawnerHarmonyReserves({ inCombat = false, prevTier = null } = {}) {
     const gainedIds = [];
     if (inCombat) return gainedIds;
@@ -205112,8 +205126,7 @@ var TownController = class {
       rt.units = rt.units.filter((u) => u && u.active !== false && Number(u.health || 0) > 0);
       const activeCap = this.engine.getSpawnerActiveCap(b);
       if (rt.units.length < activeCap) {
-        const st = this.engine.getSpawnerState(b, syn);
-        if (st) st.timerSec = 0;
+        this.engine.setSpawnerTimerSec(b.id, 0, syn);
         rt.timerSec = 0;
         rt.progress = 0;
         if (this._spawnUnitForBuilding(b, rt, syn.mods?.[b.id] || null)) {
@@ -205204,11 +205217,11 @@ var TownController = class {
       }
       const canRetrain = active < activeCap && (!inCombat || st.reserves > 0);
       if (canRetrain) {
-        st.timerSec = (st.timerSec || 0) + dtSec;
-        rt.timerSec = st.timerSec;
-        rt.progress = Math.min(1, st.timerSec / retrainSec);
-        if (st.timerSec >= retrainSec) {
-          st.timerSec = 0;
+        const nextTimerSec = this.engine.advanceSpawnerTimer(b.id, dtSec, syn);
+        rt.timerSec = nextTimerSec;
+        rt.progress = Math.min(1, nextTimerSec / retrainSec);
+        if (nextTimerSec >= retrainSec) {
+          this.engine.setSpawnerTimerSec(b.id, 0, syn);
           rt.timerSec = 0;
           rt.progress = 0;
           if (inCombat) {
@@ -205226,7 +205239,7 @@ var TownController = class {
           }
         }
       } else {
-        st.timerSec = 0;
+        if (st.timerSec > 0) this.engine.setSpawnerTimerSec(b.id, 0, syn);
         rt.timerSec = 0;
         rt.progress = active >= activeCap ? 1 : 0;
       }

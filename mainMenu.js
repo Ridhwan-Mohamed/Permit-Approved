@@ -188093,6 +188093,7 @@ function attachRouteTrial(scene, saves, team3, townName) {
           render();
           scene.harbourCommands?.setTownName(scene._voyageStart.name);
           const cfg = scene._voyageStart;
+          scene._selectedCharterId = cfg.starterId || cfg.key || null;
           get("begin").click();
           scene._voyageStart = null;
           if (!scene.overworldBoard) open();
@@ -197871,7 +197872,8 @@ var STARTER_CHARTERS_V30 = Object.freeze({
   timberwright: {
     id: "timberwright",
     name: "Harbour Guild",
-    subtitle: "Balanced Engine \xB7 Starts with Full Sail card",
+    subtitle: "Balanced",
+    recommended: true,
     resources: { gold: 90, wood: 14, stone: 4, iron: 0, aether: 0 },
     starterBuildings: [
       { typeId: "cottage", lx: 8, ly: 11 },
@@ -197879,37 +197881,60 @@ var STARTER_CHARTERS_V30 = Object.freeze({
       { typeId: "guardhouse", lx: 15, ly: 11 },
       { typeId: "watchtower", lx: 15, ly: 8 }
     ],
-    starterCards: ["full_sail"]
+    starterCards: ["full_sail"],
+    starterUnlocks: []
   },
   ironclad: {
     id: "ironclad",
     name: "Iron Bastion",
-    subtitle: "Heavy Firepower \xB7 Starts with Watchtowers & Broadside Volley",
-    resources: { gold: 80, wood: 12, stone: 8, iron: 0, aether: 0 },
+    subtitle: "Fortress & Firepower",
+    resources: { gold: 70, wood: 10, stone: 6, iron: 0, aether: 0 },
     starterBuildings: [
       { typeId: "cottage", lx: 8, ly: 11 },
       { typeId: "guardhouse", lx: 15, ly: 11 },
       { typeId: "watchtower", lx: 15, ly: 8 },
-      { typeId: "watchtower", lx: 15, ly: 14 },
-      { typeId: "wall", lx: 18, ly: 11 },
-      { typeId: "wall", lx: 18, ly: 12 }
+      { typeId: "watchtower", lx: 11, ly: 15 },
+      { typeId: "wall", lx: 18, ly: 8 },
+      { typeId: "wall", lx: 18, ly: 9 }
     ],
-    starterCards: ["volley", "full_sail"]
+    starterCards: ["volley", "iron_charter"],
+    starterUnlocks: []
+  },
+  ranger_fleet: {
+    id: "ranger_fleet",
+    name: "Skirmisher Watch",
+    subtitle: "Archers & Reserves",
+    resources: { gold: 85, wood: 13, stone: 5, iron: 0, aether: 0 },
+    starterBuildings: [
+      { typeId: "cottage", lx: 8, ly: 11 },
+      { typeId: "sawmill", lx: 11, ly: 8 },
+      { typeId: "guardhouse", lx: 15, ly: 11 },
+      { typeId: "archery_range", lx: 15, ly: 14 }
+    ],
+    starterCards: ["muster_horn", "full_sail"],
+    starterUnlocks: ["archery_range"]
   },
   arcane_voyager: {
     id: "arcane_voyager",
     name: "Merchant Clipper",
-    subtitle: "Fast Wealth \xB7 Starts with Dock Crane, Cottages & Trade Winds",
-    resources: { gold: 100, wood: 12, stone: 4, iron: 0, aether: 0 },
+    subtitle: "Wealth & Fishing",
+    resources: { gold: 105, wood: 12, stone: 4, iron: 0, aether: 0 },
     starterBuildings: [
-      { typeId: "cottage", lx: 8, ly: 10 },
-      { typeId: "cottage", lx: 8, ly: 13 },
-      { typeId: "dock_crane", lx: 11, ly: 16 },
+      { typeId: "cottage", lx: 8, ly: 11 },
+      { typeId: "cottage", lx: 11, ly: 8 },
+      { typeId: "dock_crane", lx: 8, ly: 14 },
       { typeId: "guardhouse", lx: 15, ly: 11 }
     ],
-    starterCards: ["trade_winds", "overclock"]
+    starterCards: ["trade_winds", "overclock"],
+    starterUnlocks: []
   }
 });
+var CHARTER_ORDER_V30 = Object.freeze([
+  "timberwright",
+  "ironclad",
+  "ranger_fleet",
+  "arcane_voyager"
+]);
 function hash32(str) {
   let h = 2166136261 >>> 0;
   const s = String(str ?? "");
@@ -198025,7 +198050,10 @@ var TownEngine = class _TownEngine {
     this.defeatedMiniBosses = new Set(Array.isArray(opts.defeatedMiniBosses) ? opts.defeatedMiniBosses : []);
     this.maxColReached = Math.max(0, Math.floor(Number(opts.maxColReached ?? 2)));
     this.unlockedBuildings = new Set(
-      Array.isArray(opts.unlockedBuildings) ? opts.unlockedBuildings : BUILDING_ORDER.filter((id) => TOWN_BUILDINGS[id].starterUnlocked)
+      Array.isArray(opts.unlockedBuildings) ? opts.unlockedBuildings : [
+        ...BUILDING_ORDER.filter((id) => TOWN_BUILDINGS[id].starterUnlocked),
+        ...(charter.starterUnlocks || []).filter((id) => Boolean(TOWN_BUILDINGS[id]))
+      ]
     );
     this.newlyUnlockedQueue = [];
     this._nextBuildingId = Math.max(1, Math.floor(Number(opts.nextBuildingId ?? 1)));
@@ -202067,7 +202095,11 @@ function getTeam12() {
   return Teams.teamLists?.["1"] ?? Teams.teamLists?.[1] ?? null;
 }
 function mapDeckToCharterV30(deckId = "") {
-  const s = String(deckId || "").toLowerCase();
+  const raw = String(deckId || "").trim();
+  if (raw && STARTER_CHARTERS_V30[raw]) return raw;
+  const s = raw.toLowerCase();
+  if (s && STARTER_CHARTERS_V30[s]) return s;
+  if (s.includes("ranger") || s.includes("skirmish") || s.includes("archer")) return "ranger_fleet";
   if (s.includes("iron") || s.includes("corsair") || s.includes("war") || s.includes("bastion")) return "ironclad";
   if (s.includes("merchant") || s.includes("clipper") || s.includes("arcane") || s.includes("trade")) return "arcane_voyager";
   return "timberwright";
@@ -202380,7 +202412,7 @@ var TownController = class {
     if (!board || !origin) return false;
     this._startupDone = true;
     if (!this._restoredFromSnap) {
-      const deckKey = s._voyageStart?.starterId || s._voyageStart?.key || "";
+      const deckKey = s._voyageStart?.starterId || s._selectedCharterId || s._voyageStart?.key || "";
       const charterId = mapDeckToCharterV30(deckKey);
       this.engine = new TownEngine({
         charterId,
@@ -207060,6 +207092,7 @@ var TownController = class {
     return {
       rulesVersion: V30_RULES_VERSION,
       charterId: this.engine.charterId,
+      charterName: STARTER_CHARTERS_V30[this.engine.charterId]?.name || "Harbour Guild",
       resources: { ...this.engine.resources },
       keepHp: this.engine.keepHp,
       keepMaxHp: this.engine.keepMaxHp,
@@ -327115,6 +327148,60 @@ var nature_default = "./assets/nature-5JEE555X.png";
 // UI/Harbour/VoyageMenu.js
 var grand = "grand_archipelago";
 var chartLabels = { grand_archipelago: "Grand Archipelago", archipelago: "Archipelago", continent25x13: "The Narrows", m0: "Home Waters" };
+var wallArt = `<svg class="building-art" viewBox="0 0 64 64" aria-hidden="true">
+  <ellipse cx="32" cy="53" rx="28" ry="5" fill="#59422d" opacity=".2"/>
+  <g stroke="#462f28" stroke-width="2" stroke-linejoin="round">
+    ${[0, 1, 2, 3, 4].map((i) => `<g transform="translate(${7 + i * 10} ${i % 2 ? 5 : 0})">
+      <path fill="#bc6b38" d="M0 49V18L5 8l5 10v31Z"/>
+      <path fill="#ffe09a" d="M0 18 5 8l5 10-5 2Z"/>
+      <path d="M3 22v24" stroke="#ecab61"/>
+    </g>`).join("")}
+    <path d="M5 26h54v7H5zM5 41h54v7H5z" fill="#886045"/>
+    <path d="M9 29h2m20 0h2m20 0h2M9 44h2m20 0h2m20 0h2" stroke="#ffe5a3"/>
+  </g>
+</svg>`;
+function buildingArt(typeId) {
+  const { sprite: sprite2 } = TOWN_BUILDINGS[typeId];
+  if (typeId === "wall") return wallArt;
+  return `<img class="building-art" alt="" draggable="false" src="${esc(V30_SPRITES[sprite2] || V33_SPRITES[sprite2])}">`;
+}
+function deckSummary(deck) {
+  const featured = deck.starterUnlocks?.[0] || deck.starterBuildings.find(
+    ({ typeId }) => CHARTER_ORDER_V30.some((id) => !STARTER_CHARTERS_V30[id].starterBuildings.some((b) => b.typeId === typeId))
+  )?.typeId || deck.starterBuildings[0].typeId;
+  return `<button id="custom-deck">${buildingArt(featured)}
+   <span><b>${esc(deck.name)}</b>${esc(deck.subtitle)}</span><strong>Change</strong>
+ </button>`;
+}
+function deckButton(deck, selected) {
+  const counts = /* @__PURE__ */ new Map();
+  for (const { typeId } of deck.starterBuildings) counts.set(typeId, (counts.get(typeId) || 0) + 1);
+  const buildings = [...counts].map(([typeId, n]) => `
+   <span class="deck-building">${buildingArt(typeId)}
+     <span>${esc(TOWN_BUILDINGS[typeId].name)}${n > 1 ? ` <b>\xD7${n}</b>` : ""}</span>
+   </span>`).join("");
+  const resources = ["gold", "wood", "stone"].map((key4) => {
+    const label = key4[0].toUpperCase() + key4.slice(1);
+    return `<span class="${key4}" title="${label}">${icon(key4 === "gold" ? "coin" : key4)}<span class="sr-only">${label} </span>${deck.resources[key4]}</span>`;
+  }).join("");
+  const cards2 = deck.starterCards.map((id) => {
+    const card = ACTION_CARDS[id];
+    return `<span class="deck-card" style="--accent:${esc(card.accent)}" title="${esc(card.shortEffect)}">
+     ${cardEmblemSvg(card.emblemId, card.accent)}
+     <span><small>${esc(card.tag)}</small>${esc(card.name)}</span>
+   </span>`;
+  }).join("");
+  return `<button id="deck-${esc(deck.id)}" data-starter-id="${esc(deck.id)}" aria-pressed="${selected}">
+   <span class="deck-heading">
+     <span><b>${esc(deck.name)}</b>${esc(deck.subtitle)}</span>
+     ${deck.recommended ? '<strong class="recommended">\u2605 Recommended</strong>' : ""}
+     <span class="deck-check" aria-hidden="true"></span>
+   </span>
+   <span class="deck-resources">${resources}</span>
+   <span class="deck-buildings">${buildings}</span>
+   <span class="deck-cards">${cards2}</span>
+ </button>`;
+}
 var compassWatermark = `<svg class="compass" viewBox="0 0 180 180" aria-hidden="true">
   <g fill="none" stroke="#fff2cf" stroke-opacity=".16" stroke-width="1.6">
     <circle cx="90" cy="90" r="68" stroke-dasharray="4 6"/>
@@ -327171,7 +327258,59 @@ figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear in
   .tagline{font-size:14px;margin:5px auto 10px}
   .actions{gap:9px}.actions button,.actions button.go{font-size:16px;padding:.4em;min-height:42px}
 }
-.sea:has(.planner){grid-template-columns:minmax(0,1fr);padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.sea:has(.planner,#deck-picker){grid-template-columns:minmax(0,1fr);padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.sea:has(#deck-picker){height:100dvh;grid-template-rows:minmax(0,1fr)}
+/* Only the list scrolls. Both controls and the heading stay in view. */
+#deck-picker{width:min(100%,970px);max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:6px}
+#deck-picker header{text-align:center;padding:12px 0 10px}
+#deck-picker footer{display:flex;justify-content:space-between;gap:8px;margin:0 14px;border-top:2px solid #cda967;padding:12px 0}
+#deck-picker footer button{min-height:46px;border-radius:7px;font-size:18px}
+#deck-back{border:1.5px solid #ad8550;font-weight:760}
+#deck-back:hover{background:#ffedb6}
+.deck-grid{overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:14px;padding:6px 14px 16px;scroll-padding:8px}
+[data-starter-id]{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;background:#fff9e6;border:2px solid #bc9358;border-radius:12px;padding:12px 15px;box-shadow:0 3px #ab764c55}
+[data-starter-id]:hover,#custom-deck:hover{border-color:var(--sea);background:#fff3c3}
+[data-starter-id][aria-pressed=true]{background:#fff6ce;border-color:var(--ink);box-shadow:inset 0 0 0 3px #ffca49,0 3px var(--ink)}
+.deck-heading,#custom-deck{display:flex;align-items:center;text-align:left;gap:9px;color:#355f65;flex-wrap:wrap}
+.deck-heading b,#custom-deck b{display:block;color:var(--ink);font:800 22px/1.2 Bitter,Georgia,serif}
+.recommended,#custom-deck strong{margin-left:auto;border-radius:20px;background:#ffdb7c;color:#553513;font-size:14px;padding:4px 9px}
+.deck-check{margin-left:auto;width:25px;height:25px;border:2px solid #bea370;border-radius:50%;display:grid;place-content:center}
+.recommended+.deck-check{margin-left:0}
+[aria-pressed=true] .deck-check{background:var(--ink);border-color:var(--ink)}
+[aria-pressed=true] .deck-check:before{content:"";width:13px;height:8px;border:solid #ffdb7c;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.deck-resources,.deck-buildings,.deck-cards{display:flex;justify-content:center;gap:8px}
+.deck-resources>span{display:inline-flex;justify-content:center;align-items:center;gap:5px;min-width:66px;padding:3px 9px;font-weight:800;border-radius:20px}
+.deck-resources svg{width:19px;height:19px}
+.gold{color:#70420a;background:#ffe292}.gold svg{fill:#ffc12c}
+.wood{color:#6a3b21;background:#f6d3a9}.wood svg{fill:#db9057}
+.stone{color:#294757;background:#dce7e7}.stone svg{fill:#a6b8c3}
+.deck-buildings{gap:2px}
+.deck-building{flex:1;min-width:0;position:relative;font-size:14px;line-height:1.35;font-weight:700;overflow-wrap:anywhere;text-wrap:balance}
+.building-art{display:block;width:min(100%,76px);height:76px;margin:auto;object-fit:contain}
+.deck-building b{position:absolute;top:0;right:max(1px,50% - 49px);background:var(--ink);color:#ffdf80;border-radius:12px;padding:2px 6px;box-shadow:0 0 0 1.5px #fff9e6}
+.deck-cards{border-top:1px dashed #ccac73;padding-top:8px}
+.deck-card{flex:1;max-width:50%;display:flex;align-items:center;text-align:left;border:1.5px solid var(--ink);box-shadow:inset 4px 0 var(--accent),0 2px #11394830;background:#fffdf0;border-radius:6px;padding:4px 6px 4px 9px;gap:6px;font-weight:760;line-height:1.06}
+.deck-card .card-emblem{width:38px;height:38px}
+.deck-card small{display:table;background:var(--accent);color:#102e38;font-size:10px;font-weight:850;padding:2px 5px;border-radius:3px;margin-bottom:2px}
+@media(max-width:780px){
+  #deck-picker{width:min(100%,480px)}
+  #deck-picker header{padding:12px 0 6px}
+  #deck-picker h2{font-size:clamp(18px,5.9vw,25px)}
+  #deck-picker footer{margin:0 7px;padding:9px 0 12px}
+  #deck-picker footer button{font-size:16px;padding:7px 12px}
+  .deck-grid{grid-template-columns:minmax(0,1fr);padding:7px 7px 12px;gap:12px}
+  [data-starter-id]{padding:11px 9px;gap:6px}
+  .deck-heading{font-size:14px;gap:5px}
+  .deck-heading b{font-size:18px}
+  .recommended{font-size:12px;padding:4px 6px}
+  .deck-check{width:22px;height:22px}
+  .deck-building,.deck-card{font-size:13px}
+  .building-art{height:62px;width:min(100%,62px)}
+  .deck-cards{gap:6px}
+  .deck-card{padding:4px 3px 4px 7px;gap:3px}
+  .deck-card .card-emblem{width:31px;height:31px}
+}
 .sheet.planner{width:min(1100px,100%);padding:clamp(18px,2.3vw,34px);display:grid;grid-template-columns:minmax(0,1.72fr) minmax(265px,1fr);gap:20px 28px;align-items:start;box-shadow:0 9px 0 #123647a8,inset 0 0 0 4px #fff2cf,inset 0 0 0 5px #c39452}
 .planner header,.planner footer{grid-column:1/-1;display:flex;align-items:center;gap:12px}
 .planner header{border-bottom:2px solid #cda967;padding-bottom:12px}
@@ -327199,7 +327338,10 @@ figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear in
 .planner .seed button{font-weight:750;padding:7px 12px;white-space:nowrap}
 .planner #shuffle{margin-left:auto;background:#17636b;color:#fff2c3;border-radius:6px}
 .planner #shuffle:hover{background:#144d5a}
-.planner .caption{margin:16px 0 0;line-height:1.34;color:#31545c}
+#custom-deck{margin-top:14px;width:100%;padding:8px;justify-content:flex-start;background:#fff8e1;border:1.5px solid #ae986b;border-radius:7px;font-size:14px}
+#custom-deck b{font-size:17px}
+#custom-deck .building-art{width:48px;height:48px;margin:0}
+#custom-deck strong{color:var(--paper);background:var(--sea)}
 .planner footer{justify-content:space-between;border-top:2px solid #cda967;padding-top:14px}
 .planner footer #start{font-size:1.14em;min-width:168px}
 .planner #back,#applyCode{border:1.5px solid #ad8550;border-radius:6px}
@@ -327210,7 +327352,9 @@ figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear in
   .planner .coasts button{padding:8px;gap:8px}
   .planner .coasts img{width:42px;height:42px}
   .planner .coasts{margin-bottom:14px}
-  .planner .caption{margin-top:10px}
+  #custom-deck{gap:6px;padding:6px;margin-top:10px}
+  #custom-deck .building-art{width:38px;height:38px}
+  #custom-deck b{font-size:15px}
 }
 @media(max-width:780px){
   .sheet.planner{grid-template-columns:minmax(0,1fr);width:min(100%,610px);padding:17px;gap:13px}
@@ -327219,11 +327363,11 @@ figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear in
   .planner header span{display:block;margin:5px auto 0;text-align:center;font-size:14px}
   .planner .provisions{padding:0;border:none}
   .planner .row{gap:5px}.planner .routes button{padding:5px 2px;font-size:14px}
+  .planner .routes:has(:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .planner .coasts{flex-direction:row;margin-bottom:12px}
   .planner .coasts button{gap:6px;padding:8px 6px;font-size:14px}
   .planner .coasts img{width:36px;height:36px}
   .planner h3,.planner label{font-size:16px;margin-bottom:6px}
-  .planner .caption{font-size:14px}
   .planner .plot{margin:10px 0}
   .planner .seed{gap:5px}
   .planner .seed button{font-size:14px;padding:5px 7px}
@@ -327237,7 +327381,7 @@ figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear in
   .planner header{padding-bottom:5px}.planner header h2{font-size:20px}
   .planner .plot{margin:7px 0}.plot canvas{max-height:22dvh}
   .planner .coasts button{padding:6px}.planner .coasts img{width:29px;height:29px}
-  .planner .coasts{margin-bottom:9px}.planner .caption{font-size:13px;margin-top:6px}
+  .planner .coasts{margin-bottom:9px}
   .planner footer{padding-top:6px}
 }
 @media(min-width:650px) and (max-height:535px) and (orientation:landscape){
@@ -327252,7 +327396,6 @@ figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear in
   .planner .coasts{flex-direction:row;margin-bottom:12px}
   .planner .coasts img{width:30px;height:30px}
   .planner h3,.planner label{font-size:16px;margin-bottom:5px}
-  .planner .caption{font-size:14px;margin-top:7px}
   .planner .seed button{font-size:14px;padding:6px 8px}
   .planner footer{grid-column:2;align-self:end;padding-top:6px}
   .planner footer #start{min-width:128px}
@@ -327336,14 +327479,15 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
   const seeded = () => chartId === grand || chartId === "archipelago";
   const codeOption = () => seeded() ? { seedCode } : {};
   let coast2 = "west", townName = "Tidewatch", view = "home", launching = false, subHistoryPushed = false;
+  let selectedStarterId = CHARTER_ORDER_V30.find((id) => STARTER_CHARTERS_V30[id].recommended) || CHARTER_ORDER_V30[0];
   const launchConfig = () => ({
     key: STARTER_DECKS[0].id,
+    starterId: selectedStarterId,
     coast: coast2,
     chartId,
     ...codeOption(),
     name: townName,
-    rulesVersion: 30,
-    ...chartId === grand ? { starterId: coast2 === "south" ? "arcane_voyager" : "timberwright" } : {}
+    rulesVersion: 30
   });
   function previewBoard() {
     const build = () => new OverworldBoard({ chartId, v08: true, rulesVersion: 30, startId: coast2, ...codeOption() });
@@ -327386,7 +327530,33 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
     bind("replace", () => leave(() => onLaunch(cfg)));
     bind("back", onBack);
   }
-  function custom() {
+  function deckPicker(returnToPlanner) {
+    markSubView("decks");
+    let choice = selectedStarterId;
+    const primary = returnToPlanner ? "deck-apply" : "deck-launch";
+    show(`<section class="sheet paper" id="deck-picker" aria-labelledby="deck-title">
+    <header><h2 id="deck-title">Choose your starting deck</h2></header>
+    <div class="deck-grid" role="group" aria-labelledby="deck-title">
+      ${CHARTER_ORDER_V30.map((id) => deckButton(STARTER_CHARTERS_V30[id], id === choice)).join("")}
+    </div>
+    <footer><button id="deck-back">Back</button>
+      <button class="go" id="${primary}">${returnToPlanner ? "Use deck" : "Launch voyage"} ${icon("sail")}</button>
+    </footer>
+  </section>`);
+    const buttons = r.querySelectorAll("[data-starter-id]");
+    for (const button2 of buttons) button2.onclick = () => {
+      choice = button2.dataset.starterId;
+      for (const other of buttons) other.setAttribute("aria-pressed", other === button2);
+    };
+    r.getElementById("deck-" + choice).scrollIntoView({ block: "nearest" });
+    bind("deck-back", returnToPlanner || home);
+    bind(primary, () => {
+      selectedStarterId = choice;
+      if (returnToPlanner) return returnToPlanner();
+      confirm({ ...launchConfig(), guided: true }, () => deckPicker());
+    });
+  }
+  function custom(code = seedCode, name2 = townName) {
     markSubView("custom");
     show(`<div class="sheet paper planner">
     <header><h2>${icon("chart")} Map &amp; seed</h2><span id="description" aria-live="polite"></span></header>
@@ -327394,7 +327564,7 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
       <div class="row routes" role="group" aria-label="Chart">${routeIds.map((id) => `<button data-chart="${id}">${chartLabels[id]}</button>`).join("")}</div>
       <div class="plot"><canvas id="atlas" aria-label="Map preview with selected coast"></canvas></div>
       <div class="seed" id="seedTools">
-        <label for="code">Seed</label><input id="code" maxlength="30" autocomplete="off" spellcheck="false" value="${esc(seedCode)}">
+        <label for="code">Seed</label><input id="code" maxlength="30" autocomplete="off" spellcheck="false" value="${esc(code)}">
         <button id="applyCode">Use seed</button><button id="shuffle">${icon("swap")} Shuffle</button>
       </div>
     </section>
@@ -327405,8 +327575,8 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
         <button data-coast="south"><img src="${V30_SPRITES.v30_crystal_node}" alt=""><div><b>South</b><span></span></div></button>
       </div>
       <label for="name">Town name</label>
-      <input maxlength="24" id="name" value="${esc(townName)}" autocomplete="off">
-      <p class="caption">Start with your coast\u2019s basic buildings. Find new blueprints on distant shores and at enemy forts.</p>
+      <input maxlength="24" id="name" value="${esc(name2)}" autocomplete="off">
+      ${deckSummary(STARTER_CHARTERS_V30[selectedStarterId])}
     </section>
     <footer><button id="back">Back</button><button class="go" id="start">Set sail ${icon("sail")}</button></footer>
   </div>`);
@@ -327490,10 +327660,14 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
       apply();
     });
     refresh();
+    bind("custom-deck", () => {
+      const draftCode = input.value, draftName = el("name").value;
+      deckPicker(() => custom(draftCode, draftName));
+    });
     bind("start", () => {
       townName = el("name").value.trim() || "Tidewatch";
       if (seeded()) apply();
-      if (preview) confirm(launchConfig(), custom);
+      if (preview) confirm(launchConfig(), () => custom());
     });
     bind("back", home);
   }
@@ -327544,9 +327718,9 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
           return custom();
         }
       }
-      confirm({ ...launchConfig(), guided: true }, home);
+      deckPicker();
     });
-    bind("custom", custom);
+    bind("custom", () => custom());
     bind("resume", () => leave(onResume));
   }
   const onPopState = () => {
@@ -329197,6 +329371,7 @@ var _MainMenu = class _MainMenu {
         AudioManager.playMenuClick();
         scene._guidedVoyage = !!cfg.guided;
         scene._voyageStart = { ...cfg, deckId: cfg.key };
+        scene._selectedCharterId = cfg.starterId || cfg.key || null;
         SaveManager.clearRunSave();
         destroyLegacyMenuNow();
         _MainMenu.buildMapSelectPhase({ fromStartMenu: false });
@@ -329205,6 +329380,7 @@ var _MainMenu = class _MainMenu {
         voyageLaunching = true;
         scene._closeVoyageMenu?.();
         scene._voyageStart = null;
+        scene._selectedCharterId = null;
         scene._guidedVoyage = false;
         const snapshot = SaveManager.loadSnapshot();
         if (!snapshot) {

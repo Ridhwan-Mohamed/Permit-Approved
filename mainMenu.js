@@ -213,11 +213,11 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var QuickSet2 = __webpack_require__2(38829);
-                var AlignTo = function(items, position, offsetX, offsetY) {
+                var AlignTo = function(items, position, offsetX, offsetY2) {
                   var target = items[0];
                   for (var i = 1; i < items.length; i++) {
                     var item = items[i];
-                    QuickSet2(item, target, position, offsetX, offsetY);
+                    QuickSet2(item, target, position, offsetX, offsetY2);
                     target = item;
                   }
                   return items;
@@ -5860,7 +5860,7 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Camera instance.
                    */
-                  startFollow: function(target, roundPixels, lerpX, lerpY, offsetX, offsetY) {
+                  startFollow: function(target, roundPixels, lerpX, lerpY, offsetX, offsetY2) {
                     if (roundPixels === void 0) {
                       roundPixels = false;
                     }
@@ -5873,19 +5873,19 @@ var require_phaser = __commonJS({
                     if (offsetX === void 0) {
                       offsetX = 0;
                     }
-                    if (offsetY === void 0) {
-                      offsetY = offsetX;
+                    if (offsetY2 === void 0) {
+                      offsetY2 = offsetX;
                     }
                     this._follow = target;
                     this.roundPixels = roundPixels;
                     lerpX = Clamp20(lerpX, 0, 1);
                     lerpY = Clamp20(lerpY, 0, 1);
                     this.lerp.set(lerpX, lerpY);
-                    this.followOffset.set(offsetX, offsetY);
+                    this.followOffset.set(offsetX, offsetY2);
                     var originX = this.width / 2;
                     var originY = this.height / 2;
                     var fx = target.x - offsetX;
-                    var fy = target.y - offsetY;
+                    var fy = target.y - offsetY2;
                     this.midPoint.set(fx, fy);
                     this.scrollX = fx - originX;
                     this.scrollY = fy - originY;
@@ -13811,15 +13811,15 @@ var require_phaser = __commonJS({
                 var GetCenterX2 = __webpack_require__2(35893);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetCenterX2 = __webpack_require__2(88417);
-                var BottomCenter2 = function(gameObject2, alignIn, offsetX, offsetY) {
+                var BottomCenter2 = function(gameObject2, alignIn, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetCenterX2(gameObject2, GetCenterX2(alignIn) + offsetX);
-                  SetBottom2(gameObject2, GetBottom2(alignIn) + offsetY);
+                  SetBottom2(gameObject2, GetBottom2(alignIn) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = BottomCenter2;
@@ -13833,15 +13833,15 @@ var require_phaser = __commonJS({
                 var GetLeft2 = __webpack_require__2(26541);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetLeft2 = __webpack_require__2(385);
-                var BottomLeft2 = function(gameObject2, alignIn, offsetX, offsetY) {
+                var BottomLeft2 = function(gameObject2, alignIn, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetLeft2(gameObject2, GetLeft2(alignIn) - offsetX);
-                  SetBottom2(gameObject2, GetBottom2(alignIn) + offsetY);
+                  SetBottom2(gameObject2, GetBottom2(alignIn) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = BottomLeft2;
@@ -13855,15 +13855,15 @@ var require_phaser = __commonJS({
                 var GetRight2 = __webpack_require__2(54380);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetRight2 = __webpack_require__2(40136);
-                var BottomRight2 = function(gameObject2, alignIn, offsetX, offsetY) {
+                var BottomRight2 = function(gameObject2, alignIn, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetRight2(gameObject2, GetRight2(alignIn) + offsetX);
-                  SetBottom2(gameObject2, GetBottom2(alignIn) + offsetY);
+                  SetBottom2(gameObject2, GetBottom2(alignIn) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = BottomRight2;
@@ -13876,14 +13876,14 @@ var require_phaser = __commonJS({
                 var CenterOn2 = __webpack_require__2(66786);
                 var GetCenterX2 = __webpack_require__2(35893);
                 var GetCenterY2 = __webpack_require__2(7702);
-                var Center2 = function(gameObject2, alignIn, offsetX, offsetY) {
+                var Center2 = function(gameObject2, alignIn, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
-                  CenterOn2(gameObject2, GetCenterX2(alignIn) + offsetX, GetCenterY2(alignIn) + offsetY);
+                  CenterOn2(gameObject2, GetCenterX2(alignIn) + offsetX, GetCenterY2(alignIn) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = Center2;
@@ -13897,15 +13897,15 @@ var require_phaser = __commonJS({
                 var GetLeft2 = __webpack_require__2(26541);
                 var SetCenterY2 = __webpack_require__2(20786);
                 var SetLeft2 = __webpack_require__2(385);
-                var LeftCenter2 = function(gameObject2, alignIn, offsetX, offsetY) {
+                var LeftCenter2 = function(gameObject2, alignIn, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetLeft2(gameObject2, GetLeft2(alignIn) - offsetX);
-                  SetCenterY2(gameObject2, GetCenterY2(alignIn) + offsetY);
+                  SetCenterY2(gameObject2, GetCenterY2(alignIn) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = LeftCenter2;
@@ -13930,8 +13930,8 @@ var require_phaser = __commonJS({
                 AlignInMap2[ALIGN_CONST2.LEFT_TOP] = AlignInMap2[ALIGN_CONST2.TOP_LEFT];
                 AlignInMap2[ALIGN_CONST2.RIGHT_BOTTOM] = AlignInMap2[ALIGN_CONST2.BOTTOM_RIGHT];
                 AlignInMap2[ALIGN_CONST2.RIGHT_TOP] = AlignInMap2[ALIGN_CONST2.TOP_RIGHT];
-                var QuickSet2 = function(child, alignIn, position, offsetX, offsetY) {
-                  return AlignInMap2[position](child, alignIn, offsetX, offsetY);
+                var QuickSet2 = function(child, alignIn, position, offsetX, offsetY2) {
+                  return AlignInMap2[position](child, alignIn, offsetX, offsetY2);
                 };
                 module2.exports = QuickSet2;
               })
@@ -13944,15 +13944,15 @@ var require_phaser = __commonJS({
                 var GetRight2 = __webpack_require__2(54380);
                 var SetCenterY2 = __webpack_require__2(20786);
                 var SetRight2 = __webpack_require__2(40136);
-                var RightCenter2 = function(gameObject2, alignIn, offsetX, offsetY) {
+                var RightCenter2 = function(gameObject2, alignIn, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetRight2(gameObject2, GetRight2(alignIn) + offsetX);
-                  SetCenterY2(gameObject2, GetCenterY2(alignIn) + offsetY);
+                  SetCenterY2(gameObject2, GetCenterY2(alignIn) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = RightCenter2;
@@ -13966,15 +13966,15 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetCenterX2 = __webpack_require__2(88417);
                 var SetTop2 = __webpack_require__2(66737);
-                var TopCenter2 = function(gameObject2, alignIn, offsetX, offsetY) {
+                var TopCenter2 = function(gameObject2, alignIn, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetCenterX2(gameObject2, GetCenterX2(alignIn) + offsetX);
-                  SetTop2(gameObject2, GetTop2(alignIn) - offsetY);
+                  SetTop2(gameObject2, GetTop2(alignIn) - offsetY2);
                   return gameObject2;
                 };
                 module2.exports = TopCenter2;
@@ -13988,15 +13988,15 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetLeft2 = __webpack_require__2(385);
                 var SetTop2 = __webpack_require__2(66737);
-                var TopLeft2 = function(gameObject2, alignIn, offsetX, offsetY) {
+                var TopLeft2 = function(gameObject2, alignIn, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetLeft2(gameObject2, GetLeft2(alignIn) - offsetX);
-                  SetTop2(gameObject2, GetTop2(alignIn) - offsetY);
+                  SetTop2(gameObject2, GetTop2(alignIn) - offsetY2);
                   return gameObject2;
                 };
                 module2.exports = TopLeft2;
@@ -14010,15 +14010,15 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetRight2 = __webpack_require__2(40136);
                 var SetTop2 = __webpack_require__2(66737);
-                var TopRight2 = function(gameObject2, alignIn, offsetX, offsetY) {
+                var TopRight2 = function(gameObject2, alignIn, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetRight2(gameObject2, GetRight2(alignIn) + offsetX);
-                  SetTop2(gameObject2, GetTop2(alignIn) - offsetY);
+                  SetTop2(gameObject2, GetTop2(alignIn) - offsetY2);
                   return gameObject2;
                 };
                 module2.exports = TopRight2;
@@ -14064,15 +14064,15 @@ var require_phaser = __commonJS({
                 var GetCenterX2 = __webpack_require__2(35893);
                 var SetCenterX2 = __webpack_require__2(88417);
                 var SetTop2 = __webpack_require__2(66737);
-                var BottomCenter2 = function(gameObject2, alignTo, offsetX, offsetY) {
+                var BottomCenter2 = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetCenterX2(gameObject2, GetCenterX2(alignTo) + offsetX);
-                  SetTop2(gameObject2, GetBottom2(alignTo) + offsetY);
+                  SetTop2(gameObject2, GetBottom2(alignTo) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = BottomCenter2;
@@ -14086,15 +14086,15 @@ var require_phaser = __commonJS({
                 var GetLeft2 = __webpack_require__2(26541);
                 var SetLeft2 = __webpack_require__2(385);
                 var SetTop2 = __webpack_require__2(66737);
-                var BottomLeft2 = function(gameObject2, alignTo, offsetX, offsetY) {
+                var BottomLeft2 = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetLeft2(gameObject2, GetLeft2(alignTo) - offsetX);
-                  SetTop2(gameObject2, GetBottom2(alignTo) + offsetY);
+                  SetTop2(gameObject2, GetBottom2(alignTo) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = BottomLeft2;
@@ -14108,15 +14108,15 @@ var require_phaser = __commonJS({
                 var GetRight2 = __webpack_require__2(54380);
                 var SetRight2 = __webpack_require__2(40136);
                 var SetTop2 = __webpack_require__2(66737);
-                var BottomRight2 = function(gameObject2, alignTo, offsetX, offsetY) {
+                var BottomRight2 = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetRight2(gameObject2, GetRight2(alignTo) + offsetX);
-                  SetTop2(gameObject2, GetBottom2(alignTo) + offsetY);
+                  SetTop2(gameObject2, GetBottom2(alignTo) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = BottomRight2;
@@ -14130,15 +14130,15 @@ var require_phaser = __commonJS({
                 var GetLeft2 = __webpack_require__2(26541);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetRight2 = __webpack_require__2(40136);
-                var LeftBottom = function(gameObject2, alignTo, offsetX, offsetY) {
+                var LeftBottom = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetRight2(gameObject2, GetLeft2(alignTo) - offsetX);
-                  SetBottom2(gameObject2, GetBottom2(alignTo) + offsetY);
+                  SetBottom2(gameObject2, GetBottom2(alignTo) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = LeftBottom;
@@ -14152,15 +14152,15 @@ var require_phaser = __commonJS({
                 var GetLeft2 = __webpack_require__2(26541);
                 var SetCenterY2 = __webpack_require__2(20786);
                 var SetRight2 = __webpack_require__2(40136);
-                var LeftCenter2 = function(gameObject2, alignTo, offsetX, offsetY) {
+                var LeftCenter2 = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetRight2(gameObject2, GetLeft2(alignTo) - offsetX);
-                  SetCenterY2(gameObject2, GetCenterY2(alignTo) + offsetY);
+                  SetCenterY2(gameObject2, GetCenterY2(alignTo) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = LeftCenter2;
@@ -14174,15 +14174,15 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetRight2 = __webpack_require__2(40136);
                 var SetTop2 = __webpack_require__2(66737);
-                var LeftTop = function(gameObject2, alignTo, offsetX, offsetY) {
+                var LeftTop = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetRight2(gameObject2, GetLeft2(alignTo) - offsetX);
-                  SetTop2(gameObject2, GetTop2(alignTo) - offsetY);
+                  SetTop2(gameObject2, GetTop2(alignTo) - offsetY2);
                   return gameObject2;
                 };
                 module2.exports = LeftTop;
@@ -14206,8 +14206,8 @@ var require_phaser = __commonJS({
                 AlignToMap[ALIGN_CONST2.TOP_CENTER] = __webpack_require__2(49440);
                 AlignToMap[ALIGN_CONST2.TOP_LEFT] = __webpack_require__2(81288);
                 AlignToMap[ALIGN_CONST2.TOP_RIGHT] = __webpack_require__2(61323);
-                var QuickSet2 = function(child, alignTo, position, offsetX, offsetY) {
-                  return AlignToMap[position](child, alignTo, offsetX, offsetY);
+                var QuickSet2 = function(child, alignTo, position, offsetX, offsetY2) {
+                  return AlignToMap[position](child, alignTo, offsetX, offsetY2);
                 };
                 module2.exports = QuickSet2;
               })
@@ -14220,15 +14220,15 @@ var require_phaser = __commonJS({
                 var GetRight2 = __webpack_require__2(54380);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetLeft2 = __webpack_require__2(385);
-                var RightBottom = function(gameObject2, alignTo, offsetX, offsetY) {
+                var RightBottom = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetLeft2(gameObject2, GetRight2(alignTo) + offsetX);
-                  SetBottom2(gameObject2, GetBottom2(alignTo) + offsetY);
+                  SetBottom2(gameObject2, GetBottom2(alignTo) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = RightBottom;
@@ -14242,15 +14242,15 @@ var require_phaser = __commonJS({
                 var GetRight2 = __webpack_require__2(54380);
                 var SetCenterY2 = __webpack_require__2(20786);
                 var SetLeft2 = __webpack_require__2(385);
-                var RightCenter2 = function(gameObject2, alignTo, offsetX, offsetY) {
+                var RightCenter2 = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetLeft2(gameObject2, GetRight2(alignTo) + offsetX);
-                  SetCenterY2(gameObject2, GetCenterY2(alignTo) + offsetY);
+                  SetCenterY2(gameObject2, GetCenterY2(alignTo) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = RightCenter2;
@@ -14264,15 +14264,15 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetLeft2 = __webpack_require__2(385);
                 var SetTop2 = __webpack_require__2(66737);
-                var RightTop = function(gameObject2, alignTo, offsetX, offsetY) {
+                var RightTop = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetLeft2(gameObject2, GetRight2(alignTo) + offsetX);
-                  SetTop2(gameObject2, GetTop2(alignTo) - offsetY);
+                  SetTop2(gameObject2, GetTop2(alignTo) - offsetY2);
                   return gameObject2;
                 };
                 module2.exports = RightTop;
@@ -14286,15 +14286,15 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetCenterX2 = __webpack_require__2(88417);
-                var TopCenter2 = function(gameObject2, alignTo, offsetX, offsetY) {
+                var TopCenter2 = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetCenterX2(gameObject2, GetCenterX2(alignTo) + offsetX);
-                  SetBottom2(gameObject2, GetTop2(alignTo) - offsetY);
+                  SetBottom2(gameObject2, GetTop2(alignTo) - offsetY2);
                   return gameObject2;
                 };
                 module2.exports = TopCenter2;
@@ -14308,15 +14308,15 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetLeft2 = __webpack_require__2(385);
-                var TopLeft2 = function(gameObject2, alignTo, offsetX, offsetY) {
+                var TopLeft2 = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetLeft2(gameObject2, GetLeft2(alignTo) - offsetX);
-                  SetBottom2(gameObject2, GetTop2(alignTo) - offsetY);
+                  SetBottom2(gameObject2, GetTop2(alignTo) - offsetY2);
                   return gameObject2;
                 };
                 module2.exports = TopLeft2;
@@ -14330,15 +14330,15 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetRight2 = __webpack_require__2(40136);
-                var TopRight2 = function(gameObject2, alignTo, offsetX, offsetY) {
+                var TopRight2 = function(gameObject2, alignTo, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   SetRight2(gameObject2, GetRight2(alignTo) + offsetX);
-                  SetBottom2(gameObject2, GetTop2(alignTo) - offsetY);
+                  SetBottom2(gameObject2, GetTop2(alignTo) - offsetY2);
                   return gameObject2;
                 };
                 module2.exports = TopRight2;
@@ -14510,8 +14510,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2) => {
                 var SetCenterY2 = function(gameObject2, y) {
-                  var offsetY = gameObject2.height * gameObject2.originY;
-                  gameObject2.y = y + offsetY - gameObject2.height * 0.5;
+                  var offsetY2 = gameObject2.height * gameObject2.originY;
+                  gameObject2.y = y + offsetY2 - gameObject2.height * 0.5;
                   return gameObject2;
                 };
                 module2.exports = SetCenterY2;
@@ -16578,12 +16578,12 @@ var require_phaser = __commonJS({
                 var FX_CONST = __webpack_require__2(14811);
                 var Bloom = new Class({
                   Extends: Controller,
-                  initialize: function Bloom2(gameObject2, color, offsetX, offsetY, blurStrength, strength, steps2) {
+                  initialize: function Bloom2(gameObject2, color, offsetX, offsetY2, blurStrength, strength, steps2) {
                     if (offsetX === void 0) {
                       offsetX = 1;
                     }
-                    if (offsetY === void 0) {
-                      offsetY = 1;
+                    if (offsetY2 === void 0) {
+                      offsetY2 = 1;
                     }
                     if (blurStrength === void 0) {
                       blurStrength = 1;
@@ -16597,7 +16597,7 @@ var require_phaser = __commonJS({
                     Controller.call(this, FX_CONST.BLOOM, gameObject2);
                     this.steps = steps2;
                     this.offsetX = offsetX;
-                    this.offsetY = offsetY;
+                    this.offsetY = offsetY2;
                     this.blurStrength = blurStrength;
                     this.strength = strength;
                     this.glcolor = [1, 1, 1];
@@ -18727,9 +18727,9 @@ var require_phaser = __commonJS({
             3217: (
               /***/
               ((module2) => {
-                var BatchChar = function(pipeline, src, char, glyph, offsetX, offsetY, calcMatrix, roundPixels, tintTL, tintTR, tintBL, tintBR, tintEffect, texture, textureUnit) {
+                var BatchChar = function(pipeline, src, char, glyph, offsetX, offsetY2, calcMatrix, roundPixels, tintTL, tintTR, tintBL, tintBR, tintEffect, texture, textureUnit) {
                   var x = char.x - src.displayOriginX + offsetX;
-                  var y = char.y - src.displayOriginY + offsetY;
+                  var y = char.y - src.displayOriginY + offsetY2;
                   var xw = x + char.w;
                   var yh = y + char.h;
                   var a = calcMatrix.a;
@@ -19089,7 +19089,7 @@ var require_phaser = __commonJS({
                   var textureWidth = frame.source.width;
                   var textureHeight = frame.source.height;
                   var offsetX = GetValue261(config2, "offset.x", 0);
-                  var offsetY = GetValue261(config2, "offset.y", 0);
+                  var offsetY2 = GetValue261(config2, "offset.y", 0);
                   var spacingX = GetValue261(config2, "spacing.x", 0);
                   var spacingY = GetValue261(config2, "spacing.y", 0);
                   var lineSpacing = GetValue261(config2, "lineSpacing", 0);
@@ -19101,7 +19101,7 @@ var require_phaser = __commonJS({
                     }
                   }
                   var x = offsetX;
-                  var y = offsetY;
+                  var y = offsetY2;
                   var data = {
                     retroFont: true,
                     font: key4,
@@ -22635,8 +22635,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.FX.Bloom} The Bloom FX Controller.
                    */
-                  addBloom: function(color, offsetX, offsetY, blurStrength, strength, steps2) {
-                    return this.add(new Effects.Bloom(this.gameObject, color, offsetX, offsetY, blurStrength, strength, steps2));
+                  addBloom: function(color, offsetX, offsetY2, blurStrength, strength, steps2) {
+                    return this.add(new Effects.Bloom(this.gameObject, color, offsetX, offsetY2, blurStrength, strength, steps2));
                   },
                   /**
                    * Adds a ColorMatrix effect.
@@ -26005,7 +26005,7 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This TransformMatrix.
                    */
-                  multiplyWithOffset: function(src, offsetX, offsetY) {
+                  multiplyWithOffset: function(src, offsetX, offsetY2) {
                     var matrix = this.matrix;
                     var otherMatrix = src.matrix;
                     var a0 = matrix[0];
@@ -26014,8 +26014,8 @@ var require_phaser = __commonJS({
                     var d0 = matrix[3];
                     var tx0 = matrix[4];
                     var ty0 = matrix[5];
-                    var pse = offsetX * a0 + offsetY * c0 + tx0;
-                    var psf = offsetX * b0 + offsetY * d0 + ty0;
+                    var pse = offsetX * a0 + offsetY2 * c0 + tx0;
+                    var psf = offsetX * b0 + offsetY2 * d0 + ty0;
                     var a1 = otherMatrix[0];
                     var b1 = otherMatrix[1];
                     var c1 = otherMatrix[2];
@@ -36766,18 +36766,18 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Particle Emitter.
                    */
-                  startFollow: function(target, offsetX, offsetY, trackVisible) {
+                  startFollow: function(target, offsetX, offsetY2, trackVisible) {
                     if (offsetX === void 0) {
                       offsetX = 0;
                     }
-                    if (offsetY === void 0) {
-                      offsetY = 0;
+                    if (offsetY2 === void 0) {
+                      offsetY2 = 0;
                     }
                     if (trackVisible === void 0) {
                       trackVisible = false;
                     }
                     this.follow = target;
-                    this.followOffset.set(offsetX, offsetY);
+                    this.followOffset.set(offsetX, offsetY2);
                     this.trackVisible = trackVisible;
                     return this;
                   },
@@ -79112,12 +79112,12 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Physics.Arcade.Body} This Body object.
                    */
-                  setCircle: function(radius, offsetX, offsetY) {
+                  setCircle: function(radius, offsetX, offsetY2) {
                     if (offsetX === void 0) {
                       offsetX = this.offset.x;
                     }
-                    if (offsetY === void 0) {
-                      offsetY = this.offset.y;
+                    if (offsetY2 === void 0) {
+                      offsetY2 = this.offset.y;
                     }
                     if (radius > 0) {
                       this.isCircle = true;
@@ -79128,7 +79128,7 @@ var require_phaser = __commonJS({
                       this.height = this.sourceHeight * this._sy;
                       this.halfWidth = Math.floor(this.width / 2);
                       this.halfHeight = Math.floor(this.height / 2);
-                      this.offset.set(offsetX, offsetY);
+                      this.offset.set(offsetX, offsetY2);
                       this.updateCenter();
                     } else {
                       this.isCircle = false;
@@ -81456,12 +81456,12 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Physics.Arcade.StaticBody} This Static Body object.
                    */
-                  setCircle: function(radius, offsetX, offsetY) {
+                  setCircle: function(radius, offsetX, offsetY2) {
                     if (offsetX === void 0) {
                       offsetX = this.offset.x;
                     }
-                    if (offsetY === void 0) {
-                      offsetY = this.offset.y;
+                    if (offsetY2 === void 0) {
+                      offsetY2 = this.offset.y;
                     }
                     if (radius > 0) {
                       this.world.staticTree.remove(this);
@@ -81471,7 +81471,7 @@ var require_phaser = __commonJS({
                       this.height = radius * 2;
                       this.halfWidth = Math.floor(this.width / 2);
                       this.halfHeight = Math.floor(this.height / 2);
-                      this.offset.set(offsetX, offsetY);
+                      this.offset.set(offsetX, offsetY2);
                       this.updateCenter();
                       this.world.staticTree.insert(this);
                     } else {
@@ -84485,8 +84485,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Game Object.
                    */
-                  setCircle: function(radius, offsetX, offsetY) {
-                    this.body.setCircle(radius, offsetX, offsetY);
+                  setCircle: function(radius, offsetX, offsetY2) {
+                    this.body.setCircle(radius, offsetX, offsetY2);
                     return this;
                   }
                 };
@@ -109536,14 +109536,14 @@ var require_phaser = __commonJS({
                     var width = bounds.width;
                     var height = bounds.height;
                     var offsetX = Math.floor((this.parentSize.width - width) / 2);
-                    var offsetY = Math.floor((this.parentSize.height - height) / 2);
+                    var offsetY2 = Math.floor((this.parentSize.height - height) / 2);
                     if (autoCenter === CONST2.CENTER.CENTER_HORIZONTALLY) {
-                      offsetY = 0;
+                      offsetY2 = 0;
                     } else if (autoCenter === CONST2.CENTER.CENTER_VERTICALLY) {
                       offsetX = 0;
                     }
                     style2.marginLeft = offsetX + "px";
-                    style2.marginTop = offsetY + "px";
+                    style2.marginTop = offsetY2 + "px";
                   },
                   /**
                    * Updates the `canvasBounds` rectangle to match the bounding client rectangle of the
@@ -128760,12 +128760,12 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Tilemaps.Tileset} This Tileset object.
                    */
-                  updateTileData: function(imageWidth, imageHeight, offsetX, offsetY) {
+                  updateTileData: function(imageWidth, imageHeight, offsetX, offsetY2) {
                     if (offsetX === void 0) {
                       offsetX = 0;
                     }
-                    if (offsetY === void 0) {
-                      offsetY = 0;
+                    if (offsetY2 === void 0) {
+                      offsetY2 = 0;
                     }
                     var rowCount = (imageHeight - this.tileMargin * 2 + this.tileSpacing) / (this.tileHeight + this.tileSpacing);
                     var colCount = (imageWidth - this.tileMargin * 2 + this.tileSpacing) / (this.tileWidth + this.tileSpacing);
@@ -128779,7 +128779,7 @@ var require_phaser = __commonJS({
                     this.total = rowCount * colCount;
                     this.texCoordinates.length = 0;
                     var tx = this.tileMargin + offsetX;
-                    var ty = this.tileMargin + offsetY;
+                    var ty = this.tileMargin + offsetY2;
                     for (var y = 0; y < this.rows; y++) {
                       for (var x = 0; x < this.columns; x++) {
                         this.texCoordinates.push({ x: tx, y: ty });
@@ -128922,11 +128922,11 @@ var require_phaser = __commonJS({
                     copyTiles.push(newTile);
                   });
                   var offsetX = destTileX - srcTileX;
-                  var offsetY = destTileY - srcTileY;
+                  var offsetY2 = destTileY - srcTileY;
                   for (var i = 0; i < copyTiles.length; i++) {
                     var copy = copyTiles[i];
                     var tileX = copy.x + offsetX;
-                    var tileY = copy.y + offsetY;
+                    var tileY = copy.y + offsetY2;
                     if (IsInLayerBounds(tileX, tileY, layer)) {
                       if (layer.data[tileY][tileX]) {
                         copy.x = tileX;
@@ -131705,16 +131705,16 @@ var require_phaser = __commonJS({
                   return { x: p.x, y: p.y };
                 };
                 var commonObjectProps = ["id", "name", "type", "rotation", "properties", "visible", "x", "y", "width", "height"];
-                var ParseObject = function(tiledObject, offsetX, offsetY) {
+                var ParseObject = function(tiledObject, offsetX, offsetY2) {
                   if (offsetX === void 0) {
                     offsetX = 0;
                   }
-                  if (offsetY === void 0) {
-                    offsetY = 0;
+                  if (offsetY2 === void 0) {
+                    offsetY2 = 0;
                   }
                   var parsedObject = Pick(tiledObject, commonObjectProps);
                   parsedObject.x += offsetX;
-                  parsedObject.y += offsetY;
+                  parsedObject.y += offsetY2;
                   if (tiledObject.gid) {
                     var gidInfo = ParseGID(tiledObject.gid);
                     parsedObject.gid = gidInfo.gid;
@@ -131776,10 +131776,10 @@ var require_phaser = __commonJS({
                     }
                     curo.name = curGroupState.name + curo.name;
                     var offsetX = curGroupState.x + GetFastValue4(curo, "startx", 0) + GetFastValue4(curo, "offsetx", 0);
-                    var offsetY = curGroupState.y + GetFastValue4(curo, "starty", 0) + GetFastValue4(curo, "offsety", 0);
+                    var offsetY2 = curGroupState.y + GetFastValue4(curo, "starty", 0) + GetFastValue4(curo, "offsety", 0);
                     var objects = [];
                     for (var j = 0; j < curo.objects.length; j++) {
-                      var parsedObject = ParseObject(curo.objects[j], offsetX, offsetY);
+                      var parsedObject = ParseObject(curo.objects[j], offsetX, offsetY2);
                       objects.push(parsedObject);
                     }
                     var objectLayer = new ObjectLayer(curo);
@@ -131893,11 +131893,11 @@ var require_phaser = __commonJS({
                       for (c = 0, len = curl.chunks.length; c < len; c++) {
                         var chunk = curl.chunks[c];
                         var offsetX = chunk.x - layerOffsetX;
-                        var offsetY = chunk.y - layerOffsetY;
+                        var offsetY2 = chunk.y - layerOffsetY;
                         var y = 0;
                         for (var t = 0, len2 = chunk.data.length; t < len2; t++) {
                           var newOffsetX = x + offsetX;
-                          var newOffsetY = y + offsetY;
+                          var newOffsetY = y + offsetY2;
                           gidInfo = ParseGID(chunk.data[t]);
                           if (gidInfo.gid > 0) {
                             tile = new Tile(layerData, gidInfo.gid, newOffsetX, newOffsetY, json.tilewidth, json.tileheight);
@@ -160931,16 +160931,16 @@ var _Projectile = class _Projectile {
   }
   constructor(x, y, angle, teamNumber, weapon, player = null, offset = false, options = null) {
     const speed = weapon?.speed ?? 0;
-    let offsetX = 0, offsetY = 0;
+    let offsetX = 0, offsetY2 = 0;
     if (typeof offset === "number") {
       offsetX = Math.cos(angle) * offset;
-      offsetY = Math.sin(angle) * offset;
+      offsetY2 = Math.sin(angle) * offset;
     } else if (offset) {
       offsetX = Math.cos(angle) * 25;
-      offsetY = Math.sin(angle) * 25;
+      offsetY2 = Math.sin(angle) * 25;
     }
     const startX = x + offsetX;
-    const startY = y + offsetY;
+    const startY = y + offsetY2;
     if (player) AudioManager.playWeaponAttack(player, player.weapon);
     const preferV37 = weapon?.v37TextureKey && _Projectile.scene?.textures?.exists?.(weapon.v37TextureKey);
     const textureKey = preferV37 ? weapon.v37TextureKey : weapon?.projectileTextureKey ?? "cube";
@@ -176823,7 +176823,23 @@ function at(c, x, y, s, draw) {
   draw();
   c.restore();
 }
+var coasts = /* @__PURE__ */ new WeakMap();
+function coastArt(board) {
+  let key4 = [board.seedCode, board.seed, board.rows, board.cols].join(":");
+  for (const row of board.cells) {
+    key4 += "/";
+    for (const cell of row) key4 += water(cell) ? "0" : "1";
+  }
+  const saved = coasts.get(board);
+  if (saved?.key === key4) return saved;
+  const art2 = { key: key4, path: traceCoast(board) };
+  coasts.set(board, art2);
+  return art2;
+}
 function coastPath(board) {
+  return coastArt(board).path;
+}
+function traceCoast(board) {
   const byPoint = /* @__PURE__ */ new Map(), key4 = (x, y) => y * 1024 + x, edges = [];
   for (const row of board.cells) for (const cell of row) {
     if (water(cell)) continue;
@@ -176887,11 +176903,7 @@ function compass(c) {
   c.font = "bold 29px Georgia";
   c.fillText("N", 0, -113);
 }
-function ocean(c, b, coast2) {
-  const w = b.cols * 100, h = b.rows * 100;
-  c.fillStyle = "#176f88";
-  c.fillRect(0, 0, w, h);
-  const rand = dice(19, 8);
+function compassPosition(b) {
   let best = 0, rose;
   for (let y = 1; y < b.rows - 1; y++) for (let x = 1; x < b.cols - 1; x++) {
     if (!water(b.cells[y][x])) continue;
@@ -176904,6 +176916,15 @@ function ocean(c, b, coast2) {
       rose = [(x + 0.5) * 100, (y + 0.5) * 100, Math.min(0.96, radius * 0.53)];
     }
   }
+  return rose || null;
+}
+function ocean(c, b, art2, view) {
+  const coast2 = art2.path, w = b.cols * 100, h = b.rows * 100;
+  c.fillStyle = "#176f88";
+  c.fillRect(0, 0, w, h);
+  const rand = dice(19, 8);
+  if (art2.rose === void 0) art2.rose = compassPosition(b);
+  const rose = art2.rose;
   if (rose) {
     c.save();
     c.translate(rose[0], rose[1]);
@@ -176917,12 +176938,15 @@ function ocean(c, b, coast2) {
   }
   for (let i = 0; i < b.cols * b.rows * 2; i++) {
     const x = rand() * w, y = rand() * h;
-    if (!water(b.cells[Math.floor(y / 100)]?.[Math.floor(x / 100)])) continue;
-    at(c, x, y, 0.45 + rand() * 0.6, () => line(c, "M-21 0q7 5 14 0q7 5 14 0q7 5 14 0M-8 9H8", "#bcf4df62", 2.4));
+    const cell = b.cells[Math.floor(y / 100)]?.[Math.floor(x / 100)];
+    if (!water(cell)) continue;
+    const scale = 0.45 + rand() * 0.6;
+    if (!inView(cell, view)) continue;
+    at(c, x, y, scale, () => line(c, "M-21 0q7 5 14 0q7 5 14 0q7 5 14 0M-8 9H8", "#bcf4df62", 2.4));
   }
   const canals = illustrated(b);
   if (canals) for (const row of b.cells) for (const cell of row) {
-    if (!water(cell)) continue;
+    if (!water(cell) || !inView(cell, view)) continue;
     const { col: x, row: y } = cell;
     if (steps.filter(([u, v]) => !water(b.cells[y + v]?.[x + u])).length < 2 || dice(x, y)() > 0.19) continue;
     at(c, x * 100 + 50, y * 100 + 50, 0.83, () => {
@@ -177541,8 +177565,8 @@ function paintAtlas(c, b, pitch, includeSymbols = true, view = null) {
   c.save();
   chartTransform(c, pitch, view);
   c.lineJoin = c.lineCap = "round";
-  const coast2 = coastPath(b), land = b.cells.flat().filter((cell) => !water(cell) && inView(cell, view));
-  ocean(c, b, coast2);
+  const art2 = coastArt(b), coast2 = art2.path, land = b.cells.flat().filter((cell) => !water(cell) && inView(cell, view));
+  ocean(c, b, art2, view);
   c.save();
   c.scale(100, 100);
   c.clip(coast2);
@@ -178832,18 +178856,29 @@ function axis(center2, start, length, span) {
   if (span >= length) return start + length / 2;
   return clamp4(center2, start + span / 2, start + length - span / 2);
 }
+var offsetY = ({ header, footer }, zoom) => (footer - header) / (2 * zoom);
+function focusFromCamera({ x, y, zoom }, viewport) {
+  return { x, y: y - offsetY(viewport, zoom) };
+}
 function islandPose(g, viewport, level, focus = null) {
   const { width, height, header, footer } = viewport;
   const h = Math.max(1, height - header - footer);
-  const fit = Math.min(width / g.width, h / g.height);
-  const compact = width < 480 || h < 340;
+  const fitPitch = Math.min(width / g.width, h / g.height) * g.pitch;
+  const compact = width < 480 || width <= 960 && (height <= 480 || h < 340);
   const targetPitch = compact ? Math.min(width / 2.85, h / 2.55, 300) : Math.min(width / 3.05, h / 3.04, 300);
   const snapped = Math.max(PARCEL_SIZE * 4, PARCEL_SIZE * Math.floor(targetPitch / PARCEL_SIZE));
-  const near = Math.min(snapped, Math.min(width / 2.2, h / 2)) / g.pitch;
-  const zoom = level === "full" ? fit : Math.max(near, fit);
+  const nearPitch = Math.max(fitPitch, Math.min(snapped, width / 2.2, h / 2));
+  const fullPitch = compact ? Math.max(fitPitch, Math.min(nearPitch * 0.6, clamp4(width / 13, 28, 36))) : fitPitch;
+  const zoom = (level === "full" ? fullPitch : nearPitch) / g.pitch;
   const cx = axis(focus?.x ?? g.townX, g.left, g.width, width / zoom);
   const cy = axis(focus?.y ?? g.townY, g.top, g.height, h / zoom);
-  return { x: cx, y: cy + (footer - header) / (2 * zoom), zoom };
+  return { x: cx, y: cy + offsetY(viewport, zoom), zoom };
+}
+function panIslandPose(g, viewport, level, center2, dx, dy) {
+  const focus = focusFromCamera(center2, viewport);
+  focus.x -= dx / center2.zoom;
+  focus.y -= dy / center2.zoom;
+  return islandPose(g, viewport, level, focus);
 }
 function projectBoard(g, cam) {
   const { width, height, zoom, scrollX, scrollY } = cam;
@@ -179191,18 +179226,19 @@ function createIslandSurface(scene, board) {
     return image;
   });
   let terrainKey = "", windowKey = "", pathKey = "", paintedNear = null, changed = false;
-  let detail, detailImage, detailKey = "";
+  let detail, detailImage, detailKey = "", pendingDetail = "", settleAt = 0;
   function focusChart(b, g, moving) {
     const cam = scene.cameras?.main, step = g.pitch * cam?.zoom;
     if (!cam) return;
     if (moving || step <= Math.max(72, pitch)) {
+      pendingDetail = "";
       detailImage?.setVisible(false);
       return;
     }
-    const span = Math.min(maxTex, compactTex ? 1024 : 1600);
-    const wide = Math.min(cols, Math.ceil(cam.width / step) + 2);
-    const tall = Math.min(rows, Math.ceil(cam.height / step) + 2);
-    const px = Math.min(224, Math.floor(span / Math.max(wide, tall)));
+    const span = compactTex ? 832 : 1600, margin = compactTex ? 1 : 2;
+    const wide = Math.min(cols, Math.ceil(cam.width / step) + margin);
+    const tall = Math.min(rows, Math.ceil(cam.height / step) + margin);
+    const px = Math.min(compactTex ? Math.ceil(step) : 224, Math.floor(span / Math.max(wide, tall)));
     if (!(px > pitch)) {
       detailImage?.setVisible(false);
       return;
@@ -179212,6 +179248,12 @@ function createIslandSurface(scene, board) {
     const y = start((cam.scrollY + cam.height / 2 - g.top) / g.pitch, tall, rows);
     const next = [x, y, wide, tall, px].join("/");
     if (detailKey !== next) {
+      if (pendingDetail !== next) {
+        pendingDetail = next;
+        settleAt = performance.now() + (compactTex ? 125 : 85);
+        detailImage?.setVisible(false);
+      }
+      if (performance.now() < settleAt) return;
       if (!detail) {
         detail = scene.textures.createCanvas(key4 + "-focus", wide * px, tall * px);
         detailImage = scene.add.image(0, 0, key4 + "-focus").setOrigin(0);
@@ -179224,6 +179266,7 @@ function createIslandSurface(scene, board) {
       detailImage.setDisplaySize(wide * g.pitch, tall * g.pitch).setPosition(x * g.pitch, y * g.pitch);
       detailKey = next;
     }
+    pendingDetail = "";
     detailImage.setVisible(true);
   }
   function beyond(g) {
@@ -179246,7 +179289,7 @@ function createIslandSurface(scene, board) {
       const cove = shoal && (shoal.markedCove || c.fishingCove);
       return c.terrain + ":" + c.initialTerrain + (c.fort?.pacified ? "~" : "") + (cove ? "-cove:" + (shoal.remaining ?? 0) : "") + (c.beacon?.lit ? "*" : "") + (c.resource?.seedsRemaining > 0 ? "+" : "") + (c.space ? c.space.kind + ":" + c.space.tier + ":" + Number(!!c.space?.claimed) : "") + (c.fort?.tier || c.fort?.archetype || c.fort?.miniBoss || "") + (c.find?.claimed ? "!" : "");
     }).join("/");
-    const route = unified ? current.town.row + "," + current.town.col : current.v08 ? "" : current.moveHistory.map((m) => m.from.row + "," + m.from.col + ">" + m.to.row + "," + m.to.col).join("/");
+    const route = unified ? current.town.row + "," + current.town.col + "/" + cells.filter((c) => c.wreckAtoll?.claimed).map((c) => c.id).join("/") : current.v08 ? "" : current.moveHistory.map((m) => m.from.row + "," + m.from.col + ">" + m.to.row + "," + m.to.col).join("/");
     windowKey = "";
     if (terrainKey === next && pathKey === route) return;
     if (terrainKey !== next) {
@@ -179254,7 +179297,7 @@ function createIslandSurface(scene, board) {
       terrainKey = next;
     }
     pathKey = route;
-    detailKey = "";
+    detailKey = pendingDetail = "";
     changed = true;
   }
   function composite(current, near) {
@@ -179313,6 +179356,7 @@ function createIslandSurface(scene, board) {
   }
   return {
     paint: paint2,
+    composite,
     place,
     layer,
     destroy() {
@@ -179572,6 +179616,41 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     }
   }
   const measure = () => islandGeometry(scene.overworldBoard, scene.parcelManager.mainIslandOrigin, scene.overworldParcels.squareSize);
+  let cancelWarm = null, surfaceBoard = null;
+  function onIdle(work) {
+    const run = () => {
+      cancelWarm = null;
+      work();
+    };
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(run, { timeout: 1200 });
+      cancelWarm = () => window.cancelIdleCallback(id);
+    } else {
+      const id = setTimeout(run, 180);
+      cancelWarm = () => clearTimeout(id);
+    }
+  }
+  function ensureSurface(board) {
+    if (surfaceBoard !== board) {
+      const visible = surface?.layer.visible;
+      surface?.destroy();
+      surface = createIslandSurface(scene, board);
+      if (visible) surface.layer.setVisible(true);
+      surfaceBoard = board;
+    }
+    return surface;
+  }
+  function warmSurface() {
+    const board = scene.overworldBoard;
+    if (!board || board === surfaceBoard || cancelWarm || !scene.parcelManager?.mainIslandOrigin || !scene.overworldParcels?.squareSize) return;
+    onIdle(() => {
+      if (active() || scene.overworldBoard !== board || !scene.parcelManager?.mainIslandOrigin || !scene.overworldParcels?.squareSize) return;
+      ensureSurface(board).paint(board, measure());
+      onIdle(() => {
+        if (!active() && scene.overworldBoard === board) surface.composite(board, false);
+      });
+    });
+  }
   const getTop = () => {
     if (!voyage) return 46;
     const header = document.querySelector("harbour-hud")?.shadowRoot?.querySelector("header");
@@ -179702,9 +179781,6 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     }
     scene.harbourFX?.playSfx?.("coin_clink");
     wreckBody.innerHTML = `<p class="wreck-result">Salvage recovered</p><p class="wreck-reward">${htmlText(result.label || rewardText2(result.reward) || "Cargo secured")}</p>`;
-    surface?.destroy();
-    surface = createIslandSurface(scene, scene.overworldBoard);
-    surface.layer.setVisible(true).setAlpha(1);
     groundKey = gridKey2 = screenKey = sizeKey = null;
     refresh();
     project();
@@ -179838,8 +179914,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       survey.classList.toggle("illustrated", unified);
       geometry = measure();
       groundKey = terrainKey;
-      surface ?? (surface = createIslandSurface(scene, board));
-      surface.paint(board, geometry);
+      ensureSurface(board).paint(board, geometry);
       gridKey2 = null;
     }
     const now = scene.clock, phase = now.getPhaseKey(), nightClear = isNightCleared(scene);
@@ -180136,6 +180211,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     top = getTop();
     survey.style.top = top + "px";
     if (entering) {
+      cancelWarm?.();
+      cancelWarm = null;
       foot = footerSize();
       scene.zoomMixer.mode = "island";
       roundPixels = cam.roundPixels;
@@ -180169,15 +180246,17 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   function pan(dx, dy, metrics = canvasMetrics()) {
     if (!active() || animation) return;
     const m = metrics;
-    const scaleX = cam.zoom * m.sx, scaleY = cam.zoom * m.sy;
     const before = centre();
-    setView(pose(level, { x: before.x - dx / scaleX, y: before.y - dy / scaleY }));
+    setView(panIslandPose(geometry, bounds(), level, before, dx / m.sx, dy / m.sy));
     const after = centre();
     project(0, 0, m);
     return Math.abs(after.x - before.x) > 0.01 || Math.abs(after.y - before.y) > 0.01;
   }
   function sync(enabled) {
-    if (!active()) return;
+    if (!active()) {
+      if (enabled && !animation && scene.overworldBoard !== surfaceBoard) warmSurface();
+      return;
+    }
     if (!scene.overworldBoard) {
       level = "town";
       detach();
@@ -180187,10 +180266,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     survey.hidden = !enabled && !dialog.open;
     syncRaidNotice();
     if (survey.hidden || animation) return;
-    if (drag || momentum) {
-      syncRaidNotice();
-      return;
-    }
+    if (drag || momentum) return;
     const old = geometry;
     const nextGeometry = measure();
     const nowPerf = performance.now();
@@ -180330,19 +180406,20 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       if (drag) flushDragPan(drag);
     });
   }
-  function beginMomentum(state) {
+  function beginMomentum(state, releasedAt) {
     const speed = Math.hypot(state?.vx || 0, state?.vy || 0);
-    if (speed < 0.035 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (speed < 0.06 || releasedAt - state.time > 80 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       settlePan();
       return;
     }
-    momentum = { vx: state.vx, vy: state.vy, last: performance.now(), metrics: state.metrics };
+    const scale = Math.min(1, 3.6 / speed), tau = state.touch ? 305 : 225;
+    momentum = { vx: state.vx * scale, vy: state.vy * scale, last: performance.now(), metrics: state.metrics };
     const coast2 = (now) => {
       if (!momentum || animation) return;
-      const dt = Math.min(34, Math.max(1, now - momentum.last));
+      const dt = Math.min(48, Math.max(1, now - momentum.last));
       momentum.last = now;
-      const moved = pan(momentum.vx * dt, momentum.vy * dt, momentum.metrics);
-      const decay = Math.pow(0.91, dt / 16.67);
+      const decay = Math.exp(-dt / tau), travel = tau * (1 - decay);
+      const moved = pan(momentum.vx * travel, momentum.vy * travel, momentum.metrics);
       momentum.vx *= decay;
       momentum.vy *= decay;
       if (!moved || Math.hypot(momentum.vx, momentum.vy) < 0.018) {
@@ -180383,8 +180460,9 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       drag.totalY += dy;
       drag.pendingX += dx;
       drag.pendingY += dy;
-      drag.vx = drag.vx * 0.58 + dx / dt * 0.42;
-      drag.vy = drag.vy * 0.58 + dy / dt * 0.42;
+      const weight = 1 - Math.exp(-dt / 32);
+      drag.vx += (dx / dt - drag.vx) * weight;
+      drag.vy += (dy / dt - drag.vy) * weight;
       if (!suppressClick && Math.hypot(drag.totalX, drag.totalY) < 6) return;
       if (!suppressClick && drag.pointerId != null) {
         try {
@@ -180434,6 +180512,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       pointerId: event.pointerId,
       metrics: canvasMetrics(),
       time: Number(event.timeStamp) || performance.now(),
+      touch: event.pointerType === "touch",
       totalX: 0,
       totalY: 0,
       pendingX: 0,
@@ -180454,10 +180533,10 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     if (activePointers.size < 2) pinch = null;
     if (!event || !drag || drag.pointerId === event.pointerId) {
       const ended = drag;
-      if (ended) flushDragPan(ended);
+      if (ended && suppressClick) flushDragPan(ended);
       drag = null;
       survey.classList.remove("dragging");
-      if (ended && suppressClick && event?.type === "pointerup" && activePointers.size === 0) beginMomentum(ended);
+      if (ended && suppressClick && event?.type === "pointerup" && activePointers.size === 0) beginMomentum(ended, Number(event.timeStamp) || performance.now());
       else if (ended) settlePan();
     }
   };
@@ -180512,6 +180591,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   }, { passive: false });
   function destroy() {
     ++transition2;
+    cancelWarm?.();
     animation?.stop();
     cancelPanMotion(false);
     closeWreckDialog();
@@ -182102,6 +182182,7 @@ function createTideFX(scene) {
   const rimGfx = scene.add.graphics().setDepth(4.8);
   const cohesionGfx = scene.add.graphics().setDepth(2.045);
   const v30Gfx = scene.add.graphics().setDepth(4.52);
+  const previewGfx = scene.add.graphics().setDepth(9.39).setVisible(false);
   const badgeGfx = scene.add.graphics().setDepth(4.53);
   const boltGfx = scene.add.graphics().setDepth(9.86);
   const atmosphereGfx = scene.add.graphics().setDepth(9.875);
@@ -182450,27 +182531,45 @@ function createTideFX(scene) {
       if (b > a) g.lineStyle(width, color, alpha).lineBetween(x + dx * a / len, y + dy * a / len, x + dx * b / len, y + dy * b / len);
     }
   }
-  function drawConnection(link, fx, fy, tx, ty, now, active) {
-    const g = v30Gfx, style2 = linkStyles.has(link.style) ? link.style : "cohesion";
+  const shapeColors = { square: 3718648, triangle: 12616956, line_row: 3462041, cross_hub: 16498468 };
+  const shapeOrder = Object.keys(shapeColors);
+  function drawConnection(g, link, fx, fy, tx, ty, now, active, ids, priority, motion) {
+    const style2 = linkStyles.has(link.style) ? link.style : "cohesion";
     const rawDx = tx - fx, rawDy = ty - fy, rawLen = Math.max(1, Math.hypot(rawDx, rawDy));
     const ux = rawDx / rawLen, uy = rawDy / rawLen;
     const trim = Math.min(6, rawLen * 0.08);
     const sx = fx + ux * trim, sy = fy + uy * trim, ex = tx - ux * trim, ey = ty - uy * trim;
-    const dx = ex - sx, dy = ey - sy, motion = !media();
+    const dx = ex - sx, dy = ey - sy, ghost = g === previewGfx;
     if (link.inactive === true) {
       dashedLine(g, sx, sy, ex, ey, 9741240, 2, 6, 7, 0.36, 0);
       return;
     }
     const pal = linkPalette[style2] || linkPalette.cohesion;
-    const coreCol = pal.core || link.color || 6220500, glowCol = pal.glow || coreCol;
-    const w = active ? pal.w + 0.65 : pal.w;
-    const coreAlpha = active ? pal.hot : pal.idle, glowAlpha = active ? 0.38 : 0.24;
+    const primary = ids?.length ? priority.find((id) => ids.includes(id)) : null;
+    const tint = shapeColors[primary];
+    const coreCol = tint ?? pal.core, glowCol = tint ?? pal.glow;
+    const w = ghost ? 2.4 : active ? pal.w + 0.65 : pal.w;
+    const coreAlpha = ghost ? 0.78 : active ? pal.hot : tint ? 0.9 : pal.idle;
+    const glowAlpha = ghost ? 0.18 : active ? 0.38 : 0.24;
     g.lineStyle(w + 4.4, glowCol, glowAlpha).lineBetween(sx, sy, ex, ey);
     g.lineStyle(w, coreCol, coreAlpha).lineBetween(sx, sy, ex, ey);
-    const dotR = active ? 3.6 : 2.6;
+    const dotR = active && !ghost ? 3.6 : 2.6;
     g.fillStyle(glowCol, active ? 0.42 : 0.28).fillCircle(sx, sy, dotR + 1.6).fillCircle(ex, ey, dotR + 1.6);
-    g.fillStyle(pal.spark, active ? 0.96 : 0.78).fillCircle(sx, sy, dotR).fillCircle(ex, ey, dotR);
-    if (motion) {
+    const spark = tint ? 15990783 : pal.spark;
+    g.fillStyle(spark, active ? 0.96 : 0.78).fillCircle(sx, sy, dotR).fillCircle(ex, ey, dotR);
+    if (ids?.length > 1) {
+      const r = Math.min(4, Math.max(2.5, 2 / cam.zoom));
+      let i = 0;
+      for (const id of shapeOrder) {
+        if (id === primary || !ids.includes(id)) continue;
+        const along = 4 + i++ * (2 * r + 2), across = r + 3;
+        const ax = sx + ux * along - uy * across, ay = sy + uy * along + ux * across;
+        const bx = ex - ux * along + uy * across, by = ey - uy * along - ux * across;
+        g.fillStyle(1060410, 0.94).fillCircle(ax, ay, r + 1.4).fillCircle(bx, by, r + 1.4);
+        g.fillStyle(shapeColors[id], 1).fillCircle(ax, ay, r).fillCircle(bx, by, r);
+      }
+    }
+    if (!ghost && motion) {
       const count = active ? preset === "low" ? 1 : 2 : style2 === "rampart" ? 0 : 1;
       const speed = active ? 72e-5 : style2 === "wind" ? 46e-5 : style2 === "arcane" ? 42e-5 : 32e-5;
       const seed2 = (Math.round(fx) * 13 + Math.round(fy) * 7) % 97 / 97;
@@ -182478,21 +182577,61 @@ function createTideFX(scene) {
         const p = (now * speed + seed2 + i / Math.max(1, count)) % 1;
         const px = sx + dx * p, py = sy + dy * p;
         g.fillStyle(glowCol, active ? 0.46 : 0.3).fillCircle(px, py, active ? 5.2 : 3.8);
-        g.fillStyle(pal.spark, active ? 0.96 : 0.82).fillCircle(px, py, active ? 2.5 : 1.9);
+        g.fillStyle(spark, active ? 0.96 : 0.82).fillCircle(px, py, active ? 2.5 : 1.9);
       }
     }
   }
-  function drawCohesionStencils(ctrl, o, t, now) {
+  function drawHarmony(ctrl, syn, preview, o, t, now) {
+    const cp = preview?.cohesionPreview;
+    const fresh = new Set((cp?.newShapes || []).map((sh) => sh.id ?? sh));
+    const recent = ctrl.recentShapeHighlights;
+    const motion = !media();
+    const weight = (id) => fresh.has(id) ? 2 : recent?.[id] > now ? 1 : 0;
+    const priority = shapeOrder.slice().sort((a, b) => weight(b) - weight(a));
+    let projected;
+    if (cp?.shapes?.every((shape2) => Array.isArray(shape2.edgeKeys))) {
+      projected = /* @__PURE__ */ new Map();
+      for (const shape2 of cp.shapes) for (const key4 of shape2.edgeKeys) {
+        if (!projected.has(key4)) projected.set(key4, []);
+        projected.get(key4).push(shape2.id);
+      }
+    }
+    const inspected = ctrl.hoveredBuildingId || ctrl.selectedBuildingId || ctrl.engine?.selectedBuildingId;
+    const moving = preview?.buildingId ?? ctrl.moveBuildingId;
+    function beam(link, ghost) {
+      if (!ghost && moving && preview?.harmonyLinks && (link.fromId === moving || link.toId === moving)) return;
+      const ids = projected && link.edgeKey && !ghost ? projected.get(link.edgeKey) : link.shapeIds;
+      const hot = ghost || link.fromId === inspected || link.toId === inspected || ids?.some(weight);
+      drawConnection(
+        ghost ? previewGfx : v30Gfx,
+        link,
+        (o.x + link.fromLx) * t,
+        (o.y + link.fromLy) * t,
+        (o.x + link.toLx) * t,
+        (o.y + link.toLy) * t,
+        now,
+        hot,
+        ids,
+        priority,
+        motion
+      );
+    }
+    for (const link of syn.harmonyLinks ?? syn.links ?? []) beam(link, false);
+    for (const link of preview?.harmonyLinks ?? preview?.links ?? []) beam(link, true);
+  }
+  function drawCohesionStencils(ctrl, o, t, now, preview, reach) {
     const cohesion = ctrl.engine?.synergyCache?.cohesion || ctrl.cohesion || null;
-    const shapes = (cohesion?.shapes || []).slice(0, 4), inspected = ctrl.selectedBuildingId || ctrl.engine?.selectedBuildingId;
-    const preview = Boolean(ctrl.placementTypeId || ctrl.moveBuildingId || ctrl.placementPreview || ctrl.movePreview);
-    cohesionGfx.setVisible(!view && cam.zoom > 0.22 && (shapes.length > 0 || Number(cohesion?.tier) >= 4));
+    const shapes = preview?.cohesionPreview?.shapes ?? cohesion?.shapes ?? [];
+    const inspected = ctrl.hoveredBuildingId || ctrl.selectedBuildingId || ctrl.engine?.selectedBuildingId;
+    cohesionGfx.setVisible(Boolean(reach || shapes.length || Number(cohesion?.tier) >= 4));
     cohesionGfx.clear();
     if (!cohesionGfx.visible) return;
+    if (reach?.reachRect) drawBoostReach(reach, o, t);
     const toWorld2 = (p) => ({ x: (o.x + p.lx) * t, y: (o.y + p.ly) * t });
     for (const shape2 of shapes) {
-      const hot = preview || shape2.memberIds?.includes(inspected), alpha = hot ? 0.34 : 0.16;
-      const col = shape2.colorHex || parseInt(String(shape2.color || "#d9ae55").replace("#", ""), 16) || 14265941;
+      const hot = ctrl.recentShapeHighlights?.[shape2.id] > now || shape2.memberIds?.includes(inspected) || preview?.cohesionPreview?.newShapes?.some((sh) => sh.id === shape2.id);
+      const alpha = hot ? 0.34 : 0.16;
+      const col = shapeColors[shape2.id] ?? shape2.colorHex ?? colourNumber(shape2.color);
       if (shape2.id === "triangle") {
         const polys = shape2.polygonsLocal?.length ? shape2.polygonsLocal : shape2.pointsLocal?.length >= 3 ? [shape2.pointsLocal] : [];
         for (const poly of polys) {
@@ -182539,6 +182678,111 @@ function createTideFX(scene) {
         cohesionGfx.fillStyle(16774077, 0.8).fillCircle(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2.8);
       }
     }
+  }
+  function drawBoostReach(reach, o, t) {
+    const g = cohesionGfx, rect = reach.reachRect, col = colourNumber(reach.color);
+    const l = (o.x + rect.x) * t + 2, r = (o.x + rect.x + rect.w) * t - 2;
+    const u = (o.y + rect.y) * t + 2, d = (o.y + rect.y + rect.h) * t - 2;
+    let corners = [[l, u], [r, u], [r, d], [l, d]];
+    if (reach.eightWay === false && reach.sourceRect) {
+      const src = reach.sourceRect;
+      const a = Math.max(l, (o.x + src.x) * t), b = Math.min(r, (o.x + src.x + src.w) * t);
+      const c = Math.max(u, (o.y + src.y) * t), e = Math.min(d, (o.y + src.y + src.h) * t);
+      corners = [[a, u], [b, u], [b, c], [r, c], [r, e], [b, e], [b, d], [a, d], [a, e], [l, e], [l, c], [a, c]];
+      g.fillStyle(col, 0.15).fillRect(a, u, b - a, d - u).fillRect(l, c, a - l, e - c).fillRect(b, c, r - b, e - c);
+    } else {
+      g.fillStyle(col, 0.15).fillRect(l, u, r - l, d - u);
+    }
+    const width = Math.max(1.8, Math.min(3.5, 1.5 / cam.zoom));
+    for (let i = 0; i < corners.length; i++) {
+      const [x, y] = corners[i], [x2, y2] = corners[(i + 1) % corners.length];
+      g.lineStyle(width + 6, col, 0.23).lineBetween(x, y, x2, y2);
+      g.lineStyle(width + 1, 1194056, 0.32).lineBetween(x, y, x2, y2);
+      dashedLine(g, x, y, x2, y2, col, width, 12, 6, 0.98);
+    }
+  }
+  function boostPip(g, x, y, r, boost, lit) {
+    const col = colourNumber(boost.color), ink4 = 731702;
+    if (lit) {
+      g.fillStyle(col, 0.33).fillCircle(x, y, 1.8 * r);
+      g.lineStyle(r * 0.23, 16777178, 0.94).strokeCircle(x, y, 1.12 * r);
+    }
+    g.fillStyle(ink4, 0.96).fillCircle(x, y, r);
+    g.fillStyle(col, 1).lineStyle(0.27 * r, col, 1);
+    switch (boost.kind) {
+      case "damage":
+        g.fillTriangle(x - 0.54 * r, y + 0.08 * r, x + 0.12 * r, y - 0.82 * r, x + 0.51 * r, y + 0.16 * r);
+        g.fillCircle(x, y + 0.18 * r, 0.51 * r).fillStyle(16773544, 1).fillCircle(x, y + 0.39 * r, 0.24 * r);
+        break;
+      case "speed":
+        g.lineBetween(x - 0.65 * r, y - 0.19 * r, x + 0.37 * r, y - 0.19 * r);
+        g.lineBetween(x - 0.42 * r, y + 0.3 * r, x + 0.62 * r, y + 0.3 * r);
+        g.fillCircle(x + 0.37 * r, y - 0.33 * r, r * 0.23);
+        break;
+      case "gold":
+        g.fillCircle(x, y, 0.67 * r).lineStyle(r * 0.19, ink4, 0.78).lineBetween(x, y - 0.4 * r, x, y + 0.4 * r);
+        break;
+      case "sawmill_mend":
+        g.lineBetween(x - 0.61 * r, y, x + 0.61 * r, y).lineBetween(x, y - 0.61 * r, x, y + 0.61 * r);
+        break;
+      case "range":
+      case "dock_spotter":
+        g.strokeCircle(x, y, 0.6 * r).fillCircle(x, y, 0.19 * r);
+        break;
+      case "rig_fortify":
+        g.fillRect(x - 0.53 * r, y - 0.57 * r, 1.06 * r, 0.72 * r).fillTriangle(x - 0.53 * r, y + 0.12 * r, x + 0.53 * r, y + 0.12 * r, x, y + 0.75 * r);
+        break;
+      default:
+        g.fillTriangle(x - 0.7 * r, y, x, y - 0.72 * r, x + 0.7 * r, y);
+        g.fillStyle(13235167, 1).fillTriangle(x - 0.7 * r, y, x, y + 0.72 * r, x + 0.7 * r, y);
+    }
+  }
+  function boostFrame(g, x, y, size, colors2) {
+    const len = size * 0.24, w = Math.min(4, Math.max(2.3, 1.6 / cam.zoom));
+    for (let i = 0; i < 4; i++) {
+      const sx = i % 2 ? -1 : 1, sy = i < 2 ? 1 : -1;
+      const a = x + (sx < 0 ? size : 0) + sx * 3, b = y + (sy < 0 ? size : 0) + sy * 3;
+      const col = colors2[i % colors2.length];
+      g.lineStyle(w + 5, col, 0.32).lineBetween(a, b, a + sx * len, b).lineBetween(a, b, a, b + sy * len);
+      g.lineStyle(w + 1.8, 601657, 0.9).lineBetween(a, b, a + sx * len, b).lineBetween(a, b, a, b + sy * len);
+      g.lineStyle(w, col, 1).lineBetween(a, b, a + sx * len, b).lineBetween(a, b, a, b + sy * len);
+    }
+  }
+  function drawBoosts(ctrl, syn, preview, reach, o, t) {
+    const targets = /* @__PURE__ */ new Map();
+    if (reach) {
+      const links = preview ? preview.boostLinks : syn.boostLinks;
+      const outgoing = preview ? preview.boostTargets : syn.mods?.[reach.buildingId]?.boostTargets;
+      for (const link of outgoing ?? links ?? []) {
+        if (link.inactive || link.fromId != null && link.fromId !== reach.buildingId) continue;
+        targets.set(link.toId, link);
+      }
+    }
+    const moving = preview?.buildingId ?? ctrl.moveBuildingId;
+    const ghostId = preview?.buildingId ?? reach?.buildingId ?? "__ghost__";
+    const incoming = preview?.boostedByKinds ?? preview?.boostLinks?.filter((link) => link.toId === ghostId) ?? [];
+    function mark(b, boosts, ghost) {
+      if (!b?.size || b.hp <= 0) return;
+      const target = !ghost && targets.get(b.id);
+      if (!boosts?.length && !target) return;
+      const g = ghost ? previewGfx : v30Gfx;
+      const x = (o.x + b.lx) * t, y = (o.y + b.ly) * t, size = b.size * t;
+      const tags = (boosts || []).filter((boost) => !boost.inactive && !(moving && preview?.boostLinks && boost.fromId === moving) && boost.kind !== target?.kind);
+      if (target) tags.unshift(target);
+      if (!tags.length) return;
+      if (ghost || target) boostFrame(g, x, y, size, ghost ? tags.map((tag) => colourNumber(tag.color)) : [colourNumber(target.color)]);
+      const cols = Math.ceil(tags.length / 3);
+      const r = Math.min(size / (2.25 * Math.min(3, tags.length)), Math.max(5.2, Math.min(10, 5 / cam.zoom)));
+      tags.forEach((tag, i) => {
+        const px = x + r * (0.86 + i % cols * 2.12), py = y + r * (0.86 + Math.floor(i / cols) * 2.12);
+        boostPip(g, px, py, r, tag, ghost || tag === target);
+      });
+    }
+    for (const b of ctrl.engine?.buildings || []) {
+      if (b.id === moving && preview?.boostLinks) continue;
+      mark(b, syn.mods?.[b.id]?.boostedByKinds, false);
+    }
+    if (preview) mark(preview, incoming, true);
   }
   let usedLabels = 0;
   function drawReserveNumber(x, y, count) {
@@ -182669,16 +182913,23 @@ function createTideFX(scene) {
     }
     for (let i = usedLabels; i < spawnerLabels.length; i++) spawnerLabels[i].setVisible(false);
   }
+  let lastPreview = null, lastInspector = null;
   function drawV30TownFX(o, t, now) {
     const isV30 = Number(scene.overworldBoard?.rulesVersion || 0) >= 30;
     const ctrl = scene.harbourBridge?.townCtrl;
     if (!isV30 || !ctrl || view || cam.zoom < 0.22) {
       if (v30Gfx.visible) v30Gfx.setVisible(false);
+      previewGfx.setVisible(false);
       cohesionGfx.setVisible(false);
+      nextV30Draw = 0;
       return;
     }
     v30Gfx.setVisible(true);
-    if (now < nextV30Draw) return;
+    const preview = ctrl.movePreview || ctrl.placementPreview;
+    const inspector = ctrl.hoveredBuildingId || ctrl.selectedBuildingId;
+    if (now < nextV30Draw && preview === lastPreview && inspector === lastInspector) return;
+    lastPreview = preview;
+    lastInspector = inspector;
     nextV30Draw = now + 45;
     v30Gfx.clear();
     for (const teamNo of [1, 0]) {
@@ -182693,18 +182944,13 @@ function createTideFX(scene) {
         v30Gfx.lineStyle(1.25, trim, 0.96).beginPath().arc(unit.x, cy, w * 0.5, 0.14, Math.PI - 0.14, false).strokePath();
       }
     }
-    const syn = ctrl.engine?.synergyCache;
-    drawCohesionStencils(ctrl, o, t, now);
-    if (syn?.links?.length) {
-      const selected = ctrl.selectedBuildingId || ctrl.engine?.selectedBuildingId;
-      const globalHot = Boolean(ctrl.placementTypeId || ctrl.moveBuildingId || ctrl.placementPreview || ctrl.movePreview);
-      for (const link of syn.links) {
-        const fx = (o.x + link.fromLx) * t, fy = (o.y + link.fromLy) * t;
-        const tx = (o.x + link.toLx) * t, ty = (o.y + link.toLy) * t;
-        const active = globalHot || Boolean(selected && (link.fromId === selected || link.toId === selected || link.active || link.highlighted));
-        drawConnection(link, fx, fy, tx, ty, now, active);
-      }
-    }
+    const syn = ctrl.engine?.synergyCache || {};
+    previewGfx.clear().setVisible(Boolean(preview));
+    const reachFor = (id) => syn.boostReachById?.[id] ?? syn.mods?.[id]?.boostReach;
+    const activeBoostReach = preview ? preview.boostReach : reachFor(ctrl.hoveredBuildingId) ?? reachFor(ctrl.selectedBuildingId);
+    drawCohesionStencils(ctrl, o, t, now, preview, activeBoostReach);
+    drawHarmony(ctrl, syn, preview, o, t, now);
+    drawBoosts(ctrl, syn, preview, activeBoostReach, o, t);
     const lineGroups = /* @__PURE__ */ new Map();
     for (const line3 of ctrl.activeWorkLines || []) {
       const key4 = line3.side || Math.round(line3.toX / 20) + "," + Math.round(line3.toY / 20);
@@ -183990,6 +184236,7 @@ function createTideFX(scene) {
         if (gauge.visible) gauge.setVisible(false);
         if (plazaGfx.visible) plazaGfx.setVisible(false);
         if (v30Gfx.visible) v30Gfx.setVisible(false);
+        if (previewGfx.visible) previewGfx.setVisible(false);
         if (cohesionGfx.visible) cohesionGfx.setVisible(false);
         if (rimGfx.visible) rimGfx.setVisible(false);
         if (pierGfx.visible) pierGfx.setVisible(false);
@@ -184010,7 +184257,7 @@ function createTideFX(scene) {
       closeSfx();
       shores2.destroy();
       for (const a of audio) a.pause();
-      for (const x of [shader, spray, flag, grade, ray, well, gauge, plazaGfx, cohesionGfx, v30Gfx, badgeGfx, rimGfx, pierGfx, fishFxGfx, coilGfx, boltGfx, atmosphereGfx, atmosphereTint, cargo3, danger, ...Object.values(pierZones), ...lamps, ...spawnerLabels]) if (x?.scene) x.destroy();
+      for (const x of [shader, spray, flag, grade, ray, well, gauge, plazaGfx, cohesionGfx, v30Gfx, previewGfx, badgeGfx, rimGfx, pierGfx, fishFxGfx, coilGfx, boltGfx, atmosphereGfx, atmosphereTint, cargo3, danger, ...Object.values(pierZones), ...lamps, ...spawnerLabels]) if (x?.scene) x.destroy();
       if (mask && scene.textures.exists(key2)) scene.textures.remove(key2);
       scene.harbourFX = null;
     }
@@ -184738,6 +184985,22 @@ header small{font-size:.75em;color:#bfdde0;font-weight:590;text-transform:none;l
   #v37CohesionBtn .co-val{font:900 1.16em/1 "Source Sans 3",sans-serif;font-variant-numeric:tabular-nums;color:#142f40}
   #v37CohesionBtn .co-pips{display:inline-flex;gap:2px;align-items:center}#v37CohesionBtn .co-pips i{display:block;width:4px;height:7px;border-radius:1.5px;background:#b9c7c4;border:1px solid #355863}#v37CohesionBtn .co-pips i.on{background:var(--cohesion,#0ea5e9);border-color:#133340}
   #v37CohesionBtn .co-lbl{font:720 max(11px,.72em)/1 "Source Sans 3",sans-serif;color:#275860;letter-spacing:.01em}
+  #v37CohesionBtn.v40-rank-up{background:#fff1a3;box-shadow:inset 0 0 0 2px #d88c24,0 0 10px #ffdd78}
+  #v40HarmonyToast{position:fixed;top:calc(var(--bar) + 13px);left:50%;translate:-50% 0;z-index:11;display:grid;gap:3px;
+    width:max-content;max-width:min(92vw,400px);min-height:46px;padding:7px 15px;border-radius:12px;border:2px solid #ffda79;
+    background:linear-gradient(#155160,#0b303c);color:#e7fff3;box-shadow:0 4px 14px #05263580;text-align:center;font:740 12px/1.2 "Source Sans 3",sans-serif}
+  #v40HarmonyToast b{font:850 14px/1.15 Bitter,Georgia,serif;color:#ffe193}
+  #v40HarmonyToast:hover{background:#176072}
+  @media(max-width:760px){
+    #v40HarmonyToast{left:max(8px,env(safe-area-inset-left));translate:none;max-width:calc(100vw - 134px);padding:7px 9px}
+    #v40HarmonyToast b{font-size:12px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    #v37CohesionBtn.v40-rank-up{animation:v40HarmonyGlow 1.1s ease-in-out 4}
+    #v40HarmonyToast{animation:v40ToastIn .19s ease-out}
+  }
+  @keyframes v40HarmonyGlow{50%{box-shadow:inset 0 0 0 2px #f5bd37,0 0 16px 4px #ffe182;filter:brightness(1.1)}}
+  @keyframes v40ToastIn{from{opacity:0;transform:translateY(-6px)}}
   #v37CohesionCard{box-sizing:border-box;position:fixed;z-index:42;width:min(336px,calc(100vw - 16px));padding:0;border:2.5px solid #133645;border-radius:13px 10px 13px 10px;background:linear-gradient(168deg,#fff7dc,#efdaa4);color:#143644;box-shadow:0 10px 26px #051c27cc;font:720 12px/1.25 "Source Sans 3",sans-serif;pointer-events:none;overflow:hidden}
   #v37CohesionCard[hidden]{display:none}
   .v37-peek-head{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(180deg,#184959,#103340);border-bottom:2px solid #d7ad63;color:#fff6d6}
@@ -184771,6 +185034,8 @@ header small{font-size:.75em;color:#bfdde0;font-weight:590;text-transform:none;l
   .v37-h-next{padding:7px 9px;border-radius:8px;background:#143c4a;color:#fff4ce;display:flex;align-items:center;gap:7px;font:780 12px/1.25 "Source Sans 3",sans-serif}
   .v37-h-next strong{color:#ffd866}
   .v37-how-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .v40-link-key{display:flex;flex-wrap:wrap;gap:4px 12px;padding:7px 9px;margin-bottom:6px;border-radius:8px;background:#123e4c;color:#fff8de;font:700 12px/1.25 "Source Sans 3",sans-serif}
+  .v40-link-key b{color:#8ee9ff}.v40-link-key span+span b{color:#ffda77}
   .v37-how-card{padding:7px 8px;border-radius:9px;background:#fff8e1;border:1.5px solid #c9a462;display:flex;flex-direction:column;gap:3px}
   .v37-how-card b{display:inline-flex;align-items:center;gap:5px;font:850 11.5px/1.1 Bitter,Georgia,serif;color:#143644}.v37-how-card b svg{width:15px;height:15px;flex:none;display:block}.v37-how-card span{font:680 11px/1.2 "Source Sans 3",sans-serif;color:#395a61}
   .v37-tier-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -185030,7 +185295,7 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 .v36-perk-summary{max-width:240px;padding:7px 9px;border:1.5px solid #d7ad63;border-radius:9px;background:#fff1c8;color:#123744;box-shadow:0 4px 12px #061b2680;font:730 12px/1.2 "Source Sans 3",sans-serif}.v36-perk-summary b{display:block;font-family:Bitter,Georgia,serif}.v36-perk-summary small{display:block;margin-top:2px}
 @media(max-width:760px){#v36PerksStrip{left:8px;max-width:calc(100vw - 16px);flex-direction:column}.v36-perks-toggle{display:inline-flex}.v36-perk-row{display:none;max-width:calc(100vw - 16px);padding:6px;border-radius:10px;background:#0d3442f2;border:1px solid #d7ad63}.v36-perk-chip{min-width:42px}.v36-perk-chip .perk-name{display:none}#v36PerksStrip.open .v36-perk-row{display:flex}}
 /* v3.0 OG-Style Side-Scrollable Bottom Bar, Silhouetted Discoveries & Paused Popups */
-#v30Bar{position:fixed;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));z-index:6;display:flex;align-items:stretch;gap:6px;padding:0 8px;pointer-events:none}
+#v30Bar{--side:8px;--bottom:max(7px,env(safe-area-inset-bottom));position:fixed;left:0;right:0;bottom:var(--bottom);z-index:6;display:flex;align-items:stretch;gap:6px;padding:0 max(var(--side),env(safe-area-inset-right)) 0 max(var(--side),env(safe-area-inset-left));pointer-events:none}
 #v30Bar[hidden]{display:none}
 #v30Dock{flex:1;min-width:0;pointer-events:auto;background:linear-gradient(180deg,#17404df5,#0c2b36fa);border:2.5px solid #ebc786;border-radius:14px;box-shadow:0 5px 18px #051c27a0;padding:5px 7px 6px;display:flex;flex-direction:column;gap:4px}
 #v30Tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -185082,6 +185347,23 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 #v30MapBtn:hover{filter:brightness(1.07)}
 #v30MapBtn svg{width:26px;height:26px;color:#12323f}
 #v30MapBtn .sail-pip{font:850 10px/1 "Source Sans 3",sans-serif;padding:2px 6px;border-radius:99px;background:#0e5a70;color:#aef8ff;white-space:nowrap}
+.v40-bar-tools{display:flex;flex-direction:column;flex:none;gap:5px;width:78px;z-index:1}
+.v40-bar-tools #v30MapBtn{flex:1 0 44px;width:100%}
+#v40BarToggle{flex:none;min-width:44px;height:44px;gap:6px;padding:0 10px;border:2px solid #ebc786;border-radius:12px;
+  color:#ffdf92;background:linear-gradient(#1e5561,#0c303b);box-shadow:0 3px 8px #061b2680;font:820 14px/1 "Source Sans 3",sans-serif}
+#v40BarToggle:hover{background:#20606a}
+#v40BarToggle svg{width:22px;height:22px}
+#v40BarToggle span{display:none}
+/* Keep the dock mounted at the same width for native horizontal scrolling. */
+#v30Dock{align-self:flex-end;height:max-content;transition:transform .22s ease,opacity .16s ease,visibility 0s}
+#v30Bar.collapsed{height:44px}
+#v30Bar.collapsed #v30Dock{visibility:hidden;pointer-events:none;transform:translateY(calc(100% + var(--bottom) + 12px));opacity:0;transition-delay:0s,0s,.22s}
+#v30Bar.collapsed .v40-bar-tools{flex-direction:row;justify-content:flex-end;gap:7px}
+#v30Bar.collapsed #v40BarToggle{border-radius:24px;padding:0 14px}
+#v30Bar.collapsed #v40BarToggle span{display:inline}
+#v30Bar.collapsed #v40BarToggle svg{transform:rotate(180deg);width:18px}
+#v30Bar.collapsed #v30MapBtn{flex:none;flex-direction:row;width:auto;gap:5px;padding:0 12px;border-radius:22px}
+#v30Bar.collapsed #v30MapBtn svg{width:20px;height:20px}
 #v30Float,#v30HoverTip{position:absolute;bottom:calc(100% + 8px);z-index:7;width:max-content;max-width:min(96vw,560px)}
 #v30Float{left:50%;transform:translateX(-50%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
 #v30HoverTip,#v30WorldTip{box-sizing:border-box;pointer-events:none;background:#11394afa;color:#fff7de;border:1.5px solid #eac372;border-radius:9px;box-shadow:0 3px 10px #06213263;font:650 12px/1.3 "Source Sans 3",sans-serif}
@@ -185101,6 +185383,9 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 .v30-inspect .ins-hp.bad{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
 .v30-inspect .ins-head .ghost{margin-left:auto;min-height:34px;min-width:34px;padding:2px 8px}
 .v30-inspect .ins-stats{font:750 13px/1.25 "Source Sans 3",sans-serif;color:#14586a}
+.v40-links{font:800 12.5px/1.25 "Source Sans 3",sans-serif;color:#124c5a}
+.v40-boosts{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font:780 12px/1.2 "Source Sans 3",sans-serif;color:#153d47}
+.v40-boosts span{padding:3px 6px;border-radius:12px;background:#124852;color:#fff7d7;white-space:nowrap}
 .v30-inspect .v38-dry,.v30-inspect .v38-used{display:inline-block;vertical-align:middle;padding:2px 6px;border-radius:99px;font:780 11.5px/1.1 "Source Sans 3",sans-serif;white-space:nowrap;background:#dce2e1;color:#445868}
 .v30-inspect .v38-used{margin-left:5px;background:#164353;color:#ffe296;font-size:10.5px}
 .v30-inspect .ins-hp{white-space:nowrap}
@@ -185153,7 +185438,8 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 #v30Banner b{display:block;font:850 14.5px/1.15 Bitter,Georgia,serif;color:#ffe066}
 #v30Banner small{display:block;font:650 12px/1.25 "Source Sans 3",sans-serif;color:#cdeef2;margin-top:2px}
 @media(max-width:760px){
-  #v30Bar{padding:0 5px;gap:4px}
+  #v30Bar{--side:5px;gap:4px}
+  .v40-bar-tools{width:64px}
   #v30Dock{padding:4px 5px 5px}
   .v30-tile{min-width:92px;min-height:94px;padding-inline:4px}
   .v30-tile .tname{font-size:11.5px}
@@ -185162,7 +185448,7 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
   .v30-tile .thumb{width:34px;height:34px}
   #v30MapBtn{width:64px;font-size:12.5px}
   .v30-info .summary{font-size:12.5px}
-  .v30-info button,.v30-inspect .ins-actions button,.v30-inspect .ins-head .ghost{min-height:44px;min-width:44px;padding:4px 8px}
+  .v30-info button,.v30-inspect .ins-actions button,.v30-inspect .ins-head .ghost,.v36-move-pill button,.v33-stay button{min-height:44px;min-width:44px;padding:4px 8px}
   #v30Banner{left:8px;right:auto;transform:none;top:calc(var(--bar) + 8px);max-width:calc(100vw - 134px);padding:6px 9px;text-align:left}
   #v35PatrolCard{left:8px!important;max-width:min(calc(100vw - 134px),310px)}
   #v30Banner b{font-size:12px}
@@ -185170,6 +185456,10 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
   #v30HoverTip,#v30WorldTip{display:none}
 }
 @media(max-height:510px){#tray{bottom:5px}:host{--nav:3.6em}aside{bottom:calc(var(--nav) + 4px);max-height:calc(100% - var(--bar) - var(--nav) - 13px)}#unit{display:none}}
+@media(max-height:560px){
+  #v30Float{max-height:calc(100dvh - var(--bar) - 100% - var(--bottom) - 24px);overflow-y:auto;overscroll-behavior:contain}
+  #v30Float>.v30-pill{flex:none}
+}
 `;
 var wellSummary = (d) => Number(d.rulesVersion || 0) >= 10 ? d.water + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (d.nearestUnclaimedSpringCrossings === 0 ? " \xB7 Spring beside town" : d.nearestUnclaimedSpringCrossings != null ? " \xB7 next Spring " + d.nearestUnclaimedSpringCrossings + " away" : " \xB7 route-driven Well") : d.water + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (d.warmBoiler?.active ? " \xB7 " + d.warmBoiler.drinks + " boiling" : d.inFlightWater ? " \xB7 Cook " + (d.wellStatus?.activeJobKind === "spring_hose" ? "fetching " : "boiling ") + d.inFlightWater : d.inFlightMeals ? " \xB7 Cook baking meals" : !d.crewAssignment?.buckets.stoke ? " \xB7 No Cook" : Object.values(d.springStatus || {}).some((v) => !v.reserved && v.remaining) ? " \xB7 Spring in reach" : " \xB7 Cook boils as needed");
 var sides = { N: "North", E: "East", S: "South", W: "West" };
@@ -185199,6 +185489,7 @@ function createHarbourHUD(s, saves, open, overview) {
  <button data-do="pause" id="pause" title="Pause and settings" aria-label="Pause and settings">${icon("pause")}</button></header>
  <div id="v35PatrolCard" role="status" hidden></div>
  <div id="v37CohesionCard" role="tooltip" aria-label="Harbour Harmony preview" hidden></div>
+ <button type="button" id="v40HarmonyToast" data-do="v37cohesion" aria-live="polite" aria-atomic="true" aria-controls="v37HarmonySheet" title="Open Harmony guide" hidden><b></b><span></span></button>
  <div id="v37HarmonySheet" role="dialog" aria-modal="true" aria-label="Harbour Harmony Guide" hidden></div>
  <div id="v37BattleRibbon" role="status" hidden><b></b><small></small></div>
  <div id="v36PerksStrip" hidden></div>
@@ -185236,7 +185527,12 @@ function createHarbourHUD(s, saves, open, overview) {
      <div id="v30Tabs"></div>
      <div id="v30Shelf"></div>
    </div>
-   <button id="v30MapBtn" data-do="trip" aria-label="Toggle Island Map">${icon("chart")}<span>Map</span></button>
+   <div class="v40-bar-tools">
+     <button id="v40BarToggle" type="button" data-do="v40bar" aria-controls="v30Dock" aria-expanded="true" aria-label="Hide build bar" title="Hide build bar">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12l7 6 7-6"/></svg><span>Build</span>
+     </button>
+     <button id="v30MapBtn" data-do="trip" aria-label="Toggle Island Map">${icon("chart")}<span>Map</span></button>
+   </div>
  </div>`;
   const q = (sel) => root.querySelector(sel), tray = q("nav"), panel = q("aside"), cue = q("#cue"), edge3 = q("#edge"), unit = q("#unit");
   const updateStock = watchStock(root), night = q("#sail-night"), instruction = q("#instruction");
@@ -185476,7 +185772,7 @@ function createHarbourHUD(s, saves, open, overview) {
   function shapeDiagramSvg(id, active) {
     const ink4 = active ? "#133644" : "#09202b";
     if (id === "cross_hub") {
-      const c2 = active ? "#f4b838" : "#5c818a", node2 = active ? "#ffe899" : "#365d68";
+      const c2 = active ? "#fbbf24" : "#5c818a", node2 = active ? "#ffe899" : "#365d68";
       return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
        <path d="M27 7v24M11 19h32" stroke="${c2}" stroke-width="2.4" stroke-linecap="round"/>
        <rect x="21.5" y="13.5" width="11" height="11" rx="2.5" fill="${c2}" stroke="${ink4}" stroke-width="1.6"/>
@@ -185560,8 +185856,9 @@ function createHarbourHUD(s, saves, open, overview) {
   }
   function buildingStats(b, compact = false) {
     const parts = Array.isArray(b.liveStats) ? b.liveStats : [b.liveStats];
-    const live = parts.filter(Boolean).map(String);
+    const live = parts.filter(Boolean).map(String).filter((stat2) => !b.boostReach || !stat2.includes(" \xB7 Boosting "));
     if (live.length) return esc(live.join(" \xB7 "));
+    if (b.boostReach?.label) return esc(b.boostReach.label);
     const canonical = [...new Set([b?.shortStat, b?.roleBadge].filter(Boolean))].join(" \xB7 ");
     if (canonical) return esc(canonical);
     const badges = Array.isArray(b.badges) ? b.badges : [b.badges];
@@ -185578,6 +185875,14 @@ function createHarbourHUD(s, saves, open, overview) {
     let stats = [...parts.filter(Boolean), ...extra].slice(0, compact ? 2 : 6).join(" \xB7 ").replace(/\bdmg\b/g, "Dmg");
     if (b.isKeep && !compact) stats = stats.replace(/^Crane /, "Winch Crane ");
     return esc([stats, ...badges.filter(Boolean)].join(" "));
+  }
+  const boostIcons = { damage: "\u{1F525}", speed: "\u{1F4A8}", gold: "\u{1FA99}", salvage: "\u2699", range: "\u{1F3F9}", rig_fortify: "\u{1F6E1}", sawmill_mend: "\u{1F527}", dock_spotter: "\u{1F52D}" };
+  function boostSummary(b) {
+    if (!b) return "";
+    const count = b.harmonyConnectionCount ?? 0, targets = b.boostedTargetCount ?? 0;
+    const outgoing = b.boostReach ? `<div class="v40-links">${count} Harmony link${count === 1 ? "" : "s"} \xB7 Boosting ${targets} building${targets === 1 ? "" : "s"}</div>` : "";
+    const chips = (b.boostedByKinds || []).filter((boost) => !boost.inactive).map((boost) => `<span title="${esc(boost.label)}">${boostIcons[boost.kind] || "\u2726"} ${esc(boost.fromName || boost.label)}</span>`);
+    return outgoing + (chips.length ? `<div class="v40-boosts">Boosted: ${chips.join(" \xB7 ")}</div>` : "");
   }
   function retrofitTile(item, town) {
     const bought = Boolean(item.bought), locked = !item.unlocked, dim = item.unlocked && !item.affordable && !bought;
@@ -185600,6 +185905,22 @@ function createHarbourHUD(s, saves, open, overview) {
      <span class="tname">${esc(item.name)}</span>${detail2}</button>`;
   }
   const shelf = q("#v30Shelf"), hoverTip = q("#v30HoverTip"), worldTip = q("#v30WorldTip");
+  const v30Bar = q("#v30Bar"), barToggle = q("#v40BarToggle"), dock = q("#v30Dock");
+  let shelfOffset = 0;
+  function toggleBuildBar() {
+    const collapsed = v30Bar.classList.toggle("collapsed");
+    const label = collapsed ? "Show build bar" : "Hide build bar";
+    barToggle.setAttribute("aria-expanded", String(!collapsed));
+    barToggle.setAttribute("aria-label", label);
+    barToggle.title = label;
+    dock.inert = collapsed;
+    if (collapsed) {
+      shelfOffset = shelf.scrollLeft;
+      closeHover();
+      previewReinforcement(null);
+    } else shelf.scrollLeft = shelfOffset;
+    next = 0;
+  }
   const isReinforcement = (id) => id === "muster_horn" || id === "aether_surge";
   let previewCardId = null;
   function previewReinforcement(cardId) {
@@ -185621,6 +185942,24 @@ function createHarbourHUD(s, saves, open, overview) {
     next = 0;
   };
   s.events?.on?.("v30:inspect-change", onV30Inspect);
+  const rankToast = q("#v40HarmonyToast"), rankButton = q("#v37CohesionBtn");
+  let rankToastTimer = 0, rankPulseTimer = 0;
+  function onHarmonyRankUp({ toTier, roman, name: name2, summary }) {
+    clearTimeout(rankToastTimer);
+    clearTimeout(rankPulseTimer);
+    const rank = roman || ["", "I", "II", "III", "IV"][toTier] || toTier;
+    rankToast.querySelector("b").textContent = `\u2726 Harmony ${rank} \xB7 ${name2}`;
+    rankToast.querySelector("span").textContent = Array.isArray(summary) ? summary.join(" \xB7 ") : summary || "View Harmony bonuses";
+    rankToast.hidden = false;
+    rankButton.classList.add("v40-rank-up");
+    rankToastTimer = setTimeout(() => {
+      rankToast.hidden = true;
+      next = 0;
+    }, 3500);
+    rankPulseTimer = setTimeout(() => rankButton.classList.remove("v40-rank-up"), 4500);
+    next = 0;
+  }
+  s.events?.on?.("v40:harmonyRankUp", onHarmonyRankUp);
   const onRaidIncoming = () => {
     patrolCardOpen = false;
     cohesionOpen = false;
@@ -186140,10 +186479,15 @@ function createHarbourHUD(s, saves, open, overview) {
     }
     if (a === "v37cohesion") {
       clearTimeout(cohesionLeaveTimer);
-      cohesionPinned = !cohesionPinned;
+      cohesionPinned = source === rankToast || !cohesionPinned;
+      rankToast.hidden = true;
       cohesionOpen = false;
       patrolCardOpen = false;
       next = 0;
+      return;
+    }
+    if (a === "v40bar") {
+      toggleBuildBar();
       return;
     }
     if (!["v34retreat", "v34retreatconfirm", "v34retreatcancel"].includes(a)) retreatArmed = false;
@@ -186936,7 +187280,7 @@ function createHarbourHUD(s, saves, open, overview) {
         const shapeCards = [
           { id: "triangle", name: "Triangle", pts: "+5+ Harmony", color: "#c084fc", how: "Connect any 3 buildings into a closed triangle", pay: [[cohesionStatSvg.tower, "+10% Power & Speed"]] },
           { id: "square", name: "Square", pts: "+6\u201318 Harmony", color: "#38bdf8", how: "Connect 4 buildings in a square \u2014 chain more squares to stack!", pay: [[cohesionStatSvg.bldg, "+12%\u201324% Bldg HP"]] },
-          { id: "cross_hub", name: "4-Way Hub", pts: "+6+ Harmony", color: "#f4b838", how: "Give any 1 building (or Keep) 4+ connections", pay: [[cohesionStatSvg.bldg, "+15% Hub HP"], [cohesionStatSvg.coin, "+$6 per new island"]] },
+          { id: "cross_hub", name: "4-Way Hub", pts: "+6+ Harmony", color: "#fbbf24", how: "Give any 1 building (or Keep) 4+ connections", pay: [[cohesionStatSvg.bldg, "+15% Hub HP"], [cohesionStatSvg.coin, "+$6 per new island"]] },
           { id: "line_row", name: "Straight Line", pts: "+5+ Harmony", color: "#34d399", how: "Connect 4+ buildings in a straight row or column", pay: [[cohesionStatSvg.bldg, "+10% Bldg HP"], [cohesionStatSvg.tower, "+12% Tower Range"]] }
         ];
         const activeNow = [];
@@ -186988,7 +187332,9 @@ function createHarbourHUD(s, saves, open, overview) {
            </div><button class="v37-co-close" data-do="v37harmonyclose" aria-label="Close Harmony guide">\u2715</button></div>
            <div class="v37-h-scroll">
              <div class="v37-h-sec"><h3>Active Right Now</h3><div class="v37-h-now"><div class="v37-peek-chips">${nowHtml}</div>${nextBox}</div></div>
-             <div class="v37-h-sec"><h3>How to Build Harmony</h3><div class="v37-how-grid">
+             <div class="v37-h-sec"><h3>How to Build Harmony</h3>
+             <div class="v40-link-key"><span><b>Harmony Links</b> connect N/E/S/W neighbors for Stars &amp; Shapes.</span><span><b>Boosters</b> (Blacksmith, Windmill, Mint, Salvage Yard) buff all 8 surrounding tiles.</span></div>
+             <div class="v37-how-grid">
                <div class="v37-how-card"><b>${cohesionCrestSvg(glowColor, Math.max(1, tier))}Neighbor Links</b><span>Place different buildings of the same group (Eco, War, or Magic) beside each other.</span></div>
                <div class="v37-how-card"><b>${cohesionStatSvg.tower}Keep Wildcard</b><span>Harbour Keep links with any building on its N, E, S, or W side.</span></div>
                <div class="v37-how-card"><b>${cohesionStatSvg.draft}Town Shapes</b><span>Connect any buildings into Triangles, Squares, 4-Way Hubs, or Straight Lines.</span></div>
@@ -187122,13 +187468,13 @@ function createHarbourHUD(s, saves, open, overview) {
       }
       text("#capAim", "Aim " + fortV20.aimSide);
     }
-    const v30Bar = q("#v30Bar"), v30Float = q("#v30Float"), v30Banner = q("#v30Banner");
+    const v30Float = q("#v30Float"), v30Banner = q("#v30Banner");
     const cat = s.harbourBridge?.townCtrl?.activeCategory || "all";
     if (!isV30 || board || tv30.activePopup || cat !== "cards") previewReinforcement(null);
     if (isV30) {
       const spawnerSummary = tv30.spawnerSummary;
       v30Bar.hidden = board || pause.open;
-      if (!v30Bar.hidden) {
+      if (!v30Bar.hidden && !dock.inert) {
         const ready = spawnerSummary?.inCombat && spawnerSummary.anyDry && spawnerSummary.cardEligibleCount > 0 && tv30.hand.some((cd) => isReinforcement(cd.cardId));
         const tabs = [
           ["all", "All"],
@@ -187161,14 +187507,20 @@ function createHarbourHUD(s, saves, open, overview) {
         } else {
           shelfHtml = tv30.catalog.map((item) => buildTile(item, tv30)).join("");
         }
-        if (setHTML(shelf, shelfHtml)) {
+        if (shelf._html !== shelfHtml) {
+          const offset = shelf.dataset.category === cat ? shelf.scrollLeft : 0;
+          setHTML(shelf, shelfHtml);
+          shelf.dataset.category = cat;
+          shelf.scrollLeft = offset;
           closeHover();
           previewReinforcement(null);
         }
         if (cat === "cards") for (const card of shelf.querySelectorAll(".v30-card")) {
           card.classList.toggle("v38-card-ready", Boolean(ready && isReinforcement(card.dataset.cardId)));
         }
-        const mapBtnHtml = `${icon("chart")}<span>${board ? "Town" : "Map"}</span>${tv30.activeSailBonus ? `<span class="sail-pip">\u26F5 ${tv30.maxSailSteps} Tiles</span>` : ""}`;
+      }
+      if (!v30Bar.hidden) {
+        const mapBtnHtml = `${icon("chart")}<span>Map</span>${tv30.activeSailBonus ? `<span class="sail-pip">\u26F5 ${tv30.maxSailSteps} Tiles</span>` : ""}`;
         setHTML(q("#v30MapBtn"), mapBtnHtml);
       }
       if (v30Clue && tv30.allCatalog?.some((x) => x.name === v30Clue.name && x.unlocked)) v30Clue = null;
@@ -187181,6 +187533,7 @@ function createHarbourHUD(s, saves, open, overview) {
          <div class="move-head"><b>Move ${esc(moveName)}</b><button class="ghost" data-do="v36cancelmove" aria-label="Cancel move">&#10005;</button></div>
          ${starCohesion(mp || { stars: 0, maxStars: 3 }, { preview: true })}
          ${cohesionDelta(mp)}
+         ${boostSummary(mp)}
          ${mp?.ok ? "" : `<span class="err">${esc(mp?.reason || "Choose an open spot")}</span>`}
          <div class="actions"><button class="ok" data-do="v36confirmmove" ${mp?.ok ? "" : "disabled"}>Place</button><button class="ghost" data-do="v36cancelmove">Cancel</button></div>
        </div>`;
@@ -187189,13 +187542,14 @@ function createHarbourHUD(s, saves, open, overview) {
         const def = tv30.allCatalog.find((x) => x.id === tv30.placementTypeId);
         const missing = v30Costs(def?.cost, tv30.resources, "missing");
         const links = /* @__PURE__ */ new Map();
-        for (const { label } of pp?.links || []) links.set(label, (links.get(label) || 0) + 1);
+        if (!pp?.harmonyLinks) for (const { label } of pp?.links || []) links.set(label, (links.get(label) || 0) + 1);
         const linksText = Array.from(links, ([label, n]) => `<span class="syn">\u26A1 ${esc(label)}${n > 1 ? " \xD7" + n : ""}</span>`).join("");
         const warning2 = missing ? `<div class="v30-missing err">Missing ${missing}</div>` : !pp?.ok ? `<span class="err">${esc(pp?.reason || "Choose an open spot")}</span>` : "";
         floatHtml = `<div class="v30-pill v30-info"><b>${esc(def?.name || tv30.placementTypeId)}</b>
          <span class="summary">${esc(def?.shortBlurb || def?.blurb)}</span>
          ${starCohesion(pp || { stars: 0, maxStars: 3 }, { preview: true })}
          ${cohesionDelta(pp)}
+         ${boostSummary(pp)}
          <div class="syn-row">${linksText}</div>${warning2}
          <div class="actions"><button class="ok" data-do="v30place" ${pp?.ok && !missing ? "" : "disabled"}>\u2713 Build Here</button>
          <button data-do="v30auto" ${missing ? "disabled" : ""}>\u26A1 Auto-Place</button>
@@ -187215,6 +187569,7 @@ function createHarbourHUD(s, saves, open, overview) {
          <div class="ins-head"><b>${esc(sb.name)}</b><span class="ins-hp ${hpCls}">HP ${sb.hp}/${sb.maxHp}</span><button class="ghost" data-do="v30cancel" aria-label="Close inspector">\u2715</button></div>
          ${starCohesion(sb)}
          <div class="ins-stats">${spawnerStats(sb.spawner, false, spawnerSummary?.inCombat ?? tv30.inCombat) || buildingStats(sb)}</div>
+         ${boostSummary(sb)}
          ${actionsHtml}
        </div>`;
       } else if (!board && v30Clue) {
@@ -187279,6 +187634,13 @@ function createHarbourHUD(s, saves, open, overview) {
       if (!v30Banner.hidden) {
         setHTML(v30Banner, `<b>\u2728 Blueprint Unlocked: ${esc(tv30.discoveryToast.name)}!</b><small>${esc(tv30.discoveryToast.blurb)}</small>`);
       }
+      if (!rankToast.hidden) {
+        let top = q("header").getBoundingClientRect().bottom + 8;
+        for (const obstacle of [v30Banner, ribbonEl, patrolCard]) {
+          if (!obstacle.hidden) top = Math.max(top, obstacle.getBoundingClientRect().bottom + 6);
+        }
+        rankToast.style.top = Math.ceil(top) + "px";
+      }
       const perksEl = q("#v36PerksStrip"), activePerks = tv30.activePerks || [];
       const showPerks = !board && !pause.open && !tv30.activePopup && activePerks.length > 0;
       perksEl.hidden = !showPerks;
@@ -187293,7 +187655,7 @@ function createHarbourHUD(s, saves, open, overview) {
         perksEl.style.top = Math.round(headerBottom + 8) + "px";
         for (let pass = 0; pass < 2; pass++) {
           const own = perksEl.getBoundingClientRect();
-          for (const obstacle of [v30Banner, patrolCard, q("#v34MiniWrap")]) {
+          for (const obstacle of [v30Banner, rankToast, patrolCard, q("#v34MiniWrap")]) {
             if (!obstacle || obstacle.hidden) continue;
             const r = obstacle.getBoundingClientRect();
             const overlap = own.left < r.right && own.right > r.left && own.top < r.bottom && own.bottom > r.top;
@@ -187504,6 +187866,9 @@ function createHarbourHUD(s, saves, open, overview) {
   }, get bundles() {
     return data?.droppedBundles;
   }, sync, notice, detail, register, togglePause, arrange: () => change("layout"), close: () => change(), destroy() {
+    s.events?.off?.("v40:harmonyRankUp", onHarmonyRankUp);
+    clearTimeout(rankToastTimer);
+    clearTimeout(rankPulseTimer);
     syncChoicePause(false);
     s.events?.off?.("v30:inspect-change", onV30Inspect);
     s.events?.off?.("v35:raidIncoming", onRaidIncoming);
@@ -190144,12 +190509,16 @@ var OverworldCombat = class {
         clearReward: victoryTriggered ? clearReward : { money: 0, xp: 0 }
       };
     }
+    const defeatedCell = this.board?.getCell?.(mounted.row, mounted.col) || null;
     const event = {
       side: s,
       cellId: mounted.cellId,
       row: mounted.row,
       col: mounted.col,
       tier: mounted.tier,
+      miniBoss: result.miniBoss ?? defeatedCell?.fort?.miniBoss ?? null,
+      trophyDropId: result.trophyDropId ?? defeatedCell?.fort?.trophyDropId ?? null,
+      cell: defeatedCell,
       clearReward,
       becamePlain: result.becamePlain,
       fortBonusCancelledBeforeDusk: result.fortBonusCancelledBeforeDusk
@@ -191830,6 +192199,17 @@ var PhaserCombat = class {
     const isV30 = Number(this.rules.board?.rulesVersion || 0) >= 30;
     if (isV30) {
       u.maxHealth = Math.round(FortGrunt.maxHealth * 1.25);
+      u.weapon = {
+        ...u.weapon || {},
+        name: "Iron Halberd",
+        baseDmg: 20,
+        critDmg: 30,
+        critProb: 22,
+        accuracy: 85,
+        duration: 850,
+        range: 46,
+        projectile: false
+      };
     }
     u.health = this.wounds[spec.cellId]?.guards?.[spec.index] ?? u.maxHealth;
     return u;
@@ -192056,7 +192436,7 @@ var PhaserCombat = class {
           enemyType: enemyKind === "fortgrunt" ? "raider" : enemyKind,
           targetPoint,
           centerLaneSpawn: true,
-          laneWidthTiles: 3,
+          laneWidthTiles: total >= 4 ? 5 : 3,
           nightHordeId: null,
           hordeIndex: 0
         });
@@ -192083,6 +192463,33 @@ var PhaserCombat = class {
         u.isIronGuard = true;
       }
       const isV30 = Number(this.rules.board?.rulesVersion || 0) >= 30;
+      if (isV30) {
+        if (enemyKind === "fortgrunt") {
+          u.weapon = {
+            ...u.weapon || {},
+            name: "Iron Halberd",
+            baseDmg: 20,
+            critDmg: 30,
+            critProb: 22,
+            accuracy: 85,
+            duration: 850,
+            range: 46,
+            projectile: false
+          };
+        } else if (enemyKind === "raider") {
+          u.weapon = {
+            ...u.weapon || {},
+            name: "Raider Cutlass",
+            baseDmg: 12,
+            critDmg: 18,
+            critProb: 20,
+            accuracy: 80,
+            duration: 700,
+            range: 42,
+            projectile: false
+          };
+        }
+      }
       const v37HpBoost = isV30 ? 1.25 : 1;
       const totalHpMult = hpMult * v37HpBoost;
       if (totalHpMult !== 1 && Number.isFinite(u.maxHealth)) {
@@ -192163,7 +192570,14 @@ var PhaserCombat = class {
     if (victory) {
       s.campaignRules?.recordDeed("Captured the Citadel at (" + event.citadelCoord.row + "," + event.citadelCoord.col + ")", event.day);
       s.harbourBridge?.despawnTemporaryVolunteers();
-    } else s.harbourBridge?.onFortDefeated?.(event.cell || { row: event.row, col: event.col }, event.tier);
+    } else {
+      const boardCell = event.cell || s.overworldBoard?.getCell?.(event.row, event.col) || {
+        row: event.row,
+        col: event.col,
+        fort: event.miniBoss || event.trophyDropId || event.tier ? { tier: event.tier, miniBoss: event.miniBoss ?? null, trophyDropId: event.trophyDropId ?? null, defeated: true } : null
+      };
+      s.harbourBridge?.onFortDefeated?.(boardCell, event.tier);
+    }
     if (!victory) showAlert(s, "Fort captured \xB7 +$" + r.money + " \xB7 +" + r.xp + " XP", "#ade9ae");
     queueMicrotask(() => {
       if (s.overworldBoard !== this.rules.board) return;
@@ -196862,7 +197276,7 @@ function buildRaidWaveSchedule(level = 1, enemies = []) {
   const list = Array.isArray(enemies) ? [...enemies] : [];
   if (!list.length) return [];
   const lv = Math.max(1, Math.min(5, Math.floor(Number(level || 1))));
-  const plan = lv === 1 ? [{ count: 2, delaySec: 0 }, { count: 1, delaySec: 5 }] : lv === 2 ? [{ count: 2, delaySec: 0 }, { count: 2, delaySec: 5.5 }] : lv <= 4 ? [{ count: 2, delaySec: 0 }, { count: 2, delaySec: 5.5 }, { count: 1, delaySec: 11 }] : [{ count: 2, delaySec: 0 }, { count: 2, delaySec: 5.5 }, { count: 2, delaySec: 11 }];
+  const plan = lv === 1 ? [{ count: 3, delaySec: 0 }] : lv === 2 ? [{ count: 4, delaySec: 0 }] : lv === 3 ? [{ count: 3, delaySec: 0 }, { count: 3, delaySec: 3 }] : lv === 4 ? [{ count: 4, delaySec: 0 }, { count: 3, delaySec: 3 }] : [{ count: 5, delaySec: 0 }, { count: 4, delaySec: 3 }];
   const pulses = [];
   let cursor = 0;
   for (let i = 0; i < plan.length && cursor < list.length; i++) {
@@ -196920,10 +197334,10 @@ function resolveCohesionTierInfo(score = 0) {
 var PATROL_PRESSURE_CHANCES = Object.freeze([0, 0.25, 0.55, 1]);
 var RAID_LEVEL_TABLE = Object.freeze({
   1: Object.freeze({ level: 1, enemies: Object.freeze(["raider", "raider", "raider"]), summary: "3 Raiders", bounty: 20, xp: 20 }),
-  2: Object.freeze({ level: 2, enemies: Object.freeze(["raider", "raider", "hunter", "hunter"]), summary: "2 Raiders + 2 Hunters", bounty: 28, xp: 28 }),
-  3: Object.freeze({ level: 3, enemies: Object.freeze(["raider", "raider", "hunter", "bomber", "bomber"]), summary: "2 Raiders + 1 Hunter + 2 Bombers", bounty: 36, xp: 36 }),
-  4: Object.freeze({ level: 4, enemies: Object.freeze(["fortgrunt", "fortgrunt", "hunter", "hunter", "bomber"]), summary: "2 Halberdiers + 2 Hunters + 1 Bomber", bounty: 46, xp: 46 }),
-  5: Object.freeze({ level: 5, enemies: Object.freeze(["fortgrunt", "fortgrunt", "hunter", "hunter", "bomber", "bomber"]), summary: "2 Halberdiers + 2 Hunters + 2 Bombers", bounty: 58, xp: 58 })
+  2: Object.freeze({ level: 2, enemies: Object.freeze(["raider", "hunter", "raider", "hunter"]), summary: "2 Raiders + 2 Hunters", bounty: 28, xp: 28 }),
+  3: Object.freeze({ level: 3, enemies: Object.freeze(["raider", "hunter", "raider", "raider", "hunter", "bomber"]), summary: "3 Raiders + 2 Hunters + 1 Bomber", bounty: 36, xp: 36 }),
+  4: Object.freeze({ level: 4, enemies: Object.freeze(["fortgrunt", "hunter", "raider", "fortgrunt", "raider", "hunter", "bomber"]), summary: "2 Halberdiers + 2 Raiders + 2 Hunters + 1 Bomber", bounty: 46, xp: 46 }),
+  5: Object.freeze({ level: 5, enemies: Object.freeze(["fortgrunt", "hunter", "fortgrunt", "hunter", "bomber", "fortgrunt", "raider", "hunter", "bomber"]), summary: "3 Halberdiers + 1 Raider + 3 Hunters + 2 Bombers", bounty: 58, xp: 58 })
 });
 function computeRouteRaidProbability(edges = 1, startPressure = 0) {
   const n = Math.max(1, Math.floor(Number(edges || 1)));
@@ -197011,10 +197425,25 @@ var BUILDING_CAPSTONES = Object.freeze({
   salvage_yard: "+2 Iron/Fish"
 });
 var BUILDING_STAR_PATTERNS = Object.freeze({
-  windmill: Object.freeze(["NE", "SE", "SW", "NW"]),
-  mint: Object.freeze(["W", "E", "N", "S"]),
   wall: Object.freeze([])
 });
+var EIGHT_WAY_BOOST_KINDS = Object.freeze(/* @__PURE__ */ new Set(["speed", "damage", "gold", "salvage"]));
+var SHAPE_PRIORITY_ORDER = Object.freeze(["square", "triangle", "line_row", "cross_hub"]);
+var BOOST_REACH_META = Object.freeze({
+  speed: Object.freeze({ color: 6220500, label: "+35% Speed" }),
+  damage: Object.freeze({ color: 16747586, label: "+35% Flame" }),
+  gold: Object.freeze({ color: 16767324, label: "2\xD7 Gold" }),
+  salvage: Object.freeze({ color: 3462041, label: "+1 Iron / +20% Siege" }),
+  range: Object.freeze({ color: 8843180, label: "+25% Rng" }),
+  rig_fortify: Object.freeze({ color: 14070910, label: "Fortify Wall/Cannon" }),
+  sawmill_mend: Object.freeze({ color: 8843180, label: "+15% Mend" }),
+  dock_spotter: Object.freeze({ color: 8246268, label: "+10% Spot" })
+});
+function canonicalEdgeKey(a, b) {
+  if (a === "__keep__") return `${a}|${b}`;
+  if (b === "__keep__") return `${b}|${a}`;
+  return String(a) < String(b) ? `${a}|${b}` : `${b}|${a}`;
+}
 var DRAFT_SOURCE_LABELS = Object.freeze({
   fort: "FORT CAPTURE",
   miniboss: "BOSS TROPHY",
@@ -197179,19 +197608,19 @@ var TOWN_BUILDINGS = Object.freeze({
     maxLevel: 3,
     cost: { gold: 55, wood: 5, stone: 2, iron: 0, aether: 0 },
     squadCap: 2,
-    baseReserves: 2,
+    baseReserves: 1,
     retrainSec: 9.5,
     unitHp: 145,
     unitDmg: 17,
-    blurb: "Deploys 2 Shield Knights with 2 backup reserves per stop.",
-    shortBlurb: "2 Shield Knights \xB7 2 reserves per stop.",
+    blurb: "Deploys 2 Shield Knights with 1 backup reserve per stop.",
+    shortBlurb: "2 Shield Knights \xB7 1 reserve per stop.",
     shortLinks: "Blacksmith \xB7 Windmill",
     shortStat: "2 Knights",
     roleBadge: "2 Knights",
     roleIcon: "war",
     summaryLines: [
-      "Deploys 2 Shield Knights (Lv.3 raises squad cap to 3).",
-      "Blacksmith link grants +40% Dmg & Gold Armor."
+      "Deploys 2 Shield Knights (3\u2605 raises squad cap to 3; 1 backup reserve).",
+      "Blacksmith boost grants +35% Flame Dmg & Gold Armor."
     ],
     starterUnlocked: true,
     unlockBadge: "Starter",
@@ -197211,21 +197640,21 @@ var TOWN_BUILDINGS = Object.freeze({
     maxLevel: 3,
     cost: { gold: 65, wood: 5, stone: 2, iron: 0, aether: 0 },
     squadCap: 2,
-    baseReserves: 2,
+    baseReserves: 1,
     retrainSec: 8.5,
     unitHp: 82,
     unitDmg: 15,
     unitRangeTiles: 6.25,
     unitDrawSec: 1.25,
-    blurb: "Deploys 2 Longbow Archers with 2 backup reserves per stop.",
-    shortBlurb: "2 Longbow Archers \xB7 2 reserves per stop.",
+    blurb: "Deploys 2 Longbow Archers with 1 backup reserve per stop.",
+    shortBlurb: "2 Longbow Archers \xB7 1 reserve per stop.",
     shortLinks: "Blacksmith \xB7 Windmill",
     shortStat: "2 Archers",
     roleBadge: "2 Archers",
     roleIcon: "war",
     summaryLines: [
-      "Deploys 2 Longbow Archers with 6.25-tile bow range (Lv.3 raises cap to 3).",
-      "Blacksmith adds Flame (+40% Dmg) \xB7 Windmill speeds retrain & +15% draw."
+      "Deploys 2 Longbow Archers with 6.25-tile bow range (3\u2605 raises cap to 3).",
+      "Blacksmith adds Flame (+35% Dmg) \xB7 Windmill speeds retrain & +15% draw."
     ],
     starterUnlocked: false,
     unlockRule: { kind: "level_or_forts", level: 2, forts: 1 },
@@ -197279,15 +197708,15 @@ var TOWN_BUILDINGS = Object.freeze({
     yieldAmount: 1,
     synergyKind: "salvage",
     synergyRadius: 4,
-    blurb: "Salvages Iron Reefs & links Dock Cranes (+1 Iron per fish haul).",
-    shortBlurb: "Salvages Iron Reefs; linked Docks +1 Iron.",
-    shortLinks: "Dock Crane \xB7 Windmill",
-    shortStat: "+Iron \xB7 Fish",
+    blurb: "Salvages Iron Reefs & boosts Docks (+1 Iron/fish) & Siege (+20% Dmg) around it.",
+    shortBlurb: "Boosts Docks & Siege in all 8 surrounding slots.",
+    shortLinks: "8-way: Dock \xB7 Siege",
+    shortStat: "+Iron \xB7 Siege",
     roleBadge: "+Iron",
     roleIcon: "iron",
     summaryLines: [
       "Fast-salvages adjacent Iron Reefs into Iron ingots.",
-      "Linked Dock Cranes dredge +1 bonus Iron on every fish catch!"
+      "Boosts Dock Cranes (+1 Iron/fish) & Siege Towers (+20% Dmg) in all 8 surrounding slots!"
     ],
     starterUnlocked: false,
     unlockRule: { kind: "terrain", terrain: "IRON_REEF" },
@@ -197308,15 +197737,15 @@ var TOWN_BUILDINGS = Object.freeze({
     cost: { gold: 60, wood: 6, stone: 3, iron: 0, aether: 0 },
     synergyKind: "speed",
     synergyRadius: 4,
-    blurb: "Links nearby buildings: +40% speed & +50% Cottage Gold.",
-    shortBlurb: "Speeds nearby buildings +40%; boosts Cottages.",
-    shortLinks: "Eco & war buildings",
-    shortStat: "+40% Speed",
-    roleBadge: "+40% Spd",
+    blurb: "Boosts all 8 surrounding slots: +35% speed, +40% Cottage Gold & +1/Tide.",
+    shortBlurb: "Boosts all 8 surrounding slots (+35% spd \xB7 +1/Tide).",
+    shortLinks: "8-way: Eco & War",
+    shortStat: "+35% Speed",
+    roleBadge: "+35% Spd",
     roleIcon: "speed",
     summaryLines: [
-      "Boosts all linked buildings within 4 tiles by +40% speed.",
-      "Also gives linked Cottages +50% Gold every sail!"
+      "Boosts eligible buildings in all 8 surrounding slots (+35% speed, +50% at 3\u2605).",
+      "Boosted Cottages pay +40% Gold & Harvesters gain +1/Tide!"
     ],
     starterUnlocked: false,
     unlockRule: { kind: "level_or_region", level: 2, minCol: 9 },
@@ -197337,14 +197766,14 @@ var TOWN_BUILDINGS = Object.freeze({
     goldPerMove: 8,
     synergyKind: "gold",
     synergyRadius: 3.8,
-    blurb: "Doubles linked Cottage Gold + 8g on new landings (1 Mint pays).",
-    shortBlurb: "Doubles linked Cottage Gold + 8g/new tile.",
-    shortLinks: "Cottages",
+    blurb: "Boosts Cottages (2\xD7 Gold) & Harvesters (+$10/Tide) in all 8 surrounding slots.",
+    shortBlurb: "Boosts Cottages & Harvesters in all 8 surrounding slots.",
+    shortLinks: "8-way: Cottages \xB7 Harvesters",
     shortStat: "2x Cottage",
     roleBadge: "2x Gold",
     roleIcon: "coin",
     summaryLines: [
-      "Doubles sail Gold from every linked Cottage nearby.",
+      "Boosts Cottages (2\xD7 Gold) & Harvesters (+$10/Tide) in all 8 surrounding slots.",
       "Also mints +8 Gold on first-time landings (1 Mint pays)."
     ],
     starterUnlocked: false,
@@ -197365,15 +197794,15 @@ var TOWN_BUILDINGS = Object.freeze({
     cost: { gold: 65, wood: 4, stone: 5, iron: 0, aether: 0 },
     synergyKind: "damage",
     synergyRadius: 4,
-    blurb: "Linked Towers & Spawners: +40% Dmg, Flaming & Armored.",
-    shortBlurb: "Empowers nearby Towers & Spawners (+40% Flame).",
-    shortLinks: "Towers \xB7 Spawners",
-    shortStat: "+40% Flame",
-    roleBadge: "+40% Dmg",
+    blurb: "Boosts Towers & Spawners in all 8 surrounding slots (+35% Flame & Armor).",
+    shortBlurb: "Boosts Towers & Spawners in all 8 surrounding slots.",
+    shortLinks: "8-way: Towers \xB7 Spawners",
+    shortStat: "+35% Flame",
+    roleBadge: "+35% Dmg",
     roleIcon: "fire",
     summaryLines: [
-      "Linked Towers & Spawners deal +40% Flaming damage.",
-      "Linked Spawners deploy armored troops (+30% HP)!"
+      "Boosts Towers & Spawners in all 8 surrounding slots (+35% Flame, +50% at 3\u2605).",
+      "Boosted Spawners also deploy armored troops (+30% HP)!"
     ],
     starterUnlocked: false,
     unlockRule: { kind: "terrain_or_forts", terrain: "ROCK", forts: 1 },
@@ -197455,18 +197884,18 @@ var TOWN_BUILDINGS = Object.freeze({
     maxLevel: 3,
     cost: { gold: 70, wood: 6, stone: 3, iron: 0, aether: 0 },
     squadCap: 2,
-    baseReserves: 2,
+    baseReserves: 1,
     retrainSec: 8.5,
     unitHp: 115,
     unitDmg: 24,
-    blurb: "Deploys 2 fast Corsairs with 2 backup reserves per stop.",
-    shortBlurb: "2 fort-diving Corsairs \xB7 2 reserves.",
+    blurb: "Deploys 2 fast Corsairs with 1 backup reserve per stop.",
+    shortBlurb: "2 fort-diving Corsairs \xB7 1 reserve.",
     shortLinks: "Blacksmith \xB7 Windmill",
     shortStat: "2 Corsairs",
     roleBadge: "2 Corsairs",
     roleIcon: "war",
     summaryLines: [
-      "Deploys 2 swift Corsairs that breach fort gates (Lv.3 raises cap to 3).",
+      "Deploys 2 swift Corsairs that breach fort gates (3\u2605 raises cap to 3).",
       "Fast retrain & high melee DPS tear down towers quickly."
     ],
     starterUnlocked: false,
@@ -198374,7 +198803,18 @@ var TownEngine = class _TownEngine {
   getSpawnerBaseReserves(building) {
     const def = TOWN_BUILDINGS[building?.typeId];
     if (!def || def.role !== "spawner") return 0;
-    return Math.max(1, Math.floor(Number(def.baseReserves ?? 2)));
+    return Math.max(1, Math.floor(Number(def.baseReserves ?? 1)));
+  }
+  computeSpawnerUnitStats(building, syn = null) {
+    const def = TOWN_BUILDINGS[building?.typeId];
+    if (!def || def.role !== "spawner") return { hp: 0, dmg: 0 };
+    const cache = syn || this.synergyCache || this.computeSynergies();
+    const mod = cache?.mods?.[building.id] || { dmgMult: 1, armored: false };
+    const dmgScale = this.getSpawnerUnitStatMult(building, cache);
+    const hpScale = this.getSpawnerUnitHpMult(building, cache);
+    const hp = Math.round((def.unitHp || 120) * hpScale * (mod.armored ? 1.3 : 1));
+    const dmg = Math.round((def.unitDmg || 18) * dmgScale * (mod.dmgMult || 1));
+    return { hp, dmg };
   }
   getSpawnerMaxReserves(building, syn = null) {
     const base2 = this.getSpawnerBaseReserves(building);
@@ -198888,6 +199328,7 @@ var TownEngine = class _TownEngine {
       cohesionAfter: afterCohesion.score,
       cohesionDelta: afterCohesion.score - beforeCohesion.score,
       newlyFormedShapes,
+      tierFrom: beforeCohesion.tier,
       tierUpTo,
       harmonyReserveGainedIds,
       xpGain,
@@ -198994,6 +199435,8 @@ var TownEngine = class _TownEngine {
     const newShapes = (afterCohesion.shapes || []).filter((s) => Number(s.count || 1) > (beforeShapeCounts.get(s.id) || 0));
     const mod = preview.mods[id] || {};
     const links = preview.links.filter((l) => (l.fromId === id || l.toId === id) && !l.inactive);
+    const harmonyLinks = (preview.harmonyLinks || []).filter((l) => l.fromId === id || l.toId === id);
+    const boostLinks = (preview.boostLinks || []).filter((l) => l.fromId === id || l.toId === id);
     return {
       ok: true,
       reason: "",
@@ -199010,6 +199453,13 @@ var TownEngine = class _TownEngine {
       starSlots: mod.starSlots || [],
       starNeighbors: mod.starNeighbors || [],
       links,
+      harmonyLinks,
+      boostLinks,
+      boostReach: mod.boostReach || preview.boostReachById?.[id] || null,
+      harmonyConnectionCount: mod.harmonyConnectionCount || 0,
+      boostedTargetCount: mod.boostedTargetCount || 0,
+      boostedByKinds: mod.boostedByKinds || [],
+      boostTargets: mod.boostTargets || [],
       cohesionPreview: {
         beforeScore: beforeCohesion.score,
         afterScore: afterCohesion.score,
@@ -199055,6 +199505,7 @@ var TownEngine = class _TownEngine {
       cohesionAfter: afterCohesion.score,
       cohesionDelta: afterCohesion.score - beforeCohesion.score,
       newlyFormedShapes,
+      tierFrom: beforeCohesion.tier,
       tierUpTo,
       harmonyReserveGainedIds
     };
@@ -199183,6 +199634,10 @@ var TownEngine = class _TownEngine {
     }
     const mods = {};
     const links = [];
+    const boostLinks = [];
+    const harmonyLinks = [];
+    const boostReachById = {};
+    const harmonyLinkMap = /* @__PURE__ */ new Map();
     const turbo = 1 + this.getPerkStacks("turbo_gears") * 0.25;
     const molten = this.getPerkStacks("molten_slag");
     const resonance = this.getPerkStacks("aether_resonance");
@@ -199221,6 +199676,11 @@ var TownEngine = class _TownEngine {
         flaming: molten > 0,
         armored: false,
         boostedBy: [],
+        boostedByKinds: [],
+        boostTargets: [],
+        boostReach: null,
+        harmonyConnectionCount: 0,
+        boostedTargetCount: 0,
         disabled: b.hp <= 0,
         stars: 0,
         maxStars,
@@ -199239,6 +199699,26 @@ var TownEngine = class _TownEngine {
       if (!sDef?.synergyKind) continue;
       const sRect = rects.get(src.id);
       const sc = centers.get(src.id);
+      const eightWay = EIGHT_WAY_BOOST_KINDS.has(sDef.synergyKind);
+      const reachMeta = BOOST_REACH_META[sDef.synergyKind] || { color: 6220500, label: sDef.name };
+      const pad = maxGap + 1;
+      const rx0 = Math.max(1, sRect.x - pad);
+      const ry0 = Math.max(1, sRect.y - pad);
+      const rx1 = Math.min(TOWN_GRID_SIZE - 1, sRect.x + sRect.w + pad);
+      const ry1 = Math.min(TOWN_GRID_SIZE - 1, sRect.y + sRect.h + pad);
+      const reachObj = {
+        buildingId: src.id,
+        typeId: src.typeId,
+        kind: sDef.synergyKind,
+        eightWay,
+        maxGap,
+        sourceRect: { ...sRect },
+        reachRect: { x: rx0, y: ry0, w: Math.max(0, rx1 - rx0), h: Math.max(0, ry1 - ry0) },
+        color: reachMeta.color,
+        label: reachMeta.label
+      };
+      boostReachById[src.id] = reachObj;
+      if (mods[src.id]) mods[src.id].boostReach = reachObj;
       for (const dst of list) {
         if (dst.id === src.id || dst.hp <= 0) continue;
         const dDef = TOWN_BUILDINGS[dst.typeId];
@@ -199252,21 +199732,21 @@ var TownEngine = class _TownEngine {
         let color = 6220500;
         let label = "";
         let isLocalSingle = false;
-        if (sDef.synergyKind === "speed" && !rel.cardinal && dDef.role !== "wall" && dDef.role !== "booster") {
+        if (sDef.synergyKind === "speed" && dDef.role !== "wall" && dDef.role !== "booster") {
           kind = "speed";
           color = 6220500;
           label = dDef.id === "cottage" ? "+40%g" : dDef.harvests ? "+1/Tide" : "+35% Spd";
-        } else if (sDef.synergyKind === "damage" && rel.cardinal && (dDef.role === "tower" || dDef.role === "spawner")) {
+        } else if (sDef.synergyKind === "damage" && (dDef.role === "tower" || dDef.role === "spawner")) {
           kind = "damage";
           color = 16747586;
           label = "+35% Flame";
-        } else if (sDef.synergyKind === "gold" && (rel.side === "W" || rel.side === "E") && (dDef.id === "cottage" || dDef.role === "harvester")) {
+        } else if (sDef.synergyKind === "gold" && (dDef.id === "cottage" || dDef.role === "harvester")) {
           kind = "gold";
           color = 16767324;
           label = dDef.id === "cottage" ? "2\xD7 Gold" : "+$10/Tide";
-        } else if (sDef.synergyKind === "salvage" && rel.cardinal && (dDef.id === "dock_crane" || ["cannon_bastion", "siege_mortar", "ballista", "harpoon_dredge"].includes(dDef.id))) {
+        } else if (sDef.synergyKind === "salvage" && (dDef.id === "dock_crane" || ["cannon_bastion", "siege_mortar", "ballista", "harpoon_dredge"].includes(dDef.id))) {
           kind = "salvage";
-          color = 9741240;
+          color = 3462041;
           label = dDef.id === "dock_crane" ? "+1 Iron/Fish" : "+20% Siege";
         } else if (sDef.synergyKind === "range" && rel.cardinal && dDef.role === "tower") {
           kind = "range";
@@ -199314,29 +199794,93 @@ var TownEngine = class _TownEngine {
       cands.sort((a, b) => a.rel.gap - b.rel.gap || a.dist - b.dist || String(a.src.id).localeCompare(String(b.src.id)));
       cands.forEach((c, idx2) => {
         const active = idx2 === 0;
+        const style2 = resolveLinkStyle(c.kind, c.sDef, c.dDef);
+        const boostLink = {
+          fromId: c.src.id,
+          toId: c.dst.id,
+          fromTypeId: c.src.typeId,
+          toTypeId: c.dst.typeId,
+          fromName: c.sDef.name,
+          toName: c.dDef.name,
+          fromLx: c.sc.cx,
+          fromLy: c.sc.cy,
+          toLx: c.dc.cx,
+          toLy: c.dc.cy,
+          kind: c.kind,
+          style: style2,
+          side: c.rel.side,
+          cardinal: Boolean(c.rel.cardinal),
+          gap: c.rel.gap,
+          color: c.color,
+          label: active ? c.label : `${c.label} (capped)`,
+          inactive: !active
+        };
+        boostLinks.push(boostLink);
+        links.push({ ...boostLink });
         if (active) {
           activeBoosterLinks.push(c);
           if (!activeBoostsInto.has(c.dst.id)) activeBoostsInto.set(c.dst.id, []);
           activeBoostsInto.get(c.dst.id).push(c);
           if (!activeBoostsOut.has(c.src.id)) activeBoostsOut.set(c.src.id, []);
           activeBoostsOut.get(c.src.id).push(c);
+          if (mods[c.dst.id]) {
+            mods[c.dst.id].boostedByKinds.push({
+              kind: c.kind,
+              style: style2,
+              fromId: c.src.id,
+              fromName: c.sDef.name,
+              label: c.label,
+              color: c.color
+            });
+          }
         }
-        links.push({
-          fromId: c.src.id,
-          toId: c.dst.id,
-          fromLx: c.sc.cx,
-          fromLy: c.sc.cy,
-          toLx: c.dc.cx,
-          toLy: c.dc.cy,
-          kind: c.kind,
-          style: resolveLinkStyle(c.kind, c.sDef, c.dDef),
-          side: c.rel.side,
-          color: c.color,
-          label: active ? c.label : `${c.label} (capped)`,
-          inactive: !active
-        });
+        if (mods[c.src.id]) {
+          mods[c.src.id].boostTargets.push({
+            toId: c.dst.id,
+            toTypeId: c.dst.typeId,
+            toName: c.dDef.name,
+            toLx: c.dc.cx,
+            toLy: c.dc.cy,
+            kind: c.kind,
+            style: style2,
+            label: c.label,
+            color: c.color,
+            inactive: !active
+          });
+        }
       });
     }
+    for (const b of list) {
+      const outSet = new Set((activeBoostsOut.get(b.id) || []).map((c) => c.dst.id));
+      if (mods[b.id]) mods[b.id].boostedTargetCount = outSet.size;
+    }
+    const addHarmonyEdge = ({ fromId, toId, fromLx, fromLy, toLx, toLy, kind, style: style2, side, color, label }) => {
+      if (!fromId || !toId || fromId === toId) return null;
+      const eKey = canonicalEdgeKey(fromId, toId);
+      if (harmonyLinkMap.has(eKey)) return harmonyLinkMap.get(eKey);
+      const edge3 = {
+        id: `edge:${eKey}`,
+        edgeKey: eKey,
+        fromId,
+        toId,
+        fromLx,
+        fromLy,
+        toLx,
+        toLy,
+        kind,
+        style: style2,
+        side,
+        color,
+        label,
+        inactive: false,
+        shapeIds: [],
+        primaryShapeId: null,
+        primaryShapeColorHex: null
+      };
+      harmonyLinkMap.set(eKey, edge3);
+      harmonyLinks.push(edge3);
+      return edge3;
+    };
     const starLinkSeen = /* @__PURE__ */ new Set();
     for (const b of list) {
       const def = TOWN_BUILDINGS[b.typeId];
@@ -199373,7 +199917,7 @@ var TownEngine = class _TownEngine {
         if (claimedKeep) {
           const keepCx2 = KEEP_RECT.x + KEEP_RECT.w / 2;
           const keepCy2 = KEEP_RECT.y + KEEP_RECT.h / 2;
-          links.push({
+          const keepLink = {
             fromId: "__keep__",
             toId: b.id,
             fromLx: keepCx2,
@@ -199386,12 +199930,15 @@ var TownEngine = class _TownEngine {
             color: 16498468,
             label: keepStarWeight >= 2 ? "Keep (\u2605\u2605)" : "Keep Lanyard",
             inactive: false
-          });
+          };
+          links.push(keepLink);
+          addHarmonyEdge(keepLink);
         }
       }
       for (const c of activeBoostsInto.get(b.id) || []) {
+        if (!c.rel.cardinal) continue;
         const sideFromB = OPPOSITE_SIDE[c.rel.side] || c.rel.side;
-        tryClaimStar(sideFromB, {
+        const claimed = tryClaimStar(sideFromB, {
           id: c.src.id,
           typeId: c.src.typeId,
           name: c.sDef.name,
@@ -199399,10 +199946,26 @@ var TownEngine = class _TownEngine {
           color: c.color,
           weight: 1
         });
+        if (claimed && c.sDef.role !== "wall") {
+          addHarmonyEdge({
+            fromId: c.src.id,
+            toId: c.dst.id,
+            fromLx: c.sc.cx,
+            fromLy: c.sc.cy,
+            toLx: c.dc.cx,
+            toLy: c.dc.cy,
+            kind: c.kind,
+            style: resolveLinkStyle(c.kind, c.sDef, c.dDef),
+            side: c.rel.side,
+            color: c.color,
+            label: c.label
+          });
+        }
       }
       if (def.role === "booster") {
         for (const c of activeBoostsOut.get(b.id) || []) {
-          tryClaimStar(c.rel.side, {
+          if (!c.rel.cardinal || c.dDef.role === "wall") continue;
+          const claimed = tryClaimStar(c.rel.side, {
             id: c.dst.id,
             typeId: c.dst.typeId,
             name: c.dDef.name,
@@ -199410,6 +199973,21 @@ var TownEngine = class _TownEngine {
             color: c.color,
             weight: 1
           });
+          if (claimed) {
+            addHarmonyEdge({
+              fromId: c.src.id,
+              toId: c.dst.id,
+              fromLx: c.sc.cx,
+              fromLy: c.sc.cy,
+              toLx: c.dc.cx,
+              toLy: c.dc.cy,
+              kind: c.kind,
+              style: resolveLinkStyle(c.kind, c.sDef, c.dDef),
+              side: c.rel.side,
+              color: c.color,
+              label: c.label
+            });
+          }
         }
       }
       const neighborCands = [];
@@ -199419,7 +199997,7 @@ var TownEngine = class _TownEngine {
         if (!oDef || oDef.role === "wall") continue;
         if (oDef.category !== def.category) continue;
         const rel = getDirectionalRelation(bRect, rects.get(other.id), maxGap);
-        if (!rel || !pattern.includes(rel.side)) continue;
+        if (!rel || !rel.cardinal || !pattern.includes(rel.side)) continue;
         const oc = centers.get(other.id);
         neighborCands.push({ other, oDef, rel, oc, dist: Math.hypot(bc.cx - oc.cx, bc.cy - oc.cy) });
       }
@@ -199435,23 +200013,25 @@ var TownEngine = class _TownEngine {
         });
         if (claimed) {
           const pairKey = [b.id, nc.other.id].sort().join("<->");
+          const linkStyle = resolveLinkStyle("cohesion", def, nc.oDef);
+          const cohLink = {
+            fromId: b.id,
+            toId: nc.other.id,
+            fromLx: bc.cx,
+            fromLy: bc.cy,
+            toLx: nc.oc.cx,
+            toLy: nc.oc.cy,
+            kind: "cohesion",
+            style: linkStyle,
+            side: nc.rel.side,
+            color: linkStyle === "arcane" ? 12616956 : 16638023,
+            label: linkStyle === "arcane" ? "\u2605 Ley Link" : "\u2605 Cohesion",
+            inactive: false
+          };
+          addHarmonyEdge(cohLink);
           if (!starLinkSeen.has(pairKey)) {
             starLinkSeen.add(pairKey);
-            const linkStyle = resolveLinkStyle("cohesion", def, nc.oDef);
-            links.push({
-              fromId: b.id,
-              toId: nc.other.id,
-              fromLx: bc.cx,
-              fromLy: bc.cy,
-              toLx: nc.oc.cx,
-              toLy: nc.oc.cy,
-              kind: "cohesion",
-              style: linkStyle,
-              side: nc.rel.side,
-              color: linkStyle === "arcane" ? 12616956 : 16638023,
-              label: linkStyle === "arcane" ? "\u2605 Ley Link" : "\u2605 Cohesion",
-              inactive: false
-            });
+            links.push(cohLink);
           }
         }
       }
@@ -199503,15 +200083,27 @@ var TownEngine = class _TownEngine {
     }
     const adj = /* @__PURE__ */ new Map();
     for (const id of nodePos.keys()) adj.set(id, /* @__PURE__ */ new Set());
-    for (const lk of links) {
+    for (const lk of harmonyLinks) {
       if (lk.inactive) continue;
       if (!nodePos.has(lk.fromId) || !nodePos.has(lk.toId) || lk.fromId === lk.toId) continue;
       adj.get(lk.fromId).add(lk.toId);
       adj.get(lk.toId).add(lk.fromId);
     }
+    for (const b of list) {
+      if (mods[b.id]) mods[b.id].harmonyConnectionCount = adj.get(b.id)?.size || 0;
+    }
+    const keepHarmonyCount = adj.get("__keep__")?.size || 0;
     const sortedNodeIds = [...nodePos.keys()].sort((a, b) => a === "__keep__" ? -1 : b === "__keep__" ? 1 : String(a).localeCompare(String(b)));
+    const edgeShapes = /* @__PURE__ */ new Map();
+    const markShapeEdge = (u, v, shapeId) => {
+      const ek = canonicalEdgeKey(u, v);
+      if (!harmonyLinkMap.has(ek)) return;
+      if (!edgeShapes.has(ek)) edgeShapes.set(ek, /* @__PURE__ */ new Set());
+      edgeShapes.get(ek).add(shapeId);
+    };
     {
       const foundTriangles = [];
+      const triEdgeKeys = /* @__PURE__ */ new Set();
       for (let i = 0; i < sortedNodeIds.length; i++) {
         const a = sortedNodeIds[i];
         const pa = nodePos.get(a);
@@ -199530,6 +200122,10 @@ var TownEngine = class _TownEngine {
               pts: [pa, pb, pc],
               center: { lx: (pa.lx + pb.lx + pc.lx) / 3, ly: (pa.ly + pb.ly + pc.ly) / 3 }
             });
+            for (const [u, v] of [[a, b], [b, c], [c, a]]) {
+              markShapeEdge(u, v, "triangle");
+              triEdgeKeys.add(canonicalEdgeKey(u, v));
+            }
           }
         }
       }
@@ -199544,6 +200140,7 @@ var TownEngine = class _TownEngine {
           count,
           points,
           memberIds,
+          edgeKeys: [...triEdgeKeys],
           pointsLocal: foundTriangles[0].pts,
           polygonsLocal: foundTriangles.slice(0, 8).map((tr) => tr.pts),
           centerLocal: foundTriangles[0].center
@@ -199553,6 +200150,7 @@ var TownEngine = class _TownEngine {
     {
       const seenQuadKeys = /* @__PURE__ */ new Set();
       const foundSquares = [];
+      const sqEdgeKeys = /* @__PURE__ */ new Set();
       for (let i = 0; i < sortedNodeIds.length; i++) {
         const u = sortedNodeIds[i];
         const adjU = adj.get(u);
@@ -199616,6 +200214,12 @@ var TownEngine = class _TownEngine {
                 pts: rawPts.map((p) => ({ lx: p.lx, ly: p.ly })),
                 center: { lx: mx, ly: my }
               });
+              for (let k = 0; k < 4; k++) {
+                const cur = rawPts[k];
+                const nxt = rawPts[(k + 1) % 4];
+                markShapeEdge(cur.id, nxt.id, "square");
+                sqEdgeKeys.add(canonicalEdgeKey(cur.id, nxt.id));
+              }
             }
           }
         }
@@ -199633,6 +200237,7 @@ var TownEngine = class _TownEngine {
           count,
           points,
           memberIds,
+          edgeKeys: [...sqEdgeKeys],
           pointsLocal: foundSquares[0].pts,
           polygonsLocal: foundSquares.slice(0, 12).map((sq) => sq.pts),
           centerLocal: foundSquares[0].center
@@ -199641,6 +200246,7 @@ var TownEngine = class _TownEngine {
     }
     {
       const hubs = [];
+      const hubEdgeKeys = /* @__PURE__ */ new Set();
       for (const id of sortedNodeIds) {
         const nbrs = [...adj.get(id)];
         if (nbrs.length < 4) continue;
@@ -199652,6 +200258,10 @@ var TownEngine = class _TownEngine {
           spokes: nbrs.map((nid) => nodePos.get(nid)),
           memberIds: [id, ...nbrs]
         });
+        for (const nid of nbrs) {
+          markShapeEdge(id, nid, "cross_hub");
+          hubEdgeKeys.add(canonicalEdgeKey(id, nid));
+        }
       }
       hubs.sort((a, b) => a.id === "__keep__" ? -1 : b.id === "__keep__" ? 1 : b.degree - a.degree || String(a.id).localeCompare(String(b.id)));
       if (hubs.length > 0) {
@@ -199669,6 +200279,7 @@ var TownEngine = class _TownEngine {
           points,
           hubIds,
           memberIds,
+          edgeKeys: [...hubEdgeKeys],
           pointsLocal: hubs[0].spokes,
           hubsLocal: hubs.slice(0, 6).map((h) => ({ center: h.center, spokes: h.spokes })),
           centerLocal: hubs[0].center
@@ -199737,6 +200348,13 @@ var TownEngine = class _TownEngine {
         if (!isSubset) keptLines.push({ ...ln, idSet: sSet });
       }
       if (keptLines.length > 0) {
+        const lineEdgeKeys = /* @__PURE__ */ new Set();
+        for (const ln of keptLines) {
+          for (let i = 0; i < ln.ids.length - 1; i++) {
+            markShapeEdge(ln.ids[i], ln.ids[i + 1], "line_row");
+            lineEdgeKeys.add(canonicalEdgeKey(ln.ids[i], ln.ids[i + 1]));
+          }
+        }
         const bestLen = keptLines[0].len;
         const count = keptLines.length;
         const points = Math.min(10, 5 + Math.max(0, bestLen - 4) * 2 + Math.max(0, count - 1) * 2);
@@ -199749,10 +200367,23 @@ var TownEngine = class _TownEngine {
           maxLen: bestLen,
           points,
           memberIds,
+          edgeKeys: [...lineEdgeKeys],
           pointsLocal: keptLines[0].pts,
           linesLocal: keptLines.slice(0, 6).map((ln) => ln.pts),
           centerLocal: keptLines[0].center
         });
+      }
+    }
+    for (const edge3 of harmonyLinks) {
+      const sSet = edgeShapes.get(edge3.edgeKey);
+      if (sSet && sSet.size > 0) {
+        edge3.shapeIds = SHAPE_PRIORITY_ORDER.filter((sid) => sSet.has(sid));
+        edge3.primaryShapeId = edge3.shapeIds[0] || null;
+        edge3.primaryShapeColorHex = edge3.primaryShapeId ? COHESION_SHAPES_META[edge3.primaryShapeId]?.colorHex ?? null : null;
+      } else {
+        edge3.shapeIds = [];
+        edge3.primaryShapeId = null;
+        edge3.primaryShapeColorHex = null;
       }
     }
     const nonWallCount = intactNonWalls.length;
@@ -199770,6 +200401,7 @@ var TownEngine = class _TownEngine {
       fill: Number(fill2.toFixed(3)),
       earnedStars: earnedStarsTotal,
       maxStars: maxStarsTotal,
+      keepHarmonyCount,
       shapePoints: Math.min(20, shapePointsRaw),
       locked: false,
       shapes,
@@ -199880,7 +200512,7 @@ var TownEngine = class _TownEngine {
         m.speedMult = Number((Math.min(1.65, passiveSpeed) * overclock).toFixed(3));
         m.starBonusText = m.stars > 0 ? `+${pctLabel}% Dmg${m.capstoneActive && m.capstoneLabel ? ` \xB7 ${m.capstoneLabel}` : ""}` : "0/3 \u2605";
       } else if (def.role === "spawner") {
-        m.dmgMult += pct + (def.category === "magic" ? cohesionCombatBonus : 0);
+        m.dmgMult += def.category === "magic" ? cohesionCombatBonus : 0;
         m.starBonusText = m.stars > 0 ? `+${pctLabel}% Squad${m.capstoneActive && m.capstoneLabel ? ` \xB7 ${m.capstoneLabel}` : ""}` : "0/3 \u2605";
       } else if (def.role === "income") {
         m.goldMult += pct + (m.capstoneActive ? 0.5 : 0);
@@ -199893,7 +200525,7 @@ var TownEngine = class _TownEngine {
         m.starBonusText = m.stars > 0 ? `+${pctLabel}% Aura${m.capstoneActive && m.capstoneLabel ? ` \xB7 ${m.capstoneLabel}` : ""}` : "0/3 \u2605";
       }
     }
-    return { mods, links, cohesion };
+    return { mods, links, harmonyLinks, boostLinks, boostReachById, cohesion };
   }
   previewPlacementSynergies(typeId, lx, ly) {
     const check = this.canPlaceAt(typeId, lx, ly);
@@ -199909,6 +200541,13 @@ var TownEngine = class _TownEngine {
         starSlots: [],
         starNeighbors: [],
         links: [],
+        harmonyLinks: [],
+        boostLinks: [],
+        boostReach: null,
+        harmonyConnectionCount: 0,
+        boostedTargetCount: 0,
+        boostedByKinds: [],
+        boostTargets: [],
         cohesionPreview: null
       };
     }
@@ -199928,6 +200567,8 @@ var TownEngine = class _TownEngine {
     const newShapes = (afterCohesion.shapes || []).filter((s) => Number(s.count || 1) > (beforeShapeCounts.get(s.id) || 0));
     const mod = preview.mods.__ghost__ || {};
     const links = preview.links.filter((l) => l.fromId === "__ghost__" || l.toId === "__ghost__");
+    const harmonyLinks = (preview.harmonyLinks || []).filter((l) => l.fromId === "__ghost__" || l.toId === "__ghost__");
+    const boostLinks = (preview.boostLinks || []).filter((l) => l.fromId === "__ghost__" || l.toId === "__ghost__");
     return {
       ok: true,
       x: check.x,
@@ -199940,6 +200581,13 @@ var TownEngine = class _TownEngine {
       starSlots: mod.starSlots || [],
       starNeighbors: mod.starNeighbors || [],
       links,
+      harmonyLinks,
+      boostLinks,
+      boostReach: mod.boostReach || preview.boostReachById?.__ghost__ || null,
+      harmonyConnectionCount: mod.harmonyConnectionCount || 0,
+      boostedTargetCount: mod.boostedTargetCount || 0,
+      boostedByKinds: mod.boostedByKinds || [],
+      boostTargets: mod.boostTargets || [],
       cohesionPreview: {
         beforeScore: beforeCohesion.score,
         afterScore: afterCohesion.score,
@@ -199953,8 +200601,55 @@ var TownEngine = class _TownEngine {
     };
   }
   // â”€â”€ DISCOVERY & SILHOUETTED UNLOCKS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  /**
+   * v4.0 Save Recovery: inspect defeated mini-boss forts persisted on `board` and backfill
+   * any missing `defeatedMiniBosses` / trophy blueprint unlocks without replaying rewards or drafts.
+   */
+  reconcileDefeatedMiniBosses(board = null, { silent = true } = {}) {
+    if (!board?.cells) return [];
+    let addedBoss = false;
+    for (const row of board.cells) {
+      for (const cell of row || []) {
+        const mb = cell?.fort?.defeated ? cell.fort.miniBoss : null;
+        if (mb && !this.defeatedMiniBosses.has(mb)) {
+          this.defeatedMiniBosses.add(mb);
+          addedBoss = true;
+        }
+      }
+    }
+    const backfilled = [];
+    for (const id of BUILDING_ORDER) {
+      if (this.unlockedBuildings.has(id)) continue;
+      const def = TOWN_BUILDINGS[id];
+      if (def?.unlockRule?.kind !== "miniboss") continue;
+      if (this.defeatedMiniBosses.has(def.unlockRule.miniBoss)) {
+        this.unlockedBuildings.add(id);
+        backfilled.push(id);
+        if (!silent) {
+          this.newlyUnlockedQueue.push({
+            id,
+            name: def.name,
+            badge: def.unlockBadge,
+            blurb: def.blurb,
+            trophy: Boolean(def.trophy)
+          });
+        }
+      }
+    }
+    void addedBoss;
+    return backfilled;
+  }
   checkDiscoveries(board = null) {
     if (board) {
+      if (board.cells) {
+        for (const row of board.cells) {
+          for (const cell of row || []) {
+            if (cell?.fort?.defeated && cell.fort.miniBoss) {
+              this.defeatedMiniBosses.add(cell.fort.miniBoss);
+            }
+          }
+        }
+      }
       this.maxColReached = Math.max(this.maxColReached, Number(board.town?.col || 0));
       const neighbors = board.getCardinalNeighbors?.() || {};
       for (const cell of Object.values(neighbors)) {
@@ -200807,7 +201502,7 @@ var V34_SHEETS = Object.freeze({
   v34_work_keep_winch: sheet(128, 128, 4),
   v34_flag_idle: sheet(64, 64, 4)
 });
-var headMeta = (baseKey, headKey, offsetY, scale, recoilPx, muzzleDist) => Object.freeze({ baseKey, headKey, offsetY, scale, recoilPx, muzzleDist });
+var headMeta = (baseKey, headKey, offsetY2, scale, recoilPx, muzzleDist) => Object.freeze({ baseKey, headKey, offsetY: offsetY2, scale, recoilPx, muzzleDist });
 var V34_HEAD_META = Object.freeze({
   watchtower: headMeta("v34_base_watch", "v34_head_watch", -0.1, 0.58, 3, 0.42),
   watch: headMeta("v34_base_watch", "v34_head_watch", -0.1, 0.58, 3, 0.42),
@@ -201287,10 +201982,10 @@ function createV34BuildingAnimator(scene) {
           entry.recoil = 0;
         }
         const headSize = size * Number(entry.headMeta.scale || 0.62);
-        const offsetY = size * Number(entry.headMeta.offsetY || 0);
+        const offsetY2 = size * Number(entry.headMeta.offsetY || 0);
         const kick = entry.recoil * Number(entry.headMeta.recoilPx || 0);
         setSize(entry.head, headSize);
-        setPosition(entry.head, x - Math.cos(entry.aim) * kick, y + offsetY - Math.sin(entry.aim) * kick);
+        setPosition(entry.head, x - Math.cos(entry.aim) * kick, y + offsetY2 - Math.sin(entry.aim) * kick);
         entry.head.setDepth?.(depth + 0.18);
         entry.head.setFrame?.(frameForAngle(entry.aim));
         entry.head.setRotation?.(entry.broken ? 0.14 : 0);
@@ -202088,6 +202783,231 @@ function ensureWallTextures(scene) {
   }
 }
 
+// overworld/BombCartPath.js
+var CARDINAL_STEPS = Object.freeze([
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1]
+]);
+var ALL_8_STEPS = Object.freeze([
+  [1, 0, 10],
+  [-1, 0, 10],
+  [0, 1, 10],
+  [0, -1, 10],
+  [1, 1, 14],
+  [1, -1, 14],
+  [-1, 1, 14],
+  [-1, -1, 14]
+]);
+function isWalkableNavTile(navGrid, gx, gy) {
+  if (!Array.isArray(navGrid)) return false;
+  if (gy < 0 || gy >= navGrid.length) return false;
+  const row = navGrid[gy];
+  if (!row || gx < 0 || gx >= row.length) return false;
+  return row[gx] === 1;
+}
+function canStepNavTile(navGrid, gx, gy, nx, ny) {
+  if (!isWalkableNavTile(navGrid, nx, ny)) return false;
+  const dx = nx - gx;
+  const dy = ny - gy;
+  if (Math.abs(dx) > 1 || Math.abs(dy) > 1) return false;
+  if (dx !== 0 && dy !== 0) {
+    if (!isWalkableNavTile(navGrid, gx + dx, gy)) return false;
+    if (!isWalkableNavTile(navGrid, gx, gy + dy)) return false;
+  }
+  return true;
+}
+function findPerimeterExitTile(navGrid, bx, by, size = 2, goalTile = null) {
+  const s = Math.max(1, Math.floor(Number(size) || 1));
+  const candidates = [];
+  for (let y = by - 1; y <= by + s; y++) {
+    for (let x = bx - 1; x <= bx + s; x++) {
+      if (x >= bx && x < bx + s && y >= by && y < by + s) continue;
+      if (!isWalkableNavTile(navGrid, x, y)) continue;
+      const isCardinalSide = x >= bx && x < bx + s || y >= by && y < by + s;
+      const distGoal = goalTile ? Math.hypot(x - goalTile.x, y - goalTile.y) : 0;
+      candidates.push({ x, y, cardinalBias: isCardinalSide ? 0 : 0.35, distGoal });
+    }
+  }
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => a.distGoal + a.cardinalBias - (b.distGoal + b.cardinalBias));
+  return { x: candidates[0].x, y: candidates[0].y };
+}
+function findNearestWalkableTile(navGrid, gx, gy, maxRadius = 2) {
+  if (isWalkableNavTile(navGrid, gx, gy)) return { x: gx, y: gy };
+  for (let r = 1; r <= maxRadius; r++) {
+    let best = null;
+    let bestD = Infinity;
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const nx = gx + dx;
+        const ny = gy + dy;
+        if (!isWalkableNavTile(navGrid, nx, ny)) continue;
+        const d = dx * dx + dy * dy;
+        if (d < bestD) {
+          bestD = d;
+          best = { x: nx, y: ny };
+        }
+      }
+    }
+    if (best) return best;
+  }
+  return null;
+}
+function collectTargetApproachTiles(navGrid, targetTileX, targetTileY, searchRadius = 2) {
+  const out2 = [];
+  const seen = /* @__PURE__ */ new Set();
+  const pushIfWalkable = (x, y) => {
+    const key4 = `${x},${y}`;
+    if (seen.has(key4)) return;
+    if (!isWalkableNavTile(navGrid, x, y)) return;
+    seen.add(key4);
+    out2.push({ x, y });
+  };
+  pushIfWalkable(targetTileX, targetTileY);
+  for (const [dx, dy] of CARDINAL_STEPS) {
+    pushIfWalkable(targetTileX + dx, targetTileY + dy);
+  }
+  for (let r = 1; r <= searchRadius; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        pushIfWalkable(targetTileX + dx, targetTileY + dy);
+      }
+    }
+  }
+  return out2;
+}
+function findBombCartPath(navGrid, startTile, targetSpecs = [], opts = {}) {
+  if (!Array.isArray(navGrid) || !navGrid.length || !startTile) return null;
+  const rows = navGrid.length;
+  const cols = navGrid[0]?.length || 0;
+  if (!cols || !isWalkableNavTile(navGrid, startTile.x, startTile.y)) return null;
+  const maxExpanded = Math.max(200, Math.floor(Number(opts.maxExpanded ?? 1800)));
+  const maxBoxMargin = Math.max(8, Math.floor(Number(opts.boxMargin ?? 26)));
+  const goalMap = /* @__PURE__ */ new Map();
+  let minGoalX = startTile.x;
+  let maxGoalX = startTile.x;
+  let minGoalY = startTile.y;
+  let maxGoalY = startTile.y;
+  const goalCoords = [];
+  for (let idx2 = 0; idx2 < targetSpecs.length; idx2++) {
+    const spec = targetSpecs[idx2];
+    if (!spec || !Number.isFinite(spec.gx) || !Number.isFinite(spec.gy)) continue;
+    const approaches = collectTargetApproachTiles(navGrid, spec.gx, spec.gy, spec.searchRadius ?? 2);
+    for (const tile of approaches) {
+      const k = tile.y * cols + tile.x;
+      if (!goalMap.has(k)) {
+        goalMap.set(k, { targetIndex: idx2, x: tile.x, y: tile.y });
+        goalCoords.push(tile);
+        if (tile.x < minGoalX) minGoalX = tile.x;
+        if (tile.x > maxGoalX) maxGoalX = tile.x;
+        if (tile.y < minGoalY) minGoalY = tile.y;
+        if (tile.y > maxGoalY) maxGoalY = tile.y;
+      }
+    }
+  }
+  if (!goalMap.size) return null;
+  const startKey = startTile.y * cols + startTile.x;
+  if (goalMap.has(startKey)) {
+    const hit = goalMap.get(startKey);
+    return { path: [{ x: startTile.x, y: startTile.y }], targetIndex: hit.targetIndex, goalTile: { x: hit.x, y: hit.y } };
+  }
+  const minX = Math.max(0, minGoalX - maxBoxMargin);
+  const maxX = Math.min(cols - 1, maxGoalX + maxBoxMargin);
+  const minY = Math.max(0, minGoalY - maxBoxMargin);
+  const maxY = Math.min(rows - 1, maxGoalY + maxBoxMargin);
+  const heuristic = (x, y) => {
+    let best = Infinity;
+    for (let i = 0; i < goalCoords.length; i++) {
+      const g = goalCoords[i];
+      const dx = Math.abs(x - g.x);
+      const dy = Math.abs(y - g.y);
+      const h = 10 * (dx + dy) - 6 * Math.min(dx, dy);
+      if (h < best) best = h;
+    }
+    return best;
+  };
+  const heap = [];
+  const pushHeap = (node) => {
+    heap.push(node);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = i - 1 >> 1;
+      if (heap[p].f <= heap[i].f) break;
+      const tmp = heap[p];
+      heap[p] = heap[i];
+      heap[i] = tmp;
+      i = p;
+    }
+  };
+  const popHeap = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      const len = heap.length;
+      while (true) {
+        let smallest = i;
+        const l = i * 2 + 1;
+        const r = l + 1;
+        if (l < len && heap[l].f < heap[smallest].f) smallest = l;
+        if (r < len && heap[r].f < heap[smallest].f) smallest = r;
+        if (smallest === i) break;
+        const tmp = heap[i];
+        heap[i] = heap[smallest];
+        heap[smallest] = tmp;
+        i = smallest;
+      }
+    }
+    return top;
+  };
+  const gScore = /* @__PURE__ */ new Map([[startKey, 0]]);
+  const cameFrom = /* @__PURE__ */ new Map();
+  const closed = /* @__PURE__ */ new Set();
+  pushHeap({ key: startKey, x: startTile.x, y: startTile.y, g: 0, f: heuristic(startTile.x, startTile.y) });
+  let expanded = 0;
+  while (heap.length > 0 && expanded < maxExpanded) {
+    const cur = popHeap();
+    if (closed.has(cur.key)) continue;
+    closed.add(cur.key);
+    expanded++;
+    if (goalMap.has(cur.key)) {
+      const hit = goalMap.get(cur.key);
+      const rev = [];
+      let trace = cur.key;
+      while (trace != null) {
+        const ty = Math.floor(trace / cols);
+        const tx = trace - ty * cols;
+        rev.push({ x: tx, y: ty });
+        trace = cameFrom.get(trace) ?? null;
+      }
+      rev.reverse();
+      return { path: rev, targetIndex: hit.targetIndex, goalTile: { x: hit.x, y: hit.y } };
+    }
+    for (let i = 0; i < ALL_8_STEPS.length; i++) {
+      const [dx, dy, cost] = ALL_8_STEPS[i];
+      const nx = cur.x + dx;
+      const ny = cur.y + dy;
+      if (nx < minX || nx > maxX || ny < minY || ny > maxY) continue;
+      const nKey = ny * cols + nx;
+      if (closed.has(nKey)) continue;
+      if (!canStepNavTile(navGrid, cur.x, cur.y, nx, ny)) continue;
+      const tentativeG = cur.g + cost;
+      const prevG = gScore.get(nKey);
+      if (prevG === void 0 || tentativeG < prevG) {
+        gScore.set(nKey, tentativeG);
+        cameFrom.set(nKey, cur.key);
+        pushHeap({ key: nKey, x: nx, y: ny, g: tentativeG, f: tentativeG + heuristic(nx, ny) });
+      }
+    }
+  }
+  return null;
+}
+
 // overworld/TownController.js
 var TILE_FALLBACK2 = 32;
 var CARDINAL_SIDES = ["N", "E", "S", "W"];
@@ -202147,6 +203067,7 @@ var TownController = class {
     this.movePreview = null;
     this.selectedBuildingId = null;
     this.hoveredBuildingId = null;
+    this.recentShapeHighlights = {};
     this.activeCategory = "all";
     this.discoveryToast = null;
     this._discoveryToastTimer = 0;
@@ -202461,6 +203382,7 @@ var TownController = class {
         }
       });
     }
+    this.engine.reconcileDefeatedMiniBosses(board, { silent: true });
     this.engine.checkDiscoveries(board);
     this.engine.newlyUnlockedQueue.length = 0;
     this._attachKeepAnimator();
@@ -203252,16 +204174,6 @@ var TownController = class {
     const syn = this.engine.synergyCache || this.engine.computeSynergies();
     const mod = syn.mods?.[b.id] || {};
     this._inspectAuraGfx.lineStyle(isSel ? 2.6 : 2, mod.capstoneActive ? 16498468 : isSel ? 16770180 : 14680040, isSel ? 0.95 : 0.72).strokeRoundedRect(pos.x - px / 2 - 2, pos.y - px / 2 - 2, px + 4, px + 4, 6);
-    for (const link of syn.links || []) {
-      if (link.inactive || link.fromId !== b.id && link.toId !== b.id) continue;
-      const fx = (origin.x + link.fromLx) * t;
-      const fy = (origin.y + link.fromLy) * t;
-      const tx = (origin.x + link.toLx) * t;
-      const ty = (origin.y + link.toLy) * t;
-      this._inspectAuraGfx.lineStyle(3.2, link.color || 16638023, 0.85);
-      this._inspectAuraGfx.lineBetween(fx, fy, tx, ty);
-      this._inspectAuraGfx.fillStyle(link.color || 16638023, 1).fillCircle(tx, ty, 4);
-    }
     this._drawStarSlotsOnGfx(this._inspectAuraGfx, pos, px, mod.starSlots || []);
     if (def.rangeTiles) {
       const rPx = def.rangeTiles * (mod.rangeMult || 1) * t;
@@ -203468,7 +204380,9 @@ var TownController = class {
   _celebrateCohesionCommit(origin, res, def) {
     if (!origin || !res) return;
     const t = SQUARESIZE || TILE_FALLBACK2;
+    const perfNow = typeof performance !== "undefined" ? performance.now() : Date.now();
     for (const sh of res.newlyFormedShapes || []) {
+      this.recentShapeHighlights[sh.id] = perfNow + 2600;
       const cx = (origin.x + (sh.centerLocal?.lx ?? 12.5)) * t;
       const cy = (origin.y + (sh.centerLocal?.ly ?? 12.5)) * t;
       this.scene?.harbourFX?.playSfx?.("shape_formed", { shapeId: sh.id });
@@ -203476,12 +204390,21 @@ var TownController = class {
       showGhostText?.(this.scene, cx, cy - 30, `${sh.symbol} ${sh.name.toUpperCase()}! +${sh.points} Harmony`, 0, false, false, sh.color || "#fde047");
     }
     if (res.tierUpTo > 0) {
-      const tierName = this.engine.synergyCache?.cohesion?.tierName || `Rank ${res.tierUpTo}`;
+      const coh = this.engine.synergyCache?.cohesion || {};
+      const tierName = coh.tierName || `Rank ${res.tierUpTo}`;
+      const tierSummary = coh.tierSummary || "";
+      const romans = ["", "I", "II", "III", "IV"];
       this.scene?.harbourFX?.playSfx?.("cohesion_tier", { tier: res.tierUpTo });
-      showAlert?.(this.scene, `Harbour Harmony Rank ${res.tierUpTo}: ${tierName}! (${this.engine.synergyCache?.cohesion?.tierSummary || ""})`, "#fde68a", 2800);
+      this.scene?.events?.emit?.("v40:harmonyRankUp", {
+        fromTier: Number(res.tierFrom ?? Math.max(0, res.tierUpTo - 1)),
+        toTier: res.tierUpTo,
+        score: Number(coh.score ?? res.cohesionAfter ?? 0),
+        roman: romans[res.tierUpTo] || String(res.tierUpTo),
+        name: tierName,
+        summary: tierSummary
+      });
     }
     if (res.harmonyReserveGainedIds?.length) {
-      const perfNow = typeof performance !== "undefined" ? performance.now() : Date.now();
       for (const bid of res.harmonyReserveGainedIds) {
         const rt = this._getSpawnerRuntime(bid);
         rt.harmonyShimmerUntilMs = perfNow + 1600;
@@ -203579,6 +204502,13 @@ var TownController = class {
       starSlots: preview.starSlots || [],
       starNeighbors: preview.starNeighbors || [],
       links: (preview.links || []).filter((l) => !l.inactive),
+      harmonyLinks: preview.harmonyLinks || [],
+      boostLinks: preview.boostLinks || [],
+      boostReach: preview.boostReach || null,
+      harmonyConnectionCount: preview.harmonyConnectionCount || 0,
+      boostedTargetCount: preview.boostedTargetCount || 0,
+      boostedByKinds: preview.boostedByKinds || [],
+      boostTargets: preview.boostTargets || [],
       cohesionPreview: preview.cohesionPreview || null
     };
     const key4 = `p:${typeId}:${lx},${ly}:${okPlace ? preview.stars : 0}`;
@@ -203609,15 +204539,6 @@ var TownController = class {
     const fillCol = !p.ok ? 15680580 : p.stars >= 3 ? 16498468 : 2278750;
     this._ghostGfx.fillStyle(fillCol, 0.24).fillRoundedRect(pos.x - px / 2, pos.y - px / 2, px, px, 6);
     this._ghostGfx.lineStyle(2.5, fillCol, 0.95).strokeRoundedRect(pos.x - px / 2, pos.y - px / 2, px, px, 6);
-    for (const link of p.links || []) {
-      const fx = (origin.x + link.fromLx) * t;
-      const fy = (origin.y + link.fromLy) * t;
-      const tx = (origin.x + link.toLx) * t;
-      const ty = (origin.y + link.toLy) * t;
-      this._ghostGfx.lineStyle(3.8, link.color || 16638023, 0.88);
-      this._ghostGfx.lineBetween(fx, fy, tx, ty);
-      this._ghostGfx.fillStyle(link.color || 16638023, 1).fillCircle(tx, ty, 4.5);
-    }
     if (p.ok && p.starSlots?.length) {
       this._drawStarSlotsOnGfx(this._ghostGfx, pos, px, p.starSlots);
     }
@@ -204474,11 +205395,13 @@ var TownController = class {
   }
   onFortDefeated(cell) {
     if (!this.isActive) return;
-    const fort = cell?.fort || null;
-    if (Number.isInteger(cell?.row) && Number.isInteger(cell?.col)) {
-      this._pruneFortFromEngagement(cell.row, cell.col);
+    const board = this.scene?.overworldBoard;
+    const resolvedCell = cell?.fort ? cell : board && Number.isInteger(cell?.row) && Number.isInteger(cell?.col) ? board.getCell?.(cell.row, cell.col) || cell : cell;
+    const fort = resolvedCell?.fort || null;
+    if (Number.isInteger(resolvedCell?.row) && Number.isInteger(resolvedCell?.col)) {
+      this._pruneFortFromEngagement(resolvedCell.row, resolvedCell.col);
     }
-    const res = this.engine.recordFortDefeat(fort, this.scene?.overworldBoard);
+    const res = this.engine.recordFortDefeat(fort, board);
     this._syncGoldToScene();
     const origin = this.scene?.parcelManager?.mainIslandOrigin;
     if (origin) {
@@ -204486,10 +205409,10 @@ var TownController = class {
       const t = SQUARESIZE || TILE_FALLBACK2;
       let fxX = c.x;
       let fxY = c.y;
-      const board = this.scene?.overworldBoard;
-      if (board && Number.isInteger(cell?.row) && Number.isInteger(cell?.col)) {
-        const dr = Math.sign(cell.row - board.town.row);
-        const dc = Math.sign(cell.col - board.town.col);
+      const board2 = this.scene?.overworldBoard;
+      if (board2 && Number.isInteger(cell?.row) && Number.isInteger(cell?.col)) {
+        const dr = Math.sign(cell.row - board2.town.row);
+        const dc = Math.sign(cell.col - board2.town.col);
         if (dr || dc) {
           fxX = (origin.x + 12.5 + dc * 16) * t;
           fxY = (origin.y + 12.5 + dr * 16) * t;
@@ -205504,24 +206427,35 @@ var TownController = class {
     const def = TOWN_BUILDINGS[b.typeId];
     if (!s || !origin || !def) return null;
     const synMod = mod || this.engine.synergyCache?.mods?.[b.id] || { dmgMult: 1, archerDrawMult: 1, armored: false, flaming: false };
-    const dmgScale = this.engine.getSpawnerUnitStatMult(b);
-    const hpScale = this.engine.getSpawnerUnitHpMult(b);
-    const hp = Math.round((def.unitHp || 120) * hpScale * (synMod.armored ? 1.3 : 1));
-    const dmg = Math.round((def.unitDmg || 18) * dmgScale * (synMod.dmgMult || 1));
+    const { hp, dmg } = this.engine.computeSpawnerUnitStats(b, this.engine.synergyCache);
     if (def.unitKind === "bomb_cart") {
-      const pos = localToWorld(origin, b.lx, b.ly, b.size);
+      const t = SQUARESIZE || TILE_FALLBACK2;
+      const exitTile2 = findPerimeterExitTile(Map2.navGrid, origin.x + b.lx, origin.y + b.ly, b.size) || this._findSpawnerExitTile(origin, b);
+      const startX = (exitTile2.x + 0.5) * t;
+      const startY = (exitTile2.y + 0.5) * t;
       const hasV37 = Boolean(s.textures?.exists?.("v37_bomb_cart_sheet"));
       const hasV30 = Boolean(s.textures?.exists?.("v30_bomb_cart"));
-      const sprite2 = hasV37 ? s.add.sprite(pos.x, pos.y + 12, "v37_bomb_cart_sheet", 0).setDisplaySize(44, 44).setDepth(5.6).setVisible(false) : hasV30 ? s.add.image(pos.x, pos.y + 12, "v30_bomb_cart").setDisplaySize(34, 34).setDepth(5.6).setVisible(false) : s.add.circle(pos.x, pos.y + 12, 8, 14251782).setStrokeStyle(2, 1059382).setDepth(5.6).setVisible(false);
+      const sprite2 = hasV37 ? s.add.sprite(startX, startY, "v37_bomb_cart_sheet", 0).setDisplaySize(44, 44).setDepth(5.6).setVisible(false) : hasV30 ? s.add.image(startX, startY, "v30_bomb_cart").setDisplaySize(34, 34).setDepth(5.6).setVisible(false) : s.add.circle(startX, startY, 8, 14251782).setStrokeStyle(2, 1059382).setDepth(5.6).setVisible(false);
       const cart = {
         id: `cart_${Date.now()}_${Math.random()}`,
         sprite: sprite2,
         usingV37Sheet: hasV37,
         rollDist: 0,
-        homeX: pos.x,
-        homeY: pos.y + 12,
-        x: pos.x,
-        y: pos.y + 12,
+        buildingId: b.id,
+        buildingLx: b.lx,
+        buildingLy: b.ly,
+        buildingSize: b.size,
+        homeX: startX,
+        homeY: startY,
+        x: startX,
+        y: startY,
+        path: [],
+        pathIndex: 0,
+        navRev: -1,
+        repathAtMs: 0,
+        goalTile: null,
+        targetX: null,
+        targetY: null,
         hp,
         health: hp,
         maxHp: hp,
@@ -205870,6 +206804,11 @@ var TownController = class {
     const exposedTargets = allTargets.filter((tg) => !tg.covered);
     const s = this.scene;
     const battle = s?.overworldParcels?.battle;
+    const origin = s?.parcelManager?.mainIslandOrigin;
+    const t = SQUARESIZE || TILE_FALLBACK2;
+    const navGrid = Map2.navGrid;
+    const navRev = Number(Map2.navGridRevision || 0);
+    const nowMs = s?.getSimulationNow?.() ?? (typeof performance !== "undefined" ? performance.now() : Date.now());
     for (let i = this.bombCarts.length - 1; i >= 0; i--) {
       const cart = this.bombCarts[i];
       if (!cart.active || cart.hp <= 0 || cart.health <= 0) {
@@ -205882,6 +206821,16 @@ var TownController = class {
       }
       if (!exposedTargets.length) {
         cart.deployed = false;
+        cart.path = [];
+        cart.pathIndex = 0;
+        const homeB = origin ? this.engine.buildings.find((item) => item.id === cart._v30SpawnerId) : null;
+        if (homeB && origin) {
+          const exit = findPerimeterExitTile(navGrid, origin.x + homeB.lx, origin.y + homeB.ly, homeB.size);
+          if (exit) {
+            cart.homeX = (exit.x + 0.5) * t;
+            cart.homeY = (exit.y + 0.5) * t;
+          }
+        }
         cart.x = cart.homeX;
         cart.y = cart.homeY;
         cart.sprite?.setPosition?.(cart.homeX, cart.homeY);
@@ -205896,47 +206845,118 @@ var TownController = class {
         cart.sprite?.destroy?.();
         cart.sprite = s.add.image(cart.x, cart.y, "v30_bomb_cart").setDisplaySize(34, 34).setDepth(5.6);
       }
+      const sortedTargets = exposedTargets.map((tg) => ({
+        tg,
+        dist: Math.hypot(tg.x - cart.x, tg.y - cart.y),
+        gx: Math.floor(tg.x / t),
+        gy: Math.floor(tg.y / t),
+        searchRadius: tg.kind === "wall" || tg.kind === "tower" || tg.kind === "fort_sub" ? 2 : 1
+      })).sort((a, bItem) => a.dist - bItem.dist).slice(0, 24);
+      const nearestSpec = sortedTargets[0];
+      if (!nearestSpec) continue;
       if (!cart.deployed) {
+        const homeB = origin ? this.engine.buildings.find((item) => item.id === cart._v30SpawnerId) : null;
+        if (homeB && origin) {
+          const exit = findPerimeterExitTile(navGrid, origin.x + homeB.lx, origin.y + homeB.ly, homeB.size, { x: nearestSpec.gx, y: nearestSpec.gy });
+          if (exit) {
+            cart.homeX = (exit.x + 0.5) * t;
+            cart.homeY = (exit.y + 0.5) * t;
+            cart.x = cart.homeX;
+            cart.y = cart.homeY;
+            cart.sprite?.setPosition?.(cart.x, cart.y);
+          }
+        }
         cart.deployed = true;
+        cart.path = [];
+        cart.pathIndex = 0;
+        cart.repathAtMs = 0;
         cart.sprite?.setVisible?.(true);
         showGhostText?.(s, cart.x, cart.y - 16, "\u{1F9E8} Bomb-Cart!", 1, false, false, "#fca5a5");
       }
-      let nearest = null;
-      let bestDist = Infinity;
-      for (const t of exposedTargets) {
-        const d = Math.hypot(t.x - cart.x, t.y - cart.y);
-        if (d < bestDist) {
-          bestDist = d;
-          nearest = t;
-        }
-      }
-      if (!nearest) continue;
       const prevX = cart.x;
       const prevY = cart.y;
-      const dx = nearest.x - prevX;
-      const dy = nearest.y - prevY;
-      const dist = Math.hypot(dx, dy) || 1;
-      const stepLen = Math.min(dist, cart.speed * dtSec);
-      cart.x = prevX + dx / dist * stepLen;
-      cart.y = prevY + dy / dist * stepLen;
-      cart.rollDist = (cart.rollDist || 0) + stepLen;
-      cart.sprite.setPosition(cart.x, cart.y);
-      if (cart.usingV37Sheet) {
-        const rollStep = Math.floor(cart.rollDist / 9) % 4;
-        const frameFn = s.v37Art?.getBombCartFrame;
-        const frameIdx = typeof frameFn === "function" ? frameFn(dx, dy, rollStep) : Math.round((Math.atan2(dy, dx) + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 4)) % 8 * 4 + rollStep;
-        cart.sprite.setFrame?.(frameIdx);
-        cart.sprite.setFlipX?.(false);
-      } else if (cart.sprite.setFlipX) {
-        cart.sprite.setFlipX(dx < 0);
+      const curGx = Math.floor(prevX / t);
+      const curGy = Math.floor(prevY / t);
+      const nextWp = cart.path?.[cart.pathIndex] || null;
+      const nextBlocked = Boolean(nextWp && !isWalkableNavTile(navGrid, nextWp.x, nextWp.y));
+      const targetShifted = cart.targetX != null && Math.hypot(nearestSpec.tg.x - cart.targetX, nearestSpec.tg.y - cart.targetY) > 2 * t;
+      const needsRepath = !nextWp || nextBlocked || cart.navRev !== navRev || nowMs >= (cart.repathAtMs || 0) || targetShifted;
+      if (needsRepath) {
+        const startTile = isWalkableNavTile(navGrid, curGx, curGy) ? { x: curGx, y: curGy } : findNearestWalkableTile(navGrid, curGx, curGy, 2);
+        const solved = startTile ? findBombCartPath(navGrid, startTile, sortedTargets) : null;
+        cart.navRev = navRev;
+        cart.repathAtMs = nowMs + 420;
+        if (solved && solved.path.length) {
+          cart.path = solved.path;
+          cart.pathIndex = solved.path.length > 1 ? 1 : 0;
+          cart.goalTile = solved.goalTile;
+          const chosen = sortedTargets[solved.targetIndex]?.tg || nearestSpec.tg;
+          cart.targetX = chosen.x;
+          cart.targetY = chosen.y;
+        } else {
+          cart.path = [];
+          cart.pathIndex = 0;
+        }
       }
-      if (Math.random() < 0.48) this.scene.harbourFX?.splinterBurst?.(cart.x, cart.y - 8, 16347926, 1);
-      if (Math.random() < 0.25) this.scene.harbourFX?.dustBurst?.(cart.x, cart.y + 8, 1);
+      let moveDx = 0;
+      let moveDy = 0;
+      let remainingStep = cart.speed * dtSec;
+      while (remainingStep > 0.01 && cart.path && cart.pathIndex < cart.path.length) {
+        const wp = cart.path[cart.pathIndex];
+        if (!isWalkableNavTile(navGrid, wp.x, wp.y)) {
+          cart.path = [];
+          cart.pathIndex = 0;
+          cart.repathAtMs = 0;
+          break;
+        }
+        const wx = (wp.x + 0.5) * t;
+        const wy = (wp.y + 0.5) * t;
+        const dx = wx - cart.x;
+        const dy = wy - cart.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= 1e-3) {
+          cart.pathIndex++;
+          continue;
+        }
+        const take = Math.min(dist, remainingStep);
+        const nx = cart.x + dx / dist * take;
+        const ny = cart.y + dy / dist * take;
+        if (!isWalkableNavTile(navGrid, Math.floor(nx / t), Math.floor(ny / t))) {
+          cart.path = [];
+          cart.pathIndex = 0;
+          cart.repathAtMs = 0;
+          break;
+        }
+        cart.x = nx;
+        cart.y = ny;
+        moveDx = dx;
+        moveDy = dy;
+        cart.rollDist = (cart.rollDist || 0) + take;
+        remainingStep -= take;
+        if (take >= dist - 0.01) {
+          cart.pathIndex++;
+        }
+      }
+      cart.sprite.setPosition(cart.x, cart.y);
+      if (Math.hypot(moveDx, moveDy) > 0.01) {
+        if (cart.usingV37Sheet) {
+          const rollStep = Math.floor(cart.rollDist / 9) % 4;
+          const frameFn = s.v37Art?.getBombCartFrame;
+          const frameIdx = typeof frameFn === "function" ? frameFn(moveDx, moveDy, rollStep) : Math.round((Math.atan2(moveDy, moveDx) + Math.PI * 2) % (Math.PI * 2) / (Math.PI / 4)) % 8 * 4 + rollStep;
+          cart.sprite.setFrame?.(frameIdx);
+          cart.sprite.setFlipX?.(false);
+        } else if (cart.sprite.setFlipX) {
+          cart.sprite.setFlipX(moveDx < 0);
+        }
+        if (Math.random() < 0.48) this.scene.harbourFX?.splinterBurst?.(cart.x, cart.y - 8, 16347926, 1);
+        if (Math.random() < 0.25) this.scene.harbourFX?.dustBurst?.(cart.x, cart.y + 8, 1);
+      }
       let impactTarget = null;
       let bestHitD = Infinity;
       for (const tg of exposedTargets) {
+        const hitRadius = tg.kind === "wall" || tg.kind === "tower" || tg.kind === "fort_sub" ? Math.round(t * 1.38) : 28;
         const segD = this._distPointToSegment(tg.x, tg.y, prevX, prevY, cart.x, cart.y);
-        if (segD <= 28 && segD < bestHitD) {
+        if (segD <= hitRadius && segD < bestHitD) {
           bestHitD = segD;
           impactTarget = tg;
         }
@@ -206949,6 +207969,11 @@ var TownController = class {
         sellRefund: null,
         nextLevelHint: "",
         nextLevelShort: "",
+        harmonyConnectionCount: Number(syn.cohesion?.keepHarmonyCount || 0),
+        boostedTargetCount: 0,
+        boostedByKinds: [],
+        boostTargets: [],
+        boostReach: null,
         worldPos: kc,
         screenPos: kc ? this._worldToScreen(kc.x, kc.y - KEEP_RECT.h * t * 0.48) : null
       };
@@ -206966,6 +207991,11 @@ var TownController = class {
       flaming: false,
       armored: false,
       boostedBy: [],
+      boostedByKinds: [],
+      boostTargets: [],
+      boostReach: null,
+      harmonyConnectionCount: 0,
+      boostedTargetCount: 0,
       stars: 0,
       maxStars: def.role === "wall" ? 0 : 3,
       capstoneActive: false,
@@ -206978,7 +208008,8 @@ var TownController = class {
     const screenPos = worldPos ? this._worldToScreen(worldPos.x, worldPos.y - b.size * t * 0.5) : null;
     const liveStats = [];
     const badges = [];
-    const linkedOutCount = (syn.links || []).filter((l) => l.fromId === b.id && !l.inactive).length;
+    const linkedOutCount = Number(mod.boostedTargetCount ?? (syn.boostLinks || syn.links || []).filter((l) => l.fromId === b.id && !l.inactive).length);
+    const harmonyConnectionCount = Number(mod.harmonyConnectionCount || 0);
     let spawner = null;
     let haulCap = null;
     if (def.id === "wall") {
@@ -207025,13 +208056,15 @@ var TownController = class {
       if (mod.armored) badges.push("\u{1F6E1}");
       if (mod.flaming) badges.push("\u{1F525}");
     } else if (def.role === "booster") {
-      liveStats.push(`Links ${linkedOutCount}`);
-      if (def.id === "windmill") liveStats.push(`\xD7 corners +${mod.capstoneActive ? 50 : 35}% spd`);
-      else if (def.id === "blacksmith") liveStats.push(`+ sides +${mod.capstoneActive ? 50 : 35}% flame`);
-      else if (def.id === "mint") liveStats.push("\u2190 \u2192 2\xD7 Gold");
+      const hWord = harmonyConnectionCount === 1 ? "connection" : "connections";
+      const bWord = linkedOutCount === 1 ? "building" : "buildings";
+      liveStats.push(`${harmonyConnectionCount} Harmony ${hWord} \xB7 Boosting ${linkedOutCount} ${bWord}`);
+      if (def.id === "windmill") liveStats.push(`8-way +${mod.capstoneActive ? 50 : 35}% spd`);
+      else if (def.id === "blacksmith") liveStats.push(`8-way +${mod.capstoneActive ? 50 : 35}% flame`);
+      else if (def.id === "mint") liveStats.push("8-way 2\xD7 Gold");
       else if (def.id === "salvage_yard") {
         haulCap = this.engine.getHarvesterCapacity(b, syn);
-        liveStats.push(`+${mod.capstoneActive ? 2 : 1} Iron/fish`);
+        liveStats.push(`8-way +${mod.capstoneActive ? 2 : 1} Iron/fish`);
       }
     }
     const repairCost = this.engine.getRepairCost(b);
@@ -207058,6 +208091,11 @@ var TownController = class {
       haulCap,
       badges,
       boostedBy: [...new Set(mod.boostedBy || [])],
+      boostedByKinds: (mod.boostedByKinds || []).map((x) => ({ ...x })),
+      boostTargets: (mod.boostTargets || []).map((x) => ({ ...x })),
+      boostReach: mod.boostReach || syn.boostReachById?.[b.id] || null,
+      harmonyConnectionCount,
+      boostedTargetCount: linkedOutCount,
       linkedOutCount,
       stars: mod.stars || 0,
       maxStars: mod.maxStars ?? (def.role === "wall" ? 0 : 3),
@@ -207118,6 +208156,9 @@ var TownController = class {
       })),
       keepRect: KEEP_RECT,
       synergyLinks: syn.links,
+      harmonyLinks: syn.harmonyLinks || [],
+      boostLinks: syn.boostLinks || [],
+      boostReachById: syn.boostReachById || {},
       cohesion: syn.cohesion,
       threat: this.getThreatState(),
       battleAtmosphere: this.getBattleAtmosphere(),
@@ -208845,18 +209886,19 @@ var HarbourBridge = class {
     this.emitUpdate();
   }
   onFortDefeated(cell, tier) {
-    const coord = `${cell?.row},${cell?.col}`;
+    const resolvedCell = cell?.fort ? cell : this.scene?.overworldBoard?.getCell?.(cell?.row, cell?.col) || cell;
+    const coord = `${resolvedCell?.row},${resolvedCell?.col}`;
     for (const side of this._activeBridgeSides) {
       const n = this.scene?.overworldBoard?.getCardinalNeighbors()?.[side];
       if (!n?.fort || n.fort.defeated) this._activeBridgeSides.delete(side);
     }
-    const isShocker = Boolean(cell?.fort?.miniBoss === "shocker" || cell?.fort?.trophyDropId === "storm_coil");
+    const isShocker = Boolean(resolvedCell?.fort?.miniBoss === "shocker" || resolvedCell?.fort?.trophyDropId === "storm_coil");
     this.campaign.recordDeed(
       isShocker ? `Defeated The Shocker at (${coord})` : `Cleared ${tier || "outer"} fort at (${coord})`,
       this.scene?.clock?.day
     );
     if (this.isV30()) {
-      this.townCtrl.onFortDefeated(cell);
+      this.townCtrl.onFortDefeated(resolvedCell);
       this.despawnTemporaryVolunteers();
       this.emitUpdate();
       return;
@@ -214378,7 +215420,7 @@ var SetBaseTexture = function(key4, baseFrameName, columns, rows) {
   }
   var unknownRowHeight = unknownRowHeightCount ? remainderTextureHeight / unknownRowHeightCount : 0;
   var row, col, rowHeight, colWidth, frameName;
-  var offsetX = 0, offsetY = 0;
+  var offsetX = 0, offsetY2 = 0;
   for (var j = 0, jcnt = rows.length; j < jcnt; j++) {
     if (rows[j] === void 0) {
       rows[j] = unknownRowHeight;
@@ -214418,7 +215460,7 @@ var SetBaseTexture = function(key4, baseFrameName, columns, rows) {
             frameName,
             0,
             offsetX + baseFrame.cutX,
-            offsetY + baseFrame.cutY,
+            offsetY2 + baseFrame.cutY,
             colWidth,
             rowHeight
           );
@@ -214427,7 +215469,7 @@ var SetBaseTexture = function(key4, baseFrameName, columns, rows) {
       }
       offsetX += colWidth;
     }
-    offsetY += rowHeight;
+    offsetY2 += rowHeight;
   }
   this.updateTexture();
   return this;
@@ -214486,7 +215528,7 @@ var UpdateTexture = function() {
     proportionHeight = 0;
   }
   var frameName, col, row, colWidth, rowHeight;
-  var offsetX = 0, offsetY = 0;
+  var offsetX = 0, offsetY2 = 0;
   var imageType;
   this._beginDraw();
   for (var j = 0, jcnt = this.rows.count; j < jcnt; j++) {
@@ -214512,7 +215554,7 @@ var UpdateTexture = function() {
             this.textureKey,
             frameName,
             offsetX,
-            offsetY,
+            offsetY2,
             colWidth,
             rowHeight
           );
@@ -214521,7 +215563,7 @@ var UpdateTexture = function() {
             this.textureKey,
             frameName,
             offsetX,
-            offsetY,
+            offsetY2,
             colWidth,
             rowHeight
           );
@@ -214529,7 +215571,7 @@ var UpdateTexture = function() {
       }
       offsetX += colWidth;
     }
-    offsetY += rowHeight;
+    offsetY2 += rowHeight;
   }
   this._endDraw();
 };
@@ -219035,16 +220077,16 @@ var DrawMethods_default = {
       drawLineStartIdx = 0;
     }
     drawLineEndIdx = drawLineStartIdx + drawLinesNum;
-    var offsetX, offsetY;
+    var offsetX, offsetY2;
     var rtl = this.rtl, rtlOffset = rtl ? this.parent.width : void 0;
     if (valign === "center") {
-      offsetY = Math.max((textHeight - drawLinesNum * lineHeight) / 2, 0);
+      offsetY2 = Math.max((textHeight - drawLinesNum * lineHeight) / 2, 0);
     } else if (valign === "bottom") {
-      offsetY = Math.max(textHeight - drawLinesNum * lineHeight - 2, 0);
+      offsetY2 = Math.max(textHeight - drawLinesNum * lineHeight - 2, 0);
     } else {
-      offsetY = 0;
+      offsetY2 = 0;
     }
-    offsetY += startY;
+    offsetY2 += startY;
     for (var lineIdx = drawLineStartIdx; lineIdx < drawLineEndIdx; lineIdx++) {
       lineWidth = penManager.getLineWidth(lineIdx);
       if (lineWidth === 0) {
@@ -219068,14 +220110,14 @@ var DrawMethods_default = {
       }
       offsetX += startX;
       for (var penIdx = 0; penIdx < penCount; penIdx++) {
-        this.drawPen(pens[penIdx], offsetX, offsetY, rtlOffset);
+        this.drawPen(pens[penIdx], offsetX, offsetY2, rtlOffset);
       }
     }
     context.restore();
   },
-  drawPen(pen, offsetX, offsetY, rtlOffset) {
+  drawPen(pen, offsetX, offsetY2, rtlOffset) {
     offsetX += pen.x;
-    offsetY += pen.y + (pen.prop.y || 0);
+    offsetY2 += pen.y + (pen.prop.y || 0);
     if (rtlOffset !== void 0) {
       offsetX = rtlOffset - offsetX;
     }
@@ -219085,25 +220127,25 @@ var DrawMethods_default = {
     var curStyle = this.parser.propToContextStyle(this.defaultStyle, pen.prop);
     if (curStyle.bgcolor !== null && pen.width > 0) {
       var metrics = this.defaultStyle.metrics;
-      var bgTLY = offsetY - metrics.ascent;
+      var bgTLY = offsetY2 - metrics.ascent;
       var bgHeight = metrics.fontSize;
       this.drawRectangle(offsetX, bgTLY, pen.width, bgHeight, curStyle.bgcolor, curStyle);
     }
     if (curStyle.underlineThickness > 0 && pen.width > 0) {
-      var lineOffsetY = offsetY + curStyle.underlineOffset - curStyle.underlineThickness / 2;
+      var lineOffsetY = offsetY2 + curStyle.underlineOffset - curStyle.underlineThickness / 2;
       this.drawLine(offsetX, lineOffsetY, pen.width, curStyle.underlineThickness, curStyle.underlineColor, curStyle);
     }
     if (pen.isTextPen) {
       curStyle.buildFont();
       curStyle.syncFont(canvas, context);
       curStyle.syncStyle(canvas, context);
-      this.drawText(offsetX, offsetY, pen.text, curStyle);
+      this.drawText(offsetX, offsetY2, pen.text, curStyle);
     }
     if (pen.isImagePen) {
-      this.drawImage(offsetX, offsetY, pen.prop.img, pen.prop.color, curStyle);
+      this.drawImage(offsetX, offsetY2, pen.prop.img, pen.prop.color, curStyle);
     }
     if (curStyle.strikethroughThickness > 0 && pen.width > 0) {
-      var lineOffsetY = offsetY + curStyle.strikethroughOffset - curStyle.strikethroughThickness / 2;
+      var lineOffsetY = offsetY2 + curStyle.strikethroughOffset - curStyle.strikethroughThickness / 2;
       this.drawLine(offsetX, lineOffsetY, pen.width, curStyle.strikethroughThickness, curStyle.strikethroughColor, curStyle);
     }
     context.restore();
@@ -219124,7 +220166,7 @@ var DrawMethods_default = {
       this.hitAreaManager.add(
         offsetX,
         // x
-        offsetY - this.startYOffset,
+        offsetY2 - this.startYOffset,
         // y
         pen.width,
         // width
@@ -222031,21 +223073,21 @@ var BobPositionToWorldPosition = function(dynamicText, bob, bobX, bobY, out2) {
 var BobPositionToWorldPosition_default = BobPositionToWorldPosition;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/utils/transform/GetBobWorldPosition.js
-var GetBobWorldPosition = function(dynamicText, bob, offsetX, offsetY, out2) {
+var GetBobWorldPosition = function(dynamicText, bob, offsetX, offsetY2, out2) {
   if (typeof offsetX !== "number") {
     out2 = offsetX;
     offsetX = 0;
-    offsetY = 0;
+    offsetY2 = 0;
   }
   var bobX = bob.drawCenterX + offsetX;
-  var bobY = bob.drawCenterY + offsetY;
+  var bobY = bob.drawCenterY + offsetY2;
   return BobPositionToWorldPosition_default(dynamicText, bob, bobX, bobY, out2);
 };
 var GetBobWorldPosition_default = GetBobWorldPosition;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/bob/renderbase/GetWorldPosition.js
-var GetWorldPosition = function(offsetX, offsetY, out2) {
-  return GetBobWorldPosition_default(this.parent, this, offsetX, offsetY, out2);
+var GetWorldPosition = function(offsetX, offsetY2, out2) {
+  return GetBobWorldPosition_default(this.parent, this, offsetX, offsetY2, out2);
 };
 var GetWorldPosition_default = GetWorldPosition;
 
@@ -222859,15 +223901,15 @@ var TextStyle2 = class _TextStyle {
     this.shadowColor = GetStyle_default(color);
     return this;
   }
-  setShadowOffset(offsetX, offsetY) {
+  setShadowOffset(offsetX, offsetY2) {
     if (offsetX === void 0) {
       offsetX = 0;
     }
-    if (offsetY === void 0) {
-      offsetY = 0;
+    if (offsetY2 === void 0) {
+      offsetY2 = 0;
     }
     this.shadowOffsetX = offsetX;
-    this.shadowOffsetY = offsetY;
+    this.shadowOffsetY = offsetY2;
     return this;
   }
   setShadowBlur(blur) {
@@ -222877,8 +223919,8 @@ var TextStyle2 = class _TextStyle {
     this.shaodwBlur = blur;
     return this;
   }
-  setShadow(color, offsetX, offsetY, blur) {
-    this.setShadowColor(color).setShadowOffset(offsetX, offsetY).setShadowBlur(blur);
+  setShadow(color, offsetX, offsetY2, blur) {
+    this.setShadowColor(color).setShadowOffset(offsetX, offsetY2).setShadowBlur(blur);
     return this;
   }
   setBackgroundColor(color) {
@@ -222911,15 +223953,15 @@ var TextStyle2 = class _TextStyle {
     this.offsetX = offsetX;
     return this;
   }
-  setOffsetY(offsetY) {
-    if (offsetY === void 0) {
-      offsetY = 0;
+  setOffsetY(offsetY2) {
+    if (offsetY2 === void 0) {
+      offsetY2 = 0;
     }
-    this.offsetY = offsetY;
+    this.offsetY = offsetY2;
     return this;
   }
-  setOffset(offsetX, offsetY) {
-    this.setOffsetX(offsetX).setOffsetY(offsetY);
+  setOffset(offsetX, offsetY2) {
+    this.setOffsetX(offsetX).setOffsetY(offsetY2);
     return this;
   }
   setLeftSpace(space) {
@@ -223929,8 +224971,8 @@ var GetChildrenAlign = function(children) {
 var GetChildrenAlign_default = GetChildrenAlign;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/wrap/OffsetChildren.js
-var OffsetChildren = function(children, offsetX, offsetY) {
-  if (offsetX === 0 && offsetY === 0) {
+var OffsetChildren = function(children, offsetX, offsetY2) {
+  if (offsetX === 0 && offsetY2 === 0) {
     return;
   }
   for (var i = 0, cnt = children.length; i < cnt; i++) {
@@ -223939,7 +224981,7 @@ var OffsetChildren = function(children, offsetX, offsetY) {
       continue;
     }
     child.x += offsetX;
-    child.y += offsetY;
+    child.y += offsetY2;
   }
 };
 var OffsetChildren_default = OffsetChildren;
@@ -223948,7 +224990,7 @@ var OffsetChildren_default = OffsetChildren;
 var AlignLines = function(result, width, height) {
   var hAlign = result.hAlign, vAlign = result.vAlign, justifyPercentage = result.justifyPercentage;
   var lines = result.lines;
-  var offsetX, offsetY;
+  var offsetX, offsetY2;
   for (var li = 0, lcnt = lines.length; li < lcnt; li++) {
     var line3 = lines[li];
     var lineWidth = line3.width, children = line3.children;
@@ -224016,18 +225058,18 @@ var AlignLines = function(result, width, height) {
       case 1:
       // center
       case "center":
-        offsetY = (height - linesHeight) / 2;
+        offsetY2 = (height - linesHeight) / 2;
         break;
       case 2:
       // bottom
       case "bottom":
-        offsetY = height - linesHeight;
+        offsetY2 = height - linesHeight;
         break;
       default:
-        offsetY = 0;
+        offsetY2 = 0;
         break;
     }
-    OffsetChildren_default(children, offsetX, offsetY);
+    OffsetChildren_default(children, offsetX, offsetY2);
   }
 };
 var JustifyChildren = function(children, remainderWidth) {
@@ -224235,7 +225277,7 @@ var RunWordWrap_default2 = RunWordWrap2;
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/wrap/runverticalwrap/AlignLines.js
 var AlignLines2 = function(result, width, height) {
   var hAlign = result.hAlign, vAlign = result.vAlign;
-  var offsetX, offsetY;
+  var offsetX, offsetY2;
   var rtl = result.rtl;
   var lines = result.lines, lineWidth = result.lineWidth, linesWidth = result.linesWidth;
   switch (hAlign) {
@@ -224268,18 +225310,18 @@ var AlignLines2 = function(result, width, height) {
       case 1:
       // center
       case "center":
-        offsetY = (height - lineHeight) / 2;
+        offsetY2 = (height - lineHeight) / 2;
         break;
       case 2:
       // bottom
       case "bottom":
-        offsetY = height - lineHeight;
+        offsetY2 = height - lineHeight;
         break;
       default:
-        offsetY = 0;
+        offsetY2 = 0;
         break;
     }
-    OffsetChildren_default(children, offsetX, offsetY);
+    OffsetChildren_default(children, offsetX, offsetY2);
     offsetX += lineWidth;
   }
 };
@@ -224639,14 +225681,14 @@ var GetLastAppendedChildren2 = function() {
 var GetLastAppendedChildren_default2 = GetLastAppendedChildren2;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/utils/transform/GetBobCenterPosition.js
-var GetBobCenterPosition = function(bob, offsetX, offsetY, out2) {
+var GetBobCenterPosition = function(bob, offsetX, offsetY2, out2) {
   if (typeof offsetX !== "number") {
     out2 = offsetX;
     offsetX = 0;
-    offsetY = 0;
+    offsetY2 = 0;
   }
   var bobX = bob.drawCenterX + offsetX;
-  var bobY = bob.drawCenterY + offsetY;
+  var bobY = bob.drawCenterY + offsetY2;
   return BobPositionToCanvasPosition_default(bob, bobX, bobY, out2);
 };
 var GetBobCenterPosition_default = GetBobCenterPosition;
@@ -224669,11 +225711,11 @@ var GetNearestChild = function(canvasX, canvasY) {
 var GetNearestChild_default = GetNearestChild;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/GetCharWorldPosition.js
-var GetCharWorldPosition = function(child, offsetX, offsetY, out2) {
+var GetCharWorldPosition = function(child, offsetX, offsetY2, out2) {
   if (typeof child === "number") {
     child = this.getCharChild(child, true);
   }
-  return GetBobWorldPosition_default(this, child, offsetX, offsetY, out2);
+  return GetBobWorldPosition_default(this, child, offsetX, offsetY2, out2);
 };
 var GetCharWorldPosition_default = GetCharWorldPosition;
 
@@ -243797,15 +244839,15 @@ var SetCenterX = function(gameObject2, x) {
 var SetCenterX_default = SetCenterX;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/BottomCenter.js
-var BottomCenter = function(gameObject2, alignIn, offsetX, offsetY) {
+var BottomCenter = function(gameObject2, alignIn, offsetX, offsetY2) {
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   SetCenterX_default(gameObject2, GetCenterX_default(alignIn) + offsetX);
-  SetBottom_default(gameObject2, GetBottom_default(alignIn) + offsetY);
+  SetBottom_default(gameObject2, GetBottom_default(alignIn) + offsetY2);
   return gameObject2;
 };
 var BottomCenter_default = BottomCenter;
@@ -243826,15 +244868,15 @@ var SetLeft = function(gameObject2, value) {
 var SetLeft_default = SetLeft;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/BottomLeft.js
-var BottomLeft = function(gameObject2, alignIn, offsetX, offsetY) {
+var BottomLeft = function(gameObject2, alignIn, offsetX, offsetY2) {
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   SetLeft_default(gameObject2, GetLeft_default(alignIn) - offsetX);
-  SetBottom_default(gameObject2, GetBottom_default(alignIn) + offsetY);
+  SetBottom_default(gameObject2, GetBottom_default(alignIn) + offsetY2);
   return gameObject2;
 };
 var BottomLeft_default = BottomLeft;
@@ -243855,15 +244897,15 @@ var SetRight = function(gameObject2, value) {
 var SetRight_default = SetRight;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/BottomRight.js
-var BottomRight = function(gameObject2, alignIn, offsetX, offsetY) {
+var BottomRight = function(gameObject2, alignIn, offsetX, offsetY2) {
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   SetRight_default(gameObject2, GetRight_default(alignIn) + offsetX);
-  SetBottom_default(gameObject2, GetBottom_default(alignIn) + offsetY);
+  SetBottom_default(gameObject2, GetBottom_default(alignIn) + offsetY2);
   return gameObject2;
 };
 var BottomRight_default = BottomRight;
@@ -243871,8 +244913,8 @@ var BottomRight_default = BottomRight;
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/bounds/SetCenterY.js
 var SetCenterY = function(gameObject2, y) {
   var height = GetDisplayHeight(gameObject2);
-  var offsetY = height * gameObject2.originY;
-  gameObject2.y = y + offsetY - height * 0.5;
+  var offsetY2 = height * gameObject2.originY;
+  gameObject2.y = y + offsetY2 - height * 0.5;
   return gameObject2;
 };
 var SetCenterY_default = SetCenterY;
@@ -243892,42 +244934,42 @@ var GetCenterY = function(gameObject2) {
 var GetCenterY_default = GetCenterY;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/Center.js
-var Center = function(gameObject2, alignIn, offsetX, offsetY) {
+var Center = function(gameObject2, alignIn, offsetX, offsetY2) {
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
-  CenterOn_default(gameObject2, GetCenterX_default(alignIn) + offsetX, GetCenterY_default(alignIn) + offsetY);
+  CenterOn_default(gameObject2, GetCenterX_default(alignIn) + offsetX, GetCenterY_default(alignIn) + offsetY2);
   return gameObject2;
 };
 var Center_default = Center;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/LeftCenter.js
-var LeftCenter = function(gameObject2, alignIn, offsetX, offsetY) {
+var LeftCenter = function(gameObject2, alignIn, offsetX, offsetY2) {
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   SetLeft_default(gameObject2, GetLeft_default(alignIn) - offsetX);
-  SetCenterY_default(gameObject2, GetCenterY_default(alignIn) + offsetY);
+  SetCenterY_default(gameObject2, GetCenterY_default(alignIn) + offsetY2);
   return gameObject2;
 };
 var LeftCenter_default = LeftCenter;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/RightCenter.js
-var RightCenter = function(gameObject2, alignIn, offsetX, offsetY) {
+var RightCenter = function(gameObject2, alignIn, offsetX, offsetY2) {
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   SetRight_default(gameObject2, GetRight_default(alignIn) + offsetX);
-  SetCenterY_default(gameObject2, GetCenterY_default(alignIn) + offsetY);
+  SetCenterY_default(gameObject2, GetCenterY_default(alignIn) + offsetY2);
   return gameObject2;
 };
 var RightCenter_default = RightCenter;
@@ -243948,43 +244990,43 @@ var SetTop = function(gameObject2, value) {
 var SetTop_default = SetTop;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/TopCenter.js
-var TopCenter = function(gameObject2, alignIn, offsetX, offsetY) {
+var TopCenter = function(gameObject2, alignIn, offsetX, offsetY2) {
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   SetCenterX_default(gameObject2, GetCenterX_default(alignIn) + offsetX);
-  SetTop_default(gameObject2, GetTop_default(alignIn) - offsetY);
+  SetTop_default(gameObject2, GetTop_default(alignIn) - offsetY2);
   return gameObject2;
 };
 var TopCenter_default = TopCenter;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/TopLeft.js
-var TopLeft = function(gameObject2, alignIn, offsetX, offsetY) {
+var TopLeft = function(gameObject2, alignIn, offsetX, offsetY2) {
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   SetLeft_default(gameObject2, GetLeft_default(alignIn) - offsetX);
-  SetTop_default(gameObject2, GetTop_default(alignIn) - offsetY);
+  SetTop_default(gameObject2, GetTop_default(alignIn) - offsetY2);
   return gameObject2;
 };
 var TopLeft_default = TopLeft;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/TopRight.js
-var TopRight = function(gameObject2, alignIn, offsetX, offsetY) {
+var TopRight = function(gameObject2, alignIn, offsetX, offsetY2) {
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   SetRight_default(gameObject2, GetRight_default(alignIn) + offsetX);
-  SetTop_default(gameObject2, GetTop_default(alignIn) - offsetY);
+  SetTop_default(gameObject2, GetTop_default(alignIn) - offsetY2);
   return gameObject2;
 };
 var TopRight_default = TopRight;
@@ -244000,8 +245042,8 @@ AlignInMap[const_default2.RIGHT_CENTER] = RightCenter_default;
 AlignInMap[const_default2.TOP_CENTER] = TopCenter_default;
 AlignInMap[const_default2.TOP_LEFT] = TopLeft_default;
 AlignInMap[const_default2.TOP_RIGHT] = TopRight_default;
-var QuickSet = function(child, alignIn, position, offsetX, offsetY) {
-  return AlignInMap[position](child, alignIn, offsetX, offsetY);
+var QuickSet = function(child, alignIn, position, offsetX, offsetY2) {
+  return AlignInMap[position](child, alignIn, offsetX, offsetY2);
 };
 var QuickSet_default = QuickSet;
 
@@ -245000,11 +246042,11 @@ var Anchor = class extends ComponentBase_default {
       percentageX = parseFloat(configX[0]) / 100;
       offsetX = configX[1] === "" ? 0 : parseFloat(configX[1]);
     }
-    var percentageY, offsetY;
+    var percentageY, offsetY2;
     if (configY !== void 0) {
       configY = configY.replace("top", "0%").replace("bottom", "100%").replace("center", "50%").split("%");
       percentageY = parseFloat(configY[0]) / 100;
-      offsetY = configY[1] === "" ? 0 : parseFloat(configY[1]);
+      offsetY2 = configY[1] === "" ? 0 : parseFloat(configY[1]);
     }
     var configWidth = o.width;
     var percentageWidth, paddingWidth;
@@ -245022,7 +246064,7 @@ var Anchor = class extends ComponentBase_default {
     }
     this.setAlign(alignX, alignY);
     this.setPercentage(percentageX, percentageY);
-    this.setOffset(offsetX, offsetY);
+    this.setOffset(offsetX, offsetY2);
     this.setSizePercentage(percentageWidth, percentageHeight);
     this.setSizePadding(paddingWidth, paddingHeight);
     var onResizeCallback = GetValue74(o, "onResizeCallback", DefaultResizeCallback_default);
@@ -247770,16 +248812,16 @@ var PreLayoutChild = function(child) {
 var PreLayoutChild_default = PreLayoutChild;
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/basesizer/utils/LayoutChild.js
-var LayoutChild = function(child, x, y, width, height, align, offsetX, offsetY) {
+var LayoutChild = function(child, x, y, width, height, align, offsetX, offsetY2) {
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   AlignIn_default(child, x, y, width, height, align);
   child.x += offsetX;
-  child.y += offsetY;
+  child.y += offsetY2;
   this.resetChildPositionState(child);
   if (this.sizerEventsEnable) {
     child.emit("sizer.postlayout", child, this);
@@ -250677,7 +251719,7 @@ var IsPlainObject28 = Phaser.Utils.Objects.IsPlainObject;
 var GetValue102 = Phaser.Utils.Objects.GetValue;
 var ALIGN_CENTER2 = Phaser.Display.Align.CENTER;
 var UUID3 = Phaser.Utils.String.UUID;
-var Add2 = function(gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX, offsetY, aspectRatio) {
+var Add2 = function(gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX, offsetY2, aspectRatio) {
   var offsetOriginX, offsetOriginY;
   AddChild_default4.call(this, gameObject2);
   if (IsPlainObject28(childKey)) {
@@ -250691,7 +251733,7 @@ var Add2 = function(gameObject2, childKey, align, padding, expand, minWidth, min
       minHeight = GetValue102(config2, "minHeight", gameObject2._minHeighted);
     }
     offsetX = GetValue102(config2, "offsetX", 0);
-    offsetY = GetValue102(config2, "offsetY", 0);
+    offsetY2 = GetValue102(config2, "offsetY", 0);
     offsetOriginX = GetValue102(config2, "offsetOriginX", 0);
     offsetOriginY = GetValue102(config2, "offsetOriginY", 0);
     aspectRatio = GetValue102(config2, "aspectRatio", 0);
@@ -250723,8 +251765,8 @@ var Add2 = function(gameObject2, childKey, align, padding, expand, minWidth, min
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   if (offsetOriginX === void 0) {
     offsetOriginX = 0;
@@ -250765,7 +251807,7 @@ var Add2 = function(gameObject2, childKey, align, padding, expand, minWidth, min
     }
   }
   config2.alignOffsetX = offsetX;
-  config2.alignOffsetY = offsetY;
+  config2.alignOffsetY = offsetY2;
   config2.alignOffsetOriginX = offsetOriginX;
   config2.alignOffsetOriginY = offsetOriginY;
   config2.aspectRatio = aspectRatio;
@@ -252769,13 +253811,13 @@ var GenerateFrames = function(scene, key4, frame, columns, rows, getFrameNameCal
   var cellX, cellY, cellName;
   var cellWidth = baseWidth / columns, cellHeight = baseHeight / rows;
   var frameCutX = baseFrame.cutX, frameCutY = baseFrame.cutY;
-  var offsetX = 0, offsetY = 0;
+  var offsetX = 0, offsetY2 = 0;
   for (var y = 0; y < rows; y++) {
     offsetX = 0;
     for (var x = 0; x < columns; x++) {
       cellName = getFrameNameCallback(x, y);
       cellX = offsetX + frameCutX;
-      cellY = offsetY + frameCutY;
+      cellY = offsetY2 + frameCutY;
       texture.add(
         cellName,
         0,
@@ -252786,7 +253828,7 @@ var GenerateFrames = function(scene, key4, frame, columns, rows, getFrameNameCal
       );
       offsetX += cellWidth;
     }
-    offsetY += cellHeight;
+    offsetY2 += cellHeight;
   }
   return {
     getFrameNameCallback,
@@ -255951,7 +256993,7 @@ var PROPORTIONMODE = {
   full: -1
 };
 var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, childKey, index2, minWidth, minHeight, fitRatio) {
-  var offsetX, offsetY;
+  var offsetX, offsetY2;
   var offsetOriginX, offsetOriginY;
   AddChild_default4.call(this, gameObject2);
   var isRexSpace = gameObject2.isRexSpace;
@@ -255975,7 +257017,7 @@ var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, child
     }
     fitRatio = GetValue122(config2, "fitRatio", 0);
     offsetX = GetValue122(config2, "offsetX", 0);
-    offsetY = GetValue122(config2, "offsetY", 0);
+    offsetY2 = GetValue122(config2, "offsetY", 0);
     offsetOriginX = GetValue122(config2, "offsetOriginX", 0);
     offsetOriginY = GetValue122(config2, "offsetOriginY", 0);
   }
@@ -256016,8 +257058,8 @@ var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, child
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   if (offsetOriginX === void 0) {
     offsetOriginX = 0;
@@ -256032,7 +257074,7 @@ var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, child
   config2.expand = expand;
   config2.fitRatio = proportion === 0 ? fitRatio : 0;
   config2.alignOffsetX = offsetX;
-  config2.alignOffsetY = offsetY;
+  config2.alignOffsetY = offsetY2;
   config2.alignOffsetOriginX = offsetOriginX;
   config2.alignOffsetOriginY = offsetOriginY;
   if (index2 === void 0 || index2 >= this.sizerChildren.length) {
@@ -258444,7 +259486,7 @@ var GetEmptyCellIndex = function(columnIndex, rowIndex, cells, columnCount, rowC
   return null;
 };
 var Add5 = function(gameObject2, columnIndex, rowIndex, align, paddingConfig, expand, childKey) {
-  var offsetX, offsetY;
+  var offsetX, offsetY2;
   var offsetOriginX, offsetOriginY;
   AddChild_default4.call(this, gameObject2);
   if (IsPlainObject42(columnIndex)) {
@@ -258456,7 +259498,7 @@ var Add5 = function(gameObject2, columnIndex, rowIndex, align, paddingConfig, ex
     expand = GetValue136(config2, "expand", false);
     childKey = GetValue136(config2, "key", void 0);
     offsetX = GetValue136(config2, "offsetX", 0);
-    offsetY = GetValue136(config2, "offsetY", 0);
+    offsetY2 = GetValue136(config2, "offsetY", 0);
     offsetOriginX = GetValue136(config2, "offsetOriginX", 0);
     offsetOriginY = GetValue136(config2, "offsetOriginY", 0);
   }
@@ -258487,8 +259529,8 @@ var Add5 = function(gameObject2, columnIndex, rowIndex, align, paddingConfig, ex
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   if (offsetOriginX === void 0) {
     offsetOriginX = 0;
@@ -258507,7 +259549,7 @@ var Add5 = function(gameObject2, columnIndex, rowIndex, align, paddingConfig, ex
     config2.expandHeight = expand;
   }
   config2.alignOffsetX = offsetX;
-  config2.alignOffsetY = offsetY;
+  config2.alignOffsetY = offsetY2;
   config2.alignOffsetOriginX = offsetOriginX;
   config2.alignOffsetOriginY = offsetOriginY;
   this.sizerChildren[itemIndex] = gameObject2;
@@ -259346,7 +260388,7 @@ var Add6 = function(gameObject2, paddingConfig, childKey, index2) {
     this.addNewLine();
     return this;
   }
-  var offsetX, offsetY;
+  var offsetX, offsetY2;
   var offsetOriginX, offsetOriginY;
   AddChild_default4.call(this, gameObject2);
   if (IsPlainObject44(paddingConfig)) {
@@ -259355,7 +260397,7 @@ var Add6 = function(gameObject2, paddingConfig, childKey, index2) {
     childKey = GetValue139(config2, "key", void 0);
     index2 = GetValue139(config2, "index", void 0);
     offsetX = GetValue139(config2, "offsetX", 0);
-    offsetY = GetValue139(config2, "offsetY", 0);
+    offsetY2 = GetValue139(config2, "offsetY", 0);
     offsetOriginX = GetValue139(config2, "offsetOriginX", 0);
     offsetOriginY = GetValue139(config2, "offsetOriginY", 0);
   }
@@ -259365,8 +260407,8 @@ var Add6 = function(gameObject2, paddingConfig, childKey, index2) {
   if (offsetX === void 0) {
     offsetX = 0;
   }
-  if (offsetY === void 0) {
-    offsetY = 0;
+  if (offsetY2 === void 0) {
+    offsetY2 = 0;
   }
   if (offsetOriginX === void 0) {
     offsetOriginX = 0;
@@ -259378,7 +260420,7 @@ var Add6 = function(gameObject2, paddingConfig, childKey, index2) {
   config2.align = ALIGN_CENTER5;
   config2.padding = GetBoundsConfig_default2(paddingConfig);
   config2.alignOffsetX = offsetX;
-  config2.alignOffsetY = offsetY;
+  config2.alignOffsetY = offsetY2;
   config2.alignOffsetOriginX = offsetOriginX;
   config2.alignOffsetOriginY = offsetOriginY;
   if (index2 === void 0 || index2 >= this.sizerChildren.length) {
@@ -262340,14 +263382,14 @@ var CropTextObject = function() {
   if (!this.textObject.setCrop) {
     return;
   }
-  var offsetY = this.textObject.rexSizer.offsetY;
+  var offsetY2 = this.textObject.rexSizer.offsetY;
   var cropY, cropHeight;
-  if (offsetY <= 0) {
-    cropY = -offsetY;
+  if (offsetY2 <= 0) {
+    cropY = -offsetY2;
     cropHeight = this.height;
   } else {
     cropY = 0;
-    cropHeight = this.height - offsetY;
+    cropHeight = this.height - offsetY2;
   }
   this.textObject.setCrop(
     0,
@@ -272486,9 +273528,9 @@ SetValue_default(window, "RexPlugins.UI.BadgeLabel", BadgeLabel_default);
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/pages/methods/AddChildMethods.js
 var OverlapSizerAdd = OverlapSizer_default.prototype.add;
-var Add9 = function(gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX, offsetY) {
+var Add9 = function(gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX, offsetY2) {
   gameObject2.setVisible(false);
-  OverlapSizerAdd.call(this, gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX, offsetY);
+  OverlapSizerAdd.call(this, gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX, offsetY2);
   return this;
 };
 var AddChildMethods_default9 = {
@@ -327430,9 +328472,9 @@ async function paintHarbour(canvas) {
   }));
   if (!canvas.isConnected) return;
   const g = canvas.getContext("2d"), cache = VoyageGround.localCache();
-  const coasts = [[7, 10], [5, 13], [3, 14], [2, 15], [2, 16], [1, 16], [1, 16], [2, 15], [2, 16], [3, 15], [5, 13], [8, 11]];
+  const coasts2 = [[7, 10], [5, 13], [3, 14], [2, 15], [2, 16], [1, 16], [1, 16], [2, 15], [2, 16], [3, 15], [5, 13], [8, 11]];
   const cell = (x, y) => {
-    if (!coasts[y] || x < coasts[y][0] || x > coasts[y][1]) return "water";
+    if (!coasts2[y] || x < coasts2[y][0] || x > coasts2[y][1]) return "water";
     if (y >= 2 && y <= 9 && x >= 8 && x <= 9 || x > 3 && x < 14 && y === 6 || x >= 5 && x <= 12 && [4, 5, 8, 9].includes(y)) return "road";
     return x < 5 || x > 13 || y < 2 ? "dark_grass" : "grass";
   };
@@ -327440,7 +328482,7 @@ async function paintHarbour(canvas) {
   g.globalCompositeOperation = "destination-in";
   g.beginPath();
   for (let y = 0; y < 12; y++) {
-    const [a, b] = coasts[y];
+    const [a, b] = coasts2[y];
     g.roundRect(a * 64 - 7, y * 64 - 6, (b - a + 1) * 64 + 14, 76, 8);
   }
   g.fill();
@@ -328672,13 +329714,13 @@ var _MainMenu = class _MainMenu {
       const clampedY = Phaser.Math.Clamp(Number(ny) || 0, -1, 1);
       for (const layer of parallaxLayers) {
         const offsetX = clampedX * layer.xStrength;
-        const offsetY = clampedY * layer.yStrength;
+        const offsetY2 = clampedY * layer.yStrength;
         if (immediate) {
-          layer.node.setPosition(offsetX, offsetY);
+          layer.node.setPosition(offsetX, offsetY2);
           continue;
         }
         layer.node.x = Phaser.Math.Linear(layer.node.x, offsetX, 0.14);
-        layer.node.y = Phaser.Math.Linear(layer.node.y, offsetY, 0.14);
+        layer.node.y = Phaser.Math.Linear(layer.node.y, offsetY2, 0.14);
       }
     };
     const updateParallaxFromPointer = (pointer = null, { immediate = false } = {}) => {

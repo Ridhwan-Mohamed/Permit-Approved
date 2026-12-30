@@ -177348,6 +177348,14 @@ var HARMONY_FAMILIES = Object.freeze({
   magic: Object.freeze({ id: "magic", name: "Magic", color: "#c084fc", colorHex: 12616956, icon: "crystal" }),
   keep: Object.freeze({ id: "keep", name: "Keep", color: "#fbbf24", colorHex: 16498468, icon: "crown" })
 });
+var STAR_SOCKET_VERSION = 1;
+var SOCKET_FAMILIES = ["eco", "war", "magic"];
+var STARTER_SOCKETS = /* @__PURE__ */ new Set(["cottage", "sawmill", "dock_crane", "guardhouse", "watchtower", "archery_range"]);
+var OPENING_PAIRS = [
+  ["guardhouse", "N", "watchtower", "war"],
+  ["guardhouse", "S", "archery_range", "war"],
+  ["cottage", "S", "dock_crane", "eco"]
+];
 var BUILDING_CATEGORIES = Object.freeze(["all", "eco", "war", "magic", "retrofits", "cards"]);
 var RETROFIT_ORDER = Object.freeze([
   "retrofit_towers",
@@ -178508,6 +178516,58 @@ var OPPOSITE_SIDE = Object.freeze({
   NW: "SE",
   SE: "NW"
 });
+function validStarPattern(typeId, pattern) {
+  if (!pattern) return false;
+  const colors2 = CARDINAL_SIDES.map((side) => pattern[side]);
+  if (!colors2.every((color) => SOCKET_FAMILIES.includes(color))) return false;
+  if (!STARTER_SOCKETS.has(typeId)) return new Set(colors2).size >= 2;
+  return colors2.includes("eco") && colors2.includes("war") && colors2.filter((c) => c === "magic").length <= 1;
+}
+function voyageStarPatterns(seed2, version, saved) {
+  const patterns = {};
+  for (const typeId of BUILDING_ORDER) {
+    const rng2 = makeRng(`${seed2}:${version}:${typeId}`);
+    let pattern = saved?.[typeId];
+    while (!validStarPattern(typeId, pattern)) {
+      pattern = {};
+      for (const side of CARDINAL_SIDES) {
+        pattern[side] = SOCKET_FAMILIES[Math.floor(rng2() * SOCKET_FAMILIES.length)];
+      }
+    }
+    const { N, E, S, W } = pattern;
+    patterns[typeId] = { N, E, S, W };
+  }
+  for (const [a, side, b, color] of OPENING_PAIRS) {
+    const opposite = OPPOSITE_SIDE[side];
+    if (patterns[a][side] === color || patterns[b][opposite] === color) continue;
+    const choices = [[a, side], [b, opposite]];
+    if (hash32(`${seed2}:${version}:${a}:${b}`) % 2) choices.reverse();
+    const flip = choices.find(([id, dir]) => validStarPattern(id, { ...patterns[id], [dir]: color }));
+    if (flip) {
+      const [id, dir] = flip;
+      patterns[id][dir] = color;
+    } else {
+      const flank = patterns[b].E === color ? "E" : "W";
+      patterns[b][flank] = patterns[b][opposite];
+      patterns[b][opposite] = color;
+    }
+  }
+  return patterns;
+}
+function starSlotsFor(pattern, hits) {
+  return CARDINAL_SIDES.map((side) => {
+    const family = pattern[side], hit = hits?.get(side);
+    return {
+      side,
+      family,
+      color: HARMONY_FAMILIES[family].colorHex,
+      lit: Boolean(hit),
+      neighborTypeId: hit?.typeId ?? null,
+      neighborName: hit?.name ?? null,
+      label: hit?.label ?? ""
+    };
+  });
+}
 function starValueMult(stars) {
   if (stars >= 3) return 0.25;
   if (stars === 2) return 0.2;
@@ -178521,7 +178581,10 @@ function buildingCenter(b) {
 var TownEngine = class _TownEngine {
   constructor(opts = {}) {
     this.rulesVersion = V30_RULES_VERSION;
-    this.seed = String(opts.seed || "v30-voyage");
+    this.seed = String(opts.seed ?? "v30-voyage");
+    this.socketVersion = Number(opts.socketVersion || STAR_SOCKET_VERSION);
+    this.socketRotation = (Math.floor(Number(opts.socketRotation || 0)) % 4 + 4) % 4;
+    this.starPatterns = voyageStarPatterns(this.seed, this.socketVersion, opts.starPatterns);
     const charterId = STARTER_CHARTERS_V30[opts.charterId] ? opts.charterId : "timberwright";
     this.charterId = charterId;
     const charter = STARTER_CHARTERS_V30[charterId];
@@ -178654,6 +178717,20 @@ var TownEngine = class _TownEngine {
     this.synergyCache = this.computeSynergies();
     this._syncDerivedMaxHps({ preserveRatio: true });
     this._ensureAllSpawnerStates();
+  }
+  getStarPattern(typeId) {
+    const base2 = this.starPatterns[TOWN_BUILDINGS[typeId]?.id];
+    if (!base2) return null;
+    if (!this.socketRotation) return { ...base2 };
+    const rotated = {};
+    for (let i = 0; i < 4; i++) {
+      rotated[CARDINAL_SIDES[i]] = base2[CARDINAL_SIDES[(i + 4 - this.socketRotation) % 4]];
+    }
+    return rotated;
+  }
+  getBaseStarSlots(typeId) {
+    const pattern = this.getStarPattern(typeId);
+    return pattern ? starSlotsFor(pattern) : [];
   }
   _hydrateBuilding(b) {
     const def = TOWN_BUILDINGS[b.typeId];
@@ -179619,10 +179696,11 @@ var TownEngine = class _TownEngine {
     }
     return { ok: true, x, y, size: s };
   }
-  suggestPlacementSpot(typeId, allowed = null) {
+  suggestPlacementSpot(typeId, navOk = null, { requireHarmonyLink = false, preferKeep = false } = {}) {
     const def = TOWN_BUILDINGS[typeId];
     if (!def || !this.isUnlocked(typeId)) return null;
     let best = null;
+    let bestPriority = -1;
     let bestScore = -Infinity;
     const limit = TOWN_GRID_SIZE - 1 - def.size;
     const midpoint = (TOWN_GRID_SIZE - def.size) / 2;
@@ -179630,9 +179708,16 @@ var TownEngine = class _TownEngine {
       for (let lx = 1; lx <= limit; lx++) {
         if (!this.canPlaceAt(typeId, lx, ly).ok) continue;
         const preview = this.previewPlacementSynergies(typeId, lx, ly);
-        const score = preview.cohesionPreview.deltaScore * 10 + preview.stars * 4 + preview.boostedTargetCount * 3 - Math.hypot(lx - midpoint, ly - midpoint) * 0.25;
-        if (score <= bestScore || allowed && !allowed(lx, ly)) continue;
+        const { beforeLinkCount, afterLinkCount } = preview.cohesionPreview;
+        const linked = afterLinkCount > beforeLinkCount;
+        if (requireHarmonyLink && !linked) continue;
+        const keep = preview.harmonyLinks.some((l) => l.kind === "keep_lanyard");
+        const priority = linked ? preferKeep && keep ? 2 : 1 : 0;
+        if (priority < bestPriority) continue;
+        const score = preview.cohesionPreview.deltaScore * 10 + preview.stars * 4 + preview.boostedTargetCount * 3 + Number(keep) - Math.hypot(lx - midpoint, ly - midpoint) * 0.25;
+        if (priority === bestPriority && score <= bestScore || navOk && !navOk(lx, ly)) continue;
         best = { lx, ly };
+        bestPriority = priority;
         bestScore = score;
       }
     }
@@ -179707,6 +179792,7 @@ var TownEngine = class _TownEngine {
       maxStars: mod.maxStars ?? 3,
       capstone: mod.capstoneLabel || BUILDING_CAPSTONES[typeId]?.label || null,
       unlockedCapstone: Boolean(mod.capstoneActive),
+      harmonyLinks: this.synergyCache.harmonyLinks.filter((l) => l.fromId === building.id || l.toId === building.id),
       synergyLinks: this.synergyCache.links.filter((l) => (l.fromId === building.id || l.toId === building.id) && !l.inactive),
       cohesionBefore: beforeCohesion.score,
       cohesionAfter: afterCohesion.score,
@@ -179803,7 +179889,8 @@ var TownEngine = class _TownEngine {
         maxStars: 3,
         capstone: BUILDING_CAPSTONES[b.typeId]?.label || null,
         unlockedCapstone: false,
-        starSlots: [],
+        starSlots: this.getBaseStarSlots(b.typeId),
+        harmonyLinks: [],
         links: []
       };
     }
@@ -179836,6 +179923,7 @@ var TownEngine = class _TownEngine {
       links,
       harmonyLinks,
       brokenHarmonyLinks,
+      neighborStarSlots: this._previewNeighborSlots(ghost, preview, brokenHarmonyLinks),
       boostLinks,
       boostReach: mod.boostReach || preview.boostReachById?.[id] || null,
       harmonyConnectionCount: mod.harmonyConnectionCount || 0,
@@ -179847,6 +179935,8 @@ var TownEngine = class _TownEngine {
       combatStats: this.computeBuildingCombatStats(ghost, preview),
       boostTargetDeltas: this._computeBoostTargetDeltas(this.synergyCache || this.computeSynergies(), preview, id),
       cohesionPreview: {
+        beforeLinkCount: beforeCohesion.linkCount,
+        afterLinkCount: afterCohesion.linkCount,
         beforeScore: beforeCohesion.score,
         afterScore: afterCohesion.score,
         deltaScore: afterCohesion.score - beforeCohesion.score,
@@ -179887,6 +179977,7 @@ var TownEngine = class _TownEngine {
       maxStars: mod.maxStars ?? 3,
       capstone: mod.capstoneLabel || BUILDING_CAPSTONES[b.typeId]?.label || null,
       unlockedCapstone: Boolean(mod.capstoneActive && prevStars < 3),
+      harmonyLinks: this.synergyCache.harmonyLinks.filter((l) => l.fromId === id || l.toId === id),
       links: this.synergyCache.links.filter((l) => (l.fromId === id || l.toId === id) && !l.inactive),
       cohesionBefore: beforeCohesion.score,
       cohesionAfter: afterCohesion.score,
@@ -180018,11 +180109,13 @@ var TownEngine = class _TownEngine {
       b.lx = TOWN_GRID_SIZE - oldY - s;
       b.ly = oldX;
     }
+    this.socketRotation = (this.socketRotation + 1) % 4;
     this.synergyCache = this.computeSynergies();
     return { ok: true, count: this.buildings.length };
   }
   // ── GLOWING SIDE STARS (OPTION 2 COHESION) + DIRECTIONAL BOOSTERS ──────────
   computeSynergies(extraGhost = null, { replaceId = null, molten = this.getPerkStacks("molten_slag") } = {}) {
+    var _a;
     let list;
     if (extraGhost && replaceId) {
       list = this.buildings.map((b) => b.id === replaceId ? extraGhost : b);
@@ -180047,8 +180140,10 @@ var TownEngine = class _TownEngine {
     const hasArcaneRetrofit = this.hasRetrofit("retrofit_arcane");
     const rects = new Map(list.map((b) => [b.id, buildingRect(b)]));
     const centers = new Map(list.map((b) => [b.id, buildingCenter(b)]));
+    const patterns = {};
     for (const b of list) {
       const def = TOWN_BUILDINGS[b.typeId];
+      patterns[_a = b.typeId] ?? (patterns[_a] = this.getStarPattern(b.typeId));
       const isMagic = def?.category === "magic";
       const isTower = def?.role === "tower";
       const combatSpeed = def?.starRole === "combat" ? turbo : 1;
@@ -180090,28 +180185,18 @@ var TownEngine = class _TownEngine {
         capstoneLabel: BUILDING_CAPSTONES[b.typeId]?.label || "",
         starBonusText: maxStars > 0 ? "0/3 \u2605" : "",
         starNeighbors: [],
-        starSlots: []
+        starSlots: b.hp > 0 ? [] : this.getBaseStarSlots(b.typeId)
       };
     }
-    const addHarmonyEdge = ({ fromId, toId, fromLx, fromLy, toLx, toLy, kind, style: style2, side, color, label }) => {
+    const addHarmonyEdge = (link) => {
+      const { fromId, toId } = link;
       if (!fromId || !toId || fromId === toId) return null;
       const eKey = canonicalEdgeKey(fromId, toId);
       if (harmonyLinkMap.has(eKey)) return harmonyLinkMap.get(eKey);
       const edge3 = {
+        ...link,
         id: `edge:${eKey}`,
         edgeKey: eKey,
-        fromId,
-        toId,
-        fromLx,
-        fromLy,
-        toLx,
-        toLy,
-        kind,
-        style: style2,
-        side,
-        color,
-        label,
-        inactive: false,
         shapeIds: [],
         primaryShapeId: null,
         primaryShapeColorHex: null
@@ -180145,14 +180230,21 @@ var TownEngine = class _TownEngine {
       const a = nodes2[i], aDef = TOWN_BUILDINGS[a.typeId];
       for (let j = i + 1; j < nodes2.length; j++) {
         const b = nodes2[j], bDef = TOWN_BUILDINGS[b.typeId];
-        if (a !== keep && aDef.category !== bDef.category) continue;
         const rel = getDirectionalRelation(rects.get(a.id), rects.get(b.id), maxGap);
         if (!rel?.cardinal) continue;
-        claimSide(a, rel.side, b, rel.gap);
-        claimSide(b, OPPOSITE_SIDE[rel.side], a, rel.gap);
+        const sideA = rel.side, sideB = OPPOSITE_SIDE[sideA];
+        const aWanted = a === keep ? "keep" : patterns[a.typeId][sideA];
+        const bWanted = patterns[b.typeId][sideB];
+        const fromMatched = a === keep || aWanted === bDef.category;
+        const toMatched = a === keep || bWanted === aDef.category;
+        if (!fromMatched && !toMatched) continue;
+        if (fromMatched) claimSide(a, sideA, b, rel.gap);
+        if (toMatched) claimSide(b, sideB, a, rel.gap);
         const ac = centers.get(a.id), bc = centers.get(b.id);
         const kind = a === keep ? "keep_lanyard" : "cohesion";
-        const family = HARMONY_FAMILIES[a === keep ? "keep" : aDef.category];
+        const fromColor = fromMatched ? HARMONY_FAMILIES[aWanted].colorHex : null;
+        const toColor = toMatched ? HARMONY_FAMILIES[a === keep ? "keep" : bWanted].colorHex : null;
+        const family = HARMONY_FAMILIES[fromMatched ? aWanted : bWanted];
         const link = {
           fromId: a.id,
           toId: b.id,
@@ -180162,8 +180254,12 @@ var TownEngine = class _TownEngine {
           toLy: bc.cy,
           kind,
           style: resolveLinkStyle(kind, aDef, bDef),
-          side: rel.side,
-          color: family.colorHex,
+          side: sideA,
+          fromMatched,
+          toMatched,
+          fromColor,
+          toColor,
+          color: fromColor ?? toColor,
           label: a === keep ? keepStarWeight > 1 ? "Keep (\u2605\u2605)" : "Keep link" : `\u2605 ${family.name} Harmony`,
           inactive: false
         };
@@ -180173,21 +180269,10 @@ var TownEngine = class _TownEngine {
     }
     for (const b of intact) {
       const m = mods[b.id], hits = sideHits.get(b.id);
-      const color = HARMONY_FAMILIES[TOWN_BUILDINGS[b.typeId].category].colorHex;
       m.stars = Math.min(3, [...hits.values()].reduce((sum, hit) => sum + hit.weight, 0));
       m.capstoneActive = m.stars >= 3;
       m.starNeighbors = [...hits].map(([side, { typeId, name: name2, label }]) => ({ side, typeId, name: name2, label }));
-      m.starSlots = CARDINAL_SIDES.map((side) => {
-        const hit = hits.get(side);
-        return {
-          side,
-          lit: Boolean(hit),
-          neighborTypeId: hit?.typeId || null,
-          neighborName: hit?.name || null,
-          label: hit?.label || "",
-          color
-        };
-      });
+      m.starSlots = starSlotsFor(patterns[b.typeId], hits);
       if (this._lockedStarSnapshot && !extraGhost && !replaceId) {
         const locked = this._lockedStarSnapshot[b.id];
         if (locked && locked.stars > m.stars) {
@@ -180650,6 +180735,8 @@ var TownEngine = class _TownEngine {
     if (this._lockedCohesionSnapshot && !extraGhost && !replaceId) {
       cohesion = {
         ...structuredClone(this._lockedCohesionSnapshot),
+        linkCount: harmonyLinks.length,
+        keepHarmonyCount,
         locked: true,
         tiers: COHESION_TIERS
       };
@@ -180871,6 +180958,20 @@ var TownEngine = class _TownEngine {
     const note = `${before} \u2192 ${after} Gold per new tile \xB7 ${cap.label}`;
     return { before, after, delta: after - before, capReached: cap.capReached, note };
   }
+  // Reuse the projected board so a neighbor can light up even if the ghost
+  // earns no stars. A move also needs to show the sockets it leaves behind.
+  _previewNeighborSlots(ghost, preview, broken = []) {
+    const rect = buildingRect(ghost);
+    const maxGap = 1 + this.getPerkStacks("long_bridges");
+    const slots = {};
+    for (const b of this.buildings) {
+      if (b.id === ghost.id) continue;
+      if (getDirectionalRelation(rect, buildingRect(b), maxGap) || broken.some((link) => link.fromId === b.id || link.toId === b.id)) {
+        slots[b.id] = preview.mods[b.id].starSlots;
+      }
+    }
+    return slots;
+  }
   previewPlacementSynergies(typeId, lx, ly) {
     const check = this.canPlaceAt(typeId, lx, ly);
     const def = TOWN_BUILDINGS[typeId];
@@ -180882,7 +180983,7 @@ var TownEngine = class _TownEngine {
         stars: 0,
         maxStars: 3,
         capstone: BUILDING_CAPSTONES[typeId]?.label || null,
-        starSlots: [],
+        starSlots: this.getBaseStarSlots(typeId),
         starNeighbors: [],
         links: [],
         harmonyLinks: [],
@@ -180922,6 +181023,7 @@ var TownEngine = class _TownEngine {
       capstone: mod.capstoneLabel || BUILDING_CAPSTONES[typeId]?.label || null,
       unlockedCapstone: Boolean(mod.capstoneActive),
       starSlots: mod.starSlots || [],
+      neighborStarSlots: this._previewNeighborSlots(ghost, preview),
       starNeighbors: mod.starNeighbors || [],
       links,
       harmonyLinks,
@@ -180936,6 +181038,8 @@ var TownEngine = class _TownEngine {
       combatStats: this.computeBuildingCombatStats(ghost, preview),
       boostTargetDeltas: this._computeBoostTargetDeltas(this.synergyCache || this.computeSynergies(), preview, "__ghost__"),
       cohesionPreview: {
+        beforeLinkCount: beforeCohesion.linkCount,
+        afterLinkCount: afterCohesion.linkCount,
         beforeScore: beforeCohesion.score,
         afterScore: afterCohesion.score,
         deltaScore: afterCohesion.score - beforeCohesion.score,
@@ -181764,6 +181868,7 @@ var TownEngine = class _TownEngine {
       const dynamicCost = costInfo.buildCost;
       const entry = {
         ...def,
+        starSlots: this.getBaseStarSlots(id),
         cost: dynamicCost,
         buildCost: { ...dynamicCost },
         baseCost: { ...costInfo.baseCost },
@@ -181787,6 +181892,9 @@ var TownEngine = class _TownEngine {
     return {
       rulesVersion: this.rulesVersion,
       seed: this.seed,
+      socketVersion: this.socketVersion,
+      socketRotation: this.socketRotation,
+      starPatterns: structuredClone(this.starPatterns),
       charterId: this.charterId,
       resources: { ...this.resources },
       baseKeepMaxHp: this.baseKeepMaxHp,
@@ -181853,6 +181961,31 @@ var TownEngine = class _TownEngine {
 
 // UI/Harbour/CrateArt.js
 var art = {
+  island: `<ellipse cx="18" cy="25" rx="16" ry="7.5" fill="#27b9c3"/>
+  <path fill="#ffda83" d="M4 22Q8 15 17 15Q27 14 32 22Q30 27 18 27Q6 27 4 22Z"/>
+  <path fill="#83ce57" d="M8 19Q12 12 19 13Q26 13 28 19Q21 23 8 19Z"/>
+  <path fill="#be793f" d="M14 18L17 7H20L19 18Z"/>
+  <path fill="#39b878" d="M18 6Q12 1 7 10L14 8L10 14L18 10L25 14L23 9L30 10Q26 2 18 6Z"/>
+  <path stroke="#dcfff7" d="M9 28L14 29M23 29L27 28"/>`,
+  arrow: `<path stroke-width="6" d="M7 29L25 11"/>
+  <path stroke="#ffbe53" stroke-width="2.4" d="M7 29L25 11"/>
+  <path fill="#ef6449" d="M4 24L12 16V24H20L12 32L4 32Z"/>
+  <path d="M4 32L12 24" stroke-width="2"/>
+  <path fill="#e1f5fc" d="M16 9L33 3L27 20L23 13Z"/>
+  <path fill="#7099ac" d="M23 13L33 3L27 20Z"/>`,
+  archer: `<path fill="#147d5c" d="M3 32Q4 21 16 19Q28 21 29 32Z"/>
+  <path fill="#52b85e" d="M5 20Q4 6 16 2Q28 6 27 20L16 26Z"/>
+  <path fill="#ffcd90" d="M9 15L16 9L23 15Q22 23 16 24Q10 23 9 15Z"/>
+  <path stroke-width="2.8" d="M13 16V17M19 16V17"/>
+  <path fill="#ffcd53" d="M16 23L20 27L16 31L12 27Z"/>
+  <path stroke-width="4.8" d="M27 6Q38 18 27 31"/>
+  <path stroke="#f5ab43" d="M27 6Q38 18 27 31"/>`,
+  fish: `<g transform="rotate(28 18 18)">
+  <path fill="#79cdd7" d="M13 18L32 9L30 18L34 26Z"/>
+  <path fill="#c8f5ff" d="M2 18L9 11L18 10L27 18L19 25H10Z"/>
+  <path fill="#5f9ebb" stroke="none" d="M6 16L14 11L20 12L25 17L15 15Z"/>
+  <path d="M15 14Q12 18 15 22"/><circle cx="9.5" cy="18" r="2" fill="#142f41" stroke="none"/></g>
+  <path stroke="#27b9c3" d="M4 25L8 27M12 30H19"/>`,
   iron: `<path fill="#445970" d="M2 24L7 13L24 5L30 9L34 21L15 31Z"/>
   <path fill="#c3ddea" d="M7 13L24 5L30 9L13 18Z"/>
   <path fill="#7995ad" d="M2 24L7 13L13 18L15 31Z"/>
@@ -181949,7 +182082,7 @@ var art = {
   <path fill="#f5b841" d="M5 24l7 7-3 3-7-7Zm26 0l-7 7 3 3 7-7Z"/><path stroke="#fff7dc" stroke-width="2" d="M15 22l11-13"/>`
 };
 var tally = (k) => `<svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="#142f41" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">${art[k] || art.crew}</svg>`;
-var harvestProductMarkup = (kind) => art[{ coin: "gold", fish: "water" }[kind] || kind] || art.wood;
+var harvestProductMarkup = (kind) => art[kind === "coin" ? "gold" : kind] || art.wood;
 function drawHarvestProduct(g, kind, x, y, s) {
   const ink3 = 1322817;
   function face2(col, points, outline = true) {
@@ -188610,18 +188743,6 @@ function createTideFX(scene) {
       }
     }
   }
-  const linkStyles = /* @__PURE__ */ new Set(["forge", "wind", "mint", "salvage", "arcane", "timber", "spotter", "keep_lanyard", "cohesion"]);
-  const linkPalette = {
-    keep_lanyard: { core: 16498468, glow: 14251782, spark: 16775116, w: 2.9, idle: 0.74, hot: 0.96 },
-    forge: { core: 16747586, glow: 15357964, spark: 16770229, w: 2.95, idle: 0.78, hot: 0.98 },
-    wind: { core: 6220500, glow: 440020, spark: 14745599, w: 2.85, idle: 0.76, hot: 0.96 },
-    mint: { core: 16638023, glow: 13273604, spark: 16776171, w: 2.8, idle: 0.74, hot: 0.96 },
-    salvage: { core: 3462041, glow: 1013358, spark: 13761253, w: 2.7, idle: 0.72, hot: 0.95 },
-    timber: { core: 15053416, glow: 11817737, spark: 16772565, w: 2.7, idle: 0.72, hot: 0.95 },
-    arcane: { core: 12616956, glow: 9647082, spark: 16115967, w: 2.95, idle: 0.78, hot: 0.98 },
-    spotter: { core: 8246268, glow: 165063, spark: 14742270, w: 2.65, idle: 0.7, hot: 0.94 },
-    cohesion: { core: 16639626, glow: 15381256, spark: 16776171, w: 2.5, idle: 0.62, hot: 0.92 }
-  };
   function dashedLine(g, x, y, u, v, color, width = 2.1, dash = 11, gap = 8, alpha = 0.78, phase = 0) {
     const dx = u - x, dy = v - y, len = Math.max(1, Math.hypot(dx, dy)), period = dash + gap;
     for (let d = -phase % period; d < len; d += period) {
@@ -188631,30 +188752,48 @@ function createTideFX(scene) {
   }
   const shapeColors = { square: 3718648, triangle: 12616956, line_row: 3462041, cross_hub: 16498468 };
   const shapeOrder = Object.keys(shapeColors);
+  const beamScale = () => Math.max(0.8, Math.min(2, 1 / cam.zoom));
   function drawConnection(g, link, fx, fy, tx, ty, now, active, ids, priority, motion) {
-    const style2 = linkStyles.has(link.style) ? link.style : "cohesion";
     const rawDx = tx - fx, rawDy = ty - fy, rawLen = Math.max(1, Math.hypot(rawDx, rawDy));
     const ux = rawDx / rawLen, uy = rawDy / rawLen;
     const trim = Math.min(6, rawLen * 0.08);
     const sx = fx + ux * trim, sy = fy + uy * trim, ex = tx - ux * trim, ey = ty - uy * trim;
     const dx = ex - sx, dy = ey - sy, ghost = g === previewGfx;
-    if (link.inactive === true) {
-      dashedLine(g, sx, sy, ex, ey, 9741240, 2, 6, 7, 0.36, 0);
+    const scale = beamScale();
+    if (link.inactive) {
+      dashedLine(g, sx, sy, ex, ey, 9741240, 2 * scale, 6 * scale, 7 * scale, 0.65);
       return;
     }
-    const pal = linkPalette[style2] || linkPalette.cohesion;
+    const keep = link.kind === "keep_lanyard";
+    const split = !keep && link.fromMatched && link.toMatched && link.fromColor && link.toColor && link.fromColor !== link.toColor;
+    const color = keep ? 16498468 : link.color ?? 16639626;
+    const start = split ? link.fromColor : color, end = split ? link.toColor : color;
+    const mx = (sx + ex) / 2, my = (sy + ey) / 2;
+    const width = (active ? 3.4 : 2.8) * scale;
+    const ink3 = 1059382, spark = 16776424;
+    function band(w, alpha) {
+      if (split) {
+        g.lineStyle(w, start, alpha).lineBetween(sx, sy, mx, my);
+        g.lineStyle(w, end, alpha).lineBetween(mx, my, ex, ey);
+      } else g.lineStyle(w, color, alpha).lineBetween(sx, sy, ex, ey);
+    }
+    band(width + 4.5, active ? 0.26 : 0.14);
+    g.lineStyle(width + 2.2, ink3, ghost ? 0.72 : 0.88).lineBetween(sx, sy, ex, ey);
+    band(width, ghost ? 0.86 : active ? 1 : 0.95);
+    g.lineStyle(width * 0.28, spark, ghost ? 0.45 : 0.72).lineBetween(sx, sy, ex, ey);
+    if (split) {
+      const r = width * 1.5;
+      const jewel = [{ x: mx, y: my - r }, { x: mx + r, y: my }, { x: mx, y: my + r }, { x: mx - r, y: my }];
+      g.fillStyle(spark, 1).fillPoints(jewel, true);
+      g.lineStyle(1.5 * scale, ink3, 1).strokePoints(jewel, true);
+    }
     const primary = ids?.length ? priority.find((id) => ids.includes(id)) : null;
     const tint = shapeColors[primary];
-    const coreCol = ghost ? link.color : tint ?? link.color ?? pal.core, glowCol = ghost ? link.color : tint ?? link.color ?? pal.glow;
-    const w = ghost ? 2.4 : active ? pal.w + 0.65 : pal.w;
-    const coreAlpha = ghost ? 0.78 : active ? pal.hot : tint ? 0.9 : pal.idle;
-    const glowAlpha = ghost ? 0.18 : active ? 0.38 : 0.24;
-    g.lineStyle(w + 4.4, glowCol, glowAlpha).lineBetween(sx, sy, ex, ey);
-    g.lineStyle(w, coreCol, coreAlpha).lineBetween(sx, sy, ex, ey);
-    const dotR = active && !ghost ? 3.6 : 2.6;
-    g.fillStyle(glowCol, active ? 0.42 : 0.28).fillCircle(sx, sy, dotR + 1.6).fillCircle(ex, ey, dotR + 1.6);
-    const spark = tint ? 15990783 : pal.spark;
-    g.fillStyle(spark, active ? 0.96 : 0.78).fillCircle(sx, sy, dotR).fillCircle(ex, ey, dotR);
+    const dotR = (active ? 3.8 : 3.2) * scale;
+    g.fillStyle(ink3, 0.98).fillCircle(sx, sy, dotR + 1.3).fillCircle(ex, ey, dotR + 1.3);
+    g.fillStyle(tint ?? start, 1).fillCircle(sx, sy, dotR);
+    g.fillStyle(tint ?? end, 1).fillCircle(ex, ey, dotR);
+    g.fillStyle(spark, 0.95).fillCircle(sx, sy, dotR * 0.43).fillCircle(ex, ey, dotR * 0.43);
     if (ids?.length > 1) {
       const r = Math.min(4, Math.max(2.5, 2 / cam.zoom));
       let i = 0;
@@ -188669,12 +188808,12 @@ function createTideFX(scene) {
     }
     if (!ghost && motion) {
       const count = active && preset !== "low" ? 2 : 1;
-      const speed = active ? 72e-5 : style2 === "wind" ? 46e-5 : style2 === "arcane" ? 42e-5 : 32e-5;
+      const speed = active ? 72e-5 : link.style === "arcane" ? 42e-5 : 32e-5;
       const seed2 = (Math.round(fx) * 13 + Math.round(fy) * 7) % 97 / 97;
       for (let i = 0; i < count; i++) {
         const p = (now * speed + seed2 + i / Math.max(1, count)) % 1;
         const px = sx + dx * p, py = sy + dy * p;
-        g.fillStyle(glowCol, active ? 0.46 : 0.3).fillCircle(px, py, active ? 5.2 : 3.8);
+        g.fillStyle(p < 0.5 ? start : end, active ? 0.46 : 0.3).fillCircle(px, py, active ? 5.2 : 3.8);
         g.fillStyle(spark, active ? 0.96 : 0.82).fillCircle(px, py, active ? 2.5 : 1.9);
       }
     }
@@ -188700,11 +188839,9 @@ function createTideFX(scene) {
       if (!ghost && moving && preview?.harmonyLinks && (link.fromId === moving || link.toId === moving)) return;
       const ids = projected && link.edgeKey && !ghost ? projected.get(link.edgeKey) : link.shapeIds;
       const hot = ghost || link.fromId === inspected || link.toId === inspected || ids?.some(weight);
-      const socket = ghost && preview?.starSlots?.[0];
-      const beamLink = socket && socket.color !== link.color ? { ...link, color: socket.color } : link;
       drawConnection(
         ghost ? previewGfx : v30Gfx,
-        beamLink,
+        link,
         (o.x + link.fromLx) * t,
         (o.y + link.fromLy) * t,
         (o.x + link.toLx) * t,
@@ -188716,14 +188853,20 @@ function createTideFX(scene) {
         motion
       );
     }
+    if (preview || inspected) {
+      for (const link of (preview ? preview.boostLinks : syn.boostLinks) ?? []) {
+        if (link.inactive && (preview || link.fromId === inspected || link.toId === inspected)) beam(link, !!preview);
+      }
+    }
     for (const link of syn.harmonyLinks ?? syn.links ?? []) beam(link, false);
     for (const link of preview?.harmonyLinks ?? preview?.links ?? []) beam(link, true);
     for (const link of preview?.brokenHarmonyLinks || []) {
       const x = (o.x + link.fromLx) * t, y = (o.y + link.fromLy) * t, u = (o.x + link.toLx) * t, v = (o.y + link.toLy) * t;
-      const alpha = motion ? 0.55 + 0.3 * Math.sin(now * 7e-3) : 0.75;
+      const alpha = motion ? 0.86 + 0.12 * Math.sin(now * 7e-3) : 0.9;
       const phase = motion ? now * 0.025 : 0;
-      dashedLine(previewGfx, x, y, u, v, 9183514, 5, 9, 6, alpha, phase);
-      dashedLine(previewGfx, x, y, u, v, 16755793, 2.4, 9, 6, alpha, phase);
+      const scale = beamScale();
+      dashedLine(previewGfx, x, y, u, v, 9183514, 5 * scale, 9 * scale, 6 * scale, alpha, phase);
+      dashedLine(previewGfx, x, y, u, v, 16755793, 2.4 * scale, 9 * scale, 6 * scale, alpha, phase);
     }
   }
   function drawCohesionStencils(ctrl, o, t, now, preview, reach) {
@@ -188744,34 +188887,29 @@ function createTideFX(scene) {
         for (const poly of polys) {
           const pts = poly.map(toWorld2);
           if (pts.length < 3) continue;
-          cohesionGfx.fillStyle(col, alpha * 0.32).fillPoints(pts, true);
-          cohesionGfx.lineStyle(Math.max(2.4, t * 0.09), col, alpha).strokePoints([...pts, pts[0]]);
+          cohesionGfx.fillStyle(col, alpha * 0.24).fillPoints(pts, true);
         }
       } else if (shape2.id === "square") {
         const polys = shape2.polygonsLocal?.length ? shape2.polygonsLocal : shape2.pointsLocal?.length >= 4 ? [shape2.pointsLocal] : [];
         for (const poly of polys) {
           const pts = poly.map(toWorld2);
           if (pts.length < 4) continue;
-          cohesionGfx.fillStyle(col, alpha * 0.28).fillPoints(pts, true);
-          cohesionGfx.lineStyle(Math.max(2.6, t * 0.095), col, alpha).strokePoints([...pts, pts[0]]);
+          cohesionGfx.fillStyle(col, alpha * 0.22).fillPoints(pts, true);
         }
       } else if (shape2.id === "cross_hub") {
         const hubs = shape2.hubsLocal?.length ? shape2.hubsLocal : shape2.centerLocal ? [{ center: shape2.centerLocal, spokes: shape2.pointsLocal || [] }] : [];
         for (const hub of hubs) {
           const c = toWorld2(hub.center), r = t * 1.18;
           cohesionGfx.fillStyle(col, alpha * 0.22).fillCircle(c.x, c.y, r);
-          cohesionGfx.lineStyle(Math.max(2.4, t * 0.09), col, alpha * 1.1).strokeCircle(c.x, c.y, r);
-          cohesionGfx.lineStyle(1.3, 16774084, alpha * 0.9).strokeCircle(c.x, c.y, r - t * 0.18);
+          cohesionGfx.lineStyle(2 * beamScale(), col, hot ? 0.94 : 0.7).strokeCircle(c.x, c.y, r);
         }
       } else if (shape2.id === "line_row") {
         const lines = shape2.linesLocal?.length ? shape2.linesLocal : shape2.pointsLocal?.length >= 2 ? [shape2.pointsLocal] : [];
         for (const ln of lines) {
           const pts = ln.map(toWorld2);
           if (pts.length < 2) continue;
-          cohesionGfx.lineStyle(Math.max(5, t * 0.18), col, alpha * 0.38).strokePoints(pts);
-          cohesionGfx.lineStyle(Math.max(2.2, t * 0.08), col, alpha * 1.05).strokePoints(pts);
           const first = pts[0], last = pts[pts.length - 1];
-          cohesionGfx.fillStyle(col, alpha * 1.1).fillCircle(first.x, first.y, t * 0.18).fillCircle(last.x, last.y, t * 0.18);
+          cohesionGfx.lineStyle(1.8 * beamScale(), col, hot ? 0.94 : 0.7).strokeCircle(first.x, first.y, t * 1.08).strokeCircle(last.x, last.y, t * 1.08);
         }
       }
     }
@@ -191522,7 +191660,7 @@ function createFirstVoyageTutorial(root, scene, overview) {
     scene.events?.emit?.("v43:tutorialGoalHighlight", step === 3);
     const shoreCopy = describeStartingShore(overworld, tv30);
     const suggestedId = findSuggestedBuildingId(tv30);
-    const suggestHint = suggestedId === "cottage" ? "Try a Cottage west of your Cottage to form a Harmony Line!" : "Pick a building below & match coloured sides (even across a 1-tile street).";
+    const suggestHint = suggestedId === "cottage" ? "Choose a Cottage, then tap Suggest spot. The Keep matches every colour." : "Pick a building below & match a coloured star socket (Keep matches all).";
     const beats = [
       {
         num: "1",
@@ -191532,7 +191670,7 @@ function createFirstVoyageTutorial(root, scene, overview) {
       },
       {
         num: "2",
-        title: "Match colours to create Harmony!",
+        title: "Light a star to create Harmony!",
         sub: suggestHint,
         action: ""
       },
@@ -192207,9 +192345,12 @@ header.v30-bar #speed,header.v30-bar #pause{border:0;box-shadow:none;background:
 #v30HoverTip{width:min(256px,94vw);padding:8px 10px;z-index:8;white-space:normal}
 #v30HoverTip strong{color:#ffe494;font:820 14.5px Bitter,Georgia,serif;display:flex;align-items:center;gap:5px}
 #v30HoverTip strong .card-emblem{width:22px;height:22px;flex:none}
+#v30HoverTip .tip-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #v30HoverTip p{margin:4px 0 0;white-space:normal}
 #v30HoverTip .tip-cap{color:#fde68a;font:760 11.5px/1.25 "Source Sans 3",sans-serif;margin-top:4px;padding-top:4px;border-top:1px dashed #eab30844}
 #v30HoverTip .tip-price{color:#bae6fd;font:740 11.5px/1.25 "Source Sans 3",sans-serif;margin-top:3px}
+.v441-compass{width:36px;height:36px;flex:none;display:block;filter:drop-shadow(0 1px 2px #05172188)}
+.v441-compass.sm{width:34px;height:34px}
 .v30-missing svg{width:18px;height:18px}
 .v30-pill.v30-info{width:100%;flex-direction:column;gap:5px;text-align:center;padding:7px 10px}
 .v30-pill.v30-inspect{box-sizing:border-box;width:min(96vw,390px);flex-direction:column;align-items:stretch;gap:4px;padding:7px 10px;text-align:left}
@@ -192961,16 +193102,39 @@ function createHarbourHUD(s, saves, open, overview) {
     const lostNote = lost ? ` <span class="err">(replaces ${esc(lost.name)})</span>` : "";
     return `<div class="v37-co-preview" aria-label="Harmony ${before} to ${after}, ${delta >= 0 ? "plus " : ""}${delta}">${cohesionCrestSvg(tCol, Number(cp.afterTier) || 0)}<span>Harmony ${before} \u2192 ${after}</span> <span class="gain">(${delta >= 0 ? "+" : ""}${delta})</span>${unlock ? ` <span class="unlock">\xB7 ${unlock}</span>` : ""}${lostNote}</div>`;
   }
+  function socketPinPath(family) {
+    if (family === "eco") return "M0-5.1C1.8-5.1 2.7-2.7 1.3-1.3C2.7-2.7 5.1-1.8 5.1 0C5.1 1.8 2.7 2.7 1.3 1.3C2.7 2.7 1.8 5.1 0 5.1C-1.8 5.1-2.7 2.7-1.3 1.3C-2.7 2.7-5.1 1.8-5.1 0C-5.1-1.8-2.7-2.7-1.3-1.3C-2.7-2.7-1.8-5.1 0-5.1Z";
+    if (family === "war") return "M0-5.6L1.55-1.55L5.6 0L1.55 1.55L0 5.6L-1.55 1.55L-5.6 0L-1.55-1.55Z";
+    if (family === "magic") return "M0-5.5L1.3-2.25L4.76-2.75L2.6 0L4.76 2.75L1.3 2.25L0 5.5L-1.3 2.25L-4.76 2.75L-2.6 0L-4.76-2.75L-1.3-2.25Z";
+    return "M0-5.4L1.45-1.95L5.1-1.65L2.35 0.75L3.18 4.4L0 2.45L-3.18 4.4L-2.35 0.75L-5.1-1.65L-1.45-1.95Z";
+  }
+  function socketCompassSvg(starSlots, compact = false) {
+    if (!Array.isArray(starSlots) || !starSlots.length) return "";
+    const famColors = { eco: "#34d399", war: "#f87171", magic: "#c084fc", keep: "#fbbf24" };
+    const famNames = { eco: "Eco", war: "War", magic: "Magic", keep: "Keep" };
+    const pos = { N: [22, 8], E: [36, 22], S: [22, 36], W: [8, 22] };
+    const desc = starSlots.map((s2) => `${s2.side} ${famNames[s2.family] || s2.family || ""}${s2.lit ? " lit" : ""}`.trim()).join(", ");
+    const pins = starSlots.map((s2) => {
+      const xy = pos[s2.side];
+      if (!xy) return "";
+      const fam = s2.family || "keep";
+      const col = typeof s2.color === "number" ? "#" + s2.color.toString(16).padStart(6, "0") : famColors[fam] || "#fbbf24";
+      const d = socketPinPath(fam);
+      return s2.lit ? `<g transform="translate(${xy[0]} ${xy[1]})" data-side="${esc(s2.side)}" data-family="${esc(fam)}" data-lit="1"><circle r="6.4" fill="${col}" fill-opacity=".28"/><path d="${d}" fill="${col}" stroke="#102a36" stroke-width="1.35" stroke-linejoin="round"/><circle r="1.4" fill="#fffce8"/></g>` : `<g transform="translate(${xy[0]} ${xy[1]})" data-side="${esc(s2.side)}" data-family="${esc(fam)}" data-lit="0"><circle r="5.3" fill="#0b222c" fill-opacity=".75"/><path d="${d}" fill="#0b222c" stroke="${col}" stroke-width="1.55" stroke-linejoin="round"/></g>`;
+    }).join("");
+    return `<svg class="v441-compass${compact ? " sm" : ""}" viewBox="0 0 44 44" role="img" aria-label="Star sockets: ${esc(desc)}"><rect x="16.5" y="16.5" width="11" height="11" rx="2.5" fill="#184958" stroke="#e9c87a" stroke-width="1.4"/>${pins}</svg>`;
+  }
   function starCohesion(b, { preview = false } = {}) {
     const max = Math.max(0, Number(b?.maxStars) || 0);
     if (!max) return "";
     const stars = Math.max(0, Math.min(max, Number(b?.stars) || 0));
     const glyph = '<span class="star-glyphs" aria-label="' + stars + " of " + max + ' stars">' + "&#9733;".repeat(stars) + "&#9734;".repeat(max - stars) + "</span>";
+    const compass2 = socketCompassSvg(b?.starSlots, true);
     const capstone = b?.capstoneEffect || b?.capstoneLabel || b?.capstone || "";
     const full = Boolean(b?.capstoneActive || b?.unlockedCapstone || stars >= max);
-    const copy = full && capstone ? capstone : b?.starBonusText || (stars === 0 ? `Match sides to unlock 3\u2605` : `${max - stars} more side${max - stars === 1 ? "" : "s"} for 3\u2605`);
+    const copy = full && capstone ? capstone : b?.starBonusText || (stars === 0 ? `Light matching stars for 3\u2605` : `${max - stars} more star${max - stars === 1 ? "" : "s"} for 3\u2605`);
     const neighbours = (b?.starNeighbors || []).slice(0, 3).map((n) => `<span title="${esc(n.name || n.typeId || "Neighbour")}">${esc(n.label || n.name || n.typeId)}</span>`).join("");
-    return `<div class="v36-stars${full ? " full" : ""}">${glyph}<span class="star-copy">${esc(copy)}</span>${neighbours ? `<span class="v36-neighbours">${neighbours}</span>` : ""}</div>`;
+    return `<div class="v36-stars${full ? " full" : ""}">${compass2}${glyph}<span class="star-copy">${esc(copy)}</span>${neighbours ? `<span class="v36-neighbours">${neighbours}</span>` : ""}</div>`;
   }
   function spawnerStats(sp, compact, inCombat = false) {
     const backups = sp?.backups ?? sp?.reserves;
@@ -193254,7 +193418,8 @@ function createHarbourHUD(s, saves, open, overview) {
       const prem = Number(item.duplicatePremium || 0);
       const priceLine = prem > 0 && baseGold > 0 ? `<div class="tip-price">Base $${baseGold} + ${esc(item.surchargeReason || "Additional copy")} $${prem} = $${totalGold}</div>` : "";
       const capLine = cap ? `<div class="tip-cap">\u2605\u2605\u2605 ${esc(cap)}</div>` : "";
-      setHTML(hoverTip, `<strong>${emblem}${esc(item.name)}</strong><p>${esc(blurb)}</p>${priceLine}${capLine}`);
+      const compass2 = socketCompassSvg(item.starSlots, true);
+      setHTML(hoverTip, `<div class="tip-head"><strong>${emblem}${esc(item.name)}</strong>${compass2}</div><p>${esc(blurb)}</p>${priceLine}${capLine}`);
     }
     hoverTip.hidden = false;
     const bounds = tile.getBoundingClientRect(), width = hoverTip.offsetWidth;
@@ -193754,7 +193919,8 @@ function createHarbourHUD(s, saves, open, overview) {
       return;
     }
     if (a === "v44suggest") {
-      const res = c.v44SuggestSpot?.();
+      const opts = tutorial?.step === 1 ? { requireHarmonyLink: true, preferKeep: true } : void 0;
+      const res = c.v44SuggestSpot?.(opts);
       if (res?.ok === false) issue(res);
       next = 0;
       return;
@@ -194891,13 +195057,13 @@ function createHarbourHUD(s, saves, open, overview) {
                    <div class="t-stats">${tc.stats.map(([ico, val]) => `<span class="v37-stat">${ico}${esc(val)}</span>`).join("")}</div>
                  </div>`).join("")}</div>
                  <div class="v37-how-grid">
-                   <div class="v37-how-card"><b>${cohesionCrestSvg(glowColor, Math.max(1, tier))}Match Colours</b><span>\u{1F343} Eco \xB7 \u2694 War \xB7 \u2726 Magic connect along N/E/S/W sides \u2014 even across a 1-tile street!</span></div>
-                   <div class="v37-how-card"><b>${cohesionStatSvg.tower}Keep Wildcard</b><span>The Harbour Keep matches every colour on all 4 sides.</span></div>
-                   <div class="v37-how-card"><b>${cohesionStatSvg.draft}8-Way Boosters</b><span>Blacksmith, Windmill, Mint &amp; Salvage boost eligible nearby slots in 8 directions.</span></div>
+                   <div class="v37-how-card"><b>${cohesionCrestSvg(glowColor, Math.max(1, tier))}Match the Stars</b><span>A star lights when its colour matches a neighbour's family. Either side creates a link. Light 3\u2605 for the building's bonus.</span></div>
+                   <div class="v37-how-card"><b>${cohesionStatSvg.tower}Keep Wildcard</b><span>The Harbour Keep matches every star colour on all 4 sides.</span></div>
+                   <div class="v37-how-card"><b>${cohesionStatSvg.draft}8-Way Boosters</b><span>Boosters reach in 8 directions. Harmony connects along 4 sides.</span></div>
                  </div>
                </details>
              </div>
-             <div class="v40-link-key"><span><b>Harmony</b> matches colours on 4 sides (1-tile street ok).</span><span><b>Boosters</b> improve eligible buildings in 8 directions.</span></div>
+             <div class="v40-link-key"><span><b>Harmony</b> links matching N/E/S/W star sockets (1-tile street ok).</span><span><b>Boosters</b> improve eligible buildings in 8 directions.</span></div>
            </div></div>`);
           if (changed) for (const d2 of harmonySheet.querySelectorAll("details")) d2.open = openSections.includes(d2.dataset.section);
         }
@@ -210953,6 +211119,7 @@ function findBombCartPath(navGrid, startTile, targetSpecs = [], opts = {}) {
 // overworld/TownController.js
 var TILE_FALLBACK2 = 32;
 var CARDINAL_SIDES2 = ["N", "E", "S", "W"];
+var SOCKET_DIRECTIONS = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 var GROUND_MEMORY = {
   FOREST: [2327394, 2709318, 12245385],
   ROCK: [9930615, 6773591, 15390638],
@@ -211318,7 +211485,7 @@ var TownController = class {
       const charterId = mapDeckToCharterV30(deckKey);
       this.engine = new TownEngine({
         charterId,
-        seed: board.seedCode || `${board.chartId}-${charterId}`
+        seed: board.seedCode || String(board.seed ?? board.chartId ?? "v30-voyage")
       });
     }
     this._clearLegacyTownClutter();
@@ -212212,18 +212379,21 @@ var TownController = class {
     this._renderInspectAura();
     this.scene?.events?.emit?.("v30:inspect-change");
   }
-  _drawSideStar(gfx, cx, cy, outerR, lit, fillColor = 16638023) {
-    const innerR = outerR * 0.45;
+  _drawSideStar(gfx, cx, cy, outerR, lit, fillColor = 16498468, family = null) {
+    const points = family === "magic" ? 6 : family === "war" ? 4 : 5;
+    const innerR = outerR * (family === "war" ? 0.3 : family === "magic" ? 0.42 : 0.46);
+    const steps2 = family === "eco" ? 32 : points * 2;
     const pts = [];
-    for (let i = 0; i < 10; i++) {
-      const r = i % 2 === 0 ? outerR : innerR;
-      const a = -Math.PI / 2 + i * Math.PI / 5;
+    for (let i = 0; i < steps2; i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / steps2;
+      const r = family === "eco" ? outerR * (0.45 + 0.55 * Math.abs(Math.cos(2 * a))) : i % 2 === 0 ? outerR : innerR;
       pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
     }
     if (lit) {
       gfx.fillStyle(fillColor, 0.25).fillCircle(cx, cy, outerR * 1.45);
       gfx.fillStyle(fillColor, 1).fillPoints(pts, true);
-      gfx.lineStyle(1.6, 1059382, 0.95).strokePoints(pts, true);
+      gfx.lineStyle(1.6, 1059382, 1).strokePoints(pts, true);
+      gfx.fillStyle(16776424, 0.92).fillCircle(cx, cy, 1.3);
     } else {
       gfx.fillStyle(728873, 0.45).fillCircle(cx, cy, outerR * 1.05);
       gfx.lineStyle(3.4, 1059382, 0.96).strokePoints(pts, true);
@@ -212232,17 +212402,20 @@ var TownController = class {
   }
   _drawStarSlotsOnGfx(gfx, pos, px, starSlots = []) {
     if (!gfx || !Array.isArray(starSlots) || !starSlots.length) return;
-    const half = px / 2 + 8;
-    const OFFSETS = {
-      N: [0, -half],
-      S: [0, half],
-      E: [half, 0],
-      W: [-half, 0]
-    };
+    const origin = this.scene?.parcelManager?.mainIslandOrigin;
+    const ghost = this.movePreview || this.placementPreview;
     for (const slot of starSlots) {
-      const off = OFFSETS[slot.side];
-      if (!off) continue;
-      this._drawSideStar(gfx, pos.x + off[0], pos.y + off[1], slot.lit ? 7.5 : 5.8, Boolean(slot.lit), slot.color || 16638023);
+      const direction = SOCKET_DIRECTIONS[slot.side];
+      if (!direction) continue;
+      const [dx, dy] = direction;
+      let offset = px / 2 + 7;
+      if (origin) {
+        const { lx, ly } = worldToLocal(origin, pos.x + dx * offset, pos.y + dy * offset);
+        const id = this._findBuildingAtLocal(lx, ly);
+        const onGhost = ghost && lx >= ghost.lx && lx < ghost.lx + ghost.size && ly >= ghost.ly && ly < ghost.ly + ghost.size;
+        if (onGhost || id && id !== this.moveBuildingId) offset = px / 2 - 10;
+      }
+      this._drawSideStar(gfx, pos.x + dx * offset, pos.y + dy * offset, slot.lit ? 8.2 : 6.4, Boolean(slot.lit), slot.color, slot.family);
     }
   }
   _drawFamilyBadges(gfx, origin, t) {
@@ -212272,10 +212445,25 @@ var TownController = class {
     };
     for (const b of this.engine.buildings) {
       const pos = localToWorld(origin, b.lx, b.ly, b.size, t);
-      badge(pos.x, pos.y - b.size * t / 2 - 5, HARMONY_FAMILIES[TOWN_BUILDINGS[b.typeId].category]);
+      badge(pos.x + b.size * t * 0.32, pos.y - b.size * t * 0.36, HARMONY_FAMILIES[TOWN_BUILDINGS[b.typeId].category]);
     }
     const keep = this._getKeepWorldCenter(origin, t);
-    badge(keep.x, keep.y - KEEP_RECT.h * t / 2 - 5, HARMONY_FAMILIES.keep);
+    badge(keep.x + KEEP_RECT.w * t * 0.32, keep.y - KEEP_RECT.h * t * 0.36, HARMONY_FAMILIES.keep);
+  }
+  _keepStarSlots(syn) {
+    return CARDINAL_SIDES2.map((side) => {
+      const link = syn.harmonyLinks.find((l) => l.fromId === "__keep__" && l.side === side);
+      const neighbor = link && this.engine.buildings.find((b) => b.id === link.toId);
+      return {
+        side,
+        family: "keep",
+        color: HARMONY_FAMILIES.keep.colorHex,
+        lit: Boolean(link),
+        neighborTypeId: neighbor?.typeId ?? null,
+        neighborName: TOWN_BUILDINGS[neighbor?.typeId]?.name ?? null,
+        label: link?.label ?? ""
+      };
+    });
   }
   _renderInspectAura() {
     const s = this.scene;
@@ -212290,14 +212478,16 @@ var TownController = class {
       this._drawFamilyBadges(this._inspectAuraGfx, origin, SQUARESIZE || TILE_FALLBACK2);
       return;
     }
-    const targetId = this.selectedBuildingId || this.hoveredBuildingId;
+    const targetId = this.hoveredBuildingId || this.selectedBuildingId;
     if (!targetId) return;
     const t = SQUARESIZE || TILE_FALLBACK2;
+    const syn = this.engine.synergyCache || this.engine.computeSynergies();
     if (targetId === "__keep__") {
       const kc = this._getKeepWorldCenter(origin, t);
       const px2 = KEEP_RECT.w * t;
       this._inspectAuraGfx.lineStyle(2.5, 16770180, 0.9).strokeRoundedRect(kc.x - px2 / 2 - 2, kc.y - px2 / 2 - 2, px2 + 4, px2 + 4, 8);
       this._inspectAuraGfx.lineStyle(1.6, 16770180, 0.28).strokeCircle(kc.x, kc.y, 13 * t);
+      this._drawStarSlotsOnGfx(this._inspectAuraGfx, kc, px2, this._keepStarSlots(syn));
       return;
     }
     const b = this.engine.buildings.find((item) => item.id === targetId);
@@ -212307,7 +212497,6 @@ var TownController = class {
     const pos = localToWorld(origin, b.lx, b.ly, b.size, t);
     const px = b.size * t;
     const isSel = targetId === this.selectedBuildingId;
-    const syn = this.engine.synergyCache || this.engine.computeSynergies();
     const mod = syn.mods?.[b.id] || {};
     this._inspectAuraGfx.lineStyle(isSel ? 2.6 : 2, mod.capstoneActive ? 16498468 : isSel ? 16770180 : 14680040, isSel ? 0.95 : 0.72).strokeRoundedRect(pos.x - px / 2 - 2, pos.y - px / 2 - 2, px + 4, px + 4, 6);
     if (def.rangeTiles) {
@@ -212316,6 +212505,7 @@ var TownController = class {
       this._inspectAuraGfx.fillStyle(col, 0.05).fillCircle(pos.x, pos.y, rPx);
       this._inspectAuraGfx.lineStyle(1.8, col, 0.42).strokeCircle(pos.x, pos.y, rPx);
     }
+    this._drawStarSlotsOnGfx(this._inspectAuraGfx, pos, px, mod.starSlots);
   }
   _destroyBuildingVisual(vis) {
     if (!vis) return;
@@ -212439,10 +212629,10 @@ var TownController = class {
     this.bridge.emitUpdate();
     return { ok: true, typeId, spot: spot2, affordable };
   }
-  suggestPlacementSpot() {
+  suggestPlacementSpot(opts = {}) {
     const typeId = this.placementTypeId;
     if (!typeId) return { ok: false, reason: "Choose a building first." };
-    const spot2 = this.engine.suggestPlacementSpot(typeId, (lx, ly) => this._validatePlacementNavSafety(typeId, lx, ly).ok);
+    const spot2 = this.engine.suggestPlacementSpot(typeId, (lx, ly) => this._validatePlacementNavSafety(typeId, lx, ly).ok, opts);
     if (!spot2) return { ok: false, reason: "No open spot with a clear path." };
     this._updateGhostAtLocal(spot2.lx, spot2.ly);
     this.bridge.emitUpdate();
@@ -212498,6 +212688,41 @@ var TownController = class {
     const ty = ly - Math.floor((b.size - 1) / 2);
     this._updateMoveGhostAtLocal(tx, ty);
   }
+  _playStarSnap(typeId, result, key4 = null) {
+    if (!(result.stars > 0 || result.harmonyLinks?.length > 0)) return;
+    if (key4 && this._lastStarPreviewKey === key4) return;
+    if (key4) this._lastStarPreviewKey = key4;
+    const count = result.stars || result.harmonyLinks.length;
+    this.scene?.harbourFX?.playSfx?.("star_snap", {
+      step: Math.min(3, count),
+      family: TOWN_BUILDINGS[typeId].category,
+      buildingType: typeId,
+      count
+    });
+  }
+  _checkGhostPath(preview, typeId, lx, ly) {
+    if (!preview.ok) return preview;
+    const check = this._validatePlacementNavSafety(typeId, lx, ly, { ignoreBuildingId: preview.buildingId });
+    if (check.ok) return preview;
+    return {
+      ok: false,
+      reason: check.reason,
+      buildingId: preview.buildingId,
+      typeId,
+      name: TOWN_BUILDINGS[typeId].name,
+      lx,
+      ly,
+      size: preview.size,
+      stars: 0,
+      maxStars: 3,
+      capstone: preview.capstone,
+      unlockedCapstone: false,
+      starSlots: this.engine.getBaseStarSlots(typeId),
+      links: [],
+      harmonyLinks: [],
+      boostLinks: []
+    };
+  }
   _updateMoveGhostAtLocal(lx, ly) {
     const id = this.moveBuildingId;
     if (!id) return;
@@ -212506,20 +212731,9 @@ var TownController = class {
       this.cancelMoveMode();
       return;
     }
-    const preview = this.engine.previewMoveBuilding(id, lx, ly);
-    const navCheck = preview.ok ? this._validatePlacementNavSafety(b.typeId, lx, ly, { ignoreBuildingId: id }) : { ok: true };
-    const ok = preview.ok && navCheck.ok;
-    this.movePreview = {
-      ...preview,
-      ok,
-      reason: !preview.ok ? preview.reason : !navCheck.ok ? navCheck.reason : ""
-    };
-    const key4 = `m:${id}:${lx},${ly}:${ok ? preview.stars : 0}`;
-    const def = TOWN_BUILDINGS[b.typeId];
-    if (ok && preview.stars > 0 && key4 !== this._lastStarPreviewKey) {
-      this._lastStarPreviewKey = key4;
-      this.scene?.harbourFX?.playSfx?.("star_snap", { step: preview.stars, family: def?.category || "eco", buildingType: b.typeId, count: preview.stars });
-    }
+    const preview = this._checkGhostPath(this.engine.previewMoveBuilding(id, lx, ly), b.typeId, lx, ly);
+    this.movePreview = preview;
+    if (preview.ok) this._playStarSnap(b.typeId, preview, `m:${id}:${lx},${ly}:${preview.stars}`);
     this._renderGhostVisual(this.movePreview);
     this.scene?.events?.emit?.("v30:inspect-change");
   }
@@ -212594,14 +212808,14 @@ var TownController = class {
       const pos = localToWorld(origin, res.building.lx, res.building.ly, res.building.size);
       this.scene.harbourFX?.dustBurst?.(pos.x, pos.y, 6);
       this.scene.harbourFX?.playSfx?.("build_move");
-      if (res.stars > 0) {
-        this.scene.harbourFX?.playSfx?.("star_snap", { step: res.stars, family: def?.category || "eco", buildingType: res.building.typeId, count: res.stars });
-      }
+      this._playStarSnap(res.building.typeId, res);
       if (res.unlockedCapstone && res.capstone) {
         this.scene.harbourFX?.starSnapBurst?.(pos.x, pos.y, 3, res.capstone);
         showGhostText?.(this.scene, pos.x, pos.y - 28, `\u2605\u2605\u2605 ${res.capstone}!`, 0, false, false, "#fde047");
       } else if (res.stars > 0) {
         showGhostText?.(this.scene, pos.x, pos.y - 24, `${"\u2605".repeat(res.stars)}${"\u2606".repeat(Math.max(0, 3 - res.stars))}`, 1, false, false, "#fef08a");
+      } else if (res.harmonyLinks.length) {
+        showGhostText?.(this.scene, pos.x, pos.y - 24, "Harmony link", 1, false, false, "#7efce0");
       }
       this._celebrateCohesionCommit(origin, res, def);
     }
@@ -212620,8 +212834,7 @@ var TownController = class {
   _updateGhostAtLocal(lx, ly) {
     const typeId = this.placementTypeId;
     if (!typeId) return;
-    const preview = this.engine.previewPlacementSynergies(typeId, lx, ly);
-    const navCheck = preview.ok ? this._validatePlacementNavSafety(typeId, lx, ly) : { ok: true };
+    const preview = this._checkGhostPath(this.engine.previewPlacementSynergies(typeId, lx, ly), typeId, lx, ly);
     const def = TOWN_BUILDINGS[typeId];
     const buildCost = this.engine.getBuildCost(typeId);
     const affordable = this.engine.canAfford(buildCost);
@@ -212631,7 +212844,6 @@ var TownController = class {
       const have = Math.max(0, Math.floor(Number(this.engine.resources[k] || 0)));
       if (n > have) missing[k] = n - have;
     }
-    const okPlace = preview.ok && navCheck.ok;
     this.placementPreview = {
       typeId,
       lx,
@@ -212640,8 +212852,8 @@ var TownController = class {
       cost: buildCost,
       affordable,
       missing,
-      ok: okPlace && affordable,
-      reason: !preview.ok ? preview.reason : !navCheck.ok ? navCheck.reason : !affordable ? "Not enough resources" : "",
+      ok: preview.ok && affordable,
+      reason: !preview.ok ? preview.reason : !affordable ? "Not enough resources" : "",
       stars: preview.stars || 0,
       starBonusText: preview.starBonusText,
       incomeDelta: preview.incomeDelta,
@@ -212650,6 +212862,7 @@ var TownController = class {
       capstone: preview.capstone || null,
       unlockedCapstone: Boolean(preview.unlockedCapstone),
       starSlots: preview.starSlots || [],
+      neighborStarSlots: preview.neighborStarSlots,
       starNeighbors: preview.starNeighbors || [],
       links: (preview.links || []).filter((l) => !l.inactive),
       harmonyLinks: preview.harmonyLinks || [],
@@ -212663,11 +212876,7 @@ var TownController = class {
       boostTargetDeltas: preview.boostTargetDeltas || [],
       cohesionPreview: preview.cohesionPreview || null
     };
-    const key4 = `p:${typeId}:${lx},${ly}:${okPlace ? preview.stars : 0}`;
-    if (okPlace && preview.stars > 0 && key4 !== this._lastStarPreviewKey) {
-      this._lastStarPreviewKey = key4;
-      this.scene?.harbourFX?.playSfx?.("star_snap", { step: preview.stars, family: def?.category || "eco", buildingType: typeId, count: preview.stars });
-    }
+    if (preview.ok) this._playStarSnap(typeId, preview, `p:${typeId}:${lx},${ly}:${preview.stars}`);
     this._renderGhostVisual(this.placementPreview);
   }
   _renderGhostVisual(activePreview = null) {
@@ -212688,11 +212897,19 @@ var TownController = class {
     const px = p.size * t;
     if (!this._ghostGfx) this._ghostGfx = s.add.graphics().setDepth(9.4);
     this._ghostGfx.clear();
-    const fillCol = !p.ok ? 15680580 : p.stars >= 3 ? 16498468 : 2278750;
+    const linked = p.stars > 0 || p.harmonyLinks?.length > 0;
+    const fillCol = !p.ok ? 15680580 : p.stars >= 3 ? 16498468 : linked ? 6220500 : 2278750;
     this._ghostGfx.fillStyle(fillCol, 0.24).fillRoundedRect(pos.x - px / 2, pos.y - px / 2, px, px, 6);
     this._ghostGfx.lineStyle(2.5, fillCol, 0.95).strokeRoundedRect(pos.x - px / 2, pos.y - px / 2, px, px, 6);
-    const color = HARMONY_FAMILIES[def.category].colorHex;
-    const slots = p.starSlots?.length ? p.starSlots : CARDINAL_SIDES2.map((side) => ({ side, color, lit: false }));
+    for (const b of this.engine.buildings) {
+      if (b.id === p.buildingId) continue;
+      const projected = p.neighborStarSlots?.[b.id];
+      const gap = Math.max(b.lx - p.lx - p.size, p.lx - b.lx - b.size, b.ly - p.ly - p.size, p.ly - b.ly - b.size);
+      if (!projected && (gap < 0 || gap > 1)) continue;
+      const nearby = projected || this.engine.synergyCache.mods[b.id]?.starSlots;
+      this._drawStarSlotsOnGfx(this._ghostGfx, localToWorld(origin, b.lx, b.ly, b.size, t), b.size * t, nearby);
+    }
+    const slots = p.starSlots?.length ? p.starSlots : this.engine.getBaseStarSlots(def.id);
     this._drawStarSlotsOnGfx(this._ghostGfx, pos, px, slots);
     const texKey = this._resolveBuildingTexture(def);
     if (texKey) {
@@ -212737,14 +212954,12 @@ var TownController = class {
       const rt = this._getSpawnerRuntime(res.building.id);
       this._spawnUnitForBuilding(res.building, rt);
     }
-    if (res.stars > 0) {
-      this.scene.harbourFX?.playSfx?.("star_snap", { step: res.stars, family: def?.category || "eco", buildingType: typeId, count: res.stars });
-    }
+    this._playStarSnap(typeId, res);
     if (res.unlockedCapstone && res.capstone) {
       this.scene.harbourFX?.starSnapBurst?.(pos.x, pos.y, 3, res.capstone);
       showGhostText?.(this.scene, pos.x, pos.y - 28, `\u2605\u2605\u2605 ${res.capstone}!`, 0, false, false, "#fde047");
     } else if (res.synergyLinks?.length) {
-      const label = res.stars > 0 ? `${"\u2605".repeat(res.stars)} Harmony` : res.synergyLinks[0].label;
+      const label = res.stars > 0 ? `${"\u2605".repeat(res.stars)} Harmony` : res.harmonyLinks.length ? "Harmony link" : res.synergyLinks[0].label;
       showGhostText?.(this.scene, pos.x, pos.y - 26, label, 1, false, false, "#7efce0");
     }
     this._celebrateCohesionCommit(origin, res, def);
@@ -216282,6 +216497,7 @@ var TownController = class {
         nextLevelHint: "",
         nextLevelShort: "",
         harmonyConnectionCount: Number(syn.cohesion?.keepHarmonyCount || 0),
+        starSlots: this._keepStarSlots(syn),
         boostedTargetCount: 0,
         boostedByKinds: [],
         boostTargets: [],
@@ -216426,7 +216642,7 @@ var TownController = class {
       capstoneEffect: mod.capstoneLabel || "",
       capstoneActive: Boolean(mod.capstoneActive),
       starNeighbors: (mod.starNeighbors || []).map((n) => ({ typeId: n.typeId, name: n.name, label: n.label })),
-      starSlots: mod.starSlots || [],
+      starSlots: mod.starSlots?.length ? mod.starSlots : this.engine.getBaseStarSlots(b.typeId),
       canMove: !this.isCombatActive(),
       canSell: !(def.role === "spawner" && this.isCombatActive()),
       upgradeCost: null,
@@ -216623,6 +216839,7 @@ var TownController = class {
       defeatedMiniBosses: [...this.engine.defeatedMiniBosses],
       buildings: this.engine.buildings.map((b) => ({
         ...b,
+        starSlots: syn.mods[b.id].starSlots,
         stars: syn.mods?.[b.id]?.stars || 0,
         capstoneActive: Boolean(syn.mods?.[b.id]?.capstoneActive)
       })),
@@ -217605,7 +217822,7 @@ var HarbourBridge = class {
         this.emitUpdate();
       },
       v30PlayCard: (uid) => this.townCtrl.playCard(uid),
-      v44SuggestSpot: () => this.townCtrl.suggestPlacementSpot(),
+      v44SuggestSpot: (opts2) => this.townCtrl.suggestPlacementSpot(opts2),
       v44PreviewPivot: (uid) => this.townCtrl.previewPivotHelm(uid),
       v44ConfirmPivot: () => this.townCtrl.confirmPivotHelm(),
       v44CancelPivot: () => this.townCtrl.cancelPivotHelm(),
@@ -332918,14 +333135,21 @@ function deckSummary(deck) {
    <span><b>${esc(deck.name)}</b>${esc(deck.subtitle)}</span><strong>Change</strong>
  </button>`;
 }
-var buildingNotes = {
-  cottage: "+8g / new tile",
-  sawmill: "+1 Wood",
-  guardhouse: "2 Knights",
-  watchtower: "18 Dmg Arrows",
-  archery_range: "2 Archers",
-  dock_crane: "1 Catch"
+var noteStats = {
+  cottage: ["coin", "goldPerMove", "+", "Gold per new tile"],
+  sawmill: ["wood", "yieldAmount", "+", "Wood per harvest"],
+  guardhouse: ["shield", "squadCap", "", "active Knights"],
+  watchtower: ["arrow", "damage", "", "damage per arrow"],
+  archery_range: ["archer", "squadCap", "", "active Archers"],
+  dock_crane: ["fish", "yieldAmount", "", "catch per harvest"]
 };
+function buildingNote(typeId) {
+  const [key4, stat2, prefix, description] = noteStats[typeId];
+  const value = prefix + TOWN_BUILDINGS[typeId][stat2];
+  const glyph = (k) => tally(k).replace("<svg ", `<svg class="note-ico" data-icon="${k}" `);
+  const landing = typeId === "cottage" ? `<span aria-hidden="true" class="note-sep">/</span>${glyph("island")}` : "";
+  return `<span class="building-note" data-note-kind="${typeId}">${glyph(key4)}<span aria-hidden="true">${value}</span>${landing}<span class="sr-only">${value} ${description}</span></span>`;
+}
 var starterEffects = {
   volley: "Towers fire twice",
   iron_charter: "Repair all + Shield",
@@ -332935,10 +333159,10 @@ function deckButton(deck, selected) {
   const counts = /* @__PURE__ */ new Map();
   for (const { typeId } of deck.starterBuildings) counts.set(typeId, (counts.get(typeId) || 0) + 1);
   const buildings = [...counts].map(([typeId, n]) => {
-    const { name: name2, shortBlurb, shortStat, roleBadge } = TOWN_BUILDINGS[typeId];
+    const { name: name2, shortBlurb } = TOWN_BUILDINGS[typeId];
     return `<span class="deck-building" title="${esc(shortBlurb || "")}">${buildingArt(typeId)}
      <span class="building-name">${esc(name2)}</span>${n > 1 ? ` <b>\xD7${n}</b>` : ""}
-     <span class="building-note">${esc(buildingNotes[typeId] || shortStat || roleBadge || "")}</span>
+     ${buildingNote(typeId)}
    </span>`;
   }).join("");
   const resources = ["gold", "wood", "stone"].map((key4) => {
@@ -333038,7 +333262,7 @@ figure .triangle .spark{animation-delay:-2s}
 #deck-back{border:1.5px solid #ad8550;font-weight:760}
 #deck-back:hover{background:#ffedb6}
 .deck-grid{overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:10px;padding:5px 14px 10px;scroll-padding:8px}
-[data-starter-id]{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:start;background:#fff9e6;border:2px solid #bc9358;border-radius:12px;padding:9px 13px;box-shadow:0 3px #ab764c55}
+[data-starter-id]{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-content:start;background:#fff9e6;border:2px solid #bc9358;border-radius:12px;padding:7px 13px;box-shadow:0 3px #ab764c55}
 [data-starter-id]:hover,#custom-deck:hover{border-color:var(--sea);background:#fff3c3}
 [data-starter-id][aria-pressed=true]{background:#fff6ce;border-color:var(--ink);box-shadow:inset 0 0 0 3px #ffca49,0 3px var(--ink)}
 .deck-heading,#custom-deck{display:flex;align-items:center;text-align:left;gap:9px;color:#355f65;flex-wrap:wrap}
@@ -333057,8 +333281,10 @@ figure .triangle .spark{animation-delay:-2s}
 .stone{color:#294757;background:#dce7e7}.stone svg{fill:#a6b8c3}
 .deck-buildings{gap:2px}
 .deck-building{flex:1;min-width:0;position:relative;font-size:14px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;text-wrap:balance}
-.building-name,.building-note{display:block}
-.building-note{font-size:12px;font-weight:650;color:#38646a;margin-top:2px;white-space:nowrap}
+.building-name{display:block}
+.building-note{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:800;line-height:18px;white-space:nowrap;color:#1b4951;margin-top:2px;vertical-align:top}
+.building-note svg{width:16px;height:16px;flex:none}
+.building-note .note-sep{opacity:.65;font-weight:700}
 .building-art{display:block;width:min(100%,58px);height:58px;margin:auto;object-fit:contain}
 .deck-building b{position:absolute;top:0;right:max(1px,50% - 49px);background:var(--ink);color:#ffdf80;border-radius:12px;padding:2px 6px;box-shadow:0 0 0 1.5px #fff9e6}
 .deck-cards{border-top:1px dashed #ccac73;padding-top:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -333088,7 +333314,6 @@ figure .triangle .spark{animation-delay:-2s}
   .deck-card .card-emblem{width:28px;height:28px}
   .deck-card small,.deck-tip{font-size:12px}
   .deck-shared-rule{font-size:13px}
-  .building-note{white-space:normal;text-wrap:balance}
 }
 @media(max-width:374px){
   .deck-buildings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px}

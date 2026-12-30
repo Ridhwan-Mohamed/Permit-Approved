@@ -523,10 +523,10 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var BresenhamPoints = __webpack_require__2(84993);
-                var PlaceOnTriangle = function(items, triangle, stepRate) {
-                  var p1 = BresenhamPoints({ x1: triangle.x1, y1: triangle.y1, x2: triangle.x2, y2: triangle.y2 }, stepRate);
-                  var p2 = BresenhamPoints({ x1: triangle.x2, y1: triangle.y2, x2: triangle.x3, y2: triangle.y3 }, stepRate);
-                  var p3 = BresenhamPoints({ x1: triangle.x3, y1: triangle.y3, x2: triangle.x1, y2: triangle.y1 }, stepRate);
+                var PlaceOnTriangle = function(items, triangle2, stepRate) {
+                  var p1 = BresenhamPoints({ x1: triangle2.x1, y1: triangle2.y1, x2: triangle2.x2, y2: triangle2.y2 }, stepRate);
+                  var p2 = BresenhamPoints({ x1: triangle2.x2, y1: triangle2.y2, x2: triangle2.x3, y2: triangle2.y3 }, stepRate);
+                  var p3 = BresenhamPoints({ x1: triangle2.x3, y1: triangle2.y3, x2: triangle2.x1, y2: triangle2.y1 }, stepRate);
                   p1.pop();
                   p2.pop();
                   p3.pop();
@@ -688,9 +688,9 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Random = __webpack_require__2(90260);
-                var RandomTriangle = function(items, triangle) {
+                var RandomTriangle = function(items, triangle2) {
                   for (var i = 0; i < items.length; i++) {
-                    Random(triangle, items[i]);
+                    Random(triangle2, items[i]);
                   }
                   return items;
                 };
@@ -29472,8 +29472,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Game Object.
                    */
-                  fillTriangleShape: function(triangle) {
-                    return this.fillTriangle(triangle.x1, triangle.y1, triangle.x2, triangle.y2, triangle.x3, triangle.y3);
+                  fillTriangleShape: function(triangle2) {
+                    return this.fillTriangle(triangle2.x1, triangle2.y1, triangle2.x2, triangle2.y2, triangle2.x3, triangle2.y3);
                   },
                   /**
                    * Stroke the given triangle.
@@ -29485,8 +29485,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Game Object.
                    */
-                  strokeTriangleShape: function(triangle) {
-                    return this.strokeTriangle(triangle.x1, triangle.y1, triangle.x2, triangle.y2, triangle.x3, triangle.y3);
+                  strokeTriangleShape: function(triangle2) {
+                    return this.strokeTriangle(triangle2.x1, triangle2.y1, triangle2.x2, triangle2.y2, triangle2.x3, triangle2.y3);
                   },
                   /**
                    * Fill a triangle with the given points.
@@ -52177,14 +52177,14 @@ var require_phaser = __commonJS({
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var RectangleToTriangle = __webpack_require__2(89265);
                 var GetLineToRectangle = __webpack_require__2(60646);
-                var GetRectangleToTriangle = function(rect, triangle, out2) {
+                var GetRectangleToTriangle = function(rect, triangle2, out2) {
                   if (out2 === void 0) {
                     out2 = [];
                   }
-                  if (RectangleToTriangle(rect, triangle)) {
-                    var lineA = triangle.getLineA();
-                    var lineB = triangle.getLineB();
-                    var lineC = triangle.getLineC();
+                  if (RectangleToTriangle(rect, triangle2)) {
+                    var lineA = triangle2.getLineA();
+                    var lineB = triangle2.getLineB();
+                    var lineC = triangle2.getLineC();
                     GetLineToRectangle(lineA, rect, out2);
                     GetLineToRectangle(lineB, rect, out2);
                     GetLineToRectangle(lineC, rect, out2);
@@ -52200,14 +52200,14 @@ var require_phaser = __commonJS({
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var GetLineToCircle = __webpack_require__2(4042);
                 var TriangleToCircle = __webpack_require__2(67636);
-                var GetTriangleToCircle = function(triangle, circle, out2) {
+                var GetTriangleToCircle = function(triangle2, circle, out2) {
                   if (out2 === void 0) {
                     out2 = [];
                   }
-                  if (TriangleToCircle(triangle, circle)) {
-                    var lineA = triangle.getLineA();
-                    var lineB = triangle.getLineB();
-                    var lineC = triangle.getLineC();
+                  if (TriangleToCircle(triangle2, circle)) {
+                    var lineA = triangle2.getLineA();
+                    var lineB = triangle2.getLineB();
+                    var lineC = triangle2.getLineC();
                     GetLineToCircle(lineA, circle, out2);
                     GetLineToCircle(lineB, circle, out2);
                     GetLineToCircle(lineC, circle, out2);
@@ -52224,14 +52224,14 @@ var require_phaser = __commonJS({
                 var Point = __webpack_require__2(2141);
                 var TriangleToLine = __webpack_require__2(2822);
                 var LineToLine = __webpack_require__2(76112);
-                var GetTriangleToLine = function(triangle, line3, out2) {
+                var GetTriangleToLine = function(triangle2, line3, out2) {
                   if (out2 === void 0) {
                     out2 = [];
                   }
-                  if (TriangleToLine(triangle, line3)) {
-                    var lineA = triangle.getLineA();
-                    var lineB = triangle.getLineB();
-                    var lineC = triangle.getLineC();
+                  if (TriangleToLine(triangle2, line3)) {
+                    var lineA = triangle2.getLineA();
+                    var lineB = triangle2.getLineB();
+                    var lineC = triangle2.getLineC();
                     var output = [new Point(), new Point(), new Point()];
                     var result = [
                       LineToLine(lineA, line3, output[0]),
@@ -52462,13 +52462,13 @@ var require_phaser = __commonJS({
                 var Contains4 = __webpack_require__2(37303);
                 var ContainsArray = __webpack_require__2(48653);
                 var Decompose = __webpack_require__2(77493);
-                var RectangleToTriangle = function(rect, triangle) {
-                  if (triangle.left > rect.right || triangle.right < rect.left || triangle.top > rect.bottom || triangle.bottom < rect.top) {
+                var RectangleToTriangle = function(rect, triangle2) {
+                  if (triangle2.left > rect.right || triangle2.right < rect.left || triangle2.top > rect.bottom || triangle2.bottom < rect.top) {
                     return false;
                   }
-                  var triA = triangle.getLineA();
-                  var triB = triangle.getLineB();
-                  var triC = triangle.getLineC();
+                  var triA = triangle2.getLineA();
+                  var triB = triangle2.getLineB();
+                  var triC = triangle2.getLineC();
                   if (Contains4(rect, triA.x1, triA.y1) || Contains4(rect, triA.x2, triA.y2)) {
                     return true;
                   }
@@ -52492,7 +52492,7 @@ var require_phaser = __commonJS({
                     return true;
                   }
                   var points = Decompose(rect);
-                  var within = ContainsArray(triangle, points, true);
+                  var within = ContainsArray(triangle2, points, true);
                   return within.length > 0;
                 };
                 module2.exports = RectangleToTriangle;
@@ -52517,20 +52517,20 @@ var require_phaser = __commonJS({
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var LineToCircle = __webpack_require__2(80462);
                 var Contains4 = __webpack_require__2(10690);
-                var TriangleToCircle = function(triangle, circle) {
-                  if (triangle.left > circle.right || triangle.right < circle.left || triangle.top > circle.bottom || triangle.bottom < circle.top) {
+                var TriangleToCircle = function(triangle2, circle) {
+                  if (triangle2.left > circle.right || triangle2.right < circle.left || triangle2.top > circle.bottom || triangle2.bottom < circle.top) {
                     return false;
                   }
-                  if (Contains4(triangle, circle.x, circle.y)) {
+                  if (Contains4(triangle2, circle.x, circle.y)) {
                     return true;
                   }
-                  if (LineToCircle(triangle.getLineA(), circle)) {
+                  if (LineToCircle(triangle2.getLineA(), circle)) {
                     return true;
                   }
-                  if (LineToCircle(triangle.getLineB(), circle)) {
+                  if (LineToCircle(triangle2.getLineB(), circle)) {
                     return true;
                   }
-                  if (LineToCircle(triangle.getLineC(), circle)) {
+                  if (LineToCircle(triangle2.getLineC(), circle)) {
                     return true;
                   }
                   return false;
@@ -52543,17 +52543,17 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var LineToLine = __webpack_require__2(76112);
-                var TriangleToLine = function(triangle, line3) {
-                  if (triangle.contains(line3.x1, line3.y1) || triangle.contains(line3.x2, line3.y2)) {
+                var TriangleToLine = function(triangle2, line3) {
+                  if (triangle2.contains(line3.x1, line3.y1) || triangle2.contains(line3.x2, line3.y2)) {
                     return true;
                   }
-                  if (LineToLine(triangle.getLineA(), line3)) {
+                  if (LineToLine(triangle2.getLineA(), line3)) {
                     return true;
                   }
-                  if (LineToLine(triangle.getLineB(), line3)) {
+                  if (LineToLine(triangle2.getLineB(), line3)) {
                     return true;
                   }
-                  if (LineToLine(triangle.getLineC(), line3)) {
+                  if (LineToLine(triangle2.getLineC(), line3)) {
                     return true;
                   }
                   return false;
@@ -56992,13 +56992,13 @@ var require_phaser = __commonJS({
             41658: (
               /***/
               ((module2) => {
-                var Area = function(triangle) {
-                  var x1 = triangle.x1;
-                  var y1 = triangle.y1;
-                  var x2 = triangle.x2;
-                  var y2 = triangle.y2;
-                  var x3 = triangle.x3;
-                  var y3 = triangle.y3;
+                var Area = function(triangle2) {
+                  var x1 = triangle2.x1;
+                  var y1 = triangle2.y1;
+                  var x2 = triangle2.x2;
+                  var y2 = triangle2.y2;
+                  var x3 = triangle2.x3;
+                  var y3 = triangle2.y3;
                   return Math.abs(((x3 - x1) * (y2 - y1) - (x2 - x1) * (y3 - y1)) / 2);
                 };
                 module2.exports = Area;
@@ -57094,14 +57094,14 @@ var require_phaser = __commonJS({
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Centroid = __webpack_require__2(97523);
                 var Offset2 = __webpack_require__2(13584);
-                var CenterOn2 = function(triangle, x, y, centerFunc) {
+                var CenterOn2 = function(triangle2, x, y, centerFunc) {
                   if (centerFunc === void 0) {
                     centerFunc = Centroid;
                   }
-                  var center2 = centerFunc(triangle);
+                  var center2 = centerFunc(triangle2);
                   var diffX = x - center2.x;
                   var diffY = y - center2.y;
-                  return Offset2(triangle, diffX, diffY);
+                  return Offset2(triangle2, diffX, diffY);
                 };
                 module2.exports = CenterOn2;
               })
@@ -57111,12 +57111,12 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Point = __webpack_require__2(2141);
-                var Centroid = function(triangle, out2) {
+                var Centroid = function(triangle2, out2) {
                   if (out2 === void 0) {
                     out2 = new Point();
                   }
-                  out2.x = (triangle.x1 + triangle.x2 + triangle.x3) / 3;
-                  out2.y = (triangle.y1 + triangle.y2 + triangle.y3) / 3;
+                  out2.x = (triangle2.x1 + triangle2.x2 + triangle2.x3) / 3;
+                  out2.y = (triangle2.y1 + triangle2.y2 + triangle2.y3) / 3;
                   return out2;
                 };
                 module2.exports = Centroid;
@@ -57130,16 +57130,16 @@ var require_phaser = __commonJS({
                 function det(m00, m01, m10, m11) {
                   return m00 * m11 - m01 * m10;
                 }
-                var CircumCenter = function(triangle, out2) {
+                var CircumCenter = function(triangle2, out2) {
                   if (out2 === void 0) {
                     out2 = new Vector23();
                   }
-                  var cx = triangle.x3;
-                  var cy = triangle.y3;
-                  var ax = triangle.x1 - cx;
-                  var ay = triangle.y1 - cy;
-                  var bx = triangle.x2 - cx;
-                  var by = triangle.y2 - cy;
+                  var cx = triangle2.x3;
+                  var cy = triangle2.y3;
+                  var ax = triangle2.x1 - cx;
+                  var ay = triangle2.y1 - cy;
+                  var bx = triangle2.x2 - cx;
+                  var by = triangle2.y2 - cy;
                   var denom = 2 * det(ax, ay, bx, by);
                   var numx = det(ay, ax * ax + ay * ay, by, bx * bx + by * by);
                   var numy = det(ax, ax * ax + ay * ay, bx, bx * bx + by * by);
@@ -57155,16 +57155,16 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Circle2 = __webpack_require__2(96503);
-                var CircumCircle = function(triangle, out2) {
+                var CircumCircle = function(triangle2, out2) {
                   if (out2 === void 0) {
                     out2 = new Circle2();
                   }
-                  var x1 = triangle.x1;
-                  var y1 = triangle.y1;
-                  var x2 = triangle.x2;
-                  var y2 = triangle.y2;
-                  var x3 = triangle.x3;
-                  var y3 = triangle.y3;
+                  var x1 = triangle2.x1;
+                  var y1 = triangle2.y1;
+                  var x2 = triangle2.x2;
+                  var y2 = triangle2.y2;
+                  var x3 = triangle2.x3;
+                  var y3 = triangle2.y3;
                   var A = x2 - x1;
                   var B = y2 - y1;
                   var C = x3 - x1;
@@ -57209,13 +57209,13 @@ var require_phaser = __commonJS({
             10690: (
               /***/
               ((module2) => {
-                var Contains4 = function(triangle, x, y) {
-                  var v0x = triangle.x3 - triangle.x1;
-                  var v0y = triangle.y3 - triangle.y1;
-                  var v1x = triangle.x2 - triangle.x1;
-                  var v1y = triangle.y2 - triangle.y1;
-                  var v2x = x - triangle.x1;
-                  var v2y = y - triangle.y1;
+                var Contains4 = function(triangle2, x, y) {
+                  var v0x = triangle2.x3 - triangle2.x1;
+                  var v0y = triangle2.y3 - triangle2.y1;
+                  var v1x = triangle2.x2 - triangle2.x1;
+                  var v1y = triangle2.y2 - triangle2.y1;
+                  var v2x = x - triangle2.x1;
+                  var v2y = y - triangle2.y1;
                   var dot00 = v0x * v0x + v0y * v0y;
                   var dot01 = v0x * v1x + v0y * v1y;
                   var dot02 = v0x * v2x + v0y * v2y;
@@ -57234,17 +57234,17 @@ var require_phaser = __commonJS({
             48653: (
               /***/
               ((module2) => {
-                var ContainsArray = function(triangle, points, returnFirst, out2) {
+                var ContainsArray = function(triangle2, points, returnFirst, out2) {
                   if (returnFirst === void 0) {
                     returnFirst = false;
                   }
                   if (out2 === void 0) {
                     out2 = [];
                   }
-                  var v0x = triangle.x3 - triangle.x1;
-                  var v0y = triangle.y3 - triangle.y1;
-                  var v1x = triangle.x2 - triangle.x1;
-                  var v1y = triangle.y2 - triangle.y1;
+                  var v0x = triangle2.x3 - triangle2.x1;
+                  var v0y = triangle2.y3 - triangle2.y1;
+                  var v1x = triangle2.x2 - triangle2.x1;
+                  var v1y = triangle2.y2 - triangle2.y1;
                   var dot00 = v0x * v0x + v0y * v0y;
                   var dot01 = v0x * v1x + v0y * v1y;
                   var dot11 = v1x * v1x + v1y * v1y;
@@ -57256,8 +57256,8 @@ var require_phaser = __commonJS({
                   var v2y;
                   var dot02;
                   var dot12;
-                  var x1 = triangle.x1;
-                  var y1 = triangle.y1;
+                  var x1 = triangle2.x1;
+                  var y1 = triangle2.y1;
                   for (var i = 0; i < points.length; i++) {
                     v2x = points[i].x - x1;
                     v2y = points[i].y - y1;
@@ -57282,8 +57282,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Contains4 = __webpack_require__2(10690);
-                var ContainsPoint3 = function(triangle, point) {
-                  return Contains4(triangle, point.x, point.y);
+                var ContainsPoint3 = function(triangle2, point) {
+                  return Contains4(triangle2, point.x, point.y);
                 };
                 module2.exports = ContainsPoint3;
               })
@@ -57302,13 +57302,13 @@ var require_phaser = __commonJS({
             71694: (
               /***/
               ((module2) => {
-                var Decompose = function(triangle, out2) {
+                var Decompose = function(triangle2, out2) {
                   if (out2 === void 0) {
                     out2 = [];
                   }
-                  out2.push({ x: triangle.x1, y: triangle.y1 });
-                  out2.push({ x: triangle.x2, y: triangle.y2 });
-                  out2.push({ x: triangle.x3, y: triangle.y3 });
+                  out2.push({ x: triangle2.x1, y: triangle2.y1 });
+                  out2.push({ x: triangle2.x2, y: triangle2.y2 });
+                  out2.push({ x: triangle2.x3, y: triangle2.y3 });
                   return out2;
                 };
                 module2.exports = Decompose;
@@ -57318,8 +57318,8 @@ var require_phaser = __commonJS({
             33522: (
               /***/
               ((module2) => {
-                var Equals = function(triangle, toCompare) {
-                  return triangle.x1 === toCompare.x1 && triangle.y1 === toCompare.y1 && triangle.x2 === toCompare.x2 && triangle.y2 === toCompare.y2 && triangle.x3 === toCompare.x3 && triangle.y3 === toCompare.y3;
+                var Equals = function(triangle2, toCompare) {
+                  return triangle2.x1 === toCompare.x1 && triangle2.y1 === toCompare.y1 && triangle2.x2 === toCompare.x2 && triangle2.y2 === toCompare.y2 && triangle2.x3 === toCompare.x3 && triangle2.y3 === toCompare.y3;
                 };
                 module2.exports = Equals;
               })
@@ -57330,13 +57330,13 @@ var require_phaser = __commonJS({
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Point = __webpack_require__2(2141);
                 var Length = __webpack_require__2(35001);
-                var GetPoint = function(triangle, position, out2) {
+                var GetPoint = function(triangle2, position, out2) {
                   if (out2 === void 0) {
                     out2 = new Point();
                   }
-                  var line1 = triangle.getLineA();
-                  var line22 = triangle.getLineB();
-                  var line3 = triangle.getLineC();
+                  var line1 = triangle2.getLineA();
+                  var line22 = triangle2.getLineB();
+                  var line3 = triangle2.getLineC();
                   if (position <= 0 || position >= 1) {
                     out2.x = line1.x1;
                     out2.y = line1.y1;
@@ -57374,13 +57374,13 @@ var require_phaser = __commonJS({
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Length = __webpack_require__2(35001);
                 var Point = __webpack_require__2(2141);
-                var GetPoints = function(triangle, quantity, stepRate, out2) {
+                var GetPoints = function(triangle2, quantity, stepRate, out2) {
                   if (out2 === void 0) {
                     out2 = [];
                   }
-                  var line1 = triangle.getLineA();
-                  var line22 = triangle.getLineB();
-                  var line3 = triangle.getLineC();
+                  var line1 = triangle2.getLineA();
+                  var line22 = triangle2.getLineB();
+                  var line3 = triangle2.getLineC();
                   var length1 = Length(line1);
                   var length2 = Length(line22);
                   var length3 = Length(line3);
@@ -57425,16 +57425,16 @@ var require_phaser = __commonJS({
                   var magnitude = x * x + y * y;
                   return Math.sqrt(magnitude);
                 }
-                var InCenter = function(triangle, out2) {
+                var InCenter = function(triangle2, out2) {
                   if (out2 === void 0) {
                     out2 = new Point();
                   }
-                  var x1 = triangle.x1;
-                  var y1 = triangle.y1;
-                  var x2 = triangle.x2;
-                  var y2 = triangle.y2;
-                  var x3 = triangle.x3;
-                  var y3 = triangle.y3;
+                  var x1 = triangle2.x1;
+                  var y1 = triangle2.y1;
+                  var x2 = triangle2.x2;
+                  var y2 = triangle2.y2;
+                  var x3 = triangle2.x3;
+                  var y3 = triangle2.y3;
                   var d1 = getLength(x3, y3, x2, y2);
                   var d2 = getLength(x1, y1, x3, y3);
                   var d3 = getLength(x2, y2, x1, y1);
@@ -57450,14 +57450,14 @@ var require_phaser = __commonJS({
             13584: (
               /***/
               ((module2) => {
-                var Offset2 = function(triangle, x, y) {
-                  triangle.x1 += x;
-                  triangle.y1 += y;
-                  triangle.x2 += x;
-                  triangle.y2 += y;
-                  triangle.x3 += x;
-                  triangle.y3 += y;
-                  return triangle;
+                var Offset2 = function(triangle2, x, y) {
+                  triangle2.x1 += x;
+                  triangle2.y1 += y;
+                  triangle2.x2 += x;
+                  triangle2.y2 += y;
+                  triangle2.x3 += x;
+                  triangle2.y3 += y;
+                  return triangle2;
                 };
                 module2.exports = Offset2;
               })
@@ -57467,10 +57467,10 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Length = __webpack_require__2(35001);
-                var Perimeter = function(triangle) {
-                  var line1 = triangle.getLineA();
-                  var line22 = triangle.getLineB();
-                  var line3 = triangle.getLineC();
+                var Perimeter = function(triangle2) {
+                  var line1 = triangle2.getLineA();
+                  var line22 = triangle2.getLineB();
+                  var line3 = triangle2.getLineC();
                   return Length(line1) + Length(line22) + Length(line3);
                 };
                 module2.exports = Perimeter;
@@ -57481,22 +57481,22 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var Point = __webpack_require__2(2141);
-                var Random = function(triangle, out2) {
+                var Random = function(triangle2, out2) {
                   if (out2 === void 0) {
                     out2 = new Point();
                   }
-                  var ux = triangle.x2 - triangle.x1;
-                  var uy = triangle.y2 - triangle.y1;
-                  var vx = triangle.x3 - triangle.x1;
-                  var vy = triangle.y3 - triangle.y1;
+                  var ux = triangle2.x2 - triangle2.x1;
+                  var uy = triangle2.y2 - triangle2.y1;
+                  var vx = triangle2.x3 - triangle2.x1;
+                  var vy = triangle2.y3 - triangle2.y1;
                   var r = Math.random();
                   var s = Math.random();
                   if (r + s >= 1) {
                     r = 1 - r;
                     s = 1 - s;
                   }
-                  out2.x = triangle.x1 + (ux * r + vx * s);
-                  out2.y = triangle.y1 + (uy * r + vy * s);
+                  out2.x = triangle2.x1 + (ux * r + vx * s);
+                  out2.y = triangle2.y1 + (uy * r + vy * s);
                   return out2;
                 };
                 module2.exports = Random;
@@ -57508,9 +57508,9 @@ var require_phaser = __commonJS({
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var RotateAroundXY = __webpack_require__2(99614);
                 var InCenter = __webpack_require__2(39757);
-                var Rotate3 = function(triangle, angle) {
-                  var point = InCenter(triangle);
-                  return RotateAroundXY(triangle, point.x, point.y, angle);
+                var Rotate3 = function(triangle2, angle) {
+                  var point = InCenter(triangle2);
+                  return RotateAroundXY(triangle2, point.x, point.y, angle);
                 };
                 module2.exports = Rotate3;
               })
@@ -57520,8 +57520,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var RotateAroundXY = __webpack_require__2(99614);
-                var RotateAroundPoint = function(triangle, point, angle) {
-                  return RotateAroundXY(triangle, point.x, point.y, angle);
+                var RotateAroundPoint = function(triangle2, point, angle) {
+                  return RotateAroundXY(triangle2, point.x, point.y, angle);
                 };
                 module2.exports = RotateAroundPoint;
               })
@@ -57530,22 +57530,22 @@ var require_phaser = __commonJS({
             99614: (
               /***/
               ((module2) => {
-                var RotateAroundXY = function(triangle, x, y, angle) {
+                var RotateAroundXY = function(triangle2, x, y, angle) {
                   var c = Math.cos(angle);
                   var s = Math.sin(angle);
-                  var tx = triangle.x1 - x;
-                  var ty = triangle.y1 - y;
-                  triangle.x1 = tx * c - ty * s + x;
-                  triangle.y1 = tx * s + ty * c + y;
-                  tx = triangle.x2 - x;
-                  ty = triangle.y2 - y;
-                  triangle.x2 = tx * c - ty * s + x;
-                  triangle.y2 = tx * s + ty * c + y;
-                  tx = triangle.x3 - x;
-                  ty = triangle.y3 - y;
-                  triangle.x3 = tx * c - ty * s + x;
-                  triangle.y3 = tx * s + ty * c + y;
-                  return triangle;
+                  var tx = triangle2.x1 - x;
+                  var ty = triangle2.y1 - y;
+                  triangle2.x1 = tx * c - ty * s + x;
+                  triangle2.y1 = tx * s + ty * c + y;
+                  tx = triangle2.x2 - x;
+                  ty = triangle2.y2 - y;
+                  triangle2.x2 = tx * c - ty * s + x;
+                  triangle2.y2 = tx * s + ty * c + y;
+                  tx = triangle2.x3 - x;
+                  ty = triangle2.y3 - y;
+                  triangle2.x3 = tx * c - ty * s + x;
+                  triangle2.y3 = tx * s + ty * c + y;
+                  return triangle2;
                 };
                 module2.exports = RotateAroundXY;
               })
@@ -129426,8 +129426,8 @@ var require_phaser = __commonJS({
                 var NOOP2 = __webpack_require__2(29747);
                 var Vector23 = __webpack_require__2(26099);
                 var CONST2 = __webpack_require__2(91907);
-                var TriangleToRectangle = function(triangle, rect) {
-                  return Intersects2.RectangleToTriangle(rect, triangle);
+                var TriangleToRectangle = function(triangle2, rect) {
+                  return Intersects2.RectangleToTriangle(rect, triangle2);
                 };
                 var point = new Vector23();
                 var pointStart = new Vector23();
@@ -140471,9 +140471,24 @@ function storageKey(name2) {
 // UI/Harbour/Ink.js
 var voyage = IS_OVERWORLD && new URLSearchParams(window.location.search).get("chart") === "1";
 var stage = 0;
+function syncLoaderMessage(message) {
+  let el = document.getElementById("harbour-loader-msg");
+  if (!el && document.body) {
+    const wrap = document.createElement("div");
+    wrap.id = "harbour-loader";
+    wrap.setAttribute("role", "status");
+    wrap.setAttribute("aria-live", "polite");
+    wrap.setAttribute("aria-atomic", "true");
+    wrap.innerHTML = '<div class="hl-stage"><div class="hl-caption"><span id="harbour-loader-msg"></span><span class="hl-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div>';
+    document.body.prepend(wrap);
+    el = wrap.querySelector("#harbour-loader-msg");
+  }
+  if (el) el.textContent = String(message ?? "");
+}
 function embark(message) {
   if (!voyage) return;
   ++stage;
+  syncLoaderMessage(message);
   document.documentElement.dataset.embarking = message;
 }
 function reveal() {
@@ -185165,6 +185180,25 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     if (!active() && !animation || !geometry || survey.hidden) return;
     const now = performance.now();
     if (now >= nextTopCheck || viewport.width !== cam.width || viewport.height !== cam.height) resize();
+    if (heldPanKeys.size) {
+      if (drag || pinch || !canKeyboardPan()) {
+        clearKeyboardPan();
+      } else {
+        const dtSec = Math.min(0.05, Math.max(0, (now - (lastKeyPanAt === null ? now : lastKeyPanAt)) / 1e3));
+        lastKeyPanAt = now;
+        let ix = (heldPanKeys.has("R") ? 1 : 0) - (heldPanKeys.has("L") ? 1 : 0);
+        let iy = (heldPanKeys.has("D") ? 1 : 0) - (heldPanKeys.has("U") ? 1 : 0);
+        if (ix || iy) {
+          if (ix && iy) {
+            const inv = 1 / Math.sqrt(2);
+            ix *= inv;
+            iy *= inv;
+          }
+          momentum = null;
+          pan(-ix * 520 * dtSec, -iy * 520 * dtSec);
+        }
+      }
+    }
     if (momentum && !advancePan(momentum, now, pan)) momentum = null;
     const { x: dx, y: dy } = slide;
     scene.harbourFX?.project(dx, dy);
@@ -185177,7 +185211,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     if (!targetNear) nearLive = false;
     else if (pitch > 92) nearLive = true;
     else if (pitch < 78) nearLive = false;
-    surface.place(current, geometry, nearLive, 0, 0, nearLive, Boolean(drag || pinch || momentum));
+    surface.place(current, geometry, nearLive, 0, 0, nearLive, Boolean(drag || pinch || momentum || heldPanKeys.size));
     const raw = projectBoard(geometry, cam);
     const left = m.ox + raw.left * m.sx, y = m.oy + raw.top * m.sy;
     const width = raw.width * m.sx, height = raw.height * m.sy;
@@ -185506,9 +185540,61 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     const [a, b] = activePointers.values();
     return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : a;
   }
+  const heldPanKeys = /* @__PURE__ */ new Set();
+  let lastKeyPanAt = null;
+  function clearKeyboardPan() {
+    heldPanKeys.clear();
+    lastKeyPanAt = null;
+  }
+  function panKeyFor(event) {
+    const code = event?.code || "", key4 = String(event?.key || "").toLowerCase();
+    if (code === "KeyW" || code === "ArrowUp" || key4 === "w" || key4 === "arrowup") return "U";
+    if (code === "KeyS" || code === "ArrowDown" || key4 === "s" || key4 === "arrowdown") return "D";
+    if (code === "KeyA" || code === "ArrowLeft" || key4 === "a" || key4 === "arrowleft") return "L";
+    if (code === "KeyD" || code === "ArrowRight" || key4 === "d" || key4 === "arrowright") return "R";
+    return null;
+  }
+  function isEditableTarget(el) {
+    if (!el) return false;
+    const tag = String(el.tagName || "").toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+    return Boolean(el.isContentEditable);
+  }
+  function canKeyboardPan(event = null) {
+    if (!active() || animation || survey.hidden || drag || pinch) return false;
+    if (event && (event.ctrlKey || event.metaKey || event.altKey)) return false;
+    if (scene.stageCompleteLock || scene._movementLocked || scene.overworldBoard?.victory) return false;
+    const ctrl = scene.harbourBridge?.townCtrl;
+    if (ctrl?.hasPendingPopup?.() || ctrl?.engine?.defeated) return false;
+    if (root.querySelector?.("dialog")?.open || root.getElementById?.("wreckAtollDialog")?.open) return false;
+    const hudShadow = document.querySelector?.("harbour-hud")?.shadowRoot;
+    if (hudShadow?.querySelector?.("dialog[open]")?.open || document.querySelector?.("dialog[open]")?.open) return false;
+    let focused = document.activeElement;
+    while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
+    if (isEditableTarget(focused) || isEditableTarget(event?.target)) return false;
+    if (event?.composedPath?.().some(isEditableTarget)) return false;
+    return true;
+  }
+  function onKeyDown(event) {
+    const dir = panKeyFor(event);
+    if (!dir) return;
+    if (!canKeyboardPan(event)) return;
+    if (!heldPanKeys.size) lastKeyPanAt = performance.now();
+    heldPanKeys.add(dir);
+    momentum = null;
+    tip.hidden = true;
+    if (event.cancelable) event.preventDefault();
+  }
+  function onKeyUp(event) {
+    const dir = panKeyFor(event);
+    if (!dir) return;
+    heldPanKeys.delete(dir);
+    if (!heldPanKeys.size) lastKeyPanAt = null;
+  }
   function resetTouches() {
     const mouse = drag?.captured ? drag.pointerId : null;
     activePointers.clear();
+    clearKeyboardPan();
     drag = pinch = momentum = blockedClick = null;
     survey.classList.remove("dragging");
     if (mouse != null && survey.hasPointerCapture?.(mouse)) survey.releasePointerCapture(mouse);
@@ -185621,6 +185707,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   window.addEventListener("pointermove", move, { capture: true, passive: false });
   window.addEventListener("pointerup", stop, true);
   window.addEventListener("pointercancel", stop, true);
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", resetTouches);
   document.addEventListener("visibilitychange", onSurveyVis);
   zoomButton.onclick = () => {
@@ -185670,6 +185758,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     window.removeEventListener("pointermove", move, true);
     window.removeEventListener("pointerup", stop, true);
     window.removeEventListener("pointercancel", stop, true);
+    window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("keyup", onKeyUp);
     scene.islandView = null;
   }
   return {
@@ -217361,8 +217451,8 @@ var HarbourBridge = class {
       if (slotIdx >= 2) continue;
       activeIds.add(wid);
       u._fishingSide = side;
-      const pier = this._getCoastalPierCoords(side, slotIdx);
-      if (!pier) continue;
+      const pier2 = this._getCoastalPierCoords(side, slotIdx);
+      if (!pier2) continue;
       let job = this._fishingJobs.get(wid);
       if (!job || job.side !== side || job.coord !== shoal.coord) {
         job = {
@@ -217376,25 +217466,25 @@ var HarbourBridge = class {
           elapsedMs: 0,
           totalMs: HAUL_MS,
           progress: 0,
-          pierX: pier.pierX,
-          pierY: pier.pierY,
-          lineX: pier.lineX,
-          lineY: pier.lineY,
+          pierX: pier2.pierX,
+          pierY: pier2.pierY,
+          lineX: pier2.lineX,
+          lineY: pier2.lineY,
           casting: false
         };
         this._fishingJobs.set(wid, job);
       } else {
         job.slotIdx = slotIdx;
-        job.pierX = pier.pierX;
-        job.pierY = pier.pierY;
-        job.lineX = pier.lineX;
-        job.lineY = pier.lineY;
+        job.pierX = pier2.pierX;
+        job.pierY = pier2.pierY;
+        job.lineX = pier2.lineX;
+        job.lineY = pier2.lineY;
       }
-      const dist = Math.hypot((u.x || 0) - pier.pierX, (u.y || 0) - pier.pierY);
+      const dist = Math.hypot((u.x || 0) - pier2.pierX, (u.y || 0) - pier2.pierY);
       if (dist > ARRIVE_PX) {
         job.casting = false;
         if (!u.currentPath?.length) {
-          const path = Player.pathTo?.(u, pier.tx, pier.ty, true);
+          const path = Player.pathTo?.(u, pier2.tx, pier2.ty, true);
           if (path?.length) {
             Player.moveTo?.(u, path);
             Teams.movePlayerState?.(u, CONTROL_STATES.TRACK_MODE);
@@ -217412,7 +217502,7 @@ var HarbourBridge = class {
         job.elapsedMs = 0;
         job.progress = 0;
         if (res?.ok && res.catchItem) {
-          this._grantFishingCatch(res.catchItem, side, pier.pierX, pier.pierY, res.remaining);
+          this._grantFishingCatch(res.catchItem, side, pier2.pierX, pier2.pierY, res.remaining);
           this.crewAssignment.onWorkerDeliveryComplete(wid);
           if (res.remaining <= 0) {
             this.crewAssignment.releaseSite(SITE_IDS.shore(side), `${side} Coast`, this._buildAssignmentContext());
@@ -247427,7 +247517,7 @@ SetValue_default(window, "RexPlugins.UI.LineProgressCanvas", LineProgressCanvas_
 var Wrap3 = Phaser.Math.Wrap;
 var Linear9 = Phaser.Math.Linear;
 var DrawFitTriangle = function() {
-  var triangle = this.getShape("triangle");
+  var triangle2 = this.getShape("triangle");
   var padding = this.padding;
   var right = this.width - padding.right;
   var left = 0 + padding.left;
@@ -247482,11 +247572,11 @@ var DrawFitTriangle = function() {
     pcx = Linear9(p0.c.x, p1.c.x, t);
     pcy = Linear9(p0.c.y, p1.c.y, t);
   }
-  triangle.startAt(pax, pay).lineTo(pbx, pby).lineTo(pcx, pcy);
+  triangle2.startAt(pax, pay).lineTo(pbx, pby).lineTo(pcx, pcy);
   if (!this.arrowOnly) {
-    triangle.close();
+    triangle2.close();
   } else {
-    triangle.end();
+    triangle2.end();
   }
 };
 var DrawFitTriangle_default = DrawFitTriangle;
@@ -247494,11 +247584,11 @@ var DrawFitTriangle_default = DrawFitTriangle;
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/shape/triangle/methods/DrawCircleVerticesTriangle.js
 var DegToRad10 = Phaser.Math.DegToRad;
 var Rad120 = DegToRad10(120);
-var DrawCircleVerticesTriangle = function(triangle) {
-  var triangle = this.getShape("triangle");
+var DrawCircleVerticesTriangle = function(triangle2) {
+  var triangle2 = this.getShape("triangle");
   var centerX = this.width / 2, centerY = this.height / 2;
   var radius = Math.min(centerX, centerY) * this.radius, verticeRotation = this.verticeRotation;
-  triangle.startAt(
+  triangle2.startAt(
     centerX + radius * Math.cos(verticeRotation + Rad120),
     centerY + radius * Math.sin(verticeRotation + Rad120)
   ).lineTo(
@@ -247509,9 +247599,9 @@ var DrawCircleVerticesTriangle = function(triangle) {
     centerY + radius * Math.sin(verticeRotation - Rad120)
   );
   if (!this.arrowOnly) {
-    triangle.close();
+    triangle2.close();
   } else {
-    triangle.end();
+    triangle2.end();
   }
 };
 var DrawCircleVerticesTriangle_default = DrawCircleVerticesTriangle;
@@ -247522,11 +247612,11 @@ var ShapesUpdateMethods_default4 = {
     this.addShape(new Lines_default().setName("triangle"));
   },
   updateShapes() {
-    var triangle = this.getShape("triangle");
+    var triangle2 = this.getShape("triangle");
     if (!this.arrowOnly) {
-      triangle.fillStyle(this.fillColor, this.fillAlpha).lineStyle(this.lineWidth, this.strokeColor, this.strokeAlpha);
+      triangle2.fillStyle(this.fillColor, this.fillAlpha).lineStyle(this.lineWidth, this.strokeColor, this.strokeAlpha);
     } else {
-      triangle.fillStyle().lineStyle(this.lineWidth, this.strokeColor, this.strokeAlpha);
+      triangle2.fillStyle().lineStyle(this.lineWidth, this.strokeColor, this.strokeAlpha);
     }
     if (this.shapeMode === 0) {
       DrawFitTriangle_default.call(this);
@@ -313749,14 +313839,38 @@ ${String(info.statusText || "").toUpperCase()}`);
     };
     this.events.once("shutdown", () => this._mobileTouchCleanup?.());
   }
+  _canUseTownKeyboardPan() {
+    if (this.stageCompleteLock || this._movementLocked || this.islandView?.moving || this.islandView?.active) return false;
+    if (this._menuModeActive || this.isMainMenuPreview || this._pendingMenuPhase || this._continueCameraLockActive) return false;
+    if (this.input?.keyboard?.enabled === false) return false;
+    if (this.overworldBoard?.victory) return false;
+    const ctrl = this.harbourBridge?.townCtrl;
+    if (ctrl?.hasPendingPopup?.() || ctrl?.engine?.defeated) return false;
+    if (this._pauseReasons?.has?.("pause_menu") || this._pauseReasons?.has?.("popup") || this._pauseReasons?.has?.("defeat") || this._pauseReasons?.has?.("victory")) return false;
+    if (typeof document !== "undefined") {
+      const hudShadow = document.querySelector?.("harbour-hud")?.shadowRoot;
+      if (hudShadow?.querySelector?.("dialog[open]")?.open || document.querySelector?.("dialog[open]")?.open) return false;
+      let focused = document.activeElement;
+      while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
+      const tag = String(focused?.tagName || "").toUpperCase();
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || focused?.isContentEditable) return false;
+    }
+    return true;
+  }
   handleKeyboardCameraMovement() {
-    if (this.stageCompleteLock || this._movementLocked || this.islandView?.moving || this.islandView?.active) return;
+    if (!this._canUseTownKeyboardPan()) {
+      if (this._camPanState) {
+        this._camPanState.vx = 0;
+        this._camPanState.vy = 0;
+      }
+      return;
+    }
     const mt = this._mobileTouch;
     if (mt && mt.mode === "idle" && !this.isSimulationPaused()) {
       if (Math.abs(mt.velX) > 0.2 || Math.abs(mt.velY) > 0.2) {
         const cam = this.cameras.main;
-        const clamped = this._clampTownCameraScroll(cam, cam.scrollX + mt.velX, cam.scrollY + mt.velY);
-        cam.setScroll(clamped.x, clamped.y);
+        const clamped2 = this._clampTownCameraScroll(cam, cam.scrollX + mt.velX, cam.scrollY + mt.velY);
+        cam.setScroll(clamped2.x, clamped2.y);
         mt.velX *= 0.85;
         mt.velY *= 0.85;
         if (Math.abs(mt.velX) <= 0.2) mt.velX = 0;
@@ -313816,9 +313930,10 @@ ${String(info.statusText || "").toUpperCase()}`);
     }
     let targetX = camera.scrollX + st.vx * dt;
     let targetY = camera.scrollY + st.vy * dt;
+    const clamped = this._clampTownCameraScroll(camera, targetX, targetY);
     const lerp = 1 - Math.exp(-18 * dt);
-    camera.scrollX = import_phaser35.default.Math.Linear(camera.scrollX, targetX, lerp);
-    camera.scrollY = import_phaser35.default.Math.Linear(camera.scrollY, targetY, lerp);
+    camera.scrollX = import_phaser35.default.Math.Linear(camera.scrollX, clamped.x, lerp);
+    camera.scrollY = import_phaser35.default.Math.Linear(camera.scrollY, clamped.y, lerp);
   }
   onPointerMove(pointer) {
     if (this.farmSelectActive && this.farmSelectPhase === 1) {
@@ -316007,7 +316122,6 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
         }
         this.harbourBridge.tick(simNowMs, simDeltaMs, delta);
       }
-      this.handleKeyboardCameraMovement();
       PineTree.updateAll(this.time.now);
       if (this.farmMode && !this._prevFarmMode) {
         this.beginFarmSelectionIfNeeded();
@@ -316017,6 +316131,7 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
       }
       this._prevFarmMode = this.farmMode;
     }
+    this.handleKeyboardCameraMovement();
     Player.update();
     if (this._shockerBossState?.nightLocked && !this._activeShockerBoss?.active) {
       this._activeShockerBoss = (Player.troops || []).find((troop) => troop?.active && troop?.isShocker) || null;
@@ -330628,13 +330743,25 @@ function deckSummary(deck) {
    <span><b>${esc(deck.name)}</b>${esc(deck.subtitle)}</span><strong>Change</strong>
  </button>`;
 }
+var buildingNotes = {
+  cottage: "+8g/new",
+  sawmill: "Hauls Wood",
+  guardhouse: "2 Knights",
+  watchtower: "Fires Arrows",
+  wall: "Blocks Raiders",
+  archery_range: "2 Archers",
+  dock_crane: "Fishes Coves"
+};
 function deckButton(deck, selected) {
   const counts = /* @__PURE__ */ new Map();
   for (const { typeId } of deck.starterBuildings) counts.set(typeId, (counts.get(typeId) || 0) + 1);
-  const buildings = [...counts].map(([typeId, n]) => `
-   <span class="deck-building">${buildingArt(typeId)}
-     <span>${esc(TOWN_BUILDINGS[typeId].name)}${n > 1 ? ` <b>\xD7${n}</b>` : ""}</span>
-   </span>`).join("");
+  const buildings = [...counts].map(([typeId, n]) => {
+    const { name: name2, shortBlurb, shortStat, roleBadge } = TOWN_BUILDINGS[typeId];
+    return `<span class="deck-building" title="${esc(shortBlurb || "")}">${buildingArt(typeId)}
+     <span class="building-name">${esc(name2)}</span>${n > 1 ? ` <b>\xD7${n}</b>` : ""}
+     <span class="building-note">${esc(buildingNotes[typeId] || shortStat || roleBadge || "")}</span>
+   </span>`;
+  }).join("");
   const resources = ["gold", "wood", "stone"].map((key4) => {
     const label = key4[0].toUpperCase() + key4.slice(1);
     return `<span class="${key4}" title="${label}">${icon(key4 === "gold" ? "coin" : key4)}<span class="sr-only">${label} </span>${deck.resources[key4]}</span>`;
@@ -330675,21 +330802,28 @@ svg.compass{position:fixed;right:24px;bottom:18px;width:min(170px,24vw);height:a
 main{width:min(100%,580px,74vh);text-align:center;justify-self:center;z-index:1;transform:translateX(3%)}
 h1{transform:rotate(-5deg);margin:0 auto 10px}
 .letters{width:100%;height:auto;display:block;filter:drop-shadow(-2px 5px #13394d46)}
-.tagline{width:min(94%,420px);margin:8px auto 26px;font:690 clamp(16px,1.5vw,21px)/1.35 "Source Sans 3","Segoe UI",sans-serif;color:#fff5d1;text-shadow:0 2px 2px #073650ad;text-wrap:balance}
+.tagline{margin:8px auto 26px;font:690 clamp(16px,1.5vw,21px)/1.35 "Source Sans 3","Segoe UI",sans-serif;color:#fff5d1;text-shadow:0 2px 2px #073650ad;text-wrap:balance}
+.tagline span{white-space:nowrap}
 .actions{width:min(360px,88%);margin:auto;display:grid;gap:12px}
 .actions button,.actions button.go{font:820 clamp(17px,1.55vw,24px)/1.08 "Source Sans 3",sans-serif;min-height:52px;padding:.62em .95em;border:3px solid #153443;box-shadow:inset 0 3px #fff4c0,0 4px #b07536,0 7px #12384b;transform:rotate(.8deg);color:#142f3e;background:#fff1c7;border-radius:10% 4% 9% 4% / 20% 28% 22% 31%}
 .actions button.go{background:linear-gradient(180deg,#ffd86b,#f8be3a);transform:rotate(-1.2deg);box-shadow:inset 0 4px #fff1ab,0 4px #d96429,0 8px #12384b}
 .actions button#resume{flex-direction:column;gap:3px;padding:.58em 1em}
-.actions button#resume .cta-main{display:inline-flex;align-items:center;gap:.45em}
+.actions button#resume .cta-main{display:inline-flex;align-items:center;gap:.45em;max-width:100%;overflow-wrap:anywhere}
 .actions button#resume .cta-run{font-size:.88em;line-height:1.15;overflow-wrap:anywhere}
 .actions button#resume .cta-sub{font:700 .56em/1.15 "Source Sans 3",sans-serif;letter-spacing:.03em;color:#274c56;opacity:.9}
 .actions button:hover{background:#ffeda7;transform:rotate(-1.6deg) translateY(-3px)}
 .actions button:active{transform:translateY(4px)}
-.actions button#last-register{background:#0e455988;border:1.5px solid #fff2cf4a;box-shadow:none;color:var(--paper);font-size:.94em;min-height:42px;transform:none;border-radius:99px}
+.actions button#last-register{background:#0e455988;border:1.5px solid #fff2cf4a;box-shadow:none;color:var(--paper);font-size:.94em;min-height:44px;transform:none;border-radius:99px}
 .actions button#last-register:hover{background:#125971c0;transform:translateY(-1px)}
-figure{margin:0;position:relative;width:min(100%,124vh);justify-self:center;animation:bob 5.4s ease-in-out infinite}
+figure{margin:0;position:relative;width:min(96%,124vh);justify-self:center;animation:bob 5.4s ease-in-out infinite}
 figure canvas{width:100%;display:block;filter:drop-shadow(0 3px #fff9d7) drop-shadow(0 8px #6dedcc) drop-shadow(0 13px #0a57666b)}
 figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear infinite}
+figure .harmony{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+figure .harmony[hidden]{display:none}
+figure .glow{filter:blur(.11px);opacity:.9}
+figure .spark{stroke-dasharray:6 94;animation:flow 4.8s linear infinite}
+figure .triangle .spark{animation-delay:-2s}
+@keyframes flow{to{stroke-dashoffset:-100}}
 @keyframes turn{to{transform:rotate(360deg)}}
 @keyframes bob{50%{transform:translateY(-7px) rotate(-.5deg)}}
 .sheet{grid-column:1/-1;justify-self:center;width:min(760px,96%);padding:clamp(18px,3.5vw,38px);color:var(--ink)}
@@ -330703,7 +330837,7 @@ figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear in
   main{width:min(100%,410px);transform:none}
   figure{grid-row:1;width:min(98%,44dvh)}
   h1{margin:0 auto 6px;max-width:min(84vw,35dvh)}
-  .tagline{margin-bottom:16px;font-size:clamp(14px,3.9vw,17px)}
+  .tagline{margin-bottom:16px;font-size:clamp(14px,3.62vw,17px);letter-spacing:-.01em}
   .actions{width:100%;max-width:330px;gap:10px}
   .actions button,.actions button.go{min-height:48px;font-size:17px;transform:none}
 }
@@ -330742,8 +330876,10 @@ figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear in
 .wood{color:#6a3b21;background:#f6d3a9}.wood svg{fill:#db9057}
 .stone{color:#294757;background:#dce7e7}.stone svg{fill:#a6b8c3}
 .deck-buildings{gap:2px}
-.deck-building{flex:1;min-width:0;position:relative;font-size:14px;line-height:1.35;font-weight:700;overflow-wrap:anywhere;text-wrap:balance}
-.building-art{display:block;width:min(100%,76px);height:76px;margin:auto;object-fit:contain}
+.deck-building{flex:1;min-width:0;position:relative;font-size:14px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;text-wrap:balance}
+.building-name,.building-note{display:block}
+.building-note{font-size:12px;font-weight:650;color:#38646a;margin-top:2px;white-space:nowrap}
+.building-art{display:block;width:min(100%,70px);height:70px;margin:auto;object-fit:contain}
 .deck-building b{position:absolute;top:0;right:max(1px,50% - 49px);background:var(--ink);color:#ffdf80;border-radius:12px;padding:2px 6px;box-shadow:0 0 0 1.5px #fff9e6}
 .deck-cards{border-top:1px dashed #ccac73;padding-top:8px}
 .deck-card{flex:1;max-width:50%;display:flex;align-items:center;text-align:left;border:1.5px solid var(--ink);box-shadow:inset 4px 0 var(--accent),0 2px #11394830;background:#fffdf0;border-radius:6px;padding:4px 6px 4px 9px;gap:6px;font-weight:760;line-height:1.06}
@@ -330762,10 +330898,15 @@ figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear in
   .recommended{font-size:12px;padding:4px 6px}
   .deck-check{width:22px;height:22px}
   .deck-building,.deck-card{font-size:13px}
+  .deck-building:last-child{flex:1.12}
+  .building-name{letter-spacing:-.02em}
   .building-art{height:62px;width:min(100%,62px)}
   .deck-cards{gap:6px}
   .deck-card{padding:4px 3px 4px 7px;gap:3px}
   .deck-card .card-emblem{width:31px;height:31px}
+}
+@media(max-width:374px){
+  .deck-buildings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px}
 }
 .sheet.planner{width:min(1100px,100%);padding:clamp(18px,2.3vw,34px);display:grid;grid-template-columns:minmax(0,1.72fr) minmax(265px,1fr);gap:20px 28px;align-items:start;box-shadow:0 9px 0 #123647a8,inset 0 0 0 4px #fff2cf,inset 0 0 0 5px #c39452}
 .planner header,.planner footer{grid-column:1/-1;display:flex;align-items:center;gap:12px}
@@ -330857,19 +330998,74 @@ figure .rotor{position:absolute;pointer-events:none;animation:turn 12s linear in
   .planner footer #start{min-width:128px}
 }
 `;
-var mill = { x: 6.19, y: 4.14, size: 3.51 };
+var mill = { x: 4.04, y: 2.83, size: 3.34 };
+var square = [[4.55, 4.58], [8.2, 4.58], [8.2, 8.23], [4.55, 8.23]];
+var triangle = [[12.05, 4.58], [16.05, 4.58], [14.05, 7.98]];
+function harmonyShape(kind, points) {
+  const { color } = COHESION_SHAPES_META[kind];
+  const d = "M" + points.join("L") + "Z";
+  return `<g class="${kind}" stroke="${color}">
+   <path class="glow" d="${d}" stroke-width=".38"/>
+   <path d="${d}" stroke="#172f50" stroke-opacity=".65" stroke-width=".23"/>
+   <path class="beam" d="${d}" stroke="${color}" stroke-width=".16"/>
+   <path d="${d}" stroke="#fffce8" stroke-width=".045"/>
+   <path class="spark" d="${d}" stroke="#fffde9" stroke-width=".13" pathLength="100"/>
+   ${points.map(([x, y]) => `<g class="pip" transform="translate(${x} ${y})">
+     <circle r=".225" fill="#183752" stroke-width=".06"/>
+     <path d="M0-.31 .085-.09 .29 0 .085 .09 0 .31 -.085 .09 -.29 0 -.085-.09Z" fill="#fff8ca" stroke="none"/>
+   </g>`).join("")}
+ </g>`;
+}
+var harmonyOverlay = `<svg class="harmony" hidden aria-hidden="true" viewBox="0 0 19 12.5"
+ fill="none" stroke-linecap="round" stroke-linejoin="round">
+ ${harmonyShape("square", square)}${harmonyShape("triangle", triangle)}
+</svg>`;
+function pier(g, x, y, angle, boards) {
+  g.save();
+  g.translate(x * 64, y * 64);
+  g.rotate(angle);
+  g.strokeStyle = "#49342c";
+  g.lineWidth = 3;
+  g.fillStyle = "#604131";
+  g.fillRect(-31, 0, 62, boards * 16 + 7);
+  for (let i = 0; i < boards; i++) {
+    const top = i * 16;
+    g.fillStyle = i % 2 ? "#c7824e" : "#e3a05c";
+    g.beginPath();
+    g.roundRect(-37, top, 74, 17, 3);
+    g.fill();
+    g.stroke();
+    g.fillStyle = "#ffcf83";
+    g.fillRect(-34, top + 2, 68, 3);
+    g.fillStyle = "#855132";
+    g.fillRect(-24, top + 8, 4, 4);
+    g.fillRect(20, top + 8, 4, 4);
+  }
+  for (const side of [-1, 1]) {
+    g.fillStyle = "#754535";
+    g.fillRect(side * 31 - 9, boards * 16 - 18, 18, 23);
+    g.fillStyle = "#ffce82";
+    g.beginPath();
+    g.arc(side * 31, boards * 16 - 17, 10, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+  }
+  g.restore();
+}
 async function paintHarbour(canvas) {
   const sources = {
     flora: nature_default,
-    farmer: cast.farmer.stride,
-    builder: cast.builder.stride,
-    forager: cast.forager.stride,
+    brawler: cast.brawler.stride,
+    archer: cast.archer.stride,
+    blademaster: cast.blademaster.stride,
+    golem: cast.golem.stride,
     keep: V30_SPRITES.v30_keep,
     cottage: V30_SPRITES.v30_cottage,
     amber: V30_SPRITES.v30_amber_tree,
     sawmill: V30_SPRITES.v30_sawmill,
-    crane: V30_SPRITES.v30_dock_crane,
-    mint: V30_SPRITES.v30_mint,
+    range: V33_SPRITES.v33_archery_range,
+    lodge: V30_SPRITES.v30_raider_lodge,
+    cannon: V30_SPRITES.v30_cannon,
     windmill: V30_SPRITES.v30_windmill,
     crystal: V30_SPRITES.v30_crystal_node
   };
@@ -330886,11 +331082,11 @@ async function paintHarbour(canvas) {
   }));
   if (!canvas.isConnected) return;
   const g = canvas.getContext("2d"), cache = VoyageGround.localCache();
-  const coasts2 = [[7, 10], [5, 13], [3, 14], [2, 15], [2, 16], [1, 16], [1, 16], [2, 15], [2, 16], [3, 15], [5, 13], [8, 11]];
+  const coasts2 = [[7, 10], [4, 14], [3, 16], [2, 16], [1, 17], [1, 17], [2, 17], [1, 16], [2, 17], [3, 16], [5, 14], [7, 10]];
   const cell = (x, y) => {
     if (!coasts2[y] || x < coasts2[y][0] || x > coasts2[y][1]) return "water";
-    if (y >= 2 && y <= 9 && x >= 8 && x <= 9 || x > 3 && x < 14 && y === 6 || x >= 5 && x <= 12 && [4, 5, 8, 9].includes(y)) return "road";
-    return x < 5 || x > 13 || y < 2 ? "dark_grass" : "grass";
+    if (y === 5 && x >= 2 && x <= 16 || x === 6 && y >= 4 && y <= 9 || x === 11 && y >= 4 && y <= 9 || y === 9 && x >= 5 && x <= 13 || x === 8 && y >= 10) return "road";
+    return x < 4 || x > 15 || y < 2 ? "dark_grass" : "grass";
   };
   for (let y = 0; y < 14; y++) for (let x = 0; x < 19; x++) g.drawImage(cache(x, y, cell), x * 64, y * 64);
   g.globalCompositeOperation = "destination-in";
@@ -330904,24 +331100,52 @@ async function paintHarbour(canvas) {
   const draw = (id, x, y, w, n = 256, c = 0) => {
     if (imgs[id]) g.drawImage(imgs[id], n * c, 0, n, n, (x - w / 2) * 64, (y - w / 2) * 64, w * 64, w * 64);
   };
-  for (const [x, y, w] of [[3.7, 3.3, 2.4], [5.1, 2, 2.1], [2.9, 5, 1.9], [7, 1.6, 1.55], [15.7, 5, 1.9], [4, 8, 1.9], [5.2, 9.9, 1.6], [13.8, 9.4, 1.8]]) draw("flora", x, y, w, 128);
-  draw("amber", 14.14, 2.8, 2.35);
-  draw("crystal", 14.65, 7.56, 2.63);
+  pier(g, 2.3, 5.5, Math.PI / 2, 8);
+  pier(g, 16.7, 5.5, -Math.PI / 2, 8);
+  pier(g, 8.5, 10.3, 0, 8);
+  pier(g, 11.5, 10.15, 0, 6);
+  for (const [x, y, w, c] of [
+    [2.65, 3.33, 1.75, 0],
+    [5.77, 1.65, 1.9, 2],
+    [6.9, 2.1, 1.45, 0],
+    [11.28, 1.55, 1.6, 2],
+    [13.9, 1.72, 1.8, 0],
+    [17.1, 4.26, 1.45, 2],
+    [1.63, 7.6, 1.42, 2],
+    [3.85, 9.55, 1.52, 0],
+    [4.8, 9.8, 1.1, 6],
+    [6.9, 10.5, 1.72, 2],
+    [10, 10.93, 1.33, 7],
+    [12.65, 10.39, 1.55, 0],
+    [15.72, 9.42, 1.68, 2],
+    [16.53, 9.15, 1.1, 6]
+  ]) draw("flora", x, y, w, 128, c);
+  draw("amber", 1.98, 4.15, 2.28);
+  draw("amber", 14.08, 2.83, 2.22);
+  draw("crystal", 16.86, 7.83, 2.22);
   draw("windmill", mill.x, mill.y, mill.size);
-  draw("keep", 9.47, 3.62, 4.73);
-  draw("mint", 12.81, 4.58, 2.76);
-  draw("sawmill", 6.34, 8.56, 3.03);
-  draw("cottage", 9.18, 9.52, 3.06);
-  draw("crane", 11.9, 8.39, 3.2);
-  draw("farmer", 8.35, 6.62, 1.27, 32);
-  draw("builder", 10.16, 6.95, 1.24, 32);
-  draw("forager", 4.8, 6.4, 1.22, 32);
-  const rotor = canvas.parentElement?.querySelector(".rotor");
-  if (rotor && imgs.windmill) rotor.hidden = false;
+  draw("keep", 9.02, 2.93, 4.2);
+  draw("range", 12.05, 3.33, 2.8);
+  draw("lodge", 16.05, 3.33, 2.8);
+  draw("sawmill", 3.39, 7.73, 3.12);
+  draw("cottage", 9.38, 7.73, 3.07);
+  draw("cannon", 14.05, 9.08, 2.96);
+  g.imageSmoothingEnabled = false;
+  draw("brawler", 2.95, 5.47, 1.45, 32);
+  draw("archer", 6.32, 6.38, 1.49, 32);
+  draw("golem", 11.42, 7.19, 1.85, 32);
+  draw("blademaster", 8.47, 10.24, 1.52, 32);
+  g.imageSmoothingEnabled = true;
+  const figure = canvas.parentElement;
+  if (imgs.windmill) figure?.querySelector(".rotor")?.removeAttribute("hidden");
+  figure?.querySelector(".harmony")?.removeAttribute("hidden");
 }
 function voyageMenu(scene, saveInfo, onLaunch, onResume) {
   document.querySelector("permit-menu")?.remove();
-  if (scene.textures) loadV30Sprites(scene);
+  if (scene.textures) {
+    loadV30Sprites(scene);
+    loadV33Sprites(scene);
+  }
   const supplied = typeof saveInfo === "object" && saveInfo ? saveInfo : { day: Number(saveInfo || 0) };
   const meta2 = { ...supplied, ...SaveManager.getRunSaveMeta() };
   if (supplied.townName) meta2.townName = supplied.townName;
@@ -331145,14 +331369,15 @@ function voyageMenu(scene, saveInfo, onLaunch, onResume) {
   </button>` : "";
     show(`<main>
     <h1>${logotype}</h1>
-    <p class="tagline">Slide your floating town \xB7 Build a clockwork engine \xB7 Conquer the Citadel</p>
+    <p class="tagline">Build your town \xB7 <span>Create Harmony</span> \xB7 <span>Conquer the Citadel</span></p>
     <div class="actions">${resumeLabel}
       <button id="quick" class="${canResume ? "" : "go"}">Set sail ${icon("sail")}</button>
       <button id="custom">${icon("chart")} Map &amp; seed</button>
     </div>
   </main>
   <figure>
-    <canvas width="1216" height="800" aria-label="Tidewatch, a floating harbour town"></canvas>
+    <canvas width="1216" height="800" aria-label="Tidewatch, a floating harbour town with a blue Harmony square and violet triangle"></canvas>
+    ${harmonyOverlay}
     <img class="rotor" hidden alt="" src="${V30_SPRITES.v30_windmill_blades}"
       style="width:${100 * mill.size / 19}%;left:${100 * (mill.x - mill.size / 2) / 19}%;top:${100 * (mill.y - mill.size / 2) / 12.5}%">
   </figure>`);

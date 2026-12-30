@@ -23,11 +23,77 @@
     </script>
     <style>
         html[data-embarking] { background:#104559 }
-        html[data-embarking]::after {
-            position:fixed; inset:0; z-index:2147483600; display:grid; place-items:center;
-            content:attr(data-embarking); color:#fff2cc; background:#104559;
-            font: bold clamp(24px,3.5vw,50px) "Segoe Print","Comic Sans MS",cursive;
-            text-shadow: 0 3px #052f40;
+        #harbour-loader {
+            position:fixed; inset:0; z-index:2147483600;
+            display:grid; place-items:center;
+            background:
+                radial-gradient(ellipse at 50% 42%, rgba(74, 198, 192, 0.34) 0%, rgba(18, 99, 122, 0.16) 44%, transparent 72%),
+                linear-gradient(155deg, #0d364d 0%, #104f66 52%, #0a3448 100%);
+            color:#fff2cc;
+            opacity:0; visibility:hidden; pointer-events:none;
+            transition:opacity 240ms ease-out, visibility 0s linear 240ms;
+            overflow:hidden;
+        }
+        #harbour-loader::before {
+            content:""; position:fixed; inset:12px;
+            border:1.5px solid rgba(255, 242, 207, 0.18);
+            border-radius:12px; pointer-events:none;
+        }
+        html[data-embarking] #harbour-loader {
+            opacity:1; visibility:visible; pointer-events:auto;
+            transition:opacity 120ms ease-out, visibility 0s linear 0s;
+        }
+        .hl-stage {
+            position:relative; display:flex; flex-direction:column; align-items:center;
+            gap:16px; padding:24px; text-align:center; max-width:min(92vw, 440px);
+        }
+        .hl-scene {
+            width:min(280px, 72vw); height:auto; display:block;
+            filter:drop-shadow(0 10px 18px rgba(5, 31, 44, 0.36));
+            -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+            mask-image:linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+        }
+        .hl-caption {
+            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+            font:700 clamp(21px, 3vw, 30px)/1.2 "Bitter", Georgia, serif;
+            letter-spacing:0.015em; color:#fff4d2;
+            text-shadow:0 3px 0 #072d3d;
+        }
+        .hl-dots { display:inline-flex; gap:8px; }
+        .hl-dots i {
+            display:block; width:8px; height:8px; border-radius:50%;
+            background:#ffd36a; box-shadow:0 2px 0 #0b2d3c;
+            animation:hl-dot 1.2s ease-in-out infinite;
+        }
+        .hl-dots i:nth-child(2) { animation-delay:0.2s; }
+        .hl-dots i:nth-child(3) { animation-delay:0.4s; }
+        .hl-raft { transform-origin:140px 104px; animation:hl-bob 2.8s ease-in-out infinite; }
+        .hl-rotor { transform-origin:134px 76px; animation:hl-spin 4.4s linear infinite; }
+        .hl-compass { transform-origin:140px 76px; animation:hl-spin 22s linear infinite; }
+        .hl-wave-back { animation:hl-wave-a 4.8s ease-in-out infinite; }
+        .hl-wave-front { animation:hl-wave-b 3.4s ease-in-out infinite; }
+        html:not([data-embarking]) #harbour-loader * { animation-play-state:paused; }
+        @keyframes hl-bob {
+            0%, 100% { transform:translateY(0) rotate(-1.4deg); }
+            50% { transform:translateY(-7px) rotate(1.6deg); }
+        }
+        @keyframes hl-spin { to { transform:rotate(360deg); } }
+        @keyframes hl-wave-a {
+            0%, 100% { transform:translateX(-10px); }
+            50% { transform:translateX(10px); }
+        }
+        @keyframes hl-wave-b {
+            0%, 100% { transform:translateX(12px); }
+            50% { transform:translateX(-12px); }
+        }
+        @keyframes hl-dot {
+            0%, 80%, 100% { opacity:0.35; transform:translateY(0) scale(0.85); }
+            40% { opacity:1; transform:translateY(-4px) scale(1.1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #harbour-loader,
+            html[data-embarking] #harbour-loader { transition:none !important; }
+            #harbour-loader * { animation:none !important; }
         }
     </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -65,9 +131,71 @@
     </style>
 </head>
 <body style="margin: 0; padding: 0;">
-<script>document.addEventListener('contextmenu', (event) => {
-    event.preventDefault();
-});</script>
+<div id="harbour-loader" role="status" aria-live="polite" aria-atomic="true">
+    <div class="hl-stage">
+        <svg class="hl-scene" viewBox="0 0 280 164" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="hlWaveBack" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#198299" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#104f66" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="hlWaveFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#12687e" stop-opacity="0.92"/>
+                    <stop offset="100%" stop-color="#0d3d52" stop-opacity="0"/>
+                </linearGradient>
+            </defs>
+            <circle cx="140" cy="76" r="46" fill="#ffd972" opacity="0.92"/>
+            <circle cx="140" cy="76" r="56" fill="#ffe9a6" opacity="0.16"/>
+            <g class="hl-compass" fill="none" stroke="#fff3cf" stroke-opacity="0.28" stroke-width="1.6">
+                <circle cx="140" cy="76" r="64" stroke-dasharray="4 7"/>
+                <path d="M140 8v12M140 132v12M72 76h12M196 76h12"/>
+            </g>
+            <g class="hl-wave-back">
+                <path d="M-20 120 Q15 110 50 120 T120 120 T190 120 T260 120 T310 120 L310 162 L-20 162 Z" fill="url(#hlWaveBack)"/>
+                <path d="M-20 120 Q15 110 50 120 T120 120 T190 120 T260 120 T310 120" fill="none" stroke="#85efda" stroke-width="2.6" stroke-linecap="round" opacity="0.55"/>
+            </g>
+            <g class="hl-raft" stroke="#113144" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M78 106 L202 106 L190 124 L90 124 Z" fill="#9c562c"/>
+                <path d="M84 100 L196 100 L202 108 L78 108 Z" fill="#df9b55"/>
+                <rect x="98" y="78" width="26" height="22" rx="3" fill="#fff1cc"/>
+                <path d="M98 79 C98 65 124 65 124 79 Z" fill="#23a7a1"/>
+                <line x1="111" y1="65" x2="111" y2="57" stroke="#ffd25d" stroke-width="2.8"/>
+                <rect x="108" y="88" width="8" height="12" rx="2" fill="#6d3d22"/>
+                <path d="M126 100 L130 76 L138 76 L142 100 Z" fill="#f2dec0"/>
+                <g class="hl-rotor" stroke="#113144" stroke-width="2.4">
+                    <path d="M134 76 L134 56 L140 58 L137 76 Z" fill="#fff4d2"/>
+                    <path d="M134 76 L154 76 L152 82 L134 79 Z" fill="#fff4d2"/>
+                    <path d="M134 76 L134 96 L128 94 L131 76 Z" fill="#fff4d2"/>
+                    <path d="M134 76 L114 76 L116 70 L134 73 Z" fill="#fff4d2"/>
+                    <circle cx="134" cy="76" r="3.5" fill="#ffd25d"/>
+                </g>
+                <line x1="154" y1="100" x2="154" y2="38" stroke="#5b341d" stroke-width="4.2"/>
+                <path d="M156 44 Q188 60 184 82 Q170 86 156 84 Z" fill="#fff6da"/>
+                <path d="M156 62 Q184 68 184 74 Q170 76 156 75 Z" fill="#e15a3f" stroke="none"/>
+                <path d="M156 44 Q188 60 184 82 Q170 86 156 84 Z" fill="none"/>
+                <path d="M154 38 L178 44 L154 50 Z" fill="#ffd25d"/>
+            </g>
+            <g class="hl-wave-front">
+                <path d="M-30 132 Q8 121 46 132 T122 132 T198 132 T274 132 T320 132 L320 164 L-30 164 Z" fill="url(#hlWaveFront)"/>
+                <path d="M-30 132 Q8 121 46 132 T122 132 T198 132 T274 132 T320 132" fill="none" stroke="#c8fff0" stroke-width="3.2" stroke-linecap="round" opacity="0.82"/>
+            </g>
+        </svg>
+        <div class="hl-caption">
+            <span id="harbour-loader-msg">Drawing the coast…</span>
+            <span class="hl-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+    </div>
+</div>
+<script>
+    (() => {
+        const msg = document.documentElement.dataset.embarking;
+        const el = document.getElementById('harbour-loader-msg');
+        if (el && msg) el.textContent = msg;
+    })();
+    document.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+    });
+</script>
 <script type="module" src="mainMenu.js"></script>
 </body>
 </html>

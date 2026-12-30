@@ -5,6 +5,9 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __defNormalProp = (obj, key4, value) => key4 in obj ? __defProp(obj, key4, { enumerable: true, configurable: true, writable: true, value }) : obj[key4] = value;
+var __esm = (fn, res) => function __init() {
+  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+};
 var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
@@ -82551,11 +82554,11 @@ var require_phaser = __commonJS({
                         }
                       }
                     }
-                    var pending6 = this.pendingDestroy;
-                    if (pending6.size > 0) {
+                    var pending7 = this.pendingDestroy;
+                    if (pending7.size > 0) {
                       var dynamicTree = this.tree;
                       var staticTree = this.staticTree;
-                      bodies = pending6.entries;
+                      bodies = pending7.entries;
                       len = bodies.length;
                       for (i = 0; i < len; i++) {
                         body = bodies[i];
@@ -82569,7 +82572,7 @@ var require_phaser = __commonJS({
                         body.world = void 0;
                         body.gameObject = void 0;
                       }
-                      pending6.clear();
+                      pending7.clear();
                     }
                   },
                   /**
@@ -117961,10 +117964,10 @@ var require_phaser = __commonJS({
                    */
                   remove: function(item) {
                     if (this.isPending(item)) {
-                      var pending6 = this._pending;
-                      var idx2 = pending6.indexOf(item);
+                      var pending7 = this._pending;
+                      var idx2 = pending7.indexOf(item);
                       if (idx2 !== -1) {
-                        pending6.splice(idx2, 1);
+                        pending7.splice(idx2, 1);
                       }
                     } else if (this.isActive(item)) {
                       this._destroy.push(item);
@@ -139170,6 +139173,279 @@ var require_phaser = __commonJS({
   }
 });
 
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_card_sail.png
+var v42_card_sail_default;
+var init_v42_card_sail = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_card_sail.png"() {
+    v42_card_sail_default = "./assets/v42_card_sail-UDE43QXO.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_card_trade.png
+var v42_card_trade_default;
+var init_v42_card_trade = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_card_trade.png"() {
+    v42_card_trade_default = "./assets/v42_card_trade-BKWEVUAG.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_card_broadside.png
+var v42_card_broadside_default;
+var init_v42_card_broadside = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_card_broadside.png"() {
+    v42_card_broadside_default = "./assets/v42_card_broadside-QHQUBOTG.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_card_muster.png
+var v42_card_muster_default;
+var init_v42_card_muster = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_card_muster.png"() {
+    v42_card_muster_default = "./assets/v42_card_muster-RHQSVWQZ.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_card_forge.png
+var v42_card_forge_default;
+var init_v42_card_forge = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_card_forge.png"() {
+    v42_card_forge_default = "./assets/v42_card_forge-ELXISNOU.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_card_arcane.png
+var v42_card_arcane_default;
+var init_v42_card_arcane = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_card_arcane.png"() {
+    v42_card_arcane_default = "./assets/v42_card_arcane-ACT4VYV7.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_card_charter.png
+var v42_card_charter_default;
+var init_v42_card_charter = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_card_charter.png"() {
+    v42_card_charter_default = "./assets/v42_card_charter-QBACMCVW.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_card_chest.png
+var v42_card_chest_default;
+var init_v42_card_chest = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_card_chest.png"() {
+    v42_card_chest_default = "./assets/v42_card_chest-K2TBVRJW.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_boss_powder_baron.png
+var v42_boss_powder_baron_default;
+var init_v42_boss_powder_baron = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_boss_powder_baron.png"() {
+    v42_boss_powder_baron_default = "./assets/v42_boss_powder_baron-MHMUO6I3.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_boss_dredge_warden.png
+var v42_boss_dredge_warden_default;
+var init_v42_boss_dredge_warden = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_boss_dredge_warden.png"() {
+    v42_boss_dredge_warden_default = "./assets/v42_boss_dredge_warden-37MOV7NH.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_fort_causeway.png
+var v42_fort_causeway_default;
+var init_v42_fort_causeway = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_fort_causeway.png"() {
+    v42_fort_causeway_default = "./assets/v42_fort_causeway-NYB47D2D.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_fort_gatehouse.png
+var v42_fort_gatehouse_default;
+var init_v42_fort_gatehouse = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_fort_gatehouse.png"() {
+    v42_fort_gatehouse_default = "./assets/v42_fort_gatehouse-GWHEC7ZP.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_fort_bastion_timber.png
+var v42_fort_bastion_timber_default;
+var init_v42_fort_bastion_timber = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_fort_bastion_timber.png"() {
+    v42_fort_bastion_timber_default = "./assets/v42_fort_bastion_timber-YIBJHD2S.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_fort_bastion_stone.png
+var v42_fort_bastion_stone_default;
+var init_v42_fort_bastion_stone = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_fort_bastion_stone.png"() {
+    v42_fort_bastion_stone_default = "./assets/v42_fort_bastion_stone-PJWKVL2C.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_fort_bastion_iron.png
+var v42_fort_bastion_iron_default;
+var init_v42_fort_bastion_iron = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_fort_bastion_iron.png"() {
+    v42_fort_bastion_iron_default = "./assets/v42_fort_bastion_iron-RLAO3N2C.png";
+  }
+});
+
+// asset:C:\Users\ridsm\.codex\.chatgpt-projects\g-p-6abec88689a081918b12a62459ca7e0b\PermitApproved\game\src\assets\v42\v42_fort_bastion_citadel.png
+var v42_fort_bastion_citadel_default;
+var init_v42_fort_bastion_citadel = __esm({
+  "asset:C:\\Users\\ridsm\\.codex\\.chatgpt-projects\\g-p-6abec88689a081918b12a62459ca7e0b\\PermitApproved\\game\\src\\assets\\v42\\v42_fort_bastion_citadel.png"() {
+    v42_fort_bastion_citadel_default = "./assets/v42_fort_bastion_citadel-FTIXJ34N.png";
+  }
+});
+
+// UI/Harbour/V42Art.js
+var V42Art_exports = {};
+__export(V42Art_exports, {
+  V42_CARD_PLATES: () => V42_CARD_PLATES,
+  V42_FORT_BASTION_BY_THEME: () => V42_FORT_BASTION_BY_THEME,
+  V42_WORLD_SPRITES: () => V42_WORLD_SPRITES,
+  cardPlateFor: () => cardPlateFor,
+  cardPlateKeyFor: () => cardPlateKeyFor,
+  fortBastionKeyFor: () => fortBastionKeyFor,
+  loadV42Sprites: () => loadV42Sprites
+});
+function fortBastionKeyFor(tierOrTheme = "timber") {
+  const s = String(tierOrTheme || "timber").toLowerCase();
+  if (s.includes("citadel") || s.includes("gate") || s.includes("royal")) return V42_FORT_BASTION_BY_THEME.citadel;
+  if (s.includes("iron") || s.includes("powder") || s.includes("shocker") || s.includes("storm") || s.includes("dredge") || s.includes("warden")) {
+    return V42_FORT_BASTION_BY_THEME.iron;
+  }
+  if (s.includes("stone")) return V42_FORT_BASTION_BY_THEME.stone;
+  return V42_FORT_BASTION_BY_THEME.timber;
+}
+function cardPlateKeyFor(item = {}) {
+  const kind = String(item?.kind || item?.type || "").toLowerCase();
+  const id = String(item?.id || item?.cardId || item?.uid || "").toLowerCase();
+  const emblem = String(item?.emblem || item?.icon || "").toLowerCase();
+  const title = String(item?.name || item?.title || "").toLowerCase();
+  const hay = `${id} ${emblem} ${title}`;
+  if (kind === "treasure" || kind === "loot" || kind === "receipt" || /chest|loot|bounty|hoard|salvage|treasure|cache|coffer/.test(hay)) {
+    return "chest";
+  }
+  if (/aether|arcane|crystal|storm|golem|sanctum|lightning|coil|prism|aether_ward|mana/.test(hay)) {
+    return "arcane";
+  }
+  if (/broadside|cannon|mortar|bomb|sapper|volley|salvo|barrage|siege|ballista|powder/.test(hay)) {
+    return "broadside";
+  }
+  if (/muster|horn|reinforce|guard|knight|raider|archer|militia|banner|garrison|rally|reserve/.test(hay)) {
+    return "muster";
+  }
+  if (/forge|anvil|smith|iron|steel|gear|overclock|hammer|craft|retrofit|armory|flame|carpenter|repair|mason|timber|fortif|wall|shield/.test(hay)) {
+    return "forge";
+  }
+  if (/trade|wind|gold|coin|tax|mint|cottage|market|merchant|toll|tariff|prosper|cargo|harvest|crane|fish/.test(hay)) {
+    return "trade";
+  }
+  if (/sail|tide|helm|voyage|knot|fleet|gust|surge|drift|anchor|sea|chart|scout|move|step/.test(hay)) {
+    return "sail";
+  }
+  if (kind === "action" || kind === "consumable" || kind === "order") {
+    return "sail";
+  }
+  return "charter";
+}
+function cardPlateFor(item = {}) {
+  const key4 = cardPlateKeyFor(item);
+  return V42_CARD_PLATES[key4] || V42_CARD_PLATES.charter;
+}
+function addAtRuntime3(textures, key4, url) {
+  let jobs = pending4.get(textures);
+  if (!jobs) {
+    jobs = /* @__PURE__ */ new Map();
+    pending4.set(textures, jobs);
+  }
+  if (!jobs.has(key4)) {
+    const job = new Promise((resolve) => {
+      const image = new Image();
+      image.onload = () => {
+        if (!textures.exists(key4)) textures.addImage(key4, image);
+        resolve();
+      };
+      image.onerror = () => {
+        console.warn("Could not load v4.2 harbour sprite", key4);
+        resolve();
+      };
+      image.src = url;
+    });
+    jobs.set(key4, job.finally(() => jobs.delete(key4)));
+  }
+  return jobs.get(key4);
+}
+function loadV42Sprites(scene) {
+  if (!scene?.textures) return Promise.resolve();
+  const { textures, load, sys } = scene;
+  const status = sys?.settings?.status;
+  const live = !load?.image || (typeof status === "number" ? status >= 4 || status === 3 && load.isLoading?.() === false : sys?.isActive?.() || scene.scene?.isActive?.());
+  const jobs = [];
+  for (const [key4, url] of Object.entries(V42_WORLD_SPRITES)) {
+    if (textures.exists(key4)) continue;
+    if (live) jobs.push(addAtRuntime3(textures, key4, url));
+    else load.image(key4, url);
+  }
+  return Promise.all(jobs);
+}
+var V42_CARD_PLATES, V42_WORLD_SPRITES, V42_FORT_BASTION_BY_THEME, pending4;
+var init_V42Art = __esm({
+  "UI/Harbour/V42Art.js"() {
+    init_v42_card_sail();
+    init_v42_card_trade();
+    init_v42_card_broadside();
+    init_v42_card_muster();
+    init_v42_card_forge();
+    init_v42_card_arcane();
+    init_v42_card_charter();
+    init_v42_card_chest();
+    init_v42_boss_powder_baron();
+    init_v42_boss_dredge_warden();
+    init_v42_fort_causeway();
+    init_v42_fort_gatehouse();
+    init_v42_fort_bastion_timber();
+    init_v42_fort_bastion_stone();
+    init_v42_fort_bastion_iron();
+    init_v42_fort_bastion_citadel();
+    V42_CARD_PLATES = Object.freeze({
+      sail: v42_card_sail_default,
+      trade: v42_card_trade_default,
+      broadside: v42_card_broadside_default,
+      muster: v42_card_muster_default,
+      forge: v42_card_forge_default,
+      arcane: v42_card_arcane_default,
+      charter: v42_card_charter_default,
+      chest: v42_card_chest_default
+    });
+    V42_WORLD_SPRITES = Object.freeze({
+      v42_boss_powder_baron: v42_boss_powder_baron_default,
+      v42_boss_dredge_warden: v42_boss_dredge_warden_default,
+      v42_fort_causeway: v42_fort_causeway_default,
+      v42_fort_gatehouse: v42_fort_gatehouse_default,
+      v42_fort_bastion_timber: v42_fort_bastion_timber_default,
+      v42_fort_bastion_stone: v42_fort_bastion_stone_default,
+      v42_fort_bastion_iron: v42_fort_bastion_iron_default,
+      v42_fort_bastion_citadel: v42_fort_bastion_citadel_default
+    });
+    V42_FORT_BASTION_BY_THEME = Object.freeze({
+      timber: "v42_fort_bastion_timber",
+      stone: "v42_fort_bastion_stone",
+      iron: "v42_fort_bastion_iron",
+      powder: "v42_fort_bastion_iron",
+      shocker: "v42_fort_bastion_iron",
+      dredge: "v42_fort_bastion_iron",
+      gate: "v42_fort_bastion_citadel",
+      citadel: "v42_fort_bastion_citadel"
+    });
+    pending4 = /* @__PURE__ */ new WeakMap();
+  }
+});
+
 // dep:node_modules/phaser3-rex-plugins/node_modules/eventemitter3/index.js
 var require_eventemitter3 = __commonJS({
   "dep:node_modules/phaser3-rex-plugins/node_modules/eventemitter3/index.js"(exports, module) {
@@ -150021,8 +150297,8 @@ var FORT_KEEP_SPRITE_BY_TIER = Object.freeze({
   iron_fortress: "v33_fort_iron_keep",
   royal_gate: "v33_fort_gate_keep",
   shocker_spire: "v30_storm_coil",
-  powder_baron: "v30_boss_mortar",
-  dredge_warden: "v30_boss_harpoon",
+  powder_baron: "v42_boss_powder_baron",
+  dredge_warden: "v42_boss_dredge_warden",
   royal_citadel: "v33_fort_citadel_crown"
 });
 var CANONICAL_FORT_SUB_BUILDINGS = Object.freeze({
@@ -189716,6 +189992,14 @@ function createTownMinimap(scene, root, overview) {
 }
 
 // UI/Harbour/CardArt.js
+init_V42Art();
+function draftPlate(option, shape2) {
+  const card = { ...option, kind: shape2, id: option.cardId || option.perkId, emblem: option.emblemId };
+  return `<span class="v42-frame" data-plate="${cardPlateKeyFor(card)}">
+    <img class="v42-card-plate" src="${cardPlateFor(card)}" width="320" height="200" alt="">
+    ${cardEmblemSvg(option.emblemId, option.accent)}
+  </span>`;
+}
 var ink2 = "#123744";
 function safeAccent(value) {
   const colour = String(value || "#d8a744").trim();
@@ -189898,20 +190182,41 @@ header small{font-size:.75em;color:#bfdde0;font-weight:590;text-transform:none;l
   .v37-stat{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:7px;background:#0e2a35;color:#e5f5f7;font:780 11.5px/1.15 "Source Sans 3",sans-serif}
   .v37-tier.on .v37-stat,.v37-h-now .v37-stat,.v37-peek-chips .v37-stat,.v37-shape.on .v37-stat{background:#143c4a;color:#fff4c7}
   .v37-stat svg{width:14px;height:14px;flex:none;display:block}
-  .v37-shapes{display:flex;flex-direction:column;gap:7px}
-  .v37-shape{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;border:2px solid #4d6e79;background:#133644;color:#b7d6dc}
-  .v37-shape.on{border-color:var(--shape,#d7ad63);background:linear-gradient(180deg,#fff9e6,#f5e2b3);color:#143644;box-shadow:0 2px #10324040}
-  .v37-shape .s-diag-box{flex:none;width:64px;height:48px;border-radius:8px;background:#0b2632;border:1.5px solid #355b66;display:grid;place-items:center}
-  .v37-shape.on .s-diag-box{background:#133846;border-color:var(--shape,#d7ad63)}
-  .v37-shape .s-diag{width:54px;height:38px;display:block}
-  .v37-shape .s-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-  .v37-shape .s-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
-  .v37-shape .s-head b{font:880 13.5px/1.1 Bitter,Georgia,serif;color:#ffe69b}.v37-shape.on .s-head b{color:#143644}
-  .v37-shape .s-pts{font:900 10px/1 "Source Sans 3",sans-serif;padding:2.5px 7px;border-radius:99px;background:#0a242f;color:#bfe0e4;white-space:nowrap}
-  .v37-shape.on .s-pts{background:var(--shape,#d7ad63);color:#13303d}
-  .v37-shape .s-how{font:700 11.5px/1.2 "Source Sans 3",sans-serif;color:#a5cad1}.v37-shape.on .s-how{color:#35565e}
-  .v37-shape .s-pay{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-  .v37-co-preview{display:inline-flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;padding:3px 8px 3px 5px;border-radius:9px;background:#123e4c;border:1.5px solid #d7ad63;color:#fff1bf;font:850 12px/1 "Source Sans 3",sans-serif}.v37-co-preview svg.co-crest{width:18px;height:18px;display:block}.v37-co-preview .gain{color:#7ff0ad}.v37-co-preview .unlock{padding:2px 6px;border-radius:99px;background:#f1c75c;color:#163744;font-size:10px}
+  #v37HarmonySheet .v37-h-dialog{width:min(650px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:linear-gradient(135deg,#fffae9,#f9e9c4)}
+  .v37-co-banner .v37-co-meta{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:#ffdb8a}
+  .v37-co-banner .v37-co-title{margin-bottom:3px;text-transform:none;letter-spacing:0}
+  .v37-co-title b{font-size:21px;color:#fffae8}
+  .v37-co-close{width:44px;height:44px}
+  .v37-h-scroll>*{flex:none}
+  .v37-shapes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .v37-shape{display:flex;gap:10px;align-items:center;padding:8px;background:#fffdf2;border:1px solid #d2b579;border-radius:7px;box-shadow:0 2px #7049251f}
+  .v37-shape.on{border-color:#927443;background:#fff5c8}
+  .v37-shape .s-diag-box{flex:none;display:grid;place-items:center;width:68px;height:58px;background:#113749;border-radius:5px}
+  .v37-shape .s-diag{width:60px;height:44px;overflow:visible;filter:drop-shadow(0 0 3px var(--shape))}
+  .v37-shape .s-info{flex:1;min-width:0}
+  .v37-shape .s-head{display:flex;align-items:center;justify-content:space-between;gap:5px;font:850 15px/1.1 Bitter,Georgia,serif}
+  .v37-shape .s-pts{background:#e6e7de;padding:3px 8px;border-radius:12px;font:900 13px/1 "Source Sans 3",sans-serif}
+  .v37-shape.on .s-pts{background:var(--shape)}
+  .v37-shape .s-how{color:#54676a;margin:2px 0;font:650 12px/1.25 "Source Sans 3",sans-serif}
+  .v37-shape .s-pay{font:820 13px/1.18 "Source Sans 3",sans-serif;color:#114d53}
+  .v42-tier{padding:4px 5px 0}
+  .v42-tier .v37-co-gauge{margin:9px 0 19px;height:11px}
+  .v42-tier .v37-co-gauge .pin-lbl{color:#21424c;font-size:11px;line-height:15px}
+  .v42-tier .v37-h-next{padding:6px 8px}
+  .v42-sections details{border-top:1px solid #b38e504f}
+  .v42-sections summary{cursor:pointer;min-height:44px;padding:12px 6px;font:820 15px/1.25 "Source Sans 3",sans-serif}
+  .v42-sections .v37-how-grid{margin-top:6px}
+  .v37-h-scroll .v40-link-key{margin:0;background:none;padding:0 5px;color:#365761}
+  .v37-h-scroll .v40-link-key b{color:#113849}
+  @media(max-width:650px){
+    .v37-shapes{grid-template-columns:1fr;gap:5px}
+    .v37-h-dialog .v37-h-scroll{padding:10px;gap:8px}
+    .v37-shapes .v37-shape{align-items:center;padding:6px}
+    .v37-shapes .v37-shape .s-diag-box{width:64px;height:52px}
+    .v37-shapes .v37-shape .s-diag{width:56px;height:42px}
+    .v37-co-banner{padding:8px;gap:7px}
+    .v37-co-title b{font-size:18px}
+  }
   .v37-draft-rewards{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.v37-draft-rewards .v30-price{padding:3px 5px;border-radius:6px;background:#123d4b;color:#fff1b8;font-size:11px}.v37-draft-rewards svg{width:16px;height:16px}
   #v37BattleRibbon{position:fixed;z-index:14;left:50%;top:calc(var(--bar) + 12px);transform:translate(-50%,-18px);min-width:min(520px,88vw);padding:9px 24px 10px;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);background:linear-gradient(90deg,#3c1820,#9b2931 48%,#3c1820);border-top:2px solid #f0c864;border-bottom:2px solid #f0c864;color:#fff4dc;text-align:center;pointer-events:none;opacity:0;box-shadow:0 8px 24px #14070ba8}
   #v37BattleRibbon.show{animation:v37BattleCrest 2.6s ease both}#v37BattleRibbon b{display:block;font:900 19px/1 Bitter,Georgia,serif;letter-spacing:.06em}#v37BattleRibbon small{font:800 11px/1.2 "Source Sans 3",sans-serif;color:#ffe096;text-transform:uppercase;letter-spacing:.1em}
@@ -190099,29 +190404,61 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 .draft-opt .choose:hover{background:#ffe791}
 .draft-opt .edge-picks{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:auto;padding-top:4px}
 .draft-opt .edge-picks button{min-height:30px;padding:3px;border-radius:7px;background:#174759;color:#ffe69b;font:800 .78em "Source Sans 3",sans-serif;border:1.5px solid #0e2e3a}
-.v20-cardbox.v36-draft{width:min(820px,98vw);overflow:visible;background:linear-gradient(155deg,#fff2ca,#e8cb8d)}
+.v20-cardbox.v36-draft{width:min(900px,calc(100vw - 24px));padding:18px 20px;border-radius:12px;background:linear-gradient(145deg,#fff6d7,#efd192);box-shadow:inset 0 0 0 4px #fff3c9,inset 0 0 0 5px #c79852,0 14px 36px #041d29a6}
 .v36-source-head{display:flex;align-items:center;gap:10px;padding:0 0 9px;border-bottom:2px solid #b98b45}
 .v36-source-head .v36-source-crest{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:#123d4b;border:2px solid #e8bd62;box-shadow:inset 0 0 0 2px #ffffff18}
 .v36-source-head svg{width:38px;height:38px}.v36-source-head>div{min-width:0;flex:1}
 .v36-source-head small{display:block;color:#81521c;font:900 10px/1 "Source Sans 3",sans-serif;letter-spacing:.14em}
-.v36-source-head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v36-source-head .sub{margin-top:2px;color:#496168;font:700 12px/1.15 "Source Sans 3",sans-serif}
+.v36-source-head h2{overflow-wrap:anywhere}.v36-source-head .sub{margin-top:2px;color:#496168;font:700 12px/1.15 "Source Sans 3",sans-serif}
 .v36-spoils{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:9px 0 4px;padding:7px 10px;border-radius:9px;background:#123e4c;color:#ffe49b;font:820 12px/1.2 "Source Sans 3",sans-serif;border:1.5px solid #e8bd62}
 .v36-spoils .unlock{padding:2px 7px;border-radius:99px;background:#2b735f;color:#eaffee;font-size:10.5px}
 .v36-choose-one{text-align:center;margin:7px 0 -3px;color:#74451a;font:900 11px/1 "Source Sans 3",sans-serif;letter-spacing:.11em;text-transform:uppercase}
-.v36-draft-grid{grid-template-columns:repeat(3,minmax(92px,1fr));gap:12px;perspective:800px}
-.v36-draft-card{--tilt:0deg;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:238px;padding:13px 10px 11px;color:#123744;text-align:center;cursor:pointer;
-  border:3px solid #173d48;box-shadow:0 7px 0 #173d48aa,0 13px 24px #31200c30;transform:translateY(18px) rotate(var(--tilt));opacity:0;animation:v36FanIn .42s calc(var(--i)*75ms) cubic-bezier(.2,.8,.2,1) forwards;overflow:hidden}
-.v36-draft-card:hover,.v36-draft-card:focus-visible{transform:translateY(-7px) rotate(0deg);filter:brightness(1.04);z-index:2}
-.v36-draft-card .card-emblem{width:64px;height:64px;margin:5px auto}.v36-draft-card .shape-badge{align-self:center;padding:3px 8px;border-radius:99px;background:#123d4b;color:#ffe59c;font:900 10px/1 "Source Sans 3",sans-serif;letter-spacing:.06em}
-.v36-draft-card b{font:850 16px/1.1 Bitter,Georgia,serif}.v36-draft-card .effect{font:780 12px/1.2 "Source Sans 3",sans-serif;color:#31545c}
-.v36-draft-card .verb{margin-top:auto;font:900 11px/1 "Source Sans 3",sans-serif;letter-spacing:.05em;text-transform:uppercase}
-.v36-card-perk{--tilt:-2deg;border-radius:46% 46% 13px 13px;background:linear-gradient(155deg,#fff8dc,#e8b95b);outline:2px solid #b67925;outline-offset:-7px}
-.v36-card-action{--tilt:1.5deg;border-radius:10px;background:linear-gradient(160deg,#f6f1d5,#b9ddd6);clip-path:polygon(0 0,100% 0,100% 14%,94% 18%,100% 22%,100% 100%,0 100%,0 22%,6% 18%,0 14%)}
-.v36-card-loot{--tilt:2deg;border-radius:7px;background:linear-gradient(155deg,#d9d6c7,#8fa0a0);box-shadow:inset 0 0 0 5px #ffffff24,0 7px 0 #173d48aa,0 13px 24px #31200c30}
-.v36-card-loot::before{content:"";position:absolute;inset:7px;border:2px dashed #52696b;pointer-events:none}
+.v36-draft-grid{gap:15px;margin:15px 0 4px}
+.v36-draft-card{--paper:#fff5cf;--stamp:#195773;--tilt:0deg;position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;min-width:0;padding:9px;
+  border:2px solid var(--stamp);border-radius:8px;color:#123744;text-align:center;background:var(--paper);box-shadow:0 3px #112e3b85,0 6px 9px #43290526;white-space:normal;animation:v36FanIn .24s calc(var(--i)*55ms) ease-out backwards}
+.v36-draft-card:hover,.v36-draft-card:focus-visible{transform:translateY(-3px);outline:3px solid #df9627;outline-offset:1px}
+.v36-card-action{--paper:linear-gradient(#175875 0 46%,#f2fbf9 46%,#c3e3ec);--stamp:#104964}
+.v36-card-perk{--stamp:#91362b;--paper:linear-gradient(152deg,#fffbed,#ffeab6);border-color:#82511e;box-shadow:inset 0 0 0 3px #ffedbd,inset 0 0 0 4px #c4903d,0 3px #69431e88}
+.v36-card-loot{--paper:linear-gradient(156deg,#ffedbe,#eec083);--stamp:#6b4120;border-radius:3px}
+.v36-card-loot::before{content:"";position:absolute;inset:4px;border:1px dashed #855832aa;pointer-events:none}
+.v42-type{min-height:19px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--stamp);font:900 12px/1.1 "Source Sans 3",sans-serif;text-transform:uppercase;letter-spacing:.1em}
+.v42-type svg{width:19px;height:19px}
+.v36-card-action .v42-type{color:#ffe29a}
+.v36-card-perk .v42-type::before,.v36-card-perk .v42-type::after{content:"";width:8px;height:8px;border-radius:50%;background:radial-gradient(at 36% 28%,#fffac2,#e2a538 45%,#774518 76%);box-shadow:0 1px 1px #36240977}
+.v36-card-perk .v42-type::before{margin-right:auto}.v36-card-perk .v42-type::after{margin-left:auto}
+.v42-frame{display:block;position:relative;border:2px solid #173949;outline:1px solid #edbb5a;border-radius:4px;background:#143844}
+.v42-card-plate{display:block;width:100%;height:auto;border-radius:2px}
+.v42-frame .card-emblem{position:absolute;right:6px;bottom:-10px;width:40px;height:40px;padding:2px;background:#fff2c8;border:2px solid #19404c;border-radius:50%;box-shadow:0 2px 3px #05141d66}
+.v42-details{display:flex;flex:1;flex-direction:column;gap:6px;padding:6px 3px 0;min-width:0;overflow-wrap:anywhere}
+.v36-draft-card b{font:850 19px/1.14 Bitter,Georgia,serif}
+.v36-draft-card .effect{font:680 15px/1.25 "Source Sans 3",sans-serif;color:#294956}
+.v42-strip{min-height:38px;display:flex;gap:4px;align-items:center;justify-content:space-between;border-top:1px solid #76502355;padding:7px 4px 5px;margin-top:auto;color:var(--stamp);font:850 13px/1.15 "Source Sans 3",sans-serif}
+.v36-card-action .v42-strip{background:#144c69;color:#fff5cd;border-top:2px solid #ecbc63;padding:7px}
+.v36-card-loot .v42-strip{border-top:2px dashed #a37641}
+.v36-draft-card .shape-badge{font:900 11px/1.1 "Source Sans 3",sans-serif;letter-spacing:.04em}
+.v36-card-perk .shape-badge{background:#a32c2c;border:3px double #ffe7af;padding:5px 9px;color:#fff4d3;border-radius:50%;transform:rotate(-5deg);box-shadow:0 1px 0 #72231e}
+.v36-draft-card .v42-warning{margin:0}
+.v36-draft-card .v37-draft-rewards{gap:4px}
+.v36-draft-card .v30-price{font-size:14px;padding:4px}
 .v36-draft-card.approved::after{content:"PERMIT\\A APPROVED";white-space:pre;position:absolute;z-index:5;left:50%;top:48%;padding:5px 9px;border:4px double #a52220;border-radius:6px;color:#a52220;background:#fff7dfd9;font:950 18px/.9 "Source Sans 3",sans-serif;letter-spacing:.06em;transform:translate(-50%,-50%) rotate(-11deg) scale(2);opacity:0;animation:v36Stamp .46s cubic-bezier(.15,.9,.2,1) forwards}
-@keyframes v36FanIn{to{opacity:1;transform:translateY(0) rotate(var(--tilt))}}@keyframes v36Stamp{35%,80%{opacity:1;transform:translate(-50%,-50%) rotate(-11deg) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-11deg) scale(.96)}}
-@media(max-width:700px){.v20-cardbox.v36-draft{padding:11px 8px}.v36-draft-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.v36-draft-card{min-height:202px;padding:10px 7px 8px}.v36-card-perk{--tilt:-0.7deg}.v36-card-action{--tilt:0.5deg}.v36-card-loot{--tilt:0.7deg}.v36-card-loot::before{inset:4px}.v36-draft-card .card-emblem{width:44px;height:44px}.v36-draft-card b{font-size:12px}.v36-draft-card .effect{font-size:9.5px;line-height:1.18;padding:0 2px}.v36-draft-card .shape-badge{padding:3px 4px;font-size:8.5px}.v36-source-head .sub{display:none}}
+@keyframes v36FanIn{from{opacity:0;transform:translateY(9px)}}@keyframes v36Stamp{35%,80%{opacity:1;transform:translate(-50%,-50%) rotate(-11deg) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-11deg) scale(.96)}}
+@media(max-width:740px){
+ .v20-cardbox.v36-draft{padding:14px 11px}
+ .v36-source-head{gap:7px}.v36-source-head h2{font-size:18px}.v36-source-head .co-badge{font-size:10px;padding:4px}
+ .v36-draft-grid{grid-template-columns:1fr;gap:11px;margin:11px 0 3px}
+ .v36-draft-card{display:grid;grid-template-columns:min(25vw,96px) minmax(0,1fr);gap:4px 10px;min-height:112px;padding:10px;text-align:left;align-items:center}
+ .v36-card-action{--paper:linear-gradient(90deg,#175875 0 calc(min(25vw,96px) + 16px),#e3f4f8 0)}
+ .v42-type{grid-area:1/2;font-size:10px;justify-content:flex-start;letter-spacing:.06em}
+ .v36-card-action .v42-type{color:#144c69}.v42-type svg{width:16px;height:16px}
+ .v36-card-perk .v42-type::before{margin-right:0}
+ .v42-frame{grid-area:1/1/4;align-self:center}.v42-frame .card-emblem{width:27px;height:27px;right:1px;bottom:-12px}
+ .v42-details{grid-area:2/2;gap:4px;padding:0}
+ .v36-draft-card b{font-size:16px}.v36-draft-card .effect{font-size:14px}
+ .v42-strip{grid-area:3/2;font-size:12px;padding:4px 0 0}
+ .v36-card-action .v42-strip{padding:4px 5px}.v36-card-perk .shape-badge{padding:3px 6px}
+ .v36-draft-card .v37-draft-rewards{justify-content:flex-start;gap:3px}.v36-draft-card .v30-price{padding:2px 3px;font-size:13px}
+ .v36-draft-card .v30-price svg{width:15px;height:15px}
+}
 @media(prefers-reduced-motion:reduce){.v36-draft-card{animation:none;opacity:1;transform:none}.v36-draft-card.approved::after{animation:none;opacity:1;transform:translate(-50%,-50%) rotate(-11deg)}}
 .draft-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .draft-foot button{min-height:42px;padding:8px 14px;border-radius:10px;border:2px solid #143947;background:#ffcf56;color:#143644;font:820 .92em "Source Sans 3",sans-serif}
@@ -190153,8 +190490,39 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 #v30Dock{flex:1;min-width:0;pointer-events:auto;background:linear-gradient(180deg,#17404df5,#0c2b36fa);border:2.5px solid #ebc786;border-radius:14px;box-shadow:0 5px 18px #051c27a0;padding:5px 7px 6px;display:flex;flex-direction:column;gap:4px}
 #v30Tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
 #v30Tabs::-webkit-scrollbar{display:none}
-#v30Tabs button{min-height:26px;padding:3px 10px;border-radius:99px;border:1.5px solid #497885;background:#113340;color:#d6eef2;font:780 12px/1 "Source Sans 3",sans-serif;white-space:nowrap;flex:none}
-#v30Tabs button.cards-hot{border-color:#fbbf24;color:#ffea99}
+#v30Tabs button{min-height:26px;padding:3px 10px;border-radius:6px;border:1px solid transparent;background:transparent;color:#d6eef2;font:780 12px/1 "Source Sans 3",sans-serif;white-space:nowrap;flex:none}
+#v30Tabs button.cards-hot{color:#ffea99}
+#v30Tabs button:hover{background:#255866}
+header.v30-bar{border-width:2px;border-radius:12px;box-shadow:0 2px 5px #0b243869}
+header.v30-bar button.crate:not(:hover):not(.low):not(#v37CohesionBtn){box-shadow:none;border:0;border-right:1px solid #a6854244;border-radius:0}
+header.v30-bar #v35PatrolBtn:not([data-active]){box-shadow:none;border:0;border-radius:6px}
+header.v30-bar #speed,header.v30-bar #pause{border:0;box-shadow:none;background:transparent;color:#fff0bf}
+#v30Shelf .v30-tile:not(.sel),#v30Shelf .v30-card:not(.v38-card-ready){border-width:1px;box-shadow:none;border-radius:7px}
+#v30Shelf .v30-tile:not(.locked) .tcnt{background:none;color:#704311}
+#v30Shelf .v30-role{background:none;color:#165555}
+#v30Shelf .v30-role.war{color:#73382c}
+#v30Shelf .v30-role.magic{color:#503773}
+#v36PerksStrip .v36-perk-chip{box-shadow:none;border:0}
+#v30Float .v42-battle{flex:none;min-height:44px;padding:6px 14px;border:1.5px solid #f1c575;border-radius:25px;background:#103e50;color:#ffefbd;font:820 14px/1.1 "Source Sans 3",sans-serif;box-shadow:0 2px 6px #09233560}
+#v30Float .v42-battle:hover{background:#225f73}
+#v30Float .v42-combat-tools{display:flex;align-items:center;gap:6px;max-width:96vw}
+.v42-combat-tools .v33-stay{border-radius:21px;padding:3px 9px 3px 4px;font-size:12px}
+@media(max-width:760px){
+  :host([data-v30]){--bar:calc(100px + max(4px,env(safe-area-inset-top)))}
+  :host([data-v30]) header.v30-bar{grid-template-columns:repeat(8,minmax(0,1fr)) 44px 44px;column-gap:0;row-gap:4px}
+  header.v30-bar button.crate{border:0!important;border-radius:0!important}
+  header.v30-bar #keep,header.v30-bar #cash{border-radius:7px 0 0 7px!important}
+  header.v30-bar #v37CohesionBtn.harmony-crate,header.v30-bar #aether{border-radius:0 7px 7px 0!important}
+  header.v30-bar #town b{font-family:"Source Sans 3",sans-serif;white-space:normal;line-height:1.2;overflow-wrap:anywhere;max-height:3.6em}
+  header.v30-bar #v35PatrolBtn:not([data-active]):not([data-pressure="3"]){background:transparent}
+  header.v30-bar #v35PatrolBtn[data-pressure="1"]{color:#ffea8c}
+  header.v30-bar #v35PatrolBtn[data-pressure="2"]{color:#ffb27d}
+  header.v30-bar>button[data-do],header.v30-bar>button.crate{min-height:44px!important}
+  #v30Dock #v30Tabs button,#v36PerksStrip button{min-height:44px;min-width:44px}
+  #v30Float .v42-battle{font-size:13px;padding:5px 10px;white-space:nowrap}
+  .v42-combat-tools .v33-stay{gap:3px;padding:3px;border-radius:9px}
+  .v42-combat-tools .v33-stay span{max-width:115px}
+}
 #v30Tabs button.on{background:#ffd766;color:#11313e!important;border-color:#102c38}
 #v30Tabs .v38-cards-ready{position:relative}
 #v30Tabs .v38-cards-ready::after{content:"";position:absolute;right:3px;top:1px;width:5px;height:5px;border-radius:50%;background:#ffdf75;box-shadow:0 0 0 1px #74420e,0 0 5px 2px #ffbb39b0}
@@ -190705,48 +191073,17 @@ function createHarbourHUD(s, saves, open, overview) {
      <text x="24" y="39" text-anchor="middle" fill="#102b37" font-family="Bitter,Georgia,serif" font-weight="900" font-size="8.5">${rank}</text>
    </svg>`;
   }
-  function shapeDiagramSvg(id, active) {
-    const ink4 = active ? "#133644" : "#09202b";
-    if (id === "cross_hub") {
-      const c2 = active ? "#fbbf24" : "#5c818a", node2 = active ? "#ffe899" : "#365d68";
-      return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
-       <path d="M27 7v24M11 19h32" stroke="${c2}" stroke-width="2.4" stroke-linecap="round"/>
-       <rect x="21.5" y="13.5" width="11" height="11" rx="2.5" fill="${c2}" stroke="${ink4}" stroke-width="1.6"/>
-       <circle cx="27" cy="6.5" r="3.6" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-       <circle cx="27" cy="31.5" r="3.6" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-       <circle cx="11" cy="19" r="3.6" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-       <circle cx="43" cy="19" r="3.6" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-     </svg>`;
-    }
-    if (id === "square") {
-      const c2 = active ? "#38bdf8" : "#5c818a", node2 = active ? "#bae6fd" : "#365d68";
-      return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
-       <rect x="10" y="9" width="17" height="20" fill="${active ? "#38bdf824" : "none"}" stroke="${c2}" stroke-width="2.3" stroke-linejoin="round"/>
-       <rect x="27" y="9" width="17" height="20" fill="${active ? "#38bdf816" : "none"}" stroke="${c2}" stroke-width="2.1" stroke-dasharray="3 2" stroke-linejoin="round" opacity=".88"/>
-       <circle cx="10" cy="9" r="3.5" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-       <circle cx="27" cy="9" r="3.5" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-       <circle cx="44" cy="9" r="3.3" fill="${node2}" stroke="${ink4}" stroke-width="1.3" opacity=".88"/>
-       <circle cx="10" cy="29" r="3.5" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-       <circle cx="27" cy="29" r="3.5" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-       <circle cx="44" cy="29" r="3.3" fill="${node2}" stroke="${ink4}" stroke-width="1.3" opacity=".88"/>
-     </svg>`;
-    }
-    if (id === "line_row") {
-      const c2 = active ? "#34d399" : "#5c818a", node2 = active ? "#a7f3d0" : "#365d68";
-      return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
-       <line x1="8" y1="19" x2="46" y2="19" stroke="${c2}" stroke-width="2.8" stroke-linecap="round"/>
-       <circle cx="8.5" cy="19" r="3.8" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-       <circle cx="20.8" cy="19" r="3.8" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-       <circle cx="33.2" cy="19" r="3.8" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-       <circle cx="45.5" cy="19" r="3.8" fill="${node2}" stroke="${ink4}" stroke-width="1.4"/>
-     </svg>`;
-    }
-    const c = active ? "#c084fc" : "#5c818a", node = active ? "#e9d5ff" : "#365d68";
-    return `<svg class="s-diag" viewBox="0 0 54 38" aria-hidden="true">
-     <polygon points="27,7 12,30 42,30" fill="${active ? "#c084fc24" : "none"}" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>
-     <circle cx="27" cy="7.2" r="3.8" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
-     <circle cx="12" cy="30" r="3.8" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
-     <circle cx="42" cy="30" r="3.8" fill="${node}" stroke="${ink4}" stroke-width="1.4"/>
+  function shapeDiagramSvg(id) {
+    const nodes2 = {
+      triangle: [[30, 7], [12, 36], [48, 36]],
+      square: [[16, 8], [44, 8], [44, 36], [16, 36]],
+      cross_hub: [[30, 5], [47, 22], [30, 39], [13, 22], [30, 22]],
+      line_row: [[6, 22], [22, 22], [38, 22], [54, 22]]
+    }[id];
+    const links = id === "cross_hub" ? "M30 5V39M13 22H47" : "M" + nodes2.join("L") + (id === "line_row" ? "" : "Z");
+    return `<svg class="s-diag" viewBox="0 0 60 44" aria-hidden="true">
+     <path d="${links}" fill="none" stroke="var(--shape)" stroke-width="3" stroke-linejoin="round"/>
+     ${nodes2.map(([x, y], i) => `<rect x="${x - 4}" y="${y - 4}" width="8" height="8" rx="2" fill="${i === 4 ? "#fff6b6" : "var(--shape)"}" stroke="#122f3b" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="1.6" fill="#fffce5"/>`).join("")}
    </svg>`;
   }
   const portArt = {
@@ -191900,6 +192237,11 @@ function createHarbourHUD(s, saves, open, overview) {
       next = 0;
       return;
     }
+    if (a === "v42battleview") {
+      c.v42ToggleBattleView();
+      next = 0;
+      return;
+    }
     if (a === "v42portopen") {
       const town = s.getHarbourState()?.townV30, port = dockedPort(town);
       if (!port) return;
@@ -192332,6 +192674,7 @@ function createHarbourHUD(s, saves, open, overview) {
     if (!data) return;
     const d = data, f = d.nextDawnForecast, clock = s.clock, phase = clock.getPhaseKey(), board = overview.active;
     const isV30 = Number(d.rulesVersion || 0) >= 30 && !!d.townV30;
+    host.toggleAttribute("data-v30", isV30);
     const tv30 = d.townV30;
     if (tv30?.defeated || tv30?.defeatSummary) return showDefeat(tv30.defeatSummary, d);
     const isV20 = !isV30 && Number(d.rulesVersion || 0) >= 20 && !!d.fortress;
@@ -192420,10 +192763,10 @@ function createHarbourHUD(s, saves, open, overview) {
           { tier: 4, roman: "IV", name: "Masterwork", min: 95, stats: [[cohesionStatSvg.tower, "+10% Tower & Magic Dmg"], [cohesionStatSvg.heal, "15% Safe-Landing Repair"]] }
         ];
         const shapeCards = [
-          { id: "triangle", name: "Triangle", pts: "+5+ Harmony", color: "#c084fc", how: "Connect any 3 buildings into a closed triangle", pay: [[cohesionStatSvg.tower, "+10% Power & Speed"]] },
-          { id: "square", name: "Square", pts: "+6\u201318 Harmony", color: "#38bdf8", how: "Connect 4 buildings in a square \u2014 chain more squares to stack!", pay: [[cohesionStatSvg.bldg, "+12%\u201324% Bldg HP"]] },
-          { id: "cross_hub", name: "4-Way Hub", pts: "+6+ Harmony", color: "#fbbf24", how: "Give any 1 building (or Keep) 4+ connections", pay: [[cohesionStatSvg.bldg, "+15% Hub HP"], [cohesionStatSvg.coin, `+$${ECONOMY_V41.hubGoldPerHub} per Hub (max $${ECONOMY_V41.hubGoldMax})`]] },
-          { id: "line_row", name: "Straight Line", pts: "+5+ Harmony", color: "#34d399", how: "Connect 4+ buildings in a straight row or column", pay: [[cohesionStatSvg.bldg, "+10% Bldg HP"], [cohesionStatSvg.tower, "+12% Tower Range"]] }
+          { id: "triangle", name: "Triad", color: "#c084fc", how: "Triangle of 3 linked buildings", pay: [[cohesionStatSvg.tower, "+10% Power & Speed"]] },
+          { id: "square", name: "Quad", color: "#38bdf8", how: "Square of 4 linked buildings", pay: [[cohesionStatSvg.bldg, "+12%\u201324% Bldg HP"]] },
+          { id: "cross_hub", name: "4-Way Hub", color: "#fbbf24", how: "4+ links to one building", pay: [[cohesionStatSvg.bldg, "+15% Hub HP"], [cohesionStatSvg.coin, `+$${ECONOMY_V41.hubGoldPerHub} per Hub (max $${ECONOMY_V41.hubGoldMax})`]] },
+          { id: "line_row", name: "Straight Line", color: "#34d399", how: "4+ in one row or column", pay: [[cohesionStatSvg.bldg, "+10% Bldg HP"], [cohesionStatSvg.tower, "+12% Tower Range"]] }
         ];
         const activeNow = [];
         if (tier >= 1) {
@@ -192467,37 +192810,48 @@ function createHarbourHUD(s, saves, open, overview) {
           harmonySheet.style.setProperty("--cohesion", glowColor);
           const nowHtml = activeNow.length ? activeNow.map(([ico, lbl]) => `<span class="v37-stat">${ico}${esc(lbl)}</span>`).join("") : `<span class="v37-stat">${cohesionStatSvg.bldg}Place matching neighbors beside Keep to unlock Rank I (25)</span>`;
           const nextBox = nextTier ? `<div class="v37-h-next"><span><strong>+${nextNeed} Harmony \u2192 ${nextTier.name} (${nextTier.min}):</strong> ${nextStats}</span></div>` : `<div class="v37-h-next"><span><strong>Masterwork Harbour!</strong> Every Harmony Rank is active.</span></div>`;
-          setHTML(harmonySheet, `<div class="v37-h-dialog">
+          const blueprint = (sc) => {
+            const sh = shapeById.get(sc.id), count = sh ? Number(sh.count || 1) : 0;
+            const pay = sc.id === "cross_hub" ? sc.pay[1][1] : sc.pay.map(([, val]) => val).join(" \xB7 ");
+            return `<div class="v37-shape ${count ? "on" : ""}" data-shape="${sc.id}" style="--shape:${sc.color}">
+             <div class="s-diag-box">${shapeDiagramSvg(sc.id)}</div>
+             <div class="s-info">
+               <div class="s-head"><b>${sc.name}</b><span class="s-pts" aria-label="${count} active">\xD7${count}</span></div>
+               <div class="s-how">${esc(sc.how)}${sc.id === "cross_hub" ? " \xB7 +15% HP" : ""}</div>
+               <div class="s-pay">${esc(pay)}</div>
+             </div>
+           </div>`;
+          };
+          const openSections = [...harmonySheet.querySelectorAll("details[open]")].map((d2) => d2.dataset.section);
+          const changed = setHTML(harmonySheet, `<div class="v37-h-dialog">
            <div class="v37-co-banner">${cohesionHeroSvg(glowColor, score, tier)}<div class="v37-co-meta">
-             <div class="v37-co-title"><b>Harbour Harmony</b><span class="rank-pill">${esc(cohesion.tierName || "Unranked")} \xB7 ${score}/100</span></div>
-             <div class="v37-co-gauge" aria-label="Harbour Harmony ${score} of 100"><i class="fill" style="width:${score}%"></i>${tierCards.map((tc) => `<i class="pin ${score >= tc.min ? "on" : ""}" style="left:${tc.min}%"></i><span class="pin-lbl ${score >= tc.min ? "on" : ""}" style="left:${tc.min}%">${tc.min}</span>`).join("")}</div>
+             <div class="v37-co-title"><b>Harbour Harmony</b></div>Planning Ledger
            </div><button class="v37-co-close" data-do="v37harmonyclose" aria-label="Close Harmony guide">\u2715</button></div>
            <div class="v37-h-scroll">
-             <div class="v37-h-sec"><h3>Active Right Now</h3><div class="v37-h-now"><div class="v37-peek-chips">${nowHtml}</div>${nextBox}</div></div>
-             <div class="v37-h-sec"><h3>How to Build Harmony</h3>
-             <div class="v40-link-key"><span><b>Harmony Links</b> connect N/E/S/W neighbors for Stars &amp; Shapes.</span><span><b>Boosters</b> (Blacksmith, Windmill, Mint, Salvage Yard) buff all 8 surrounding tiles.</span></div>
-             <div class="v37-how-grid">
-               <div class="v37-how-card"><b>${cohesionCrestSvg(glowColor, Math.max(1, tier))}Neighbor Links</b><span>Place different buildings of the same group (Eco, War, or Magic) beside each other.</span></div>
-               <div class="v37-how-card"><b>${cohesionStatSvg.tower}Keep Wildcard</b><span>Harbour Keep links with any building on its N, E, S, or W side.</span></div>
-               <div class="v37-how-card"><b>${cohesionStatSvg.draft}Town Shapes</b><span>Connect any buildings into Triangles, Squares, 4-Way Hubs, or Straight Lines.</span></div>
-             </div></div>
-             <div class="v37-h-sec"><h3>Harmony Ranks</h3><div class="v37-tier-list">${tierCards.map((tc) => `<div class="v37-tier ${tier >= tc.tier ? "on" : ""}">
-               <div class="t-top"><b>${tc.roman} \xB7 ${tc.name}</b><span class="t-badge">${tier >= tc.tier ? "\u2713 ACTIVE" : tc.min + " pts"}</span></div>
-               <div class="t-stats">${tc.stats.map(([ico, val]) => `<span class="v37-stat">${ico}${esc(val)}</span>`).join("")}</div>
-             </div>`).join("")}</div></div>
-             <div class="v37-h-sec"><h3>Town Shape Blueprints</h3><div class="v37-shapes">${shapeCards.map((sc) => {
-            const sh = shapeById.get(sc.id), lit = Boolean(sh), cnt = Number(sh?.count || 1);
-            const badge = lit ? cnt > 1 ? `\u2713 \xD7${cnt} (+${sh.points})` : `\u2713 ACTIVE (+${sh.points})` : sc.pts;
-            return `<div class="v37-shape ${lit ? "on" : ""}" style="--shape:${sc.color}">
-               <div class="s-diag-box">${shapeDiagramSvg(sc.id, lit)}</div>
-               <div class="s-info">
-                 <div class="s-head"><b>${sc.name}</b><span class="s-pts">${badge}</span></div>
-                 <div class="s-how">${esc(sc.how)}</div>
-                 <div class="s-pay">${sc.pay.map(([ico, val]) => `<span class="v37-stat">${ico}${esc(val)}</span>`).join("")}</div>
-               </div>
-             </div>`;
-          }).join("")}</div></div>
+             <div class="v37-h-sec"><h3>Formations</h3><div class="v37-shapes">${shapeCards.map(blueprint).join("")}</div></div>
+             <div class="v37-h-sec v42-tier"><h3>Harmony Tier \xB7 ${esc(cohesion.tierName || "Unranked")} <span class="rank-pill">${score}/100</span></h3>
+               <div class="v37-co-gauge" role="meter" aria-label="Harbour Harmony" aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="100"><i class="fill" style="width:${score}%"></i>${tierCards.map((tc) => `<i class="pin ${score >= tc.min ? "on" : ""}" style="left:${tc.min}%"></i><span class="pin-lbl ${score >= tc.min ? "on" : ""}" style="left:${tc.min}%">${tc.min}</span>`).join("")}</div>
+               ${nextBox}
+             </div>
+             <div class="v42-sections">
+               <details data-section="active"><summary>Active Town Bonuses (${activeNow.length})</summary>
+                 <div class="v37-h-now"><div class="v37-peek-chips">${nowHtml}</div></div>
+               </details>
+               <details data-section="ranks"><summary>Harmony Ranks &amp; Building Rules</summary>
+                 <div class="v37-tier-list">${tierCards.map((tc) => `<div class="v37-tier ${tier >= tc.tier ? "on" : ""}">
+                   <div class="t-top"><b>${tc.roman} \xB7 ${tc.name}</b><span class="t-badge">${tier >= tc.tier ? "\u2713 ACTIVE" : tc.min + " pts"}</span></div>
+                   <div class="t-stats">${tc.stats.map(([ico, val]) => `<span class="v37-stat">${ico}${esc(val)}</span>`).join("")}</div>
+                 </div>`).join("")}</div>
+                 <div class="v37-how-grid">
+                   <div class="v37-how-card"><b>${cohesionCrestSvg(glowColor, Math.max(1, tier))}Neighbor Links</b><span>Place different buildings of the same group side by side.</span></div>
+                   <div class="v37-how-card"><b>${cohesionStatSvg.tower}Keep Wildcard</b><span>The Keep links to any cardinal neighbor.</span></div>
+                   <div class="v37-how-card"><b>${cohesionStatSvg.draft}Town Shapes</b><span>Chain squares for up to +24% building HP.</span></div>
+                 </div>
+               </details>
+             </div>
+             <div class="v40-link-key"><span><b>Harmony Links</b> connect N/E/S/W neighbors.</span><span><b>Boosters</b> reach all 8 surrounding tiles.</span></div>
            </div></div>`);
+          if (changed) for (const d2 of harmonySheet.querySelectorAll("details")) d2.open = openSections.includes(d2.dataset.section);
         }
       }
     } else {
@@ -192760,6 +193114,11 @@ function createHarbourHUD(s, saves, open, overview) {
        </div>`;
         floatHtml = stayHtml;
       }
+      const battle = tv30.battleView;
+      if (!board && !pause.open && !tv30.activePopup && battle?.available) {
+        const toggle = `<button class="v42-battle" data-do="v42battleview" aria-pressed="${Boolean(battle.active)}">${battle.active ? "Return to Town" : "View Battle"}</button>`;
+        floatHtml = retreat?.available && !retreatArmed && !editingTown && !tv30.selectedBuilding && !v30Clue ? `<div class="v42-combat-tools">${toggle}${floatHtml}</div>` : toggle + floatHtml;
+      }
       setHidden(v30Float, !floatHtml || portModal.open);
       v30Float.inert = !!tv30.activePopup;
       v30Bar.inert = v30Bar.hidden || !!tv30.activePopup;
@@ -192827,19 +193186,23 @@ function createHarbourHUD(s, saves, open, overview) {
             effects.playSfx("card_open");
           }
           const spoils = pop.spoilsBanner ? `<div class="v36-spoils"><b>Spoils:</b> ${esc(pop.spoilsBanner)}${(pop.unlockedNames || []).map((name2) => `<span class="unlock">Blueprint \xB7 ${esc(name2)}</span>`).join("")}</div><div class="v36-choose-one">Choose 1 Bonus</div>` : "";
-          mHtml = `<div class="v20-cardbox v36-draft">
+          mHtml = `<div id="v30Pop" class="v20-cardbox v36-draft">
            <div class="v36-source-head">${sourceCrestSvg(pop.source)}<div><small>${esc(pop.sourceLabel || "CHART FIND")}</small><h2>${esc(pop.title)}</h2><div class="sub">${esc(pop.subtitle || "Choose one")}</div></div><span class="co-badge">PAUSED</span></div>
            ${spoils}
            <div class="draft-grid v36-draft-grid">${pop.options.map((opt, index2) => {
             const shape2 = ["perk", "action", "loot"].includes(opt.shapeKind) ? opt.shapeKind : opt.kind === "perk" ? "perk" : opt.kind === "crate" ? "loot" : "action";
             const rewards = rewardIcons(opt.rewards);
-            const badge = opt.badge || { perk: "\u221E PASSIVE", action: "1\xD7 USE", loot: "\u2193 NOW" }[shape2];
-            const verb = opt.verb || { perk: "Always on", action: "Use once", loot: "Take now" }[shape2];
+            const type2 = { action: "Sailing Order", perk: "Municipal Permit", loot: "Customs Receipt" }[shape2];
+            const badge = shape2 === "perk" ? "APPROVED" : opt.badge || (shape2 === "action" ? "1\xD7 USE" : "\u2193 NOW");
+            const verb = shape2 === "action" ? "Add to hand" : shape2 === "loot" ? "Collect supplies" : opt.verb || "Always on";
             const overflow = opt.kind === "card" && (handFull || opt.willOverflow);
             const payout = opt.overflowGold ?? pop.handOverflowGold ?? tv30.handOverflowGold ?? 15;
             const choice = overflow ? `<span class="v42-warning">Hand full (${limit}/${limit}) \u2192 +$${esc(payout)} Gold</span>` : `<span class="verb">${esc(verb)}</span>`;
-            return `<button class="v36-draft-card v36-card-${shape2}" data-do="v30pick:${esc(opt.uid)}" style="--i:${index2}">
-               <span class="shape-badge">${esc(badge)}</span>${cardEmblemSvg(opt.emblemId, opt.accent)}<b>${esc(opt.name)}</b>${rewards ? `<span class="v37-draft-rewards">${rewards}</span>` : `<span class="effect">${esc(opt.shortEffect || "Permanent voyage boost")}</span>`}${choice}
+            return `<button class="v36-draft-card v36-card-${shape2} v42-${shape2 === "action" ? "order" : shape2 === "perk" ? "permit" : "receipt"}" data-do="v30pick:${esc(opt.uid)}" style="--i:${index2}">
+               <span class="v42-type">${shape2 === "action" ? cardEmblemSvg("compass", "#efbf61") : ""}${type2}</span>
+               ${draftPlate(opt, shape2)}
+               <span class="v42-details"><b>${esc(opt.name)}</b>${rewards ? `<span class="v37-draft-rewards">${rewards}</span>` : `<span class="effect">${esc(opt.shortEffect || opt.blurb || "Permanent voyage boost")}</span>`}</span>
+               <span class="v42-strip">${choice}${overflow ? "" : `<span class="shape-badge">${esc(badge)}</span>`}</span>
              </button>`;
           }).join("")}</div></div>`;
         } else if (pop.kind === "shrine") {
@@ -193090,8 +193453,8 @@ function confirmRoute(scene, saves, preview, troops, opts = {}) {
   const recall = parcels?.plan(troops);
   if (recall?.error) return recall.error;
   const isV30Multi = Number(board.rulesVersion || 0) >= 30 && !jump && Number(preview.steps || 1) > 1 && typeof board.commitMultiMove === "function";
-  const pending6 = isV30Multi ? { ok: true, request: null } : jump ? beginPortalTransition(board, scene.clock, recall?.units ?? [], { nightCleared }) : beginRelocationTransition(board, preview.to.row, preview.to.col, scene.clock, recall?.units ?? [], { mode: preview.action, nightCleared });
-  if (!pending6.ok) return "This move is no longer available.";
+  const pending7 = isV30Multi ? { ok: true, request: null } : jump ? beginPortalTransition(board, scene.clock, recall?.units ?? [], { nightCleared }) : beginRelocationTransition(board, preview.to.row, preview.to.col, scene.clock, recall?.units ?? [], { mode: preview.action, nightCleared });
+  if (!pending7.ok) return "This move is no longer available.";
   const snapshot = board.getSnapshot();
   const townSnapBefore = opts.tollForts?.length ? scene.harbourBridge?.townCtrl?.toSnapshot?.() : null;
   const deeds = board.v08 ? scene.campaignRules?.deeds?.slice() : null;
@@ -193112,7 +193475,7 @@ function confirmRoute(scene, saves, preview, troops, opts = {}) {
     if (!eng.canAfford({ gold: totalToll })) return `Need $${totalToll} Gold to pay passage toll.`;
   }
   const allUnitsRecalled = parcels ? parcels.recall(recall) : true;
-  const result = isV30Multi ? board.commitMultiMove(preview.to.row, preview.to.col, scene.clock, { nightCleared, maxSteps: maxStepsV30, backtrackSteps: 2 }) : (jump ? finalizePortalTransition : finalizeRelocationTransition)(board, pending6.request, scene.clock, { allUnitsRecalled, nightCleared });
+  const result = isV30Multi ? board.commitMultiMove(preview.to.row, preview.to.col, scene.clock, { nightCleared, maxSteps: maxStepsV30, backtrackSteps: 2 }) : (jump ? finalizePortalTransition : finalizeRelocationTransition)(board, pending7.request, scene.clock, { allUnitsRecalled, nightCleared });
   if (!result.ok) {
     parcels?.refreshAfterRecall?.();
     return "Movement cancelled. Crews recalled to town. Nothing spent.";
@@ -194589,12 +194952,12 @@ var V30_SPRITES = Object.freeze({
   v30_amber_tree: v30_amber_tree_default,
   v30_storm_coil: v30_storm_coil_default
 });
-var pending4 = /* @__PURE__ */ new WeakMap();
-function addAtRuntime3(textures, key4, url) {
-  let jobs = pending4.get(textures);
+var pending5 = /* @__PURE__ */ new WeakMap();
+function addAtRuntime4(textures, key4, url) {
+  let jobs = pending5.get(textures);
   if (!jobs) {
     jobs = /* @__PURE__ */ new Map();
-    pending4.set(textures, jobs);
+    pending5.set(textures, jobs);
   }
   if (!jobs.has(key4)) {
     const job = new Promise((resolve) => {
@@ -194620,7 +194983,7 @@ function loadV30Sprites(scene) {
   const jobs = [];
   for (const [key4, url] of Object.entries(V30_SPRITES)) {
     if (textures.exists(key4)) continue;
-    if (live) jobs.push(addAtRuntime3(textures, key4, url));
+    if (live) jobs.push(addAtRuntime4(textures, key4, url));
     else load.image(key4, url);
   }
   return Promise.all(jobs);
@@ -195249,6 +195612,14 @@ var OverworldCombat = class {
       for (let dy = 0; dy < towerAnchor.height; dy++) {
         for (let dx = 0; dx < towerAnchor.width; dx++) {
           blockedLocal.add(coordKey(towerAnchor.lx + dx, towerAnchor.ly + dy));
+        }
+      }
+      for (const sb of subBuildings) {
+        if (sb.destroyed) continue;
+        for (let dy = 0; dy < (sb.height || 2); dy++) {
+          for (let dx = 0; dx < (sb.width || 2); dx++) {
+            blockedLocal.add(coordKey(sb.lx + dx, sb.ly + dy));
+          }
         }
       }
       for (const w of fortLayout.wallCells) blockedLocal.add(coordKey(w.x, w.y));
@@ -197100,7 +197471,19 @@ var PhaserCombat = class {
     this.nextDispatch = 0;
     this._patrolSpawnSeq = 1;
     this.shockerSpires = /* @__PURE__ */ new Map();
+    this._fortSubBarriers = /* @__PURE__ */ new Map();
     this.fortArt = null;
+    this._onPostUpdate = () => {
+      if (this.scene?.overworldParcels?.battle && this.scene.overworldParcels.battle !== this) {
+        this.scene?.events?.off?.("postupdate", this._onPostUpdate);
+        return;
+      }
+      this._enforceFortStructureClearance();
+    };
+    this.scene?.events?.on?.("postupdate", this._onPostUpdate);
+    this.scene?.events?.once?.("shutdown", () => {
+      this.scene?.events?.off?.("postupdate", this._onPostUpdate);
+    });
   }
   snapshot() {
     for (const f of this.rules.mountedForts.values()) this.remember(f);
@@ -197162,6 +197545,88 @@ var PhaserCombat = class {
     tower.sprite.on("pointerdown", () => this.scene.events.emit("coast:inspect", { row: spec.row, col: spec.col }));
     return tower;
   }
+  _buildFortWallPayload(record) {
+    const ox = Number(record?.origin?.x || 0);
+    const oy = Number(record?.origin?.y || 0);
+    const mapWall = (w, isDoor = false) => ({
+      x: Number(w.x) - ox,
+      y: Number(w.y) - oy,
+      gx: Number(w.x),
+      gy: Number(w.y),
+      hp: Math.max(0, Number(w.hp ?? w.maxHp ?? 100)),
+      maxHp: Math.max(1, Number(w.maxHp ?? w.hp ?? 100)),
+      active: Boolean(w.active && Number(w.hp ?? 1) > 0),
+      sectionKey: String(w.sectionKey || ""),
+      isDoor,
+      doorFacing: record.doorFacing
+    });
+    return {
+      walls: (record?.handles?.walls || []).map((w) => mapWall(w, false)),
+      doors: (record?.handles?.doors || []).map((d) => mapWall(d, true))
+    };
+  }
+  _syncFortSubBarriers(record) {
+    if (!record?.side) return;
+    let map = this._fortSubBarriers.get(record.side);
+    if (!map) {
+      map = /* @__PURE__ */ new Map();
+      this._fortSubBarriers.set(record.side, map);
+    }
+    const keepKeys = /* @__PURE__ */ new Set();
+    for (const sb of record.subBuildings || []) {
+      const alive2 = !sb.destroyed && Number(sb.hp ?? sb.maxHp ?? 1) > 0;
+      if (!alive2) {
+        const old = map.get(sb.key);
+        if (old) {
+          Map2.removeStructureBarrier?.(old);
+          map.delete(sb.key);
+        }
+        continue;
+      }
+      keepKeys.add(sb.key);
+      if (!map.has(sb.key) && Map2.addStructureBarrier) {
+        const bw = Math.max(1, Number(sb.width || 2)) * SQUARESIZE;
+        const bh = Math.max(1, Number(sb.height || 2)) * SQUARESIZE;
+        const cx = Number(sb.x) * SQUARESIZE + bw / 2;
+        const cy = Number(sb.y) * SQUARESIZE + bh / 2;
+        const col = Map2.addStructureBarrier(cx, cy, bw, bh, {
+          team: 0,
+          blocksLineOfFire: false,
+          blocksProjectiles: false,
+          structureOwner: sb
+        });
+        if (col) {
+          col.isEnemyFortSub = true;
+          col.fortSide = record.side;
+          col.subKey = sb.key;
+          map.set(sb.key, col);
+        }
+      }
+    }
+    for (const [k, col] of [...map.entries()]) {
+      if (!keepKeys.has(k)) {
+        Map2.removeStructureBarrier?.(col);
+        map.delete(k);
+      }
+    }
+  }
+  _clearFortSubBarriers(side, onlyKey = null) {
+    const map = this._fortSubBarriers.get(side);
+    if (!map) return;
+    if (onlyKey != null) {
+      const col = map.get(onlyKey);
+      if (col) {
+        Map2.removeStructureBarrier?.(col);
+        map.delete(onlyKey);
+      }
+      return;
+    }
+    for (const col of map.values()) {
+      Map2.removeStructureBarrier?.(col);
+    }
+    map.clear();
+    this._fortSubBarriers.delete(side);
+  }
   mountFortVisuals(record) {
     if (!record || Number(this.rules.board?.rulesVersion || 0) < 30) return;
     for (const sb of record.subBuildings || []) {
@@ -197173,9 +197638,11 @@ var PhaserCombat = class {
         }
       }
     }
+    this._syncFortSubBarriers(record);
     const art2 = this.scene?.fortArt;
     if (art2?.mountFort) {
       const breached = this.rules?.isFortFrontBreached?.(record.side) ?? false;
+      const wallPayload = this._buildFortWallPayload(record);
       art2.mountFort({
         side: record.side,
         tier: record.visualTier || "timber_outpost",
@@ -197183,6 +197650,8 @@ var PhaserCombat = class {
         parcelSize: record.parcelSize || 25,
         wallRect: record.wallRect,
         doorFacing: record.doorFacing,
+        walls: wallPayload.walls,
+        doors: wallPayload.doors,
         keepSpec: {
           key: `keep_${record.side}`,
           kind: "keep",
@@ -197207,10 +197676,16 @@ var PhaserCombat = class {
       if (record.handles?.tower?.sprite) {
         record.handles.tower.sprite.setAlpha(1e-3);
       }
+      if (art2.hasCustomWalls) {
+        for (const w of occupants(record)) {
+          if (w?.sprite?.active) w.sprite.setAlpha(1e-3);
+        }
+      }
     }
   }
   updateFortSubBuildingVisual(side, sb) {
     if (sb?.destroyed) {
+      this._clearFortSubBarriers(side, sb.key);
       for (let ty = sb.y; ty < sb.y + sb.height; ty++) {
         for (let tx = sb.x; tx < sb.x + sb.width; tx++) {
           if (Map2.navGrid?.[ty]?.[tx] !== void 0) Map2.navGrid[ty][tx] = 1;
@@ -197218,6 +197693,7 @@ var PhaserCombat = class {
         }
       }
       Map2.bumpNavGridRevision?.("v33_fort_sub_destroyed");
+      this.scene?.refreshParcelArea?.({ x: sb.x, y: sb.y, w: sb.width, h: sb.height });
     }
     this.scene?.fortArt?.updateSubBuilding?.(sb.key, {
       side,
@@ -197490,6 +197966,7 @@ var PhaserCombat = class {
     if (silent) this.remember(f);
     else delete this.wounds[f.cellId];
     this._cleanupShockerSpire(f.side);
+    this._clearFortSubBarriers(f.side);
     this.scene?.fortArt?.destroyFort?.(f.side);
     for (const sb of f.subBuildings || []) {
       for (let ty = sb.y; ty < sb.y + sb.height; ty++) {
@@ -197882,9 +198359,20 @@ var PhaserCombat = class {
       }
       if (changed) {
         this.parcels.refresh(this.parcels.slots.get(side).layout);
-        if (this.scene?.fortArt && this.rules.isFortFrontBreached(side) && !f._breachArtRefreshed) {
-          f._breachArtRefreshed = true;
-          this.mountFortVisuals(f);
+        if (this.scene?.fortArt) {
+          if (this.rules.isFortFrontBreached(side) && !f._breachArtRefreshed) {
+            f._breachArtRefreshed = true;
+            this.mountFortVisuals(f);
+          } else if (typeof this.scene.fortArt.syncWalls === "function") {
+            this.scene.fortArt.syncWalls(side, this._buildFortWallPayload(f));
+          }
+        }
+      } else if (this.scene?.fortArt?.hasCustomWalls && typeof this.scene.fortArt.syncWalls === "function") {
+        let hpSig = "";
+        for (const w of occupants(f)) hpSig += `${w.active ? Math.ceil(w.hp || 0) : 0},`;
+        if (hpSig !== f._wallHpSig) {
+          f._wallHpSig = hpSig;
+          this.scene.fortArt.syncWalls(side, this._buildFortWallPayload(f));
         }
       }
       for (const u of f.handles.garrison) if (!living(u) && !u.defeatRecorded) {
@@ -197900,11 +198388,81 @@ var PhaserCombat = class {
       this.rules.recordNightRaiderDefeated(id);
     }
   }
+  _enforceFortStructureClearance() {
+    if (!this.rules?.mountedForts?.size || Number(this.rules.board?.rulesVersion || 0) < 30) return;
+    const t = SQUARESIZE || 32;
+    const pad = 4;
+    const friendly = team2()?.playerList || [];
+    for (const f of this.rules.mountedForts.values()) {
+      const boxes = [];
+      if (f.towerAnchor && !f.handles?.tower?._destroyed) {
+        boxes.push({
+          l: f.towerAnchor.x * t,
+          r: (f.towerAnchor.x + (f.towerAnchor.width || 3)) * t,
+          t: f.towerAnchor.y * t,
+          b: (f.towerAnchor.y + (f.towerAnchor.height || 3)) * t
+        });
+      }
+      for (const sb of f.subBuildings || []) {
+        if (sb.destroyed || Number(sb.hp ?? sb.maxHp ?? 1) <= 0) continue;
+        boxes.push({
+          l: sb.x * t,
+          r: (sb.x + (sb.width || 2)) * t,
+          t: sb.y * t,
+          b: (sb.y + (sb.height || 2)) * t
+        });
+      }
+      if (!boxes.length) continue;
+      const minPx = (f.fortBounds?.minx ?? 0) * t;
+      const minPy = (f.fortBounds?.miny ?? 0) * t;
+      const maxPx = ((f.fortBounds?.maxx ?? 0) + 1) * t;
+      const maxPy = ((f.fortBounds?.maxy ?? 0) + 1) * t;
+      const checkUnit = (u) => {
+        if (!living(u)) return;
+        let ux = Number(u.x), uy = Number(u.y);
+        if (ux < minPx || ux > maxPx || uy < minPy || uy > maxPy) return;
+        for (const box of boxes) {
+          if (ux < box.l - pad || ux > box.r + pad || uy < box.t - pad || uy > box.b + pad) continue;
+          const candidates = [
+            { dist: ux - (box.l - pad), nx: box.l - pad, ny: uy },
+            { dist: box.r + pad - ux, nx: box.r + pad, ny: uy },
+            { dist: uy - (box.t - pad), nx: ux, ny: box.t - pad },
+            { dist: box.b + pad - uy, nx: ux, ny: box.b + pad }
+          ].sort((a, b) => a.dist - b.dist);
+          const nav = u.team === 0 ? Map2.enemyNavGrid : Map2.navGrid;
+          let chosen = candidates[0];
+          for (const c of candidates) {
+            const gx = Math.floor(c.nx / t), gy = Math.floor(c.ny / t);
+            if (!nav || nav[gy]?.[gx] === 1) {
+              chosen = c;
+              break;
+            }
+          }
+          const dx = chosen.nx - ux;
+          const dy = chosen.ny - uy;
+          if (Math.abs(dx) > 1e-3 || Math.abs(dy) > 1e-3) {
+            ux = chosen.nx;
+            uy = chosen.ny;
+            u.x = ux;
+            u.y = uy;
+            if (u.body?.position) {
+              u.body.position.x += dx;
+              u.body.position.y += dy;
+            }
+          }
+        }
+      };
+      for (const g of f.handles?.garrison || []) checkUnit(g);
+      for (const r of this.raiders.values()) checkUnit(r);
+      for (const p of friendly) checkUnit(p);
+    }
+  }
   tick(now) {
     if (this.rules.board.victory) return;
     this.rules.tick(now);
     this.advanceAssaults(now);
     this._tickShockerSpires(now);
+    this._enforceFortStructureClearance();
   }
 };
 
@@ -202659,12 +203217,12 @@ var V34_BASE_BY_TYPE = Object.freeze({
   mortar_battery: "v34_base_enemy_cannon",
   harpoon_winch: "v34_base_enemy_cannon"
 });
-var pending5 = /* @__PURE__ */ new WeakMap();
-function addAtRuntime4(textures, key4, url, meta2) {
-  let jobs = pending5.get(textures);
+var pending6 = /* @__PURE__ */ new WeakMap();
+function addAtRuntime5(textures, key4, url, meta2) {
+  let jobs = pending6.get(textures);
   if (!jobs) {
     jobs = /* @__PURE__ */ new Map();
-    pending5.set(textures, jobs);
+    pending6.set(textures, jobs);
   }
   if (!jobs.has(key4)) {
     const job = new Promise((resolve) => {
@@ -202708,7 +203266,7 @@ function loadV34Sprites(scene) {
     if (textures.exists?.(key4)) continue;
     const meta2 = V34_SHEETS[key4];
     if (live) {
-      jobs.push(addAtRuntime4(textures, key4, url, meta2));
+      jobs.push(addAtRuntime5(textures, key4, url, meta2));
     } else if (meta2 && typeof load?.spritesheet === "function") {
       load.spritesheet(key4, url, { frameWidth: meta2.frameWidth, frameHeight: meta2.frameHeight, endFrame: meta2.frames - 1 });
     } else {
@@ -202717,6 +203275,9 @@ function loadV34Sprites(scene) {
   }
   return Promise.all(jobs);
 }
+
+// overworld/TownController.js
+init_V42Art();
 
 // UI/Harbour/V34BuildingAnimator.js
 var TAU2 = Math.PI * 2;
@@ -203202,6 +203763,8 @@ var harbour_bomber = cast.bomber;
 var harbour_fortgrunt = cast.fortgrunt;
 
 // UI/Harbour/FortArt.js
+var fortBastionKeyFor2;
+var buildingSize = (box, turret2) => Math.max(box.width, box.height) * (turret2 ? 1.38 : 1.12);
 var SIDES = /* @__PURE__ */ new Set(["N", "E", "S", "W"]);
 var clamp012 = (n) => Math.max(0, Math.min(1, Number(n) || 0));
 var TAU3 = Math.PI * 2;
@@ -203266,6 +203829,133 @@ function createFortArt(scene) {
     const height = Math.max(1, Number(item.height) || 1) * t;
     return { x, y, width, height, cx: x + width / 2, cy: y + height / 2, t };
   }
+  function gateBox(spec) {
+    const { minX, minY, maxX, maxY } = spec.wallRect, d = spec.doorFacing;
+    const vertical = d === "W" || d === "E";
+    const x = vertical ? d === "W" ? minX : maxX : Math.floor((minX + maxX) / 2);
+    const y = vertical ? Math.floor((minY + maxY) / 2) : d === "N" ? minY : maxY;
+    return { ...tileBox(spec, { x, y, width: vertical ? 1 : 2, height: vertical ? 2 : 1 }), vertical };
+  }
+  function rampart(g, box, theme, mask, vertical) {
+    const { x, y, t } = box, unit = t / 32;
+    const timber = theme === "timber", stone = theme === "stone", imperial = theme === "citadel" || theme === "gate";
+    const ink4 = 1056811, brass = 15119707;
+    const face2 = timber ? 9850924 : stone ? 12100485 : imperial ? 3422282 : theme === "dredge" ? 3631462 : 4608871;
+    const light2 = timber ? 15378011 : stone ? 16772541 : imperial ? 15187296 : 8887978;
+    const trim = { powder: 16749870, shocker: 6548984, dredge: 6474158 }[theme] || brass;
+    const rect = (u, v, w, h, color) => g.fillStyle(color).fillRect(x + u * unit, y + v * unit, w * unit, h * unit);
+    const run = (u, v, w, h, color) => vertical ? rect(v, u, h, w, color) : rect(u, v, w, h, color);
+    const rivet = (u, v) => {
+      const a = x + (vertical ? v : u) * unit, b = y + (vertical ? u : v) * unit;
+      g.fillStyle(ink4).fillCircle(a, b, 2 * unit).fillStyle(brass).fillCircle(a - 0.4, b - 0.6, 1.3 * unit);
+    };
+    for (const [pad, offset, color] of [[2, 2, ink4], [4, 1, 2699321], [5, -1, light2], [7, 0, face2]]) {
+      const l = mask & 8 ? 0 : pad, r = mask & 2 ? 32 : 32 - pad;
+      const top = mask & 1 ? 0 : pad + offset, bottom = mask & 4 ? 32 : 32 - pad + offset;
+      rect(l, top, r - l, bottom - top, color);
+    }
+    if (mask & 5 && mask & 10) return;
+    if (timber) {
+      for (let u = 1; u < 32; u += 8) {
+        run(u, 6, 7, 20, 5780773);
+        run(u, 5, 6, 18, face2);
+        run(u, 6, 2, 16, light2);
+        const a = x + u * unit;
+        if (!vertical) g.fillStyle(16764035).fillTriangle(a, y + 7 * unit, a + 3 * unit, y + unit, a + 6 * unit, y + 7 * unit);
+        else g.fillStyle(16764035).fillTriangle(x + 7 * unit, y + u * unit, x + unit, y + (u + 3) * unit, x + 7 * unit, y + (u + 6) * unit);
+      }
+      for (const v of [10, 20]) {
+        run(0, v, 32, 4, ink4);
+        run(0, v, 32, 1, 9214881);
+        rivet(5, v + 2);
+        rivet(21, v + 2);
+      }
+    } else if (stone || imperial) {
+      run(0, 14, 32, 2, ink4);
+      run(0, 16, 32, 1, light2);
+      run(0, 21, 32, 3, imperial ? 12530245 : 8942689);
+      for (const u of [2, 18]) {
+        run(u + 6, 17, 1, 9, ink4);
+        run(u, 4, 12, 12, ink4);
+        run(u + 1, 5, 10, 8, face2);
+        run(u + 1, 5, 10, 2, light2);
+        run(u + 1, 7, 2, 6, light2);
+        if (imperial) rivet(u + 6, 10);
+      }
+    } else {
+      run(1, 6, 30, 20, ink4);
+      run(2, 7, 27, 15, face2);
+      run(2, 7, 27, 2, light2);
+      run(0, 14, 32, 5, ink4);
+      if (theme === "powder") {
+        for (let u = 4; u < 30; u += 7) run(u, 15, 4, 3, trim);
+      } else run(0, 15, 32, 2, trim);
+      for (const u of [5, 26]) for (const v of [10, 22]) rivet(u, v);
+      if (theme === "dredge") for (const u of [9, 15, 21]) run(u, 19, 3, 4, trim);
+    }
+  }
+  function breach(g, { cx, cy, t }) {
+    g.fillStyle(2760734, 0.65).fillEllipse(cx, cy, t, t * 0.68);
+    for (const [u, v, w] of [[-12, -5, 8], [-4, 2, 9], [8, -7, 6], [-10, 7, 4], [8, 5, 6], [0, -9, 5]]) {
+      g.fillStyle(1383973).fillRect(cx + u, cy + v, w, w * 0.75);
+      g.fillStyle(6510416).fillRect(cx + u + 1, cy + v - 1, w - 2, w * 0.46);
+      g.fillStyle(15958326).fillRect(cx + u, cy + v + 3, 2, 1);
+    }
+  }
+  function syncWalls(side, { walls = [], doors = [] } = {}) {
+    const fort = forts.get(String(side).toUpperCase());
+    if (!fort) return false;
+    const { spec, theme, stones, scars, plates } = fort;
+    if (!fortBastionKeyFor2) {
+      if (!fort.pendingWalls) {
+        Promise.resolve().then(() => (init_V42Art(), V42Art_exports)).then((registry) => {
+          fortBastionKeyFor2 = registry.fortBastionKeyFor;
+          if (forts.get(fort.side) === fort) syncWalls(fort.side, fort.pendingWalls);
+          fort.pendingWalls = null;
+        });
+      }
+      fort.pendingWalls = { walls, doors };
+    }
+    const { minX, minY, maxX, maxY } = spec.wallRect;
+    const gate = gateBox(spec), { t } = gate;
+    const live = (cell) => cell?.active && cell.hp > 0;
+    const cells = new Map([...walls, ...doors].map((c) => [c.x + "," + c.y, c]));
+    const intact = (x, y) => live(cells.get(x + "," + y));
+    const put = (id, key4, x, y, w, h, angle, depth) => {
+      if (!scene.textures.exists(key4)) return;
+      if (!plates.has(id)) {
+        plates.set(id, scene.add.image(x, y, key4).setDisplaySize(w, h).setAngle(angle).setDepth(depth));
+      }
+      plates.get(id).setVisible(true);
+    };
+    for (const image of plates.values()) image.setVisible(false);
+    stones.clear();
+    scars.clear();
+    fort.debris.clear();
+    const [dx, dy] = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] }[spec.doorFacing];
+    put("causeway", "v42_fort_causeway", gate.cx + dx * t * 2.31, gate.cy + dy * t * 2.31, t * 4.1, t * 4.1, gate.vertical ? 0 : 90, 2.48);
+    if (doors.some(live)) put("gatehouse", "v42_fort_gatehouse", gate.cx, gate.cy, t * 2 * 1.12, t * 1.24, gate.vertical ? 90 : 0, 4.13);
+    for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) {
+      const alongY = x === minX || x === maxX, alongX = y === minY || y === maxY;
+      if (!alongX && !alongY) continue;
+      const id = x + "," + y, cell = cells.get(id), box = tileBox(spec, { x, y });
+      const { cx, cy } = box;
+      if (!live(cell)) {
+        breach(fort.debris, box);
+        continue;
+      }
+      if (!cell.isDoor) {
+        const mask = (intact(x, y - 1) ? 1 : 0) | (intact(x + 1, y) ? 2 : 0) | (intact(x, y + 1) ? 4 : 0) | (intact(x - 1, y) ? 8 : 0);
+        rampart(stones, box, theme, mask, alongY);
+        if (alongX && alongY && fortBastionKeyFor2) put(id, fortBastionKeyFor2(theme), cx, cy, t * 1.24, t * 1.24, 0, 4.14);
+      }
+      if (cell.hp < cell.maxHp) {
+        scars.lineStyle(2.4, 1841185).beginPath().moveTo(cx - 5, cy - 11).lineTo(cx + 2, cy - 3).lineTo(cx - 3, cy + 1).lineTo(cx + 5, cy + 10).strokePath();
+        if (cell.hp < cell.maxHp * 0.5) scars.lineStyle(2, 2825497).lineBetween(cx - 3, cy + 1, cx - 11, cy + 5);
+      }
+    }
+    return true;
+  }
   function drawCourtyard(spec, g, theme) {
     const p = palette2[theme], t = Math.max(1, Number(spec.tileSize) || 32), r = spec.wallRect || {};
     const left = (Number(spec.origin?.x || 0) + Number(r.minX || 0) + 1) * t;
@@ -203273,9 +203963,36 @@ function createFortArt(scene) {
     const right = (Number(spec.origin?.x || 0) + Number(r.maxX || 0)) * t;
     const bottom = (Number(spec.origin?.y || 0) + Number(r.maxY || 0)) * t;
     const w = Math.max(t, right - left), h = Math.max(t, bottom - top), cx = left + w / 2, cy = top + h / 2;
-    g.fillStyle(p.edge, 0.48).fillRoundedRect(left - 4, top - 3, w + 8, h + 8, 10);
-    g.fillStyle(p.floor, 0.92).fillRoundedRect(left, top, w, h, 8);
-    g.lineStyle(2, p.line, 0.72).strokeRoundedRect(left + 2, top + 2, w - 4, h - 4, 7);
+    const timber = theme === "timber", stone = theme === "stone", royal = theme === "citadel" || theme === "gate";
+    const row = timber ? t / 3 : stone ? t / 2 : t, span = timber ? t * 2 : t;
+    g.fillStyle(p.edge).fillRect(left - t / 2, top - t / 2, w + t, h + t);
+    for (let i = 0; i < Math.round(h / row); i++) {
+      const y = top + i * row;
+      for (let j = 0; j * span < w + span / 2; j++) {
+        const start = left + j * span - i % 2 * span / 2, x = Math.max(left, start), end = Math.min(right, start + span);
+        if (end <= x) continue;
+        const tone = (i * 13 + j * 7 + i * j) % 5;
+        g.fillStyle(p.floor).fillRect(x, y, end - x - 1, row - 1);
+        g.fillStyle(16773062, tone * 0.028).fillRect(x, y, end - x - 1, row - 2);
+        g.fillStyle(16774084, 0.22).fillRect(x, y, end - x - 1, 1);
+        if (timber) g.fillStyle(p.edge, 0.4).fillRect(x + 3, y + 5, (end - x) * 0.62, 1);
+        else if (stone) {
+          g.fillStyle(4336932, 0.25).fillRect(x, y + row - 3, end - x - 1, 2);
+          g.fillStyle(16772545, 0.24).fillRect(x, y + 1, 1, row - 4);
+          if (tone === 2) g.fillStyle(p.edge, 0.24).fillRect(x + 3, y + 4, 4, 1).fillRect(x + 8, y + 6, 2, 1);
+        } else g.fillStyle(p.line, 0.6).fillCircle(x + 3, y + 3, 1.2);
+      }
+    }
+    for (const [inset, size, color, opacity] of [[4, 8, p.edge, 0.76], [6, 2, p.line, 0.75], [11, 1, 16767632, 0.45]]) {
+      g.lineStyle(size, color, opacity).strokeRect(left + inset, top + inset, w - inset * 2, h - inset * 2);
+    }
+    const gate = gateBox(spec), ex = (cx + gate.cx) / 2, ey = (cy + gate.cy) / 2;
+    for (const radius of [23, 26]) g.lineStyle(1.5, 16767878, 0.63).strokeCircle(ex, ey, radius);
+    for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+      g.fillStyle(16306037, 0.75).fillTriangle(ex, ey, ex + dx * 30, ey + dy * 30, ex + dy * 6, ey - dx * 6);
+      g.fillStyle(p.edge, 0.8).fillTriangle(ex, ey, ex + dx * 30, ey + dy * 30, ex - dy * 6, ey + dx * 6);
+    }
+    g.fillStyle(1319980, 0.32).fillRect(left, top, w, 17).fillRect(left, top + 17, 10, h - 17);
     if (theme === "timber") {
       g.lineStyle(7, 4929834, 0.36).beginPath().moveTo(left + w * 0.2, top + h * 0.84).lineTo(cx, cy).lineTo(left + w * 0.82, top + h * 0.18).strokePath();
       for (const [u, v] of [[0.18, 0.2], [0.77, 0.72], [0.22, 0.68]]) {
@@ -203288,14 +204005,18 @@ function createFortArt(scene) {
       g.fillStyle(15755820, 0.82).fillCircle(cx, cy - 3, 7);
       g.fillStyle(16766565, 1).fillCircle(cx, cy - 5, 3.5);
     } else if (theme === "stone") {
-      for (let x = left + 8; x < right; x += t) g.lineStyle(1, 15195070, 0.25).lineBetween(x, top + 4, x, bottom - 4);
-      for (let y = top + 8; y < bottom; y += t * 0.7) g.lineStyle(1, 4015432, 0.28).lineBetween(left + 4, y, right - 4, y);
+      for (const x of [left + 22, right - 22]) for (const y of [top + 21, bottom - 21]) {
+        g.fillStyle(2830646).fillCircle(x, y, 9).fillStyle(11560246).fillCircle(x, y - 2, 7);
+        g.fillStyle(16747317).fillTriangle(x - 6, y, x, y - 14, x + 6, y).fillStyle(16772509).fillCircle(x, y - 4, 3);
+      }
       for (const u of [0.18, 0.82]) {
         const x = left + w * u;
         g.lineStyle(3, 2896952, 1).lineBetween(x, top + 10, x, top + 47);
-        g.fillStyle(10301497, 1).fillTriangle(x, top + 12, x + 24, top + 20, x, top + 29);
+        g.fillStyle(6496816).fillTriangle(x, top + 12, x + 26, top + 22, x, top + 32);
+        g.fillStyle(13188414).fillTriangle(x, top + 12, x + 24, top + 20, x, top + 29);
+        g.fillStyle(16764762).fillCircle(x, top + 10, 3).fillTriangle(x + 4, top + 16, x + 13, top + 20, x + 4, top + 24);
       }
-    } else if (theme === "iron" || theme === "gate") {
+    } else if (theme === "iron") {
       for (let x = left + t * 0.5; x < right; x += t) for (let y = top + t * 0.5; y < bottom; y += t) {
         g.fillStyle(1121316, 0.75).fillCircle(x, y, 3.2);
         g.fillStyle(12618309, 0.86).fillCircle(x - 1, y - 1, 1.5);
@@ -203311,8 +204032,22 @@ function createFortArt(scene) {
         g.fillStyle(1513754, 0.45).fillCircle(x, y, s);
         g.lineStyle(3, 13196850, 0.42).strokeCircle(x, y, s * 0.55);
       }
-      for (const off of [-7, 7]) g.lineStyle(4, 3225402, 1).lineBetween(left + 10, cy + off, right - 10, cy + off);
-      for (let x = left + 14; x < right - 10; x += 20) g.lineStyle(3, 11040838, 0.82).lineBetween(x, cy - 12, x, cy + 12);
+      for (let x = left + 14; x < right - 10; x += 20) {
+        g.fillStyle(2891805).fillRect(x - 1, cy - 12, 6, 26);
+        g.fillStyle(11040838).fillRect(x, cy - 12, 3, 24);
+      }
+      for (const off of [-7, 7]) {
+        g.lineStyle(5, 2238508).lineBetween(left + 10, cy + off, right - 10, cy + off);
+        g.lineStyle(1.5, 12758920).lineBetween(left + 10, cy + off - 1, right - 10, cy + off - 1);
+      }
+      for (const x of [left + 40, right - 40]) {
+        g.fillStyle(2497563).fillRect(x - 23, cy - 16, 46, 32);
+        g.fillStyle(8271399).fillRect(x - 21, cy - 14, 42, 28);
+        for (let i = -16; i <= 16; i += 8) {
+          g.fillStyle(4399136).fillCircle(x + i, cy, 3);
+          g.lineStyle(3, 16757310).lineBetween(x + i - 2, cy - 6, x + i + 2, cy - 12).lineBetween(x + i - 2, cy + 12, x + i + 2, cy + 6);
+        }
+      }
     } else if (theme === "shocker") {
       for (const rad of [t * 0.75, t * 1.5, t * 2.3]) g.lineStyle(4, 11955765, 0.72).strokeEllipse(cx, cy, rad * 2, rad * 0.82);
       g.lineStyle(2, 9564927, 0.7).beginPath().moveTo(left + 8, cy).lineTo(cx - t * 0.4, cy - t * 0.25).lineTo(cx + t * 0.25, cy + t * 0.18).lineTo(right - 8, cy).strokePath();
@@ -203321,16 +204056,25 @@ function createFortArt(scene) {
         g.fillStyle(8844799, 0.9).fillCircle(x, cy, 4);
       }
     } else if (theme === "dredge") {
-      for (let i = 0; i < 6; i++) {
-        const x = left + w * (0.16 + i * 0.135), lean = (i - 2.5) * 3;
-        g.lineStyle(7, 3418917, 1).beginPath().moveTo(x, top + h * 0.79).lineTo(x + lean, top + h * 0.28).strokePath();
-        g.lineStyle(2, 13681568, 0.7).beginPath().arc(x + lean, top + h * 0.29, 18, Math.PI * 0.08, Math.PI * 0.92, false).strokePath();
+      for (const sign of [-1, 1]) {
+        const x = cx + sign * w * 0.265, y0 = top + h * 0.16, y1 = bottom - h * 0.16;
+        g.fillStyle(1256755).fillRect(x - 9, y0, 18, y1 - y0);
+        for (const edge3 of [-8, 8]) g.fillStyle(4691852).fillRect(x + edge3, y0, 2, y1 - y0);
+        for (let y = y0 + 6; y < y1 - 4; y += 12) {
+          g.lineStyle(2, 10470572).strokeEllipse(x, y, 7, 10);
+          g.lineStyle(2, 13935702).lineBetween(x, y + 3, x, y + 9);
+        }
+        for (const y of [y0, y1]) {
+          g.fillStyle(1058090).fillCircle(x, y, 16).fillStyle(3765356).fillCircle(x, y - 2, 13);
+          g.lineStyle(2, 13474129).strokeCircle(x, y - 2, 10);
+          g.fillStyle(1388080).fillCircle(x, y - 2, 7).fillStyle(8114353).fillCircle(x - 1, y - 4, 4);
+        }
+        const grate = cx + sign * w * 0.4;
+        g.fillStyle(1654337).fillRect(grate - 13, cy - 23, 26, 46);
+        for (let v = -18; v <= 18; v += 6) g.fillStyle(6066821).fillRect(grate - 11, cy + v, 22, 3);
+        g.lineStyle(2, 12231789).strokeRect(grate - 13, cy - 23, 26, 46);
       }
-      for (const [u, v] of [[0.15, 0.2], [0.84, 0.24], [0.77, 0.78]]) {
-        g.fillStyle(2638655, 1).fillCircle(left + w * u, top + h * v, 11);
-        g.fillStyle(7842189, 0.7).fillCircle(left + w * u - 3, top + h * v - 4, 3);
-      }
-    } else if (theme === "citadel") {
+    } else if (royal) {
       const carpet = Math.max(24, t * 1.35);
       const horiz = spec.doorFacing === "E" || spec.doorFacing === "W";
       if (horiz) {
@@ -203391,31 +204135,35 @@ function createFortArt(scene) {
       handle.rubble.lineStyle(3, 12865073, 0.55).beginPath().moveTo(box.cx - box.width * 0.22, box.cy).lineTo(box.cx, box.cy + box.height * 0.1).lineTo(box.cx + box.width * 0.2, box.cy - box.height * 0.04).strokePath();
       return;
     }
-    const exposed = handle.exposed !== false, col = exposed ? 14793301 : 7242384, alpha = exposed ? 0.64 : 0.34;
-    const x = box.x + 3, y = box.y + 3, w = box.width - 6, h = box.height - 6;
-    if (exposed) handle.outline.lineStyle(2.4, col, alpha).strokeRoundedRect(x, y, w, h, 7);
-    else {
-      handle.outline.fillStyle(1452855, 0.09).fillRoundedRect(x, y, w, h, 7);
-      for (let d = 0; d < w * 2 + h * 2; d += 16) {
-        const q = d % (w + h), side = Math.floor(d / (w + h));
-        if (q < w) handle.outline.lineStyle(2, col, alpha).lineBetween(x + q, y + side * h, x + Math.min(w, q + 8), y + side * h);
-        else handle.outline.lineStyle(2, col, alpha).lineBetween(x + side * w, y + q - w, x + side * w, y + Math.min(h, q - w + 8));
-      }
+    const exposed = handle.exposed !== false, col = exposed ? 16766071 : 9943748, alpha = exposed ? 0.92 : 0.84;
+    const x = box.x + 1, y = box.y + 1, w = box.width - 2, h = box.height - 2;
+    const pad = handle.outline, p = palette2[handle.fort.theme];
+    pad.fillStyle(1189169).fillRect(box.x, box.y, box.width, box.height);
+    pad.fillStyle(p.floor).fillRect(x + 2, y + 2, w - 4, h - 6);
+    pad.lineStyle(2, 16772542, 0.38).lineBetween(x + 3, y + 3, x + w - 3, y + 3);
+    pad.fillStyle(p.edge, 0.75).fillRect(x + 5, y + 5, w - 10, h - 10);
+    if (exposed) pad.lineStyle(2, col, alpha).strokeRect(x, y, w, h);
+    else for (const end of [0, 1]) {
+      for (let d = 0; d < w; d += 12) pad.lineStyle(2, col, alpha).lineBetween(x + d, y + end * h, x + Math.min(w, d + 7), y + end * h);
+      for (let d = 0; d < h; d += 12) pad.lineStyle(2, col, alpha).lineBetween(x + end * w, y + d, x + end * w, y + Math.min(h, d + 7));
+    }
+    for (const px of [x + 4, x + w - 4]) for (const py of [y + 4, y + h - 4]) {
+      pad.fillStyle(p.edge).fillCircle(px, py, 3).fillStyle(col).fillCircle(px, py - 1, 1.6);
     }
     if (handle.maxHp > 0 && handle.hp < handle.maxHp) {
-      const bw = Math.max(30, Math.min(88, box.width * 0.82)), bh = 7, bx = box.cx - bw / 2, by = box.y - 12, p = clamp012(handle.hp / handle.maxHp);
+      const bw = Math.max(30, Math.min(88, box.width * 0.82)), bh = 7, bx = box.cx - bw / 2, by = box.y - 12, p2 = clamp012(handle.hp / handle.maxHp);
       handle.bar.fillStyle(1058095, 0.9).fillRoundedRect(bx - 2, by - 2, bw + 4, bh + 4, 3);
       handle.bar.fillStyle(6434095, 1).fillRoundedRect(bx, by, bw, bh, 2);
-      handle.bar.fillStyle(p > 0.5 ? 5556614 : p > 0.25 ? 15775821 : 14768976, 1).fillRoundedRect(bx, by, bw * p, bh, 2);
-      handle.bar.lineStyle(1, 16772551, 0.7).lineBetween(bx + 2, by + 1, bx + Math.max(2, bw * p - 2), by + 1);
+      handle.bar.fillStyle(p2 > 0.5 ? 5556614 : p2 > 0.25 ? 15775821 : 14768976, 1).fillRoundedRect(bx, by, bw * p2, bh, 2);
+      handle.bar.lineStyle(1, 16772551, 0.7).lineBetween(bx + 2, by + 1, bx + Math.max(2, bw * p2 - 2), by + 1);
     }
   }
   function makeBuilding(fort, item, isKeep = false) {
     const box = tileBox(fort.spec, item), key4 = String(item.key || item.spriteKey || "fort-building");
-    const depth = 3.72 + box.cy / 1e5;
+    const depth = 4.18 + box.cy / 1e5;
     const outline = scene.add.graphics().setDepth(depth - 0.03);
     const fallback = scene.add.graphics().setDepth(depth);
-    const rubble = scene.add.graphics().setDepth(depth + 0.01);
+    const rubble = scene.add.graphics().setDepth(2.62);
     const bar = scene.add.graphics().setDepth(6.15);
     let sprite2 = null, head = null, accent = null, muzzle = null, headMeta2 = null;
     const turretKind = !isKeep ? aimingKind(item.kind || item.spriteKey) : null;
@@ -203423,8 +204171,8 @@ function createFortArt(scene) {
     const useV34 = Boolean(candidate && scene.textures?.exists?.(candidate.baseKey) && scene.textures?.exists?.(candidate.headKey));
     const spriteKey = useV34 ? candidate.baseKey : item.spriteKey;
     if (spriteKey && scene.textures?.exists?.(spriteKey)) {
-      const display = Math.max(box.width, box.height) * 1.7;
-      sprite2 = scene.add.image(box.cx, box.cy, spriteKey).setOrigin(0.5, 0.57).setDisplaySize(display, display).setDepth(depth);
+      const display = buildingSize(box, useV34);
+      sprite2 = scene.add.image(box.cx, box.cy, spriteKey).setOrigin(0.5, useV34 ? 0.56 : 0.52).setDisplaySize(display, display).setDepth(depth);
       if (useV34) {
         headMeta2 = candidate;
         const headSize = display * (candidate.scale || 0.62);
@@ -203498,7 +204246,7 @@ function createFortArt(scene) {
     if (!fort) return false;
     forts.delete(id);
     for (const h of fort.buildings) destroyBuilding(h);
-    fort.courtyard?.destroy?.();
+    for (const obj of [fort.courtyard, fort.stones, fort.scars, fort.debris, ...fort.plates.values()]) obj.destroy();
     drawSmoke();
     return true;
   }
@@ -203508,7 +204256,17 @@ function createFortArt(scene) {
     destroyFort(side);
     const theme = themeFor(spec.tier), courtyard = scene.add.graphics().setDepth(2.55);
     drawCourtyard(spec, courtyard, theme);
-    const fort = { side, theme, spec: { ...spec, origin: { ...spec.origin }, wallRect: { ...spec.wallRect } }, courtyard, buildings: [] };
+    const fort = {
+      side,
+      theme,
+      spec: { ...spec, origin: { ...spec.origin }, wallRect: { ...spec.wallRect } },
+      courtyard,
+      buildings: [],
+      stones: scene.add.graphics().setDepth(4.1),
+      scars: scene.add.graphics().setDepth(4.15),
+      debris: scene.add.graphics().setDepth(2.6),
+      plates: /* @__PURE__ */ new Map()
+    };
     fort.buildings.push(makeBuilding(fort, spec.keepSpec, true));
     for (const item of spec.subBuildings || []) {
       const handle = makeBuilding(fort, item, false);
@@ -203516,6 +204274,7 @@ function createFortArt(scene) {
       addSubIndex(handle);
     }
     forts.set(side, fort);
+    if (spec.walls || spec.doors) syncWalls(side, spec);
     drawSmoke();
     return fort;
   }
@@ -203523,6 +204282,7 @@ function createFortArt(scene) {
     const handles = subByKey.get(String(key4));
     if (!handles?.size) return false;
     for (const h of handles) {
+      if (state.side && h.fort.side !== state.side) continue;
       if (Number.isFinite(state.maxHp)) h.maxHp = Math.max(1, state.maxHp);
       if (Number.isFinite(state.hp)) h.hp = Math.max(0, state.hp);
       if (typeof state.destroyed === "boolean") h.destroyed = state.destroyed;
@@ -203557,14 +204317,14 @@ function createFortArt(scene) {
     const d = wrapAngle2(handle.targetAim - handle.aim), step = Math.max(0.02, Math.min(0.24, (Number(delta) || 16) * 34e-4));
     handle.aim = wrapAngle2(handle.aim + Math.max(-step, Math.min(step, d)));
     handle.recoil = Math.max(0, handle.recoil - (Number(delta) || 16) * 6e-3);
-    const display = Math.max(handle.box.width, handle.box.height) * 1.7;
+    const display = buildingSize(handle.box, true);
     const kick = handle.recoil * (handle.headMeta.recoilPx || 5);
     const hx = handle.box.cx - Math.cos(handle.aim) * kick;
     const hy = handle.box.cy + display * (handle.headMeta.offsetY || 0) - Math.sin(handle.aim) * kick;
     handle.head.setPosition(hx, hy).setFrame(frameForAngle2(handle.aim));
     handle.muzzle.clear();
     const dist = display * (handle.headMeta.muzzleDist || 0.45);
-    const mx = handle.box.cx + Math.cos(handle.aim) * dist, my = handle.box.cy + display * (handle.headMeta.offsetY || 0) + Math.sin(handle.aim) * dist;
+    const mx = hx + Math.cos(handle.aim) * dist, my = hy + Math.sin(handle.aim) * dist;
     if (now < handle.muzzleUntil) {
       handle.muzzle.fillStyle(16773826, 1).fillCircle(mx, my, 5);
       handle.muzzle.fillStyle(15754290, 0.9).fillCircle(mx, my, 9);
@@ -203585,7 +204345,53 @@ function createFortArt(scene) {
     scene.events?.off?.("update", onUpdate);
     smoke.destroy?.();
   }
-  return { mountFort, updateSubBuilding, aimSubBuilding, destroyFort, destroyAll };
+  const inkCache = /* @__PURE__ */ new WeakMap();
+  function inkBounds(sprite2) {
+    const source = sprite2.texture.getSourceImage();
+    if (!inkCache.has(source)) {
+      const canvas2 = document.createElement("canvas"), w = canvas2.width = source.width, h = canvas2.height = source.height;
+      const ctx = canvas2.getContext("2d");
+      ctx.drawImage(source, 0, 0);
+      const data = ctx.getImageData(0, 0, w, h).data;
+      let l2 = w, r2 = 0, t2 = h, b2 = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (!data[(y * w + x) * 4 + 3]) continue;
+        l2 = Math.min(l2, x);
+        r2 = Math.max(r2, x + 1);
+        t2 = Math.min(t2, y);
+        b2 = Math.max(b2, y + 1);
+      }
+      inkCache.set(source, [l2 / w, t2 / h, r2 / w, b2 / h]);
+    }
+    const [l, t, r, b] = inkCache.get(source), canvas = sprite2.getBounds();
+    return {
+      left: canvas.left + l * canvas.width,
+      top: canvas.top + t * canvas.height,
+      right: canvas.left + r * canvas.width,
+      bottom: canvas.top + b * canvas.height
+    };
+  }
+  function getDebugSnapshot() {
+    return Object.fromEntries([...forts].map(([side, fort]) => {
+      const mounted = (id) => Boolean(fort.plates.get(id)?.visible);
+      const buildings = fort.buildings.map(({ key: key4, isKeep, sprite: sprite2, box }) => {
+        const bounds = sprite2 ? inkBounds(sprite2) : { left: box.x, top: box.y, right: box.x + box.width, bottom: box.y + box.height };
+        const maxOverhangPx = Math.max(0, box.x - bounds.left, box.y - bounds.top, bounds.right - box.x - box.width, bounds.bottom - box.y - box.height);
+        return { key: key4, isKeep, spriteKey: sprite2?.texture.key ?? null, box: { ...box }, displaySize: sprite2?.displayWidth ?? 0, bounds, maxOverhangPx };
+      });
+      return [side, {
+        side,
+        tier: fort.spec.tier,
+        theme: fort.theme,
+        hasCustomWalls: true,
+        causewayMounted: mounted("causeway"),
+        gatehouseMounted: mounted("gatehouse"),
+        bastionCount: [...fort.plates.keys()].filter((id) => id.includes(",") && mounted(id)).length,
+        buildings
+      }];
+    }));
+  }
+  return { hasCustomWalls: true, syncWalls, getDebugSnapshot, mountFort, updateSubBuilding, aimSubBuilding, destroyFort, destroyAll };
 }
 
 // UI/Harbour/TownGround.js
@@ -208121,6 +208927,7 @@ var TownController = class {
     this._keepHarvesterId = "__keep__";
     this._defeatHandled = false;
     this._defeatSummary = null;
+    this._battleViewSide = null;
   }
   get scene() {
     return this.bridge?.scene;
@@ -208402,7 +209209,8 @@ var TownController = class {
       }
       s.v37Art = V37Art_exports;
       const loadV37Safe = Promise.resolve(loadV37Sprites?.(s)).catch(() => null);
-      Promise.all([loadV30Sprites(s), loadV33Sprites(s), loadV34Sprites(s), loadV37Safe, loadHarbourCast(s)]).then(() => {
+      const loadV42Safe = Promise.resolve(loadV42Sprites(s)).catch(() => null);
+      Promise.all([loadV30Sprites(s), loadV33Sprites(s), loadV34Sprites(s), loadV37Safe, loadV42Safe, loadHarbourCast(s)]).then(() => {
         if (this.isActive) {
           this._skinKeepSprite();
           this._attachKeepAnimator();
@@ -210335,6 +211143,7 @@ var TownController = class {
     this._engagedInitialClashCoords.clear();
     this._bankedHarpoonGoldByFort.clear();
     this._activeAmbientRaid = null;
+    this._battleViewSide = null;
     this.fortWaveAnchors = [];
     this._hoveredReinforceCard = null;
     for (const rt of this.spawnerRuntime.values()) rt.drySignalled = false;
@@ -210889,9 +211698,9 @@ var TownController = class {
     if (this._haulPlayback?.shoreDisplayRemaining?.has(side)) {
       return this._haulPlayback.shoreDisplayRemaining.get(side);
     }
-    const pending6 = this.engine.pendingHaulPresentation;
-    if (pending6?.initialRemaining && pending6.initialRemaining[side] != null) {
-      return pending6.initialRemaining[side];
+    const pending7 = this.engine.pendingHaulPresentation;
+    if (pending7?.initialRemaining && pending7.initialRemaining[side] != null) {
+      return pending7.initialRemaining[side];
     }
     return actualRemaining;
   }
@@ -213439,6 +214248,53 @@ var TownController = class {
       screenPos
     };
   }
+  getBattleViewState() {
+    const board = this.scene?.overworldBoard;
+    const neighbors = board?.getCardinalNeighbors?.() || {};
+    let bestSide = null;
+    let bestRank = -1;
+    for (const side of CARDINAL_SIDES) {
+      const cell = neighbors[side];
+      const hostile = board?.isHostileFort ? board.isHostileFort(cell) : cell?.fort && !cell.fort.defeated && !cell.fort.pacified;
+      if (!hostile) continue;
+      const rank = cell.fort.tier === "citadel" ? 4 : cell.fort.miniBoss ? 3 : 2;
+      if (rank > bestRank) {
+        bestRank = rank;
+        bestSide = side;
+      }
+    }
+    if (!bestSide && this._activeAmbientRaid?.side) {
+      bestSide = this._activeAmbientRaid.side;
+    }
+    if (!bestSide) {
+      this._battleViewSide = null;
+      return { available: false, active: false, side: null, label: "View Battle" };
+    }
+    const active = Boolean(this._battleViewSide && this._battleViewSide === bestSide);
+    return {
+      available: true,
+      active,
+      side: bestSide,
+      label: active ? "Return to Town" : "View Battle"
+    };
+  }
+  toggleBattleView(explicitSide = null) {
+    const s = this.scene;
+    const parcels = s?.overworldParcels;
+    if (!parcels?.lookAt) return { ok: false };
+    const st = this.getBattleViewState();
+    const targetSide = explicitSide || st.side;
+    if (!targetSide || st.active) {
+      this._battleViewSide = null;
+      parcels.lookAt(null);
+      this.bridge?.emitUpdate?.();
+      return { ok: true, active: false, side: null };
+    }
+    this._battleViewSide = targetSide;
+    parcels.lookAt(targetSide);
+    this.bridge?.emitUpdate?.();
+    return { ok: true, active: true, side: targetSide };
+  }
   getState() {
     const syn = this.engine.synergyCache || this.engine.computeSynergies();
     const selectedBuilding = this._describeBuildingInspect(this.selectedBuildingId, syn);
@@ -213522,6 +214378,7 @@ var TownController = class {
       cohesion: syn.cohesion,
       threat: this.getThreatState(),
       battleAtmosphere: this.getBattleAtmosphere(),
+      battleView: this.getBattleViewState(),
       portShops: this.getPortShopsState(),
       activeWorkLines: this.activeWorkLines,
       spawnerRings: this.spawnerRings,
@@ -213579,6 +214436,7 @@ var TownController = class {
     this._clearBuildingProjectileBarriers();
     this._defeatHandled = false;
     this._defeatSummary = null;
+    this._battleViewSide = null;
     this._startupDone = false;
   }
 };
@@ -214499,7 +215357,8 @@ var HarbourBridge = class {
       }) || /* @__PURE__ */ new Map(),
       v42RetrySameSeed: () => this.retryVoyageSameSeed(),
       v42NewVoyage: () => this.startNewVoyage(),
-      v42ReturnToMenu: () => this.returnToMainMenu()
+      v42ReturnToMenu: () => this.returnToMainMenu(),
+      v42ToggleBattleView: (side = null) => this.townCtrl.toggleBattleView(side)
     };
   }
   retryVoyageSameSeed() {
@@ -216424,8 +217283,8 @@ var HarbourBridge = class {
       tone = "#b7f486";
     } else if (kind === "bylaw") {
       const held = this.campaign.getHeldBylaws().length;
-      const pending6 = this.campaign.getPendingBylawChoices().length;
-      const triggered = held < 2 && pending6 === 0 ? this.campaign.triggerMilestoneOffer(`fish_${side}_${day}_${Date.now()}`, day) : false;
+      const pending7 = this.campaign.getPendingBylawChoices().length;
+      const triggered = held < 2 && pending7 === 0 ? this.campaign.triggerMilestoneOffer(`fish_${side}_${day}_${Date.now()}`, day) : false;
       if (triggered) {
         pop = "Bottled Card!";
         tone = "#a3f7ff";
@@ -298180,8 +299039,8 @@ var SelectionCommandBar = class {
     this.clearContext("sell-confirm");
   }
   _confirmSellTroops() {
-    const pending6 = this.pendingSellConfirmation;
-    const troops = (pending6?.troops || []).filter((troop) => troop?.active);
+    const pending7 = this.pendingSellConfirmation;
+    const troops = (pending7?.troops || []).filter((troop) => troop?.active);
     if (!troops.length) {
       this._closeSellConfirmation();
       return;
@@ -298193,7 +299052,7 @@ var SelectionCommandBar = class {
     if (!result.ok) {
       return;
     }
-    this._dismissForCurrentSelection(pending6?.troops);
+    this._dismissForCurrentSelection(pending7?.troops);
     showAlert(this.scene, `Sold ${result.sold} troop${result.sold === 1 ? "" : "s"} for $${result.money}`, "#fcd34d");
   }
 };
@@ -314595,11 +315454,11 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
   getPendingFarmSeedAccounting(teamNumber = "1") {
     const team3 = Teams.teamLists?.[`${teamNumber}`] ?? Teams.teamLists?.[teamNumber];
     const pendingTasks = (team3?.tileList || []).filter((task) => task && typeof task.x === "number" && typeof task.y === "number");
-    const pending6 = new Set(pendingTasks.map((task) => `${task.x},${task.y}`));
+    const pending7 = new Set(pendingTasks.map((task) => `${task.x},${task.y}`));
     const reservedOrCommitted = /* @__PURE__ */ new Set();
     const seedItem = UI_ITEM_TYPES.seedCrop;
     const markIfFarmTask = (task) => {
-      if (!task || !pending6.has(`${task.x},${task.y}`)) return false;
+      if (!task || !pending7.has(`${task.x},${task.y}`)) return false;
       reservedOrCommitted.add(task);
       return true;
     };
@@ -314624,8 +315483,8 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
     const availableStoredSeeds = StorageManager.getAvailableStoredItemCountForTeam(teamNumber, seedItem);
     const availableNewSeeds = Math.max(0, availableStoredSeeds - pendingNeedsStoredCount);
     return {
-      pending: pending6,
-      pendingCount: pending6.size,
+      pending: pending7,
+      pendingCount: pending7.size,
       pendingNeedsStoredCount,
       availableStoredSeeds,
       availableNewSeeds
@@ -314633,7 +315492,7 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
   }
   getFarmSelectionPreviewData(minX, maxX, minY, maxY) {
     const seedAccounting = this.getPendingFarmSeedAccounting("1");
-    const pending6 = seedAccounting.pending;
+    const pending7 = seedAccounting.pending;
     const cells = [];
     const availableNewSeeds = seedAccounting.availableNewSeeds;
     const startX = import_phaser35.default.Math.Clamp(minX, 0, WORLD_DIMENSIONX - 1);
@@ -314642,7 +315501,7 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
     const endY = import_phaser35.default.Math.Clamp(maxY, 0, WORLD_DIMENSIONY - 1);
     if (startX > endX || startY > endY) {
       return {
-        pendingCount: pending6.size,
+        pendingCount: pending7.size,
         pendingNeedsStoredCount: seedAccounting.pendingNeedsStoredCount,
         availableStoredSeeds: seedAccounting.availableStoredSeeds,
         newCount: 0,
@@ -314684,7 +315543,7 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
         const kind = this.getFarmTilePlacementType(x, y);
         if (!kind) continue;
         const key4 = `${x},${y}`;
-        if (pending6.has(key4)) continue;
+        if (pending7.has(key4)) continue;
         const overBudget = newCount >= availableNewSeeds;
         const tint = overBudget ? 16734810 : kind === "reseed" ? 6872319 : 5439354;
         const queuedTint = kind === "reseed" ? 4573695 : 8191895;
@@ -314702,7 +315561,7 @@ Health: ${hp}/${maxHp} | ${healthLabel}`
     const plantableNewCount = Math.min(newCount, availableNewSeeds);
     const cappedTotal = plantableNewCount;
     return {
-      pendingCount: pending6.size,
+      pendingCount: pending7.size,
       pendingNeedsStoredCount: seedAccounting.pendingNeedsStoredCount,
       availableStoredSeeds: seedAccounting.availableStoredSeeds,
       newCount,

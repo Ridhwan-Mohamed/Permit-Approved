@@ -34,10 +34,25 @@
             transition:opacity 240ms ease-out, visibility 0s linear 240ms;
             overflow:hidden;
         }
+        /* Inline so the engraved rim precedes the fonts and game bundle. */
         #harbour-loader::before {
-            content:""; position:fixed; inset:12px;
-            border:1.5px solid rgba(255, 242, 207, 0.18);
-            border-radius:12px; pointer-events:none;
+            --x:repeating-linear-gradient(90deg,#ffeabb9c 0 1px,transparent 1px 36px);
+            --y:repeating-linear-gradient(0deg,#ffeabb9c 0 1px,transparent 1px 36px);
+            --xs:repeating-linear-gradient(90deg,#ffeabb75 0 1px,transparent 1px 9px);
+            --ys:repeating-linear-gradient(0deg,#ffeabb75 0 1px,transparent 1px 9px);
+            content:"";position:fixed;inset:10px;pointer-events:none;border:1px solid #fbe6b472;outline:1px solid #fbe6b438;outline-offset:3px;
+            background:var(--x) top/100% 8px,var(--x) bottom/100% 8px,var(--xs) top/100% 3px,var(--xs) bottom/100% 3px,
+              var(--y) left/8px 100%,var(--y) right/8px 100%,var(--ys) left/3px 100%,var(--ys) right/3px 100%;
+            background-repeat:no-repeat;
+        }
+        #harbour-loader::after {
+            content:""; position:fixed; inset:20px; pointer-events:none; opacity:.32;
+            background:
+                repeating-radial-gradient(ellipse at 104% 110%, transparent 0 16px,#ffecba66 17px,transparent 18px 28px) bottom right / 40% 47% no-repeat,
+                repeating-radial-gradient(ellipse at -8% -10%, transparent 0 12px,#ffecba66 13px,transparent 14px 23px) top left / 36% 40% no-repeat,
+                linear-gradient(32deg,transparent 49.9%,#fff3cf47 50%,transparent 50.1%),
+                linear-gradient(147deg,transparent 49.9%,#fff3cf47 50%,transparent 50.1%);
+            mask-image:radial-gradient(ellipse,transparent 32%,black 89%);
         }
         html[data-embarking] #harbour-loader {
             opacity:1; visibility:visible; pointer-events:auto;

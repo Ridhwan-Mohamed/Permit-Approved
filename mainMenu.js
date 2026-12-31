@@ -180081,33 +180081,6 @@ var TownEngine = class _TownEngine {
     }
     return { ok: true, x, y, size: s };
   }
-  suggestPlacementSpot(typeId, navOk = null, { requireHarmonyLink = false, preferKeep = false } = {}) {
-    const def = TOWN_BUILDINGS[typeId];
-    if (!def || !this.isUnlocked(typeId)) return null;
-    let best = null;
-    let bestPriority = -1;
-    let bestScore = -Infinity;
-    const limit = TOWN_GRID_SIZE - 1 - def.size;
-    const midpoint = (TOWN_GRID_SIZE - def.size) / 2;
-    for (let ly = 1; ly <= limit; ly++) {
-      for (let lx = 1; lx <= limit; lx++) {
-        if (!this.canPlaceAt(typeId, lx, ly).ok) continue;
-        const preview = this.previewPlacementSynergies(typeId, lx, ly);
-        const { beforeLinkCount, afterLinkCount } = preview.cohesionPreview;
-        const linked = afterLinkCount > beforeLinkCount;
-        if (requireHarmonyLink && !linked) continue;
-        const keep = preview.harmonyLinks.some((l) => l.kind === "keep_lanyard");
-        const priority = linked ? preferKeep && keep ? 2 : 1 : 0;
-        if (priority < bestPriority) continue;
-        const score = preview.cohesionPreview.deltaScore * 10 + preview.stars * 4 + preview.boostedTargetCount * 3 + Number(keep) - Math.hypot(lx - midpoint, ly - midpoint) * 0.25;
-        if (priority === bestPriority && score <= bestScore || navOk && !navOk(lx, ly)) continue;
-        best = { lx, ly };
-        bestPriority = priority;
-        bestScore = score;
-      }
-    }
-    return best;
-  }
   findAutoPlaceSpot(typeId) {
     const def = TOWN_BUILDINGS[typeId];
     if (!def) return null;
@@ -192561,7 +192534,7 @@ function createFirstVoyageTutorial(root, scene, overview) {
     scene.events?.emit?.("v43:tutorialGoalHighlight", step === 3);
     const shoreCopy = describeStartingShore(overworld, tv30);
     const suggestedId = findSuggestedBuildingId(tv30);
-    const suggestHint = suggestedId === "cottage" ? "Choose a Cottage, then tap Suggest spot. The Town Hall matches every colour." : "Pick a building below & match a coloured star socket (Town Hall matches all).";
+    const suggestHint = suggestedId === "cottage" ? "Choose a Cottage and place it beside the Town Hall or a matching star socket." : "Pick a building below & match a coloured star socket (Town Hall matches all).";
     const beats = [
       {
         num: "1",
@@ -194897,13 +194870,6 @@ function createHarbourHUD(s, saves, open, overview) {
       if (portModal.open && port) renderPort(port, town.resources);
       return;
     }
-    if (a === "v44suggest") {
-      const opts = tutorial?.step === 1 ? { requireHarmonyLink: true, preferKeep: true } : void 0;
-      const res = c.v44SuggestSpot?.(opts);
-      if (res?.ok === false) issue(res);
-      next = 0;
-      return;
-    }
     if (a === "v44insdetails") {
       inspectDetailsId = inspectDetailsId === k ? "" : k;
       next = 0;
@@ -196348,7 +196314,6 @@ function createHarbourHUD(s, saves, open, overview) {
          ${boostSummary(pp)}
          ${warning2}
          <div class="actions"><button class="ok" data-do="v30place" ${pp?.ok && !missing ? "" : "disabled"}>${buildLabel}</button>
-         <button data-do="v44suggest">\u2726 Suggest spot</button>
          <button class="ghost" data-do="v30cancel" aria-label="Cancel placement">\u2715</button></div></div>`;
       } else if (!board && tv30.selectedBuilding) {
         const sb = tv30.selectedBuilding;
@@ -215221,15 +215186,6 @@ var TownController = class {
     this.bridge.emitUpdate();
     return { ok: true, typeId, spot: spot2, affordable };
   }
-  suggestPlacementSpot(opts = {}) {
-    const typeId = this.placementTypeId;
-    if (!typeId) return { ok: false, reason: "Choose a building first." };
-    const spot2 = this.engine.suggestPlacementSpot(typeId, (lx, ly) => this._validatePlacementNavSafety(typeId, lx, ly).ok, opts);
-    if (!spot2) return { ok: false, reason: "No open spot with a clear path." };
-    this._updateGhostAtLocal(spot2.lx, spot2.ly);
-    this.bridge.emitUpdate();
-    return { ok: true, ...spot2, preview: this.placementPreview };
-  }
   cancelPlacement() {
     if (!this.placementTypeId && !this.placementPreview) return;
     this.placementTypeId = null;
@@ -220911,7 +220867,6 @@ var HarbourBridge = class {
         this.emitUpdate();
       },
       v30PlayCard: (uid) => this.townCtrl.playCard(uid),
-      v44SuggestSpot: (opts2) => this.townCtrl.suggestPlacementSpot(opts2),
       v44PreviewPivot: (uid) => this.townCtrl.previewPivotHelm(uid),
       v44ConfirmPivot: () => this.townCtrl.confirmPivotHelm(),
       v44CancelPivot: () => this.townCtrl.cancelPivotHelm(),

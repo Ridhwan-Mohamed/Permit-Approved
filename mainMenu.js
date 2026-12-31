@@ -153287,12 +153287,21 @@ var _ZoomMixer = class _ZoomMixer {
   isCenterZoomTransitionActive() {
     return !!this._centerZoomTransitionActive || !!_ZoomMixer.scene?.islandView?.moving;
   }
-  requestCenterZoomTo(targetZoom, duration = 300, ease = "Quad.easeInOut") {
+  requestCenterZoomTo(targetZoom, duration = 300, ease = "Quad.easeInOut", opts = null) {
     if (this.isCenterZoomTransitionActive()) return false;
     const scene = _ZoomMixer.scene;
     if (scene?.overworldBoard && scene.islandView && !scene.overworldBoard.victory) {
       if (this.zoomOutLocked || scene.isSimulationPaused()) return false;
-      return scene.islandView.show(targetZoom <= this.OUT_THRESHOLD ? "near" : "town");
+      let mode = opts?.targetMode;
+      if (mode !== "town" && mode !== "near" && mode !== "full") {
+        const full = scene.getIdealTownZoom?.();
+        if (scene.islandView.active) {
+          mode = targetZoom >= Math.min(this.detailedZoom || 0.4, (full || 0.4) - 0.02) ? "town" : "near";
+        } else {
+          mode = targetZoom < Math.min(this.OUT_THRESHOLD, (full || 0.5) - 0.04) ? "near" : "town";
+        }
+      }
+      return scene.islandView.show(mode);
     }
     this.targetZoom = targetZoom;
     return this.smoothCenterZoomTo(targetZoom, duration, ease) !== false;
@@ -153321,16 +153330,16 @@ var _ZoomMixer = class _ZoomMixer {
     };
   }
   _clampScrollToWorld(cam, scrollX, scrollY, zoom = cam?.zoom ?? 1) {
-    const clamp14 = this._getScrollClamp(cam, zoom);
-    if (!clamp14) {
+    const clamp15 = this._getScrollClamp(cam, zoom);
+    if (!clamp15) {
       return {
         x: Number(scrollX || 0),
         y: Number(scrollY || 0)
       };
     }
     return {
-      x: Phaser.Math.Clamp(Number(scrollX || 0), clamp14.minX, clamp14.maxX),
-      y: Phaser.Math.Clamp(Number(scrollY || 0), clamp14.minY, clamp14.maxY)
+      x: Phaser.Math.Clamp(Number(scrollX || 0), clamp15.minX, clamp15.maxX),
+      y: Phaser.Math.Clamp(Number(scrollY || 0), clamp15.minY, clamp15.maxY)
     };
   }
   _syncAnchorToCameraCenter(cam) {
@@ -153605,6 +153614,10 @@ var _ZoomMixer = class _ZoomMixer {
       if (scene.overworldBoard && (scene.isSimulationPaused() || event?.repeat || event?.ctrlKey || event?.metaKey)) return;
       if (isTyping()) return;
       if (this.isCenterZoomTransitionActive()) return;
+      if (scene.overworldBoard && scene.islandView && !scene.overworldBoard.victory) {
+        if (!this.zoomOutLocked) scene.islandView.show(scene.islandView.active ? "town" : "near");
+        return;
+      }
       const targetZoom = this.mode !== "detailed" ? zoomIn : zoomOut;
       this.requestCenterZoomTo(targetZoom);
     });
@@ -173326,6 +173339,191 @@ function selectRangedStandoffDestination({
   return best;
 }
 
+// overworld/TownCamera.js
+var TOWN_PARCEL_TILES = 25;
+var TOWN_TILE_PX = 32;
+var TOWN_WORLD_SIZE = TOWN_PARCEL_TILES * TOWN_TILE_PX;
+var TOWN_FULL_MARGIN_TILES = 1;
+var TOWN_FULL_SPAN = (TOWN_PARCEL_TILES + TOWN_FULL_MARGIN_TILES * 2) * TOWN_TILE_PX;
+var TROOP_VISUAL_TARGET_PX = 24;
+var TROOP_VISUAL_MAX_SCALE = 1.32;
+var TROOP_GOLEM_MAX_TOTAL_SCALE = 1.38;
+var TROOP_ELITE_MAX_TOTAL_SCALE = 1.42;
+var clamp3 = (v, min, max) => Math.min(max, Math.max(min, v));
+var round2 = (v) => Math.round(v * 100) / 100;
+var round3 = (v) => Math.round(v * 1e3) / 1e3;
+function measureTownViewport(cam, rect, bounds = {}) {
+  const width = Math.max(1, Number(cam?.width) || Number(rect?.width) || 1280);
+  const height = Math.max(1, Number(cam?.height) || Number(rect?.height) || 720);
+  const rectW = Number(rect?.width) > 0 ? Number(rect.width) : width;
+  const rectH = Number(rect?.height) > 0 ? Number(rect.height) : height;
+  const sx = rectW / width;
+  const sy = rectH / height;
+  const ox = Number(rect?.left) || 0;
+  const oy = Number(rect?.top) || 0;
+  const cssWidth = rectW;
+  const cssHeight = rectH;
+  const topEdge = Number.isFinite(bounds.headerBottom) ? Number(bounds.headerBottom) : oy;
+  const bottomEdge = Number.isFinite(bounds.footerTop) ? Number(bounds.footerTop) : oy + cssHeight;
+  const headerCss = clamp3(topEdge - oy, 0, cssHeight * 0.45);
+  const footerCss = clamp3(oy + cssHeight - bottomEdge, 0, cssHeight * 0.55);
+  const leftCss = clamp3(Number(bounds.leftInset) || 0, 0, cssWidth * 0.35);
+  const rightCss = clamp3(Number(bounds.rightInset) || 0, 0, cssWidth * 0.35);
+  return {
+    width,
+    height,
+    ox,
+    oy,
+    sx,
+    sy,
+    cssWidth,
+    cssHeight,
+    headerCss,
+    footerCss,
+    leftCss,
+    rightCss,
+    header: headerCss / sy,
+    footer: footerCss / sy,
+    left: leftCss / sx,
+    right: rightCss / sx
+  };
+}
+function isCompactPortraitViewport(viewport, { coarse = false } = {}) {
+  if (!viewport) return false;
+  const cssW = viewport.cssWidth ?? viewport.width * (viewport.sx ?? 1);
+  const cssH = viewport.cssHeight ?? viewport.height * (viewport.sy ?? 1);
+  return cssH > cssW && (cssW <= 760 || coarse && cssW <= 860);
+}
+function computeTownZooms(viewport, { coarse = false } = {}) {
+  const sx = Number(viewport?.sx) > 0 ? Number(viewport.sx) : 1;
+  const sy = Number(viewport?.sy) > 0 ? Number(viewport.sy) : 1;
+  const cssW = viewport?.cssWidth ?? (viewport?.width || 1280) * sx;
+  const cssH = viewport?.cssHeight ?? (viewport?.height || 720) * sy;
+  const headerCss = viewport?.headerCss ?? (viewport?.header || 0) * sy;
+  const footerCss = viewport?.footerCss ?? (viewport?.footer || 0) * sy;
+  const leftCss = viewport?.leftCss ?? (viewport?.left || 0) * sx;
+  const rightCss = viewport?.rightCss ?? (viewport?.right || 0) * sx;
+  const isPortrait = cssH > cssW;
+  const isCompact = Boolean(coarse || cssW <= 760 || cssH <= 500);
+  const padX = cssW <= 440 ? 4 : 16;
+  const padY = cssH <= 500 ? 6 : 16;
+  const availW = Math.max(220, cssW - leftCss - rightCss - padX);
+  const availH = Math.max(160, cssH - headerCss - footerCss - padY);
+  const fitCssZoom = Math.min(availW / TOWN_FULL_SPAN, availH / TOWN_FULL_SPAN);
+  const fullCssZoom = round2(clamp3(fitCssZoom, 0.34, 0.96));
+  let closeCssZoom;
+  if (isCompact) {
+    const shortLandscape = !isPortrait && cssH <= 460;
+    const baseClose = shortLandscape ? 0.72 : 0.78;
+    closeCssZoom = round2(clamp3(Math.max(baseClose, fullCssZoom + 0.24), 0.72, 0.88));
+  } else {
+    closeCssZoom = round2(clamp3(Math.max(0.9, fullCssZoom + 0.22), 0.9, 1.1));
+  }
+  return {
+    fullZoom: fullCssZoom / sx,
+    closeZoom: closeCssZoom / sx,
+    fullCssZoom,
+    closeCssZoom,
+    isCompact,
+    isPortrait,
+    availW,
+    availH
+  };
+}
+function townSafeOffset(viewport, zoom) {
+  const z = Math.max(0.05, Number(zoom) || 1);
+  const header = Number(viewport?.header) || 0;
+  const footer = Number(viewport?.footer) || 0;
+  const left = Number(viewport?.left) || 0;
+  const right = Number(viewport?.right) || 0;
+  return {
+    x: (right - left) / (2 * z),
+    y: (footer - header) / (2 * z)
+  };
+}
+function computeTownPose(focusWorld, viewport, zoom) {
+  const z = Math.max(0.05, Number(zoom) || 1);
+  const fx = Number(focusWorld?.x) || 0;
+  const fy = Number(focusWorld?.y) || 0;
+  const off = townSafeOffset(viewport, z);
+  return {
+    x: fx + off.x,
+    y: fy + off.y,
+    zoom: z,
+    focusX: fx,
+    focusY: fy
+  };
+}
+function townFocusFromCamera(camCenter, viewport, zoom) {
+  const z = Math.max(0.05, Number(zoom) || 1);
+  const cx = Number(camCenter?.x) || 0;
+  const cy = Number(camCenter?.y) || 0;
+  const off = townSafeOffset(viewport, z);
+  return {
+    x: cx - off.x,
+    y: cy - off.y
+  };
+}
+function projectWorldRectToCss(centerWorld, worldSpan, pose, viewport) {
+  const sx = Number(viewport?.sx) > 0 ? Number(viewport.sx) : 1;
+  const sy = Number(viewport?.sy) > 0 ? Number(viewport.sy) : 1;
+  const ox = Number(viewport?.ox) || 0;
+  const oy = Number(viewport?.oy) || 0;
+  const halfCamW = (viewport?.width || 1280) * 0.5;
+  const halfCamH = (viewport?.height || 720) * 0.5;
+  const z = Math.max(0.05, Number(pose?.zoom) || 1);
+  const halfSpan = worldSpan * 0.5;
+  const left = ox + (halfCamW + (centerWorld.x - halfSpan - pose.x) * z) * sx;
+  const right = ox + (halfCamW + (centerWorld.x + halfSpan - pose.x) * z) * sx;
+  const top = oy + (halfCamH + (centerWorld.y - halfSpan - pose.y) * z) * sy;
+  const bottom = oy + (halfCamH + (centerWorld.y + halfSpan - pose.y) * z) * sy;
+  return {
+    left,
+    top,
+    right,
+    bottom,
+    width: right - left,
+    height: bottom - top
+  };
+}
+function minimapOverlapsTownCorner(townCssRect, minimapCssRect, pad = 6) {
+  if (!townCssRect || !minimapCssRect) return false;
+  return minimapCssRect.left - pad < townCssRect.right && minimapCssRect.right + pad > townCssRect.left && minimapCssRect.top - pad < townCssRect.bottom && minimapCssRect.bottom + pad > townCssRect.top;
+}
+function troopVisualScale(camZoom, {
+  baseScale = 1,
+  sx = 1,
+  isGolem = false,
+  isBoss = false,
+  isLeader = false,
+  active = true
+} = {}) {
+  if (!active) return 1;
+  const cssZoom = Math.max(0.15, (Number(camZoom) || 1) * (Number(sx) > 0 ? Number(sx) : 1));
+  if (cssZoom >= 0.78) return 1;
+  const safeBase = Math.max(0.5, Number(baseScale) || 1);
+  const maxTotal = isBoss || isLeader ? TROOP_ELITE_MAX_TOTAL_SCALE : isGolem ? TROOP_GOLEM_MAX_TOTAL_SCALE : TROOP_VISUAL_MAX_SCALE;
+  const maxMult = Math.max(1, maxTotal / safeBase);
+  const rawMult = TROOP_VISUAL_TARGET_PX / (TOWN_TILE_PX * cssZoom);
+  return round3(clamp3(rawMult, 1, maxMult));
+}
+function harmonyStarRadius(baseWorldR, camZoom, {
+  sx = 1,
+  minCssDiameter = 10.5,
+  maxWorldR = 13.5
+} = {}) {
+  const base2 = Math.max(1, Number(baseWorldR) || 6.4);
+  const cssZoom = Math.max(0.15, (Number(camZoom) || 1) * (Number(sx) > 0 ? Number(sx) : 1));
+  const targetWorldR = minCssDiameter * 0.5 / cssZoom;
+  return round2(clamp3(Math.max(base2, targetWorldR), base2, maxWorldR));
+}
+function touchSelectPaddingWorld(camZoom, { sx = 1, targetCssDiameter = 44, buildingWorldPx = 64 } = {}) {
+  const cssZoom = Math.max(0.15, (Number(camZoom) || 1) * (Number(sx) > 0 ? Number(sx) : 1));
+  const currentCss = buildingWorldPx * cssZoom;
+  if (currentCss >= targetCssDiameter) return 0;
+  return round2((targetCssDiameter - currentCss) * 0.5 / cssZoom);
+}
+
 // players/Player.js
 var _Player = class _Player {
   static resetRuntimeState(scene = null) {
@@ -173453,6 +173651,7 @@ var _Player = class _Player {
   static _destroyGenericPlayer(player) {
     fightManager.clearAttackRecovery(player);
     fightManager.clearHitReaction(player);
+    this._destroyTroopVisualMirror(player);
     this._destroyMiniBars(player);
     this._destroyReloadIndicator(player);
     this._destroyVisionBubble(player);
@@ -173603,6 +173802,166 @@ var _Player = class _Player {
     });
     return container;
   }
+  static _ensureTroopScalePostUpdateHook(scene) {
+    if (!scene?.events || scene._v48TroopScaleHooked) return;
+    scene._v48TroopScaleHooked = true;
+    const onPostUpdate = () => this.syncAllTroopVisualScales(scene);
+    scene.events.on("postupdate", onPostUpdate);
+    scene.events.once("shutdown", () => {
+      scene.events?.off?.("postupdate", onPostUpdate);
+      scene._v48TroopScaleHooked = false;
+    });
+  }
+  static _getTroopCameraVisualParams(troop) {
+    const scene = troop?.scene || this.scene;
+    const cam = scene?.cameras?.main;
+    if (!scene || !cam) return { zoom: 1, sx: 1, active: false };
+    const rect = scene.game?.canvas?.getBoundingClientRect?.();
+    const sx = rect?.width > 0 && cam.width > 0 ? rect.width / cam.width : 1;
+    const active = !scene.islandView?.active && !scene._menuModeActive && !scene.isMainMenuPreview;
+    return { zoom: Number(cam.zoom) || 1, sx, active };
+  }
+  /**
+   * Render-only visual bounds for a troop when camera-zoom compensation is active.
+   * Simulation sprite scale, Arcade body, and collisionThreshold remain untouched.
+   */
+  static getVisualMetrics(troop) {
+    const baseW = Math.max(16, Number(troop?.displayWidth) || SQUARESIZE);
+    const baseH = Math.max(16, Number(troop?.displayHeight) || SQUARESIZE);
+    const ox = Number.isFinite(troop?.originX) ? troop.originX : 0.5;
+    const oy = Number.isFinite(troop?.originY) ? troop.originY : 0.5;
+    const footX = (Number(troop?.x) || 0) + (0.5 - ox) * baseW;
+    const footY = (Number(troop?.y) || 0) + (1 - oy) * baseH;
+    const { zoom, sx, active } = this._getTroopCameraVisualParams(troop);
+    const baseScale = Math.max(0.5, baseH / SQUARESIZE);
+    const scaleMult = troopVisualScale(zoom, {
+      baseScale,
+      sx,
+      isGolem: Boolean(troop?.isGolem || troop?._v30UnitKind === "golem"),
+      isBoss: Boolean(troop?.isBoss || troop?.isShocker),
+      isLeader: Boolean(troop?._v45LeaderId),
+      active
+    });
+    const displayWidth = baseW * scaleMult;
+    const displayHeight = baseH * scaleMult;
+    return {
+      scaleMult,
+      baseWidth: baseW,
+      baseHeight: baseH,
+      displayWidth,
+      displayHeight,
+      centerX: footX,
+      centerY: footY - displayHeight * 0.5,
+      topY: footY - displayHeight,
+      bottomY: footY
+    };
+  }
+  static _destroyTroopVisualMirror(troop) {
+    if (!troop) return;
+    const mainCam = (troop.scene || this.scene)?.cameras?.main;
+    if (troop._v48HiddenFromMainCam && mainCam?.id) {
+      troop.cameraFilter &= ~mainCam.id;
+      troop._v48HiddenFromMainCam = false;
+    }
+    const mirror = troop._visualSprite;
+    if (mirror) {
+      troop._visualSprite = null;
+      if (mirror.active !== false) mirror.destroy?.();
+    }
+  }
+  static _ensureTroopVisualMirror(troop) {
+    if (!troop?.active || !troop?.scene?.add?.image) return null;
+    if (troop._visualSprite?.active) return troop._visualSprite;
+    const scene = troop.scene;
+    const texKey = troop.texture?.key || "__DEFAULT";
+    const frameName = troop.frame?.name;
+    const mirror = scene.add.image(troop.x, troop.y, texKey, frameName).setOrigin(0.5, 0.5).setDepth(troop.depth ?? BLOCKDEPTH + 1).setVisible(false);
+    mirror._v48SourceTroop = troop;
+    if (troop.input?.enabled) {
+      mirror.setInteractive();
+      mirror.on("pointerdown", (pointer) => {
+        if (troop?.active && mirror.visible) troop.emit("pointerdown", pointer);
+      });
+      mirror.on("pointerover", (pointer) => {
+        if (troop?.active && mirror.visible) troop.emit("pointerover", pointer);
+      });
+      mirror.on("pointerout", (pointer) => {
+        if (troop?.active && mirror.visible) troop.emit("pointerout", pointer);
+      });
+    }
+    troop._visualSprite = mirror;
+    troop.once?.("destroy", () => this._destroyTroopVisualMirror(troop));
+    return mirror;
+  }
+  static _syncTroopVisualScale(troop) {
+    if (!troop?.active || !troop?.scene) {
+      if (troop?._visualSprite) this._destroyTroopVisualMirror(troop);
+      return;
+    }
+    const scene = troop.scene;
+    const mainCam = scene.cameras?.main;
+    if (!mainCam?.id) return;
+    const m = this.getVisualMetrics(troop);
+    const needMirror = m.scaleMult > 1.001;
+    if (!needMirror) {
+      if (troop._v48HiddenFromMainCam) {
+        troop.cameraFilter &= ~mainCam.id;
+        troop._v48HiddenFromMainCam = false;
+      }
+      if (troop._visualSprite?.visible) troop._visualSprite.setVisible(false);
+      return;
+    }
+    const mirror = this._ensureTroopVisualMirror(troop);
+    if (!mirror) return;
+    if (!troop._v48HiddenFromMainCam) {
+      troop.cameraFilter |= mainCam.id;
+      troop._v48HiddenFromMainCam = true;
+    }
+    const texKey = troop.texture?.key;
+    const frameName = troop.frame?.name;
+    if (texKey && (mirror.texture?.key !== texKey || mirror.frame?.name !== frameName)) {
+      mirror.setTexture(texKey, frameName);
+    }
+    mirror.setPosition(m.centerX, m.centerY);
+    mirror.setDisplaySize(m.displayWidth, m.displayHeight);
+    mirror.setFlip(Boolean(troop.flipX), Boolean(troop.flipY));
+    mirror.setRotation(Number(troop.rotation) || 0);
+    mirror.setDepth(troop.depth ?? BLOCKDEPTH + 1);
+    mirror.setAlpha(Number.isFinite(troop.alpha) ? troop.alpha : 1);
+    mirror.setBlendMode(troop.blendMode ?? import_phaser11.default.BlendModes.NORMAL);
+    if (troop.isTinted) {
+      if (troop.tintFill) {
+        mirror.setTintFill(troop.tintTopLeft);
+      } else {
+        mirror.setTint(
+          troop.tintTopLeft,
+          troop.tintTopRight,
+          troop.tintBottomLeft,
+          troop.tintBottomRight
+        );
+      }
+    } else if (mirror.isTinted) {
+      mirror.clearTint();
+    }
+    const shouldShow = troop.visible !== false && (Number.isFinite(troop.alpha) ? troop.alpha > 0 : true);
+    if (mirror.visible !== shouldShow) mirror.setVisible(shouldShow);
+  }
+  static syncAllTroopVisualScales(scene = this.scene) {
+    if (!scene || !Array.isArray(this.troops)) return;
+    for (const troop of this.troops) {
+      if (!troop) continue;
+      if (!troop.active || !troop.scene) {
+        if (troop._visualSprite) this._destroyTroopVisualMirror(troop);
+        continue;
+      }
+      if (troop.scene !== scene) continue;
+      this._syncTroopVisualScale(troop);
+      this._updateSelectionIndicator(troop);
+      this._updateCarryIndicator(troop);
+      this._updateReloadIndicator(troop);
+      this._updateMiniBars(troop);
+    }
+  }
   static _updateCarryIndicator(troop) {
     const indicator = troop?._carryIndicator;
     if (!troop?.active || !troop?.scene) {
@@ -173620,8 +173979,8 @@ var _Player = class _Player {
       return;
     }
     const container = this._ensureCarryIndicator(troop);
-    const yOffset = (troop.displayHeight || SQUARESIZE) / 2 + this.CARRY_ICON_OFFSET_Y;
-    container.setPosition(troop.x, troop.y - yOffset);
+    const vm = this.getVisualMetrics(troop);
+    container.setPosition(vm.centerX, vm.topY - this.CARRY_ICON_OFFSET_Y);
     container.setDepth((troop.depth ?? BLOCKDEPTH + 1) + 3);
     container.icon.setTexture(visual.iconKey);
     container.setVisible(true);
@@ -173711,13 +174070,11 @@ var _Player = class _Player {
       return;
     }
     const container = this._ensureReloadIndicator(troop);
-    const yOffset = Math.max(
-      this.RELOAD_SPINNER_OFFSET_Y,
-      (troop.displayHeight || SQUARESIZE) * 0.5 + 14
-    );
+    const vm = this.getVisualMetrics(troop);
+    const topY2 = Math.min(troop.y - this.RELOAD_SPINNER_OFFSET_Y, vm.topY - 14);
     const now = this._sceneNowMs(troop);
     const spinMs = Math.max(1, this.RELOAD_SPINNER_SPIN_MS);
-    container.setPosition(troop.x, troop.y - yOffset);
+    container.setPosition(vm.centerX, topY2);
     container.setDepth((troop.depth ?? BLOCKDEPTH + 1) + 4);
     container.setRotation(now % spinMs / spinMs * Math.PI * 2);
     container.setAlpha(import_phaser11.default.Math.Clamp(Number(troop.alpha ?? 1), 0.35, 1));
@@ -173745,12 +174102,10 @@ var _Player = class _Player {
         return custom;
       }
     }
+    const vm = this.getVisualMetrics(troop);
     return {
-      x: troop.x,
-      y: troop.y - Math.max(
-        this.STATUS_EMOTE_Y_OFFSET,
-        (troop.displayHeight || SQUARESIZE) * 0.5 + 12
-      )
+      x: vm.centerX,
+      y: Math.min(troop.y - this.STATUS_EMOTE_Y_OFFSET, vm.topY - 12)
     };
   }
   static showStatusEmote(troop, text, opts = {}) {
@@ -173903,14 +174258,18 @@ var _Player = class _Player {
     }
     const indicator = this._ensureSelectionIndicator(troop);
     const isEnemy = troop.body?.team === 0;
-    const baseW = Math.max(18, Math.min(34, (troop.displayWidth || SQUARESIZE) * 0.72));
-    const baseH = Math.max(8, Math.min(16, baseW * 0.44));
+    const vm = this.getVisualMetrics(troop);
+    const baseW = Math.max(18, Math.min(44, vm.displayWidth * 0.72));
+    const baseH = Math.max(8, Math.min(20, baseW * 0.44));
     const pulse = selectedLike ? 1 + 0.06 * Math.sin((this.scene.time.now || 0) / 120) : 1;
     const fillColor = selectedLike ? isEnemy ? 8330525 : 165063 : 16777215;
     const strokeColor = selectedLike ? isEnemy ? 16762052 : 13630206 : 16777215;
     indicator.setPosition(
-      troop.x,
-      troop.y + Math.max(this.HIGHLIGHT_RING_OFFSET_Y, (troop.displayHeight || SQUARESIZE) * 0.34)
+      vm.centerX,
+      Math.max(
+        troop.y + this.HIGHLIGHT_RING_OFFSET_Y,
+        vm.bottomY - Math.max(4, vm.displayHeight * 0.14)
+      )
     );
     indicator.setDepth((troop.depth ?? BLOCKDEPTH + 1) - 0.5);
     indicator.setFillStyle(fillColor, selectedLike ? 0.18 : 0.08);
@@ -174046,7 +174405,8 @@ var _Player = class _Player {
     }
     const fx = scene.add.sprite(Number(player.x) || 0, Number(player.y) || 0, "player_death", 0).setOrigin(0.5, 0.58).setDepth(Math.max(BLOCKDEPTH + 3, (player.depth ?? BLOCKDEPTH) + 2)).setAlpha(0.92);
     const tint = player?.isShocker ? 11898111 : player?.body?.team === 1 ? 5759881 : 16739179;
-    const targetHeight = Math.max(28, Math.min(52, (player.displayHeight || SQUARESIZE) * 1.45));
+    const vm = this.getVisualMetrics(player);
+    const targetHeight = Math.max(28, Math.min(64, vm.displayHeight * 1.45));
     const scale = targetHeight / 44;
     fx.setScale(scale);
     fx.setTint(tint);
@@ -176382,9 +176742,11 @@ var _Player = class _Player {
     return multiplier;
   }
   static update() {
+    this._ensureTroopScalePostUpdateHook(_Player.scene);
     this.troops.forEach((troop) => {
       if (_Player.scene?.isSimulationPaused?.() ?? _Player.scene?.clock?.paused) {
         troop.body.setVelocity(0, 0);
+        this._syncTroopVisualScale(troop);
         this._updateSelectionIndicator(troop);
         this._updateCarryIndicator(troop);
         this._updateReloadIndicator(troop);
@@ -176425,10 +176787,12 @@ var _Player = class _Player {
         this.updateTracking(troop);
       }
       if (skipTail) {
+        this._syncTroopVisualScale(troop);
         this._updateReloadIndicator(troop);
         return;
       }
       if (this._handleWaterReturnSwim(troop)) {
+        this._syncTroopVisualScale(troop);
         this._updateMiniBars(troop);
         this._updateSelectionIndicator(troop);
         this._updateCarryIndicator(troop);
@@ -176440,6 +176804,7 @@ var _Player = class _Player {
         this.followPath(troop);
       }
       this._updateAmbientEmotes(troop);
+      this._syncTroopVisualScale(troop);
       this._updateMiniBars(troop);
       this._updateSelectionIndicator(troop);
       this._updateCarryIndicator(troop);
@@ -176683,12 +177048,13 @@ var _Player = class _Player {
     const sizeSegCount = Math.max(1, Math.ceil(maxForSize / segUnit));
     let totalW = sizeSegCount * this.MINI_BAR_BASE_SEG_W + (sizeSegCount - 1) * gap + pad * 2;
     if (totalW > this.MINI_BAR_MAX_W) totalW = this.MINI_BAR_MAX_W;
-    if (IS_OVERWORLD) totalW = 32;
+    const vm = this.getVisualMetrics(troop);
+    if (IS_OVERWORLD) totalW = Math.round(32 * Math.min(1.22, vm.scaleMult));
     if ((troop._miniBarsSegCap || 0) < sizeSegCount) {
       this._rebuildMiniBarSegments(troop, sizeSegCount);
     }
-    const baseX = troop.x;
-    const baseY = troop.y + (troop.displayHeight || SQUARESIZE) / 2 + this.MINI_BAR_OFFSET_Y;
+    const baseX = vm.centerX;
+    const baseY = vm.bottomY + this.MINI_BAR_OFFSET_Y;
     const xLeft = baseX - totalW / 2;
     this._layoutSegmentBar({
       bgArr: troop._hpSegBg,
@@ -184460,7 +184826,7 @@ function toInt2(value, fallback = 0) {
   const n = Number(value);
   return Number.isFinite(n) ? Math.floor(n) : fallback;
 }
-function clamp3(v, min, max) {
+function clamp4(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
 function hashString32(str) {
@@ -184690,7 +185056,7 @@ function placeDeterministicSlots({
 }
 function selectSurvivingSlots(allSlots, remainingCount, depletedIndices = null) {
   const total = allSlots.length;
-  const keepCount = clamp3(toInt2(remainingCount, total), 0, total);
+  const keepCount = clamp4(toInt2(remainingCount, total), 0, total);
   if (Array.isArray(depletedIndices) && depletedIndices.length > 0) {
     const dead = new Set(depletedIndices.map((idx2) => toInt2(idx2, -1)));
     let kept = 0;
@@ -184716,8 +185082,8 @@ function buildFortLocalObjects({ side, size, origin, cell, identity }) {
   const minTower = innerMin + margin;
   const maxTowerX = innerMax - margin - tw + 1;
   const maxTowerY = innerMax - margin - th + 1;
-  const centerX = clamp3(Math.floor(innerMin + (size - inset * 2 - tw) / 2), minTower, maxTowerX);
-  const centerY = clamp3(Math.floor(innerMin + (size - inset * 2 - th) / 2), minTower, maxTowerY);
+  const centerX = clamp4(Math.floor(innerMin + (size - inset * 2 - tw) / 2), minTower, maxTowerX);
+  const centerY = clamp4(Math.floor(innerMin + (size - inset * 2 - th) / 2), minTower, maxTowerY);
   let towerX = centerX;
   let towerY = centerY;
   if (side === "N") towerY = minTower;
@@ -184725,10 +185091,10 @@ function buildFortLocalObjects({ side, size, origin, cell, identity }) {
   else if (side === "W") towerX = minTower;
   else if (side === "E") towerX = maxTowerX;
   const doorFacing = SIDE_TO_TOWN_EDGE[side];
-  const wallMinX = clamp3(towerX - wallPadding - 1, innerMin + 1, innerMax - 1);
-  const wallMaxX = clamp3(towerX + tw + wallPadding, innerMin + 1, innerMax - 1);
-  const wallMinY = clamp3(towerY - wallPadding - 1, innerMin + 1, innerMax - 1);
-  const wallMaxY = clamp3(towerY + th + wallPadding, innerMin + 1, innerMax - 1);
+  const wallMinX = clamp4(towerX - wallPadding - 1, innerMin + 1, innerMax - 1);
+  const wallMaxX = clamp4(towerX + tw + wallPadding, innerMin + 1, innerMax - 1);
+  const wallMinY = clamp4(towerY - wallPadding - 1, innerMin + 1, innerMax - 1);
+  const wallMaxY = clamp4(towerY + th + wallPadding, innerMin + 1, innerMax - 1);
   const midX = Math.floor((wallMinX + wallMaxX) / 2);
   const midY = Math.floor((wallMinY + wallMaxY) / 2);
   let doorCoords = [];
@@ -184902,9 +185268,9 @@ function buildOverworldParcelLayout({
   let garrisonSpawns = [];
   if (terrain2 === PARCEL_TERRAIN.FOREST) {
     const maxPines = Math.max(0, toInt2(cell.resource?.max ?? cell.resource?.remaining ?? 4, 4));
-    const remPines = clamp3(toInt2(cell.resource?.remaining ?? maxPines, maxPines), 0, maxPines);
+    const remPines = clamp4(toInt2(cell.resource?.remaining ?? maxPines, maxPines), 0, maxPines);
     const maxSeeds = Math.max(0, toInt2(cell.resource?.seedsMax ?? cell.resource?.seedsRemaining ?? 0, 0));
-    const remSeeds = clamp3(toInt2(cell.resource?.seedsRemaining ?? maxSeeds, maxSeeds), 0, maxSeeds);
+    const remSeeds = clamp4(toInt2(cell.resource?.seedsRemaining ?? maxSeeds, maxSeeds), 0, maxSeeds);
     const allPines = placeDeterministicSlots({
       count: maxPines,
       kind: "pine",
@@ -184939,7 +185305,7 @@ function buildOverworldParcelLayout({
     objects = [...primarySlots.filter((s) => s.alive), ...seedSlots.filter((s) => s.alive)];
   } else if (terrain2 === PARCEL_TERRAIN.ROCK) {
     const maxTotal = Math.max(0, toInt2(cell.resource?.max ?? cell.resource?.remaining ?? 4, 4));
-    const remTotal = clamp3(toInt2(cell.resource?.remaining ?? maxTotal, maxTotal), 0, maxTotal);
+    const remTotal = clamp4(toInt2(cell.resource?.remaining ?? maxTotal, maxTotal), 0, maxTotal);
     const goldCount = !clusterNearTown && maxTotal >= 3 ? Math.max(1, Math.floor(maxTotal / 4)) : 0;
     const rockCount = Math.max(0, maxTotal - goldCount);
     const rocks = placeDeterministicSlots({
@@ -184981,7 +185347,7 @@ function buildOverworldParcelLayout({
     objects = primarySlots.filter((s) => s.alive);
   } else if (terrain2 === PARCEL_TERRAIN.CRYSTAL || terrain2 === PARCEL_TERRAIN.IRON_REEF || terrain2 === PARCEL_TERRAIN.AMBER_GROVE) {
     const maxTotal = Math.max(0, toInt2(cell.resource?.max ?? cell.resource?.remaining ?? 4, 4));
-    const remTotal = clamp3(toInt2(cell.resource?.remaining ?? maxTotal, maxTotal), 0, maxTotal);
+    const remTotal = clamp4(toInt2(cell.resource?.remaining ?? maxTotal, maxTotal), 0, maxTotal);
     const kind = terrain2 === PARCEL_TERRAIN.CRYSTAL ? "crystalNode" : terrain2 === PARCEL_TERRAIN.IRON_REEF ? "ironNode" : "amberTree";
     const nodes2 = placeDeterministicSlots({
       count: maxTotal,
@@ -185002,7 +185368,7 @@ function buildOverworldParcelLayout({
     objects = primarySlots.filter((s) => s.alive);
   } else if (terrain2 === PARCEL_TERRAIN.SPRING) {
     const maxCharges = Math.max(1, toInt2(cell.resource?.max ?? 16, 16));
-    const remCharges = clamp3(toInt2(cell.resource?.remaining ?? maxCharges, maxCharges), 0, maxCharges);
+    const remCharges = clamp4(toInt2(cell.resource?.remaining ?? maxCharges, maxCharges), 0, maxCharges);
     const fp = PARCEL_OBJECT_FOOTPRINTS.well;
     const wellLX = Math.floor((size - fp.width) / 2);
     const wellLY = Math.floor((size - fp.height) / 2);
@@ -185168,10 +185534,10 @@ function islandGeometry(board, mainOrigin, tilePixels) {
     height: board.cells.length * pitch
   };
 }
-var clamp4 = (v, min, max) => Math.min(max, Math.max(min, v));
+var clamp5 = (v, min, max) => Math.min(max, Math.max(min, v));
 function axis(center2, start, length, span) {
   if (span >= length) return start + length / 2;
-  return clamp4(center2, start + span / 2, start + length - span / 2);
+  return clamp5(center2, start + span / 2, start + length - span / 2);
 }
 var offsetY = ({ header, footer }, zoom) => (footer - header) / (2 * zoom);
 function focusFromCamera({ x, y, zoom }, viewport) {
@@ -185214,7 +185580,7 @@ function islandZoom(g, viewport, level) {
   const targetPitch = compact ? Math.min(width / 2.85, h / 2.55, 300) : Math.min(width / 3.05, h / 3.04, 300);
   const snapped = Math.max(PARCEL_SIZE * 4, PARCEL_SIZE * Math.floor(targetPitch / PARCEL_SIZE));
   const nearPitch = Math.max(fitPitch, Math.min(snapped, width / 2.2, h / 2));
-  const fullPitch = compact ? Math.max(fitPitch, Math.min(nearPitch * 0.6, clamp4(width / 13, 28, 36))) : fitPitch;
+  const fullPitch = compact ? Math.max(fitPitch, Math.min(nearPitch * 0.6, clamp5(width / 13, 28, 36))) : fitPitch;
   return (level === "full" ? fullPitch : nearPitch) / (g.pitch * sx);
 }
 function islandPose(g, viewport, level, focus = null, zoom = islandZoom(g, viewport, level)) {
@@ -186137,6 +186503,17 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     return islandViewport(cam, scene.game?.canvas?.getBoundingClientRect?.(), top, window.innerHeight - foot - 62);
   }
   const pose = (name2, focus) => islandPose(geometry, viewport, name2, focus);
+  function townPose(focus = null) {
+    const mode = scene.getTownZoomMode?.() || "full";
+    const target = scene.getTownCameraPose?.({ mode, focus });
+    if (target) return target;
+    const g = geometry || measure();
+    return {
+      x: focus?.x ?? g.townX,
+      y: focus?.y ?? g.townY,
+      zoom: scene.getIdealTownZoom?.(mode) ?? scene.zoomMixer.detailedZoom
+    };
+  }
   const setView = ({ x, y, zoom }) => {
     if (cam.zoom !== zoom) cam.setZoom(zoom);
     cam.centerOn(x, y);
@@ -186718,6 +187095,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       setOuterWaterHidden(false);
       scene.zoomMixer.mode = "detailed";
       detach();
+      scene.harbourBridge?.townCtrl?.refreshCameraOverlays?.();
       scene.events.emit("zoom:mode-changed", "detailed", 0);
     }
     if (landedFromSail) {
@@ -186788,6 +187166,9 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   function show(name2, focus = null, ms = 460, anchor2 = null) {
     if (!scene.overworldBoard || !scene.zoomMixer || scene.stageCompleteLock) return false;
     if (name2 === "town" && !active()) return false;
+    scene._stopTownCameraTransition?.();
+    retreatTween?.stop?.();
+    retreatTween = retreatTarget = null;
     scene.tweens?.killTweensOf?.(cam);
     scene.zoomMixer?._killManagedTweensOf?.(cam);
     scene._resetMobileTouch?.();
@@ -186823,20 +187204,25 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       setOuterWaterHidden(false);
     }
     setText(zoomButton, name2 === "full" ? "Around town" : "World map");
-    const savedTown = !active() && !focus && !anchor2 ? scene._savedTownCam : null;
-    if (!active()) scene._savedTownCam = null;
-    const idealZoom = scene.getIdealTownZoom?.() ?? scene.zoomMixer.detailedZoom;
-    if (scene.zoomMixer) scene.zoomMixer.detailedZoom = idealZoom;
-    if (!active() && anchor2) {
-      const townViewport = { ...viewport, header: 0, footer: 0 };
-      focus = anchoredFocus(previous, townViewport, townViewport, idealZoom, anchor2);
+    let target;
+    if (active()) {
+      target = pose(name2, focus);
+    } else {
+      const saved = scene._savedTownCam;
+      scene._savedTownCam = null;
+      if (!focus && !anchor2 && Number.isFinite(saved?.focusX) && Number.isFinite(saved?.focusY)) {
+        focus = { x: saved.focusX, y: saved.focusY };
+      }
+      target = townPose(focus);
+      if (anchor2) {
+        const townViewport = target.viewport ?? scene.getTownViewport?.() ?? viewport;
+        focus = anchoredFocus(previous, viewport, townViewport, target.zoom, anchor2);
+        target = townPose(focus);
+      }
+      scene.zoomMixer.detailedZoom = target.zoom;
+      scene._syncTownCameraTarget?.(target);
     }
-    const target = active() ? pose(name2, focus) : savedTown || {
-      x: focus?.x ?? geometry.townX,
-      y: focus?.y ?? geometry.townY,
-      zoom: idealZoom
-    };
-    retainedFocus = focus ? { ...focus } : focusFromCamera(target, viewport);
+    retainedFocus = focus ? { ...focus } : active() ? focusFromCamera(target, viewport) : null;
     fly(target, ms);
     return true;
   }
@@ -186885,16 +187271,26 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     }
   }
   function resize() {
+    if (retreatTarget) {
+      retreatTarget = townPose();
+      scene._syncTownCameraTarget?.(retreatTarget);
+      return;
+    }
     if (!viewport || !active() && !animation) return;
     const old = viewport, next = readViewport();
-    if (Object.keys(next).every((k) => next[k] === old[k])) return;
+    const changed = Object.keys(next).some((k) => next[k] !== old[k]);
+    if (!changed && !(flight && !active())) return;
     const before = centre(old);
     viewport = next;
     if (flight) {
       if (active()) Object.assign(flight, pose(level, retainedFocus));
-      else flight.zoom = scene.getIdealTownZoom?.() ?? flight.zoom;
+      else {
+        Object.assign(flight, townPose(retainedFocus));
+        scene.zoomMixer.detailedZoom = flight.zoom;
+        scene._syncTownCameraTarget?.(flight);
+      }
       scene.zoomMixer.targetZoom = flight.zoom;
-      setView(before);
+      if (changed) setView(before);
       return;
     }
     const point = pinch ? pinchCentre() : drag;
@@ -186912,7 +187308,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     }
     if (pinch) pinch.startDist = pinchDistance();
   }
-  let victoryMode = false, retreatTween = null;
+  let victoryMode = false, retreatTween = null, retreatTarget = null;
   function showVictoryMap(ms = 550) {
     if (!scene.overworldBoard || !scene.zoomMixer) return false;
     victoryMode = true;
@@ -186927,11 +187323,9 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     scene.harbourFX?.playSfx?.("retreat_castoff");
     const from = payload?.from, to = payload?.to;
     const duration = Math.max(250, Number(payload?.durationMs || 650));
-    if (retreatTween) {
-      retreatTween.stop?.();
-      retreatTween = null;
-    }
-    if (!from || !to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    retreatTween?.stop?.();
+    retreatTween = retreatTarget = null;
+    if (!from || !to) return;
     if (active()) {
       viewport = readViewport();
       const old = geometry, nextGeo = measure();
@@ -186942,31 +187336,39 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       fly(target, duration, old.left - nextGeo.left, old.top - nextGeo.top);
       return;
     }
-    const origin = scene.parcelManager?.mainIslandOrigin;
     const sq = scene.overworldParcels?.squareSize || 32;
-    if (!origin || !scene.zoomMixer?._addUnscaledTween) return;
+    if (!scene.parcelManager?.mainIslandOrigin || !scene.zoomMixer) return;
+    scene._stopTownCameraTransition?.();
+    retreatTarget = townPose();
+    scene._syncTownCameraTarget?.(retreatTarget);
+    const land = () => {
+      setView(retreatTarget);
+      retreatTween = retreatTarget = null;
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !scene.zoomMixer._addUnscaledTween) {
+      land();
+      return;
+    }
     const dx = Math.sign(Number(to.col) - Number(from.col));
     const dy = Math.sign(Number(to.row) - Number(from.row));
-    const targetX = (origin.x + 12.5) * sq, targetY = (origin.y + 12.5) * sq;
     const shiftPx = Math.min(260, Math.max(150, sq * 6.5));
-    const startX = targetX - dx * shiftPx, startY = targetY - dy * shiftPx;
     const state = { p: 0 };
-    cam.centerOn(startX, startY);
+    const glide = () => {
+      const { x, y, zoom } = retreatTarget;
+      const remaining = shiftPx * (1 - state.p);
+      setView({ x: x - dx * remaining, y: y - dy * remaining, zoom });
+    };
+    glide();
     scene.harbourFX?.depart?.({ from, to });
     retreatTween = scene.zoomMixer._addUnscaledTween({
       targets: state,
       p: 1,
       duration,
       ease: "Cubic.easeOut",
-      onUpdate: () => {
-        const t = state.p;
-        cam.centerOn(startX + (targetX - startX) * t, startY + (targetY - startY) * t);
-      },
-      onComplete: () => {
-        cam.centerOn(targetX, targetY);
-        retreatTween = null;
-      }
+      onUpdate: glide,
+      onComplete: land
     });
+    if (!retreatTween && retreatTarget) land();
   }
   scene.events?.on?.("v47:retreatCrossing", onRetreatCrossing);
   function select(coord) {
@@ -187293,7 +187695,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     destroy,
     clearSelectedRoute,
     get moving() {
-      return !!animation || !survey.hidden && survey.classList.contains("turning");
+      return !!animation || !!retreatTween || !survey.hidden && survey.classList.contains("turning");
     },
     get sailing() {
       return active() && survey.classList.contains("sailing");
@@ -189860,6 +190262,10 @@ function createTideFX(scene) {
       coilGfx.fillStyle(ready ? 10418687 : 4943994, ready ? pulse : 0.65).fillCircle(cx - 1, cy - 2, 5);
     }
     if (activeBolts.length || activeTelegraphs.length || activeArcs.length || activeWaves.length || activeCoins.length || activeFlashes.length || activeArrows.length || activeBallistas.length || activeHarpoons.length || activeSplinters.length || activeSiegeShots.length) {
+      const zb = (() => {
+        const z = Math.max(0.25, Number(cam?.zoom || 1));
+        return z >= 0.78 ? 1 : Math.min(1.36, 0.78 / z);
+      })();
       boltGfx.clear();
       for (let i = activeSiegeShots.length - 1; i >= 0; i--) {
         const shot = activeSiegeShots[i], p = (now - shot.at) / shot.dur;
@@ -189873,20 +190279,20 @@ function createTideFX(scene) {
         const x = shot.x0 + dx * p, y = shot.y0 + dy * p - 4 * lift * p * (1 - p);
         const prior = Math.max(0, p - 0.14), px = shot.x0 + dx * prior, py = shot.y0 + dy * prior - 4 * lift * prior * (1 - prior);
         if (shot.kind === "harpoon") {
-          boltGfx.lineStyle(4.5, 1518645, 0.84).lineBetween(shot.x0, shot.y0, x, y);
-          boltGfx.lineStyle(1.6, 12112338, 0.88).lineBetween(shot.x0, shot.y0, x, y);
+          boltGfx.lineStyle(4.5 * zb, 1518645, 0.84).lineBetween(shot.x0, shot.y0, x, y);
+          boltGfx.lineStyle(1.6 * zb, 12112338, 0.88).lineBetween(shot.x0, shot.y0, x, y);
           const angle = Math.atan2(dy, dx);
-          boltGfx.lineStyle(3, 15134192, 1).lineBetween(x - Math.cos(angle) * 13, y - Math.sin(angle) * 13, x, y);
+          boltGfx.lineStyle(3 * zb, 15134192, 1).lineBetween(x - Math.cos(angle) * 13, y - Math.sin(angle) * 13, x, y);
           for (const side of [-1, 1]) boltGfx.lineBetween(x, y, x - Math.cos(angle) * 8 + Math.cos(angle + side * Math.PI / 2) * 7, y - Math.sin(angle) * 8 + Math.sin(angle + side * Math.PI / 2) * 7);
         } else if (shot.kind === "bolt") {
-          boltGfx.lineStyle(7, 10274257, 0.22).lineBetween(px, py, x, y);
-          boltGfx.lineStyle(3, 15921629, 1).lineBetween(px, py, x, y);
-          boltGfx.fillStyle(16766050, 1).fillCircle(x, y, 4);
+          boltGfx.lineStyle(7 * zb, 10274257, 0.22).lineBetween(px, py, x, y);
+          boltGfx.lineStyle(3 * zb, 15921629, 1).lineBetween(px, py, x, y);
+          boltGfx.fillStyle(16766050, 1).fillCircle(x, y, 4 * zb);
         } else {
           const shell = shot.kind === "mortar" ? 2632239 : 3357503, glow = shot.kind === "mortar" ? 16739125 : 16757828;
-          boltGfx.lineStyle(6, glow, 0.18 * (1 - p)).lineBetween(px, py, x, y);
-          boltGfx.fillStyle(shell, 1).fillCircle(x, y, shot.kind === "mortar" ? 8 : 6);
-          boltGfx.fillStyle(glow, 0.95).fillCircle(x - 2, y - 2, 3);
+          boltGfx.lineStyle(6 * zb, glow, 0.18 * (1 - p)).lineBetween(px, py, x, y);
+          boltGfx.fillStyle(shell, 1).fillCircle(x, y, (shot.kind === "mortar" ? 8 : 6) * Math.min(1.25, zb));
+          boltGfx.fillStyle(glow, 0.95).fillCircle(x - 2, y - 2, 3 * Math.min(1.25, zb));
           boltGfx.fillStyle(7042168, 0.28 * (1 - p)).fillCircle(px, py, 7 + 5 * p);
         }
       }
@@ -189898,11 +190304,11 @@ function createTideFX(scene) {
         }
         const a = 1 - p;
         const glowCol = bl.flaming ? 16743209 : 8246268;
-        boltGfx.lineStyle(6.5, glowCol, 0.35 * a).lineBetween(bl.x0, bl.y0, bl.x1, bl.y1);
-        boltGfx.lineStyle(3.2, bl.flaming ? 16707722 : 16317180, 0.95 * a).lineBetween(bl.x0, bl.y0, bl.x1, bl.y1);
+        boltGfx.lineStyle(6.5 * zb, glowCol, 0.35 * a).lineBetween(bl.x0, bl.y0, bl.x1, bl.y1);
+        boltGfx.lineStyle(3.2 * zb, bl.flaming ? 16707722 : 16317180, 0.95 * a).lineBetween(bl.x0, bl.y0, bl.x1, bl.y1);
         const tipX = bl.x0 + (bl.x1 - bl.x0) * Math.min(1, p * 1.8);
         const tipY = bl.y0 + (bl.y1 - bl.y0) * Math.min(1, p * 1.8);
-        boltGfx.fillStyle(bl.flaming ? 16758605 : 14870768, a).fillCircle(tipX, tipY, 4.5);
+        boltGfx.fillStyle(bl.flaming ? 16758605 : 14870768, a).fillCircle(tipX, tipY, 4.5 * Math.min(1.25, zb));
       }
       for (let i = activeArrows.length - 1; i >= 0; i--) {
         const ar = activeArrows[i], p = (now - ar.at) / ar.dur;
@@ -189912,8 +190318,8 @@ function createTideFX(scene) {
         }
         const x = ar.x0 + (ar.x1 - ar.x0) * p, y = ar.y0 + (ar.y1 - ar.y0) * p - 28 * p * (1 - p);
         const px = ar.x0 + (ar.x1 - ar.x0) * Math.max(0, p - 0.18), py = ar.y0 + (ar.y1 - ar.y0) * Math.max(0, p - 0.18) - 28 * Math.max(0, p - 0.18) * (1 - Math.max(0, p - 0.18));
-        boltGfx.lineStyle(ar.flaming ? 3.5 : 2.4, ar.flaming ? 16743209 : 16775126, 0.95).lineBetween(px, py, x, y);
-        if (ar.flaming) boltGfx.fillStyle(16707722, 0.95).fillCircle(x, y, 3.5);
+        boltGfx.lineStyle((ar.flaming ? 3.5 : 2.4) * zb, ar.flaming ? 16743209 : 16775126, 0.95).lineBetween(px, py, x, y);
+        if (ar.flaming) boltGfx.fillStyle(16707722, 0.95).fillCircle(x, y, 3.5 * Math.min(1.25, zb));
       }
       for (let i = activeHarpoons.length - 1; i >= 0; i--) {
         const hp = activeHarpoons[i], p = (now - hp.at) / hp.dur;
@@ -189922,8 +190328,8 @@ function createTideFX(scene) {
           continue;
         }
         const a = 1 - p;
-        boltGfx.lineStyle(3, 8246268, a).lineBetween(hp.x0, hp.y0, hp.x1, hp.y1);
-        boltGfx.lineStyle(2, 16777215, a).strokeCircle(hp.x1, hp.y1, 8 + p * 14);
+        boltGfx.lineStyle(3 * zb, 8246268, a).lineBetween(hp.x0, hp.y0, hp.x1, hp.y1);
+        boltGfx.lineStyle(2 * zb, 16777215, a).strokeCircle(hp.x1, hp.y1, 8 + p * 14);
       }
       for (let i = activeSplinters.length - 1; i >= 0; i--) {
         const sp = activeSplinters[i], p = (now - sp.at) / sp.dur;
@@ -189993,10 +190399,10 @@ function createTideFX(scene) {
         const a = 0.35 + 0.45 * Math.sin(p * Math.PI * 6);
         const fill2 = tg.siege ? 12727593 : 8054783, line4 = tg.siege ? 16765028 : 10418687;
         boltGfx.fillStyle(fill2, (tg.siege ? 0.21 : 0.16) * a).fillCircle(tg.x, tg.y, tg.r);
-        boltGfx.lineStyle(tg.siege ? 4 : 3, line4, 0.9 * a).strokeCircle(tg.x, tg.y, tg.r * (1 - 0.25 * p));
+        boltGfx.lineStyle((tg.siege ? 4 : 3) * zb, line4, 0.9 * a).strokeCircle(tg.x, tg.y, tg.r * (1 - 0.25 * p));
         if (tg.siege) {
           const rr = tg.r * 0.68;
-          boltGfx.lineStyle(2, 8265506, 0.9 * a).lineBetween(tg.x - rr, tg.y, tg.x + rr, tg.y);
+          boltGfx.lineStyle(2 * zb, 8265506, 0.9 * a).lineBetween(tg.x - rr, tg.y, tg.x + rr, tg.y);
           boltGfx.lineBetween(tg.x, tg.y - rr, tg.x, tg.y + rr);
         }
       }
@@ -190007,14 +190413,14 @@ function createTideFX(scene) {
           continue;
         }
         const alpha = 1 - p;
-        boltGfx.lineStyle(5, b.color, 0.4 * alpha);
+        boltGfx.lineStyle(5 * zb, b.color, 0.4 * alpha);
         for (let j = 0; j < b.points.length - 1; j++) {
           const p0 = b.points[j], p1 = b.points[j + 1];
           const mx = (p0.x + p1.x) / 2 + (j % 2 ? 1 : -1) * 10, my = (p0.y + p1.y) / 2 - 8;
           boltGfx.lineBetween(p0.x, p0.y, mx, my);
           boltGfx.lineBetween(mx, my, p1.x, p1.y);
         }
-        boltGfx.lineStyle(2, 16777215, 0.95 * alpha);
+        boltGfx.lineStyle(2 * zb, 16777215, 0.95 * alpha);
         for (let j = 0; j < b.points.length - 1; j++) {
           const p0 = b.points[j], p1 = b.points[j + 1];
           const mx = (p0.x + p1.x) / 2 + (j % 2 ? 1 : -1) * 10, my = (p0.y + p1.y) / 2 - 8;
@@ -190788,6 +191194,10 @@ function createTideFX(scene) {
     for (const entry of [...spectacle]) finishSpectacle(entry, false);
   }
   const colourNumber = (value) => typeof value === "number" ? value : parseInt(String(value || "#ffb74d").replace("#", ""), 16) || 16758605;
+  function fxZoomBoost(cap = 1.36) {
+    const z = Math.max(0.25, Number(cam?.zoom || 1));
+    return z >= 0.78 ? 1 : Math.min(cap, 0.78 / z);
+  }
   const projectileSounds = {
     arrow: ["arrow_fire", "arrow_hit"],
     ballista: ["bolt_fire", "bolt_hit"],
@@ -190814,46 +191224,47 @@ function createTideFX(scene) {
     }
     const gfx = scene.add.graphics().setDepth(9500), dur = Math.max(90, Number(durationMs) || { arrow: 210, ballista: 280, bolt: 250, cannon: 430, mortar: 650, harpoon: 320 }[type2]);
     const tint = colourNumber(color), heavy = type2 === "cannon" || type2 === "mortar", arc = type2 === "mortar" ? 110 : type2 === "cannon" ? 62 : 0;
+    const zb = fxZoomBoost(1.32);
     return animateSpectacle(gfx, preset === "low" ? Math.min(dur, 360) : dur, (p) => {
       gfx.clear();
       const x = fromX + (toX - fromX) * p, y = fromY + (toY - fromY) * p - arc * 4 * p * (1 - p), dx = toX - fromX, dy = toY - fromY - arc * 4 * (1 - 2 * p), len = Math.max(1, Math.hypot(dx, dy)), ux = dx / len, uy = dy / len;
       if (heavy) {
-        if (preset === "high") gfx.lineStyle(5, flaming ? 16743218 : 13097952, 0.18).lineBetween(x - ux * 20, y - uy * 20, x, y);
-        gfx.fillStyle(tint, 1).fillCircle(x, y, type2 === "mortar" ? 6 : 5);
-        gfx.lineStyle(2, 1521476, 1).strokeCircle(x, y, type2 === "mortar" ? 6 : 5);
+        if (preset === "high") gfx.lineStyle(5 * zb, flaming ? 16743218 : 13097952, 0.18).lineBetween(x - ux * 20, y - uy * 20, x, y);
+        gfx.fillStyle(tint, 1).fillCircle(x, y, (type2 === "mortar" ? 6 : 5) * Math.min(1.25, zb));
+        gfx.lineStyle(2 * zb, 1521476, 1).strokeCircle(x, y, (type2 === "mortar" ? 6 : 5) * Math.min(1.25, zb));
       } else {
-        const length = type2 === "harpoon" ? 22 : type2 === "ballista" ? 18 : 12;
-        gfx.lineStyle(type2 === "harpoon" ? 4 : 2.5, 1521476, 1).lineBetween(x - ux * length, y - uy * length, x, y);
-        gfx.lineStyle(type2 === "harpoon" ? 2 : 1.4, flaming ? 16765286 : tint, 1).lineBetween(x - ux * (length - 2), y - uy * (length - 2), x, y);
-        if (flaming && preset === "high") gfx.fillStyle(16738858, 0.75).fillCircle(x - ux * length, y - uy * length, 4);
+        const length = (type2 === "harpoon" ? 22 : type2 === "ballista" ? 18 : 12) * Math.min(1.2, zb);
+        gfx.lineStyle((type2 === "harpoon" ? 4 : 2.5) * zb, 1521476, 1).lineBetween(x - ux * length, y - uy * length, x, y);
+        gfx.lineStyle((type2 === "harpoon" ? 2 : 1.4) * zb, flaming ? 16765286 : tint, 1).lineBetween(x - ux * (length - 2), y - uy * (length - 2), x, y);
+        if (flaming && preset === "high") gfx.fillStyle(16738858, 0.75).fillCircle(x - ux * length, y - uy * length, 4 * Math.min(1.25, zb));
       }
     }, impact);
   }
   function meleeSlash(x, y, angle = 0, color = 16774084) {
     playSfx("melee_slash");
     if (media() || destroyed) return null;
-    const gfx = scene.add.graphics().setDepth(9510), tint = colourNumber(color);
+    const gfx = scene.add.graphics().setDepth(9510), tint = colourNumber(color), zb = fxZoomBoost(1.32);
     return animateSpectacle(gfx, preset === "low" ? 150 : 230, (p) => {
       gfx.clear();
       gfx.setPosition(x, y).setRotation(angle).setAlpha(1 - p);
-      const r = 18 + p * 30;
-      gfx.lineStyle(8 - p * 4, 1521476, 0.7 * (1 - p)).beginPath().arc(0, 0, r, -1.05, 1.05).strokePath();
-      gfx.lineStyle(4 - p * 2, tint, 1 - p * 0.65).beginPath().arc(0, 0, r, -1.05, 1.05).strokePath();
+      const r = (18 + p * 30) * Math.min(1.22, zb);
+      gfx.lineStyle((8 - p * 4) * zb, 1521476, 0.7 * (1 - p)).beginPath().arc(0, 0, r, -1.05, 1.05).strokePath();
+      gfx.lineStyle((4 - p * 2) * zb, tint, 1 - p * 0.65).beginPath().arc(0, 0, r, -1.05, 1.05).strokePath();
     });
   }
   function hitImpact(x, y, { heavy = false, color = 16758605 } = {}) {
     if (media() || destroyed) return null;
-    const gfx = scene.add.graphics().setDepth(9520), tint = colourNumber(color), count = preset === "low" ? 4 : heavy ? 12 : 7;
+    const gfx = scene.add.graphics().setDepth(9520), tint = colourNumber(color), count = preset === "low" ? 4 : heavy ? 12 : 7, zb = fxZoomBoost(1.32);
     if (heavy && !view) cam?.shake?.(95, 32e-4);
     return animateSpectacle(gfx, heavy ? 300 : 210, (p) => {
       gfx.clear();
       const fade = 1 - p;
-      gfx.lineStyle(heavy ? 3 : 2, tint, fade);
+      gfx.lineStyle((heavy ? 3 : 2) * zb, tint, fade);
       for (let i = 0; i < count; i++) {
         const a = i / count * Math.PI * 2 + i % 2 * 0.19, r = 8 + i % 3 * 3 + p * (heavy ? 38 : 24);
         gfx.lineBetween(x + Math.cos(a) * r * 0.28, y + Math.sin(a) * r * 0.28, x + Math.cos(a) * r, y + Math.sin(a) * r);
       }
-      gfx.lineStyle(2, 16773821, fade).strokeCircle(x, y, 4 + p * (heavy ? 24 : 13));
+      gfx.lineStyle(2 * zb, 16773821, fade).strokeCircle(x, y, 4 + p * (heavy ? 24 : 13));
     });
   }
   function starSnapBurst(x, y, stars = 3, label = "") {
@@ -191079,13 +191490,15 @@ function createTideFX(scene) {
       return;
     }
     const total = Math.round(evt.damage), crit = Boolean(evt.critical);
+    const numBoost = fxZoomBoost(1.34);
+    const basePx = crit ? friendly ? 18 : 19 : friendly ? 15 : 14;
     const txt = scene.add.text(evt.x, evt.y - 16, friendly ? `-${total}` : String(total), {
       fontFamily: '"Source Sans 3",sans-serif',
-      fontSize: crit ? friendly ? "18px" : "19px" : friendly ? "15px" : "14px",
+      fontSize: `${Math.round(basePx * numBoost)}px`,
       fontStyle: "900",
       color: friendly ? crit ? "#ff5252" : "#ff8a80" : crit ? "#fde047" : "#fff3c4",
       stroke: "#0f2330",
-      strokeThickness: 4
+      strokeThickness: Math.round(4 * Math.min(1.25, numBoost))
     }).setOrigin(0.5).setDepth(9560);
     const bucket = { total, critical: crit, text: txt, startY: evt.y - 16, created: performance.now(), raf: 0 };
     hitBuckets.set(key4, bucket);
@@ -191713,6 +192126,7 @@ function createTownMinimap(scene, root, overview) {
   loadV37Sprites(scene).catch(() => {
   });
   let collapsed = false;
+  let userPinned = null;
   let lastTownCoord = "";
   let baseKey = "";
   let lastPaintMs = 0;
@@ -192036,11 +192450,30 @@ function createTownMinimap(scene, root, overview) {
     ctx.stroke();
     ctx.restore();
   }
-  function toggle() {
-    collapsed = !collapsed;
+  function toggle(open = collapsed) {
+    userPinned = open;
+    collapsed = !open;
     if (wrap) wrap.hidden = collapsed;
     if (showBtn) showBtn.hidden = !collapsed;
     if (!collapsed) paint(true);
+  }
+  function autoFold() {
+    if (innerWidth <= 480 && innerHeight > innerWidth && scene.getTownZoomMode?.() !== "close") return true;
+    const town = scene.getTownScreenRect?.();
+    if (!town) return false;
+    if (!wrap.hidden) return minimapOverlapsTownCorner(town, wrap.getBoundingClientRect());
+    if (showBtn.hidden) {
+      wrap.hidden = false;
+      return minimapOverlapsTownCorner(town, wrap.getBoundingClientRect());
+    }
+    const { top, right } = showBtn.getBoundingClientRect();
+    const css2 = getComputedStyle(wrap);
+    return minimapOverlapsTownCorner(town, {
+      top,
+      right,
+      bottom: top + parseFloat(css2.height),
+      left: right - parseFloat(css2.width)
+    });
   }
   function sync({ visible, board }) {
     if (!wrap || !showBtn) return;
@@ -192054,8 +192487,9 @@ function createTownMinimap(scene, root, overview) {
       lastTownCoord = coord;
       baseKey = "";
     }
-    wrap.hidden = collapsed;
-    showBtn.hidden = !collapsed;
+    collapsed = userPinned === null ? autoFold() : !userPinned;
+    if (wrap.hidden !== collapsed) wrap.hidden = collapsed;
+    if (showBtn.hidden === collapsed) showBtn.hidden = !collapsed;
     if (!collapsed) paint(false);
   }
   return {
@@ -192721,7 +193155,7 @@ header small{font-size:.75em;color:#bfdde0;font-weight:590;text-transform:none;l
   .v44-ins-details{margin-top:4px;padding:6px 2px 2px;border-radius:0;background:transparent;border:0;border-top:1px solid #b8915188;display:grid;gap:4px;font:680 12px/1.25 "Source Sans 3",sans-serif;color:#274750}
   .v44-ins-details .det-sell{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:5px;margin-top:3px;border-top:1px dashed #b28d4f}
   .v44-price-row{display:inline-flex;align-items:center;gap:6px;padding:2px 6px;border-radius:2px;background:#fff8e4;border:1px solid #b89151;font:840 12.5px/1 "Source Sans 3",sans-serif}
-  .v44-cap-tag{font:800 9.5px/1 "Source Sans 3",sans-serif;padding:1px 4px;border-radius:2px;background:#133d4b;color:#ffea9e;margin-top:1px}
+  .v44-cap-tag{position:absolute;left:3px;top:4px;font:850 10px/1 "Source Sans 3",sans-serif;padding:2px 3px;border-radius:2px;background:#133d4b;color:#ffea9e;margin-top:1px}
   .v44-cap-tag.full{background:#8b3f0e;color:#fef3c7}
   .v44-shrine-io{display:flex;flex-direction:column;gap:4px;margin-top:2px}
   .v44-shrine-cost{display:inline-flex;align-items:center;gap:5px;font:840 12.5px/1.15 "Source Sans 3",sans-serif;padding:2px 6px;border-radius:2px;background:#143b4914;width:max-content;max-width:100%}
@@ -192955,6 +193389,18 @@ dialog p:empty{display:none}dialog p{margin:.3em 0}dialog .split{display:flex;ga
 @media(max-width:760px){#mobileCam.above-cue{bottom:calc(var(--nav) + max(72px,calc(env(safe-area-inset-bottom) + 66px)))}}
 #mobileCam button{min-height:40px;padding:6px 12px;border-radius:18px;background:#14475aeb;color:var(--paper);border:2px solid #ebc786;box-shadow:0 3px #0a283580;font:780 13px/1 "Source Sans 3",sans-serif;white-space:nowrap}
 #mobileCam button:active{transform:scale(.95)}
+#v48CamTools{position:fixed;top:calc(var(--bar) + 8px);left:max(10px,env(safe-area-inset-left));z-index:8;display:flex;gap:5px;pointer-events:auto}
+#v48CamTools button{min-height:36px;min-width:44px;padding:0 10px;gap:5px;border:2px solid var(--craft-ink,#103240);border-radius:2px;
+  background:var(--craft-oak-grain,none),linear-gradient(#1b4956,#0c2935);outline:1px solid var(--craft-brass,#e4b554);color:#ffeaad;
+  font:840 13px/1 "Source Sans 3",sans-serif;box-shadow:0 3px 10px #04151f88}
+#v48CamTools button:hover{background:#1b576e;color:#fff}
+#v48CamTools button:focus-visible{outline:3px solid #fff5c9}
+#v48CamTools svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#v48CamTools [aria-pressed=true] .zoom-in,#v48CamTools [aria-pressed=false] .zoom-out{display:none}
+@media(pointer:coarse),(max-width:760px){
+  #v48CamTools{top:calc(var(--bar) + 6px);left:max(8px,env(safe-area-inset-left))}
+  #v48CamTools button{min-height:44px;padding-inline:8px}
+}
 #miniWrap{display:none;position:absolute;top:calc(var(--bar) + 14px);right:max(8px,env(safe-area-inset-right));width:112px;height:112px;border-radius:12px;border:2px solid #ebc786;outline:2px solid #103b49;box-shadow:0 4px 10px #08233088;background:#145f73;overflow:hidden;z-index:2;pointer-events:auto;touch-action:none}
 #miniMap{display:block;width:108px;height:108px;cursor:pointer;touch-action:none}
 #miniHide{position:absolute;top:2px;right:2px;width:24px;height:24px;min-height:24px;padding:0;border-radius:7px;background:#103b49cc;color:#ffe69e;border:1px solid #ebc78688;font:800 14px/1 "Source Sans 3",sans-serif}
@@ -193132,16 +193578,21 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 .v36-perk-summary{max-width:240px;padding:7px 9px;border:1.5px solid #d7ad63;border-radius:2px;background:#fff1c8;color:#123744;box-shadow:0 4px 12px #061b2680;font:730 12px/1.2 "Source Sans 3",sans-serif}.v36-perk-summary b{display:block;font-family:Bitter,Georgia,serif}.v36-perk-summary small{display:block;margin-top:2px}
 @media(max-width:760px){#v36PerksStrip{left:8px;max-width:calc(100vw - 16px);flex-direction:column}.v36-perks-toggle{display:inline-flex}.v36-perk-row{display:none;max-width:calc(100vw - 16px);padding:6px;border-radius:2px;background:#0d3442f2;border:1px solid #d7ad63}.v36-perk-chip{min-width:42px}.v36-perk-chip .perk-name{display:none}#v36PerksStrip.open .v36-perk-row{display:flex}}
 /* Shipwright's Blueprint Build Dock, Silhouetted Discoveries & Paused Popups */
+:host([data-v30]){--bar:58px;--dock-h:128px;--thumb:36px}
+:host([data-v30]) header.v30-bar{margin-top:max(2px,env(safe-area-inset-top))}
+@media(min-width:761px) and (max-height:780px){
+  :host([data-v30]){--bar:54px;--dock-h:122px;--thumb:32px}
+}
 #v42DockAnchor{--bottom:max(7px,env(safe-area-inset-bottom));position:fixed;left:0;right:0;bottom:var(--bottom);z-index:6;pointer-events:none}
-#v30Bar{--side:8px;display:flex;align-items:stretch;gap:6px;padding:0 max(var(--side),env(safe-area-inset-right)) 0 max(var(--side),env(safe-area-inset-left))}
+#v30Bar{--side:8px;display:flex;height:var(--dock-h);align-items:stretch;gap:6px;padding:0 max(var(--side),env(safe-area-inset-right)) 0 max(var(--side),env(safe-area-inset-left))}
 #v30Bar[hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){
   #v30Bar{transition:transform .16s ease,opacity .14s ease,display .16s allow-discrete}
   #v30Bar[hidden]{position:absolute;inset:auto 0 0;transform:translateY(calc(100% + var(--bottom) + 12px));opacity:0}
-  @starting-style{#v30Bar:not([hidden]){transform:translateY(16px);opacity:0}}
+  @starting-style{#v30Bar:not([hidden]){opacity:0}}
 }
-#v30Dock{flex:1;min-width:0;pointer-events:auto;background:var(--craft-oak-grain,none),linear-gradient(180deg,var(--craft-oak,#153947),var(--craft-oak-deep,#0c2631));border:2px solid var(--craft-ink,#103240);border-top:2.5px solid var(--craft-brass,#e4b554);border-radius:2px;box-shadow:0 6px 18px #04151fa8;padding:4px 7px 6px;display:flex;flex-direction:column;gap:4px}
-#v30Tabs{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #d7ad6338;padding-bottom:2px}
+#v30Dock{flex:1;min-width:0;pointer-events:auto;background:var(--craft-oak-grain,none),linear-gradient(180deg,var(--craft-oak,#153947),var(--craft-oak-deep,#0c2631));border:2px solid var(--craft-ink,#103240);border-top-color: var(--craft-brass,#e4b554);border-radius:2px;box-shadow:0 6px 18px #04151fa8;padding:1px 6px 2px;display:flex;flex-direction:column;gap:2px}
+#v30Tabs{display:flex;flex:none;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #d7ad6338}
 #v30Tabs::-webkit-scrollbar{display:none}
 #v30Tabs button{min-height:28px;padding:3px 10px;border-radius:0;border:0;border-bottom:2px solid transparent;background:transparent;color:#cbe5ea;font:800 12px/1 "Source Sans 3",sans-serif;letter-spacing:.03em;white-space:nowrap;flex:none}
 #v30Tabs button.cards-hot{color:#ffea99}
@@ -193149,11 +193600,13 @@ nav.wrap{display:grid;grid-template-columns:1fr 1fr}nav.wrap button{padding:4px 
 header.v30-bar{border-width:2px;border-radius:2px;box-shadow:0 3px 0 #091d27,0 6px 14px #04151f55}
 header.v30-bar #speed,header.v30-bar #pause{border:0;box-shadow:none;background:transparent;color:#fff0bf}
 #v30Shelf .v30-tile:not(.locked) .tcnt{background:transparent;color:#6e4416;padding:1px 3px}
-#v30Shelf .v30-role{background:transparent;color:#14524e;padding:0 2px}
+#v30Shelf .v30-role{background:transparent;color:#14524e;padding:0 2px;min-height:14px}
 #v30Shelf .v30-role.war{color:#783226}
 #v30Shelf .v30-role.magic{color:#4f3274}
+#v30Shelf .v30-role svg,#v30Shelf .v30-price svg{width:13px;height:13px}
 @media(max-width:760px){
-  :host([data-v30]){--bar:calc(100px + max(4px,env(safe-area-inset-top)))}
+  :host([data-v30]){--bar:calc(96px + max(4px,env(safe-area-inset-top)));--dock-h:144px;--thumb:30px}
+  :host([data-v30]) header.v30-bar{margin-top:max(4px,env(safe-area-inset-top));padding:0 2px 6px;row-gap:0;border-block-width:1px}
   header.v30-bar #v35PatrolBtn:not([data-active]):not([data-pressure="3"]){background:transparent;border-color:transparent;border-bottom-color:#5eead477}
   header.v30-bar #v35PatrolBtn[data-pressure="1"]{color:#ffea8c;border-bottom-color:#fde04788}
   header.v30-bar #v35PatrolBtn[data-pressure="2"]{color:#ffb27d;border-bottom-color:#fb923c88}
@@ -193164,15 +193617,16 @@ header.v30-bar #speed,header.v30-bar #pause{border:0;box-shadow:none;background:
 #v30Tabs .v38-cards-ready::after{content:"";position:absolute;right:3px;top:1px;width:5px;height:5px;border-radius:50%;background:#ffdf75;box-shadow:0 0 0 1px #74420e,0 0 5px 2px #ffbb39b0}
 #v30Tabs .prog{margin-left:auto;font:700 11px/1 "Source Sans 3",sans-serif;color:#a8d5dc;white-space:nowrap;padding-left:6px}
 @media(max-width:700px){#v30Tabs{gap:2px}#v30Tabs button{padding:3px 7px;font-size:11px}#v30Tabs .prog{display:none}}
-#v30Shelf{display:flex;align-items:stretch;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-color:#d8b36d #0d2f3b;scrollbar-width:thin;padding:2px 1px 3px}
-.v30-tile{flex:none;min-width:104px;width:max-content;min-height:102px;padding:4px 6px 5px;border-radius:2px;border:1.5px solid #a88247;background:var(--craft-paper-grain,none),linear-gradient(180deg,var(--craft-paper-hi,#fff6dc),var(--craft-paper,#f6e7c1));color:#103240;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;position:relative;text-align:center;box-shadow:inset 0 0 0 2px #fff8e2,inset 0 0 0 3px #b8915133;transition:transform .1s,background-color .1s}
+#v30Shelf{display:flex;flex:1;min-height:0;align-items:stretch;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;padding:2px 1px 1px}
+#v30Shelf::-webkit-scrollbar{display:none}
+.v30-tile{flex:none;min-width:104px;width:max-content;min-height:80px;padding:2px 6px;border-radius:2px;border:1.5px solid #a88247;background:var(--craft-paper-grain,none),linear-gradient(180deg,var(--craft-paper-hi,#fff6dc),var(--craft-paper,#f6e7c1));color:#103240;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0;position:relative;text-align:center;box-shadow:inset 0 0 0 2px #fff8e2,inset 0 0 0 3px #b8915133;transition:transform .1s,background-color .1s}
 .v30-tile:hover{transform:translateY(-2px);background:var(--craft-paper-grain,none),linear-gradient(180deg,#fff3c4,#f4d68c);border-color:var(--craft-brass,#e4b554)}
 .v30-tile.sel{border:2px solid #16a34a;background:#e5fce9;box-shadow:0 0 0 2px #22c55e88}
 .v30-tile.dim{border-color:#b3745c;background:var(--craft-paper-grain,none),linear-gradient(#f8ebd2,#e5cfb0)}
 .v30-tile.locked{background:var(--craft-oak-grain,none),linear-gradient(180deg,#1a3844,#10252f);border-color:#3f6370;color:#b8d7dd;box-shadow:none}
 .v30-tile.locked:hover{background:#214554}
-.v30-tile .thumb{width:40px;height:40px;object-fit:contain;display:block;pointer-events:none}
-.v30-tile.locked .thumb{width:34px;height:34px;filter:brightness(0) contrast(1.4) opacity(.85)}
+.v30-tile .thumb{width:var(--thumb);height:var(--thumb);flex:none;object-fit:contain;display:block;pointer-events:none}
+.v30-tile.locked .thumb{filter:brightness(0) contrast(1.4) opacity(.85)}
 .v30-tile .tname{font:830 12px/1.08 "Source Sans 3",sans-serif;white-space:nowrap}
 .v30-tile .tcost,.v30-costs{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .v30-tile .tcost{font:840 12px/1 "Source Sans 3",sans-serif;color:#4c341d}
@@ -193209,36 +193663,61 @@ header.v30-bar #speed,header.v30-bar #pause{border:0;box-shadow:none;background:
 #v30MapBtn:hover{filter:brightness(1.06)}
 #v30MapBtn svg{width:26px;height:26px;color:#103240}
 #v30MapBtn .sail-pip{font:850 10px/1 "Source Sans 3",sans-serif;padding:2px 5px;border-radius:2px;background:#0f4c5e;color:#d6f8ff;white-space:nowrap}
-.v40-bar-tools{display:flex;flex-direction:column;flex:none;gap:5px;width:78px;z-index:1}
+.v40-bar-tools{display:flex;flex-direction:column;flex:none;gap:3px;width:84px;z-index:1}
 .v40-bar-tools #v30MapBtn{flex:1 0 44px;width:100%}
-#v40BarToggle{flex:none;min-width:44px;height:36px;gap:6px;padding:0 10px;border:1.5px solid var(--craft-brass,#e4b554);border-radius:2px;
+#v40BarToggle{flex:none;min-width:44px;height:44px;gap:6px;padding:0 10px;border:1.5px solid var(--craft-brass,#e4b554);border-radius:2px;
   color:#ffdf92;background:var(--craft-oak-grain,none),linear-gradient(var(--craft-oak,#153947),var(--craft-oak-deep,#0c2631));box-shadow:0 3px 8px #04151f80;font:820 14px/1 "Source Sans 3",sans-serif}
 #v40BarToggle:hover{background:#1e5566}
 #v40BarToggle svg{width:20px;height:20px}
 #v40BarToggle span{display:none}
+@media(min-width:761px){
+  #v30Bar:not(.collapsed) .v40-bar-tools{display:grid;grid-template-columns:44px 80px;grid-template-rows:44px 1fr;gap:4px;width:auto}
+  .v40-bar-tools #v44CardsBtn{height:44px;flex-direction:row;gap:3px;padding:2px;font-size:11.5px}
+  .v40-bar-tools #v30MapBtn{grid-column:1/-1;flex-direction:row;gap:7px;padding:3px}
+  .v40-bar-tools #v30MapBtn:has(.sail-pip){display:grid;grid-template-columns:auto auto;justify-content:center;gap:2px 7px}
+  .v40-bar-tools #v30MapBtn .sail-pip{grid-column:1/-1}
+}
+@media(pointer:coarse) and (min-width:761px){
+  :host([data-v30]){--dock-h:144px}
+  #v30Tabs button,header.v30-bar #v35PatrolBtn,header.v30-bar #town,header.v30-bar #pause,
+  #v30Float button,#v45CombatBar button{min-width:44px;min-height:44px}
+}
+@media(min-width:761px) and (max-width:980px){
+  #v48CamTools{flex-direction:column}
+  #v45CombatBar{max-width:calc(100vw - 328px)}
+}
 /* Keep the dock mounted at the same width for native horizontal scrolling. */
-#v30Dock{align-self:flex-end;height:max-content;transition:transform .22s ease,opacity .16s ease,visibility 0s}
+#v30Dock{align-self:flex-end;height:var(--dock-h);transition:transform .22s ease,opacity .16s ease,visibility 0s}
 #v30Bar.collapsed{height:44px}
 #v30Bar.collapsed #v30Dock{visibility:hidden;pointer-events:none;transform:translateY(calc(100% + var(--bottom) + 12px));opacity:0;transition-delay:0s,0s,.22s}
 #v30Bar.collapsed .v40-bar-tools{flex-direction:row;justify-content:flex-end;gap:6px;width:auto}
 #v30Bar.collapsed #v40BarToggle{height:44px;border-radius:2px;padding:0 12px}
 #v30Bar.collapsed #v40BarToggle span{display:inline}
 #v30Bar.collapsed #v40BarToggle svg{transform:rotate(180deg);width:18px}
-#v30Bar.collapsed #v44CardsBtn{flex-direction:row;gap:5px;border-radius:2px;padding:0 12px;height:44px}
-#v30Bar.collapsed #v30MapBtn{flex:none;flex-direction:row;width:auto;gap:5px;padding:0 12px;border-radius:2px;height:44px}
+#v30Bar.collapsed #v44CardsBtn{flex-direction:row;width:auto;gap:5px;border-radius:2px;padding:0 10px;height:44px}
+#v30Bar.collapsed #v30MapBtn{display:flex;flex:none;flex-direction:row;width:auto;gap:5px;padding:0 10px;border-radius:2px;height:44px}
 #v30Bar.collapsed #v30MapBtn svg{width:20px;height:20px}
 #v30Float,#v30HoverTip{position:absolute;bottom:calc(100% + 8px);z-index:7;width:max-content;max-width:min(96vw,560px)}
 #v30Float{left:50%;transform:translateX(-50%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+@media(min-width:900px),(min-width:720px) and (max-height:500px){
+  #v30Float.side-dock{left:max(12px,env(safe-area-inset-left));transform:none;align-items:flex-start;
+    max-width:clamp(172px,calc(50vw - var(--town-half,32vh) - 28px),420px)}
+  #v30Float.side-dock>.v33-stay,#v30Float.side-dock>.v47-dock-cta{max-width:100%}
+  #v30Float.side-dock .v47-dock-cta button{flex:auto;min-width:0;max-width:100%;white-space:normal;padding:6px 10px}
+  #v30Float.side-dock .v47-dock-cta button+button{border-top:1px solid #103240}
+  #v30Float.side-dock .v33-stay>span{padding-inline:7px}
+}
 #v30HoverTip,#v30WorldTip{box-sizing:border-box;pointer-events:none;background:var(--craft-oak-grain,none),#0e313efa;color:#fff7de;border:1.5px solid var(--craft-brass,#e4b554);border-radius:2px;box-shadow:0 5px 16px #04151f99;font:650 12.5px/1.32 "Source Sans 3",sans-serif}
-#v30HoverTip{width:min(256px,94vw);padding:8px 10px;z-index:8;white-space:normal}
+#v30HoverTip{position:fixed;bottom:auto;width:min(256px,94vw);padding:8px 10px;z-index:8;white-space:normal}
+#v30HoverTip,#v30WorldTip{overflow:hidden}
 #v30HoverTip strong{color:#ffe494;font:820 14.5px Bitter,Georgia,serif;display:flex;align-items:center;gap:5px}
 #v30HoverTip strong .card-emblem{width:22px;height:22px;flex:none}
 #v30HoverTip .tip-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #v30HoverTip p{margin:4px 0 0;white-space:normal}
 #v30HoverTip .tip-cap{color:#fde68a;font:760 11.5px/1.25 "Source Sans 3",sans-serif;margin-top:4px;padding-top:4px;border-top:1px dashed #eab30844}
 #v30HoverTip .tip-price{color:#bae6fd;font:740 11.5px/1.25 "Source Sans 3",sans-serif;margin-top:3px}
-.v441-compass{width:36px;height:36px;flex:none;display:block;filter:drop-shadow(0 1px 2px #05172188)}
-.v441-compass.sm{width:34px;height:34px}
+.v441-compass{width:46px;height:46px;flex:none;display:block;filter:drop-shadow(0 1px 2px #05172188)}
+.v441-compass.sm{width:44px;height:44px}
 .v30-missing svg{width:18px;height:18px}
 .v30-pill.v30-info{width:100%;flex-direction:column;gap:5px;text-align:center;padding:8px 11px}
 .v30-pill.v30-inspect{box-sizing:border-box;width:min(96vw,390px);flex-direction:column;align-items:stretch;gap:5px;padding:8px 11px;text-align:left}
@@ -193293,7 +193772,7 @@ header.v30-bar #speed,header.v30-bar #pause{border:0;box-shadow:none;background:
 .v30-pill button.bad{background:#fbe3dc;color:#8e1e17;border-color:#8e1e17}
 .v30-pill button.ghost{background:#fff8e3;color:#2c434a;border-color:#9e7d4a}
 .v30-pill.v47-retreat-pill{padding:0;gap:0;overflow:hidden;border-color:#59160d;outline:1.5px solid #f87171;background:var(--craft-oak-grain,none),linear-gradient(180deg,#4b1518,#2c0c0f);color:#fff1ed}
-.v30-pill.v47-retreat-pill button.bad{border:0;border-right:1.5px solid #59160d;border-radius:0;min-height:42px;padding:6px 14px;background:linear-gradient(180deg,#c93728,#991b1b);color:#fff8f0;font:860 13.5px/1 "Source Sans 3",sans-serif;white-space:nowrap}
+.v30-pill.v47-retreat-pill button.bad{border:0;border-right:1.5px solid #59160d;border-radius:0;min-height:44px;padding:6px 14px;background:linear-gradient(180deg,#c93728,#991b1b);color:#fff8f0;font:860 13.5px/1 "Source Sans 3",sans-serif;white-space:nowrap}
 .v30-pill.v47-retreat-pill button.bad:hover:not(:disabled){filter:brightness(1.12)}
 .v30-pill.v47-retreat-pill button.bad:disabled{opacity:.55;background:#5b2b2b}
 .v30-pill.v47-retreat-pill span{padding:5px 11px;font:760 12.5px/1.15 "Source Sans 3",sans-serif;color:#fecaca;white-space:nowrap}
@@ -193392,7 +193871,7 @@ header.v30-bar #speed,header.v30-bar #pause{border:0;box-shadow:none;background:
 }
 .v30-pill.v33-stay{max-width:min(92vw,440px);padding:0;gap:0;overflow:hidden;border-color:var(--craft-ink,#103240);outline:1.5px solid var(--craft-brass,#e4b554);background:var(--craft-paper-grain,none),linear-gradient(180deg,#eefbf4,#d1eedf)}
 .v30-pill.v33-stay.warn{background:var(--craft-paper-grain,none),linear-gradient(180deg,#fff2dc,#f7caa9);outline-color:#c66039}
-.v30-pill.v33-stay>button{border:0;border-right:1.5px solid #103240;border-radius:0;min-height:42px;padding:6px 13px}
+.v30-pill.v33-stay>button{border:0;border-right:1.5px solid #103240;border-radius:0;min-height:44px;padding:6px 13px}
 .v30-pill.v33-stay>span{padding:4px 9px}
 .v30-pill.v33-stay .actions{display:flex;gap:6px;padding:0 8px 6px}
 .v33-stay .haul{display:inline-flex;align-items:center;gap:3px;color:#12565b;font-weight:800}
@@ -193406,21 +193885,27 @@ header.v30-bar #speed,header.v30-bar #pause{border:0;box-shadow:none;background:
 @media(max-width:760px){
   #v30Bar{--side:5px;gap:4px}
   .v40-bar-tools{width:64px}
-  #v30Dock{padding:4px 5px 5px}
-  .v30-tile{flex:0 0 calc((100% - 12px)/3);min-width:92px;min-height:94px;padding-inline:3px}
+  #v30Dock{padding:2px 4px 3px;gap:3px}
+  .v30-tile{flex:0 0 calc((100% - 12px)/3);min-width:92px;min-height:84px;padding-inline:3px}
   .v30-tile .tname{font-size:11px}
   .v30-tile .tcost{gap:2px;font-size:11px}
   .v30-tile .v30-price svg{width:13px;height:13px}
-  .v30-tile .thumb{width:34px;height:34px}
   #v30MapBtn{width:64px;font-size:12px}
+  .v40-bar-tools #v30MapBtn{gap:1px;padding:1px}
+  .v40-bar-tools #v30MapBtn svg{height:22px;width:22px}
+  #v30Bar #v30MapBtn:has(.sail-pip) svg{display:none}
+  #v30Bar.collapsed #v40BarToggle,#v30Bar.collapsed #v44CardsBtn,#v30Bar.collapsed #v30MapBtn{padding-inline:6px}
+  #v44HandSheet .v44-hand-head button,#v47RetreatModal .v47-ret-head button{min-width:44px;min-height:44px}
   #v44CardsBtn{width:64px;font-size:11px;padding:3px 4px}
   .v30-info .summary{font-size:12.5px}
   .v30-info button,.v30-inspect .ins-actions button,.v30-inspect .ins-head .ghost,.v36-move-pill button,.v33-stay button{min-height:44px;min-width:44px;padding:4px 8px}
-  #v30Banner{left:8px;right:auto;transform:none;top:calc(var(--bar) + 8px);max-width:calc(100vw - 134px);padding:6px 9px;text-align:left}
+  #v30Banner{left:8px;right:auto;transform:none;top:calc(var(--bar) + 58px);max-width:calc(100vw - 134px);padding:6px 9px;text-align:left}
   #v35PatrolCard{left:8px!important;max-width:min(calc(100vw - 134px),310px)}
   #v30Banner b{font-size:12px}
   #v30Banner small{font-size:10.5px}
   #v30HoverTip,#v30WorldTip{display:none}
+  #v45CombatBar:not([hidden])~#v48CamTools{flex-direction:column;left:auto;right:max(8px,env(safe-area-inset-right));top:calc(var(--bar) + 56px)}
+  #v45CombatBar:not([hidden])~#v48CamTools:has(~#v34MiniWrap:not([hidden])){top:calc(var(--bar) + 128px)}
 }
 @media(max-height:510px){#tray{bottom:5px}:host{--nav:3.6em}aside{bottom:calc(var(--nav) + 4px);max-height:calc(100% - var(--bar) - var(--nav) - 13px)}#unit{display:none}}
 @media(max-height:560px){
@@ -193469,6 +193954,14 @@ function createHarbourHUD(s, saves, open, overview) {
  <div id="mobileCam" aria-label="Camera controls" hidden>
    <button id="zoomToggle" data-do="zoom:toggle" aria-label="Switch zoom mode">Close view</button>
    <button id="recenterBtn" data-do="zoom:home" aria-label="Center on town" hidden>\u2316 Center</button>
+ </div>
+ <div id="v48CamTools" role="group" aria-label="Town camera" hidden>
+   <button id="v48ZoomToggle" type="button" data-do="zoom:toggle" aria-label="Show Close view" aria-pressed="false">
+     <svg class="zoom-in" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>
+     <svg class="zoom-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M8 12h8"/></svg>
+     <span>Close</span>
+   </button>
+   <button id="v48RecenterBtn" type="button" data-do="zoom:home" aria-label="Center on town" hidden>\u2316 Center</button>
  </div>
  <div id="coilQuick" aria-label="Storm Coil quick strike" hidden>
    <button id="coilFireBtn" data-do="coil:fire">\u26A1 Storm Coil</button>
@@ -194012,7 +194505,7 @@ function createHarbourHUD(s, saves, open, overview) {
     draftPickTimer = 0;
     patrolCardOpen = cohesionPinned = cohesionOpen = false;
     host.hidden = false;
-    for (const id of ["v30Bar", "v30Float", "v20Modal", "v37HarmonySheet", "v37CohesionCard", "v35PatrolCard", "v30WorldTip", "v30Banner", "v40HarmonyToast", "v45CombatBar"]) {
+    for (const id of ["v30Bar", "v30Float", "v48CamTools", "v20Modal", "v37HarmonySheet", "v37CohesionCard", "v35PatrolCard", "v30WorldTip", "v30Banner", "v40HarmonyToast", "v45CombatBar"]) {
       q("#" + id).hidden = true;
     }
     const rows = [
@@ -194191,7 +194684,7 @@ function createHarbourHUD(s, saves, open, overview) {
     const cls = ["v30-tile", !item.unlocked && "locked", sel && "sel", item.unlocked && !item.affordable && "dim"].filter(Boolean).join(" ");
     const count = item.unlocked && item.placedCount > 0 ? `<span class="tcnt">\xD7${item.placedCount}</span>` : "";
     const capInfo = item.unlocked ? item.incomeCapInfo : null;
-    const capTag = capInfo ? `<span class="v44-cap-tag${capInfo.isFull ? " full" : ""}">${esc(capInfo.label)}</span>` : "";
+    const capTag = capInfo ? `<span class="v44-cap-tag${capInfo.isFull ? " full" : ""}" title="${esc(capInfo.label)}" aria-label="${esc(capInfo.label)}">${capInfo.paying}/${capInfo.limit}</span>` : "";
     const art2 = item.roleIcon === "war" ? "blade" : item.roleIcon;
     const rawStat = String(item.shortStat || item.roleBadge || "");
     const cleanStat = rawStat.replace(/^(?:🪙|🪵|⚔|⚡)\s*/u, "");
@@ -194204,6 +194697,45 @@ function createHarbourHUD(s, saves, open, overview) {
   }
   const shelf = q("#v30Shelf"), hoverTip = q("#v30HoverTip"), worldTip = q("#v30WorldTip");
   const v30Bar = q("#v30Bar"), barToggle = q("#v40BarToggle"), dock = q("#v30Dock");
+  const header = q("header"), dockAnchor = q("#v42DockAnchor"), v30Float = q("#v30Float");
+  const camTools = q("#v48CamTools"), zoomToggle = q("#v48ZoomToggle");
+  let dockSuspended = false, townLayout = null;
+  function harbourHudBounds() {
+    if (host.hidden || !host.hasAttribute("data-v30")) return null;
+    const headerBottom = header.getBoundingClientRect().bottom || (innerWidth <= 760 ? 98 : 56);
+    let footerTop = innerHeight - 8;
+    if (!v30Bar.hidden) {
+      const bar = v30Bar.getBoundingClientRect();
+      if (bar.height) footerTop = Math.min(bar.top, dockAnchor.getBoundingClientRect().bottom - bar.height);
+    } else if (dockSuspended) {
+      const height = parseFloat(getComputedStyle(v30Bar).height);
+      if (height) footerTop = dockAnchor.getBoundingClientRect().bottom - height;
+    } else if (!v30Float.hidden) {
+      const pill = v30Float.getBoundingClientRect();
+      if (pill.height && Math.abs(pill.bottom - dockAnchor.getBoundingClientRect().bottom) < 24) footerTop = pill.top;
+    }
+    return { headerBottom, footerTop };
+  }
+  s._getHarbourHudBounds = harbourHudBounds;
+  function syncTownLayout(editKey) {
+    if (dockSuspended || townLayout === editKey) return;
+    const first = townLayout === null;
+    townLayout = editKey;
+    if (overview.moving) {
+      overview.resize();
+      return;
+    }
+    s.reframeTownCamera?.({ duration: 200, instant: first });
+  }
+  function syncCameraButtons() {
+    const close = s.getTownZoomMode?.() === "close";
+    setAttr(zoomToggle, "aria-pressed", close);
+    setAttr(zoomToggle, "aria-label", close ? "Show Full Town" : "Show Close view");
+    text("#v48ZoomToggle span", close ? "Full" : "Close");
+    text("#zoomToggle", close ? "Wide view" : "Close view");
+    next = 0;
+  }
+  s.events?.on?.("v48:townZoomModeChanged", syncCameraButtons);
   let shelfOffset = 0;
   function toggleBuildBar() {
     const collapsed = v30Bar.classList.toggle("collapsed");
@@ -194217,8 +194749,14 @@ function createHarbourHUD(s, saves, open, overview) {
       closeHover();
       previewReinforcement(null);
     } else shelf.scrollLeft = shelfOffset;
+    s.reframeTownCamera?.({ duration: 200 });
     next = 0;
   }
+  shelf.addEventListener("wheel", (event) => {
+    if (event.ctrlKey || event.deltaX || shelf.scrollWidth <= shelf.clientWidth) return;
+    event.preventDefault();
+    shelf.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+  }, { passive: false });
   const isReinforcement = (id) => id === "muster_horn";
   let previewCardId = null;
   function previewReinforcement(cardId) {
@@ -194349,6 +194887,15 @@ function createHarbourHUD(s, saves, open, overview) {
   const closeHover = () => {
     if (!hoverTip.hidden) hoverTip.hidden = true;
   };
+  s.scale?.on?.("resize", closeHover);
+  function positionTownTip(tip, x, y = null) {
+    const { headerBottom, footerTop } = harbourHudBounds() || { headerBottom: 56, footerTop: innerHeight - 8 };
+    const minY = headerBottom + 6, maxY = footerTop - 6;
+    tip.style.maxHeight = Math.max(0, maxY - minY) + "px";
+    const { width, height } = tip.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(innerWidth - width - 8, x - width / 2)) + "px";
+    tip.style.top = Math.max(minY, Math.min(maxY, y ?? footerTop - 8) - height) + "px";
+  }
   function showHover(event) {
     if (event.pointerType === "touch" || !matchMedia("(min-width:761px) and (hover:hover)").matches) return;
     const tile2 = event.target.closest(".v30-tile"), town = data?.townV30;
@@ -194370,8 +194917,8 @@ function createHarbourHUD(s, saves, open, overview) {
       setHTML(hoverTip, `<div class="tip-head"><strong>${emblem}${esc(item.name)}</strong>${compass2}</div><p>${esc(blurb)}</p>${priceLine}${capLine}`);
     }
     hoverTip.hidden = false;
-    const bounds = tile2.getBoundingClientRect(), width = hoverTip.offsetWidth;
-    hoverTip.style.left = Math.max(8, Math.min(innerWidth - width - 8, bounds.left + (bounds.width - width) / 2)) + "px";
+    const bounds = tile2.getBoundingClientRect();
+    positionTownTip(hoverTip, bounds.left + bounds.width / 2);
   }
   shelf.addEventListener("pointerover", showHover);
   shelf.addEventListener("focusin", (event) => {
@@ -194941,18 +195488,18 @@ function createHarbourHUD(s, saves, open, overview) {
       return;
     }
     if (a === "v34mini") {
-      v34Mini.toggle();
+      v34Mini.toggle(source?.id === "v34MiniShow");
       next = 0;
       return;
     }
     if (a === "zoom") {
       if (k === "home") {
         s.overworldParcels?.lookAt?.();
+        syncCameraButtons();
         return;
       }
       if (k === "toggle") {
-        const mode = s.toggleTownZoomMode?.();
-        if (mode) text("#zoomToggle", mode === "close" ? "Wide view" : "Close view");
+        s.toggleTownZoomMode?.();
         return;
       }
       return;
@@ -195603,6 +196150,7 @@ function createHarbourHUD(s, saves, open, overview) {
       s.restartToMainMenu({ hostScene: s.uiScene });
     };
     q("#continue").onclick = returnToTown;
+    setHidden(camTools, true);
     update();
     pause.showModal();
     return true;
@@ -196190,10 +196738,13 @@ function createHarbourHUD(s, saves, open, overview) {
     setHidden(tray.parentNode, board || isV30);
     const hideOverlay = board || !!page || !!layoutMode || !!placing;
     const unitVisible = !board && !page && !!u && !placing && !layoutMode && !isV30;
-    const displaced = (s.getTownDisplacementPx?.() || 0) > 140;
+    const displaced = !board && (s.getTownDisplacementPx?.() || 0) > 140;
     setHidden(q("#mobileCam"), hideOverlay || unitVisible || isV30);
     setHidden(q("#recenterBtn"), !displaced);
-    text("#zoomToggle", s.getTownZoomMode?.() === "close" ? "Wide view" : "Close view");
+    const cameraVisible = isV30 && !board && !pause.open && !portModal.open && !keepModal.open && !retreatModal.open && !tv30.activePopup && !collapsing;
+    setHidden(camTools, !cameraVisible);
+    setHidden(q("#v48RecenterBtn"), !displaced);
+    if (s.getTownZoomMode?.() === "close" !== (zoomToggle.getAttribute("aria-pressed") === "true")) syncCameraButtons();
     const portCoil = d.armory?.trophySockets?.port;
     const showCoil = !isV20 && !isV30 && !hideOverlay && !unitVisible && !!portCoil?.commissioned;
     setHidden(q("#coilQuick"), !showCoil);
@@ -196223,7 +196774,7 @@ function createHarbourHUD(s, saves, open, overview) {
       }
       text("#capAim", "Aim " + fortV20.aimSide);
     }
-    const v30Float = q("#v30Float"), v30Banner = q("#v30Banner");
+    const v30Banner = q("#v30Banner");
     const rawCat = s.harbourBridge?.townCtrl?.activeCategory || "all";
     const cat = ["all", "eco", "war", "magic"].includes(rawCat) ? rawCat : "all";
     if (rawCat !== cat && isV30) s.harbourBridge?.townCtrl && (s.harbourBridge.townCtrl.activeCategory = "all");
@@ -196238,7 +196789,8 @@ function createHarbourHUD(s, saves, open, overview) {
       const editingTown = !tv30.activePopup && !!(tv30.placementTypeId || tv30.moveBuildingId || tv30.pivotPreview?.active);
       if (retreatModal.open && (!tv30.retreat?.available || board || pause.open || tv30.defeated || collapsing)) closeRetreatModal();
       if (editingTown || board || pause.open || portModal.open || keepModal.open || retreatModal.open || tv30.activePopup || collapsing) handOpen = false;
-      setHidden(v30Bar, board || pause.open || portModal.open || keepModal.open || retreatModal.open || editingTown || collapsing);
+      dockSuspended = board || pause.open || portModal.open || keepModal.open || retreatModal.open || collapsing;
+      setHidden(v30Bar, dockSuspended || editingTown);
       if (v30Bar.hidden) {
         closeHover();
         previewReinforcement(null);
@@ -196412,6 +196964,13 @@ function createHarbourHUD(s, saves, open, overview) {
       v30Float.inert = !!tv30.activePopup;
       v30Bar.inert = v30Bar.hidden || !!tv30.activePopup;
       setHTML(v30Float, floatHtml);
+      const sideDock = (innerWidth >= 900 || innerWidth >= 720 && innerHeight <= 500) && peacefulDock && !!v30Float.querySelector(".v33-stay,.v47-dock-cta");
+      v30Float.classList.toggle("side-dock", sideDock);
+      syncTownLayout(editingTown ? tv30.placementTypeId || tv30.moveBuildingId || "pivot" : "build");
+      if (sideDock) {
+        const rect = s.getTownScreenRect?.();
+        if (rect) v30Float.style.setProperty("--town-half", Math.ceil(rect.width / 2) + "px");
+      }
       if (queuedDieSeq != null && !overview.moving && !overview.sailing && !underway && !tv30.activePopup && !collapsing && !dieTray.active && !pause.open && !retreatModal.open) {
         const seq = queuedDieSeq;
         queuedDieSeq = null;
@@ -196425,11 +196984,7 @@ function createHarbourHUD(s, saves, open, overview) {
          <div class="wt-stats">${spawnerStats(hb.spawner, true) || esc((hb.shortStat || hb.roleBadge || "") + starPip)}</div>`;
         setHTML(worldTip, wtHtml);
         setHidden(worldTip, false);
-        const tipW = worldTip.offsetWidth || 190, tipH = worldTip.offsetHeight || 48;
-        const left = Math.max(10, Math.min(innerWidth - tipW - 10, hb.screenPos.x - tipW / 2));
-        const top = Math.max(78, hb.screenPos.y - tipH - 14);
-        worldTip.style.left = left + "px";
-        worldTip.style.top = top + "px";
+        positionTownTip(worldTip, hb.screenPos.x, hb.screenPos.y - 14);
       } else {
         setHidden(worldTip, true);
       }
@@ -196440,7 +196995,7 @@ function createHarbourHUD(s, saves, open, overview) {
       }
       if (!rankToast.hidden) {
         let top = q("header").getBoundingClientRect().bottom + 8;
-        for (const obstacle of [v30Banner, combatBar, patrolCard]) {
+        for (const obstacle of [v30Banner, combatBar, patrolCard, camTools]) {
           if (obstacle && !obstacle.hidden) top = Math.max(top, obstacle.getBoundingClientRect().bottom + 6);
         }
         rankToast.style.top = Math.ceil(top) + "px";
@@ -196697,6 +197252,9 @@ function createHarbourHUD(s, saves, open, overview) {
   }, get bundles() {
     return data?.droppedBundles;
   }, sync, notice, detail, togglePause, arrange: () => change("layout"), close: () => change(), destroy() {
+    if (s._getHarbourHudBounds === harbourHudBounds) delete s._getHarbourHudBounds;
+    s.scale?.off?.("resize", closeHover);
+    s.events?.off?.("v48:townZoomModeChanged", syncCameraButtons);
     s.events?.off?.("coast:defeat", onDefeat);
     s.events?.off?.("v44:openKeepHub", onOpenKeepHub);
     closePort();
@@ -200806,7 +201364,9 @@ var _Shocker = class _Shocker {
     if (troop._v37Crown?.active) {
       const hpRatio = Math.max(0, Math.min(1, Number(troop.health || 0) / Math.max(1, Number(troop.maxHealth || 1))));
       const spinRate = 28e-4 + (1 - hpRatio) * 24e-4;
-      troop._v37Crown.setPosition(troop.x, troop.y - 11);
+      const vm = Player.getVisualMetrics?.(troop);
+      const crownY = vm ? vm.centerY - 11 * vm.scaleMult : troop.y - 11;
+      troop._v37Crown.setPosition(vm ? vm.centerX : troop.x, crownY);
       troop._v37Crown.setRotation(now * spinRate);
       troop._v37Crown.setDepth((troop.depth ?? 5.5) + 0.35);
       troop._v37Crown.setVisible(troop.visible !== false && troop.alpha > 0);
@@ -202948,21 +203508,31 @@ var LiveParcels = class {
       cx = origin.x + (side === "W" ? 3 : side === "E" ? 22 : 12.5);
       cy = origin.y + (side === "N" ? 3 : side === "S" ? 22 : 12.5);
     }
+    const focus = { x: cx * SQUARESIZE, y: cy * SQUARESIZE };
+    if (!side) scene._townZoomMode = "full";
     if (scene.islandView?.active) {
-      scene.islandView.show("town", { x: cx * SQUARESIZE, y: cy * SQUARESIZE });
+      scene.islandView.show("town", focus);
       return;
     }
-    const idealZoom = scene.getIdealTownZoom?.() ?? 1;
-    if (!side && scene.cameras?.main) {
-      scene.cameras.main.setZoom(idealZoom);
-      if (scene.zoomMixer) {
-        scene.zoomMixer.detailedZoom = idealZoom;
-        scene.zoomMixer.targetZoom = idealZoom;
-      }
+    const cam = scene.cameras?.main;
+    if (!cam) return;
+    scene._stopTownCameraTransition?.();
+    const overview = scene.zoomMixer?.mode === "overview";
+    const mode = scene.getTownZoomMode?.() || "full";
+    const pose = scene.getTownCameraPose?.(side ? { mode, focus, zoom: overview ? null : cam.zoom } : { mode: "full" }) ?? {
+      ...focus,
+      zoom: side && !overview ? cam.zoom : scene.getIdealTownZoom?.() ?? 1
+    };
+    cam.setZoom(pose.zoom);
+    cam.centerOn(pose.x, pose.y);
+    if (scene._syncTownCameraTarget) scene._syncTownCameraTarget(pose);
+    else if (scene.zoomMixer) {
+      scene.zoomMixer.detailedZoom = pose.zoom;
+      scene.zoomMixer.targetZoom = pose.zoom;
     }
-    scene.cameras.main.centerOn(cx * SQUARESIZE, cy * SQUARESIZE);
-    if (layout && scene.zoomMixer?.mode === "overview") {
-      scene.zoomMixer.requestCenterZoomTo(idealZoom, 250);
+    scene.harbourBridge?.townCtrl?.refreshCameraOverlays?.();
+    if (layout && overview) {
+      scene.zoomMixer.requestCenterZoomTo(pose.zoom, 250, "Quad.easeInOut", { targetMode: "town" });
     }
   }
   restoreQueue(team3) {
@@ -203217,7 +203787,7 @@ function toNonNegInt3(value, fallback = 0) {
   if (!Number.isFinite(n)) return Math.max(0, Math.floor(fallback));
   return Math.max(0, Math.floor(n));
 }
-function clamp5(value, min, max) {
+function clamp6(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 function clonePlain(value) {
@@ -203725,7 +204295,7 @@ var SurvivalSystem = class _SurvivalSystem {
   updateJobProgress(jobId, progress, cargo3 = null) {
     const job = this.activeJobs.get(jobId);
     if (!job) return false;
-    job.progress = clamp5(Number(progress || 0), 0, 1);
+    job.progress = clamp6(Number(progress || 0), 0, 1);
     if (cargo3 !== null) job.cargo = toNonNegInt3(cargo3, 0);
     return true;
   }
@@ -203777,7 +204347,7 @@ var SurvivalSystem = class _SurvivalSystem {
       inputsPaid: true,
       prepaidIntro: true,
       cargo: 0,
-      progress: clamp5(Number(initialProgress || 0), 0, 0.95),
+      progress: clamp6(Number(initialProgress || 0), 0, 0.95),
       speedFactor: 1,
       startedAtMs: 0
     };
@@ -205634,7 +206204,7 @@ function nextRand(stateObj) {
   stateObj.rngState = x >>> 0;
   return (x >>> 0) / 4294967296;
 }
-function clamp6(n, lo, hi) {
+function clamp7(n, lo, hi) {
   return Math.max(lo, Math.min(hi, n));
 }
 var FortressSystem = class _FortressSystem {
@@ -205645,8 +206215,8 @@ var FortressSystem = class _FortressSystem {
     this.turn = Math.max(1, Math.floor(Number(opts.turn ?? 1)));
     this.salvage = Math.max(0, Math.floor(Number(opts.salvage ?? starter.salvage)));
     this.hullMaxHp = Math.max(40, Math.floor(Number(opts.hullMaxHp ?? starter.hullMaxHp)));
-    this.hullHp = clamp6(Math.floor(Number(opts.hullHp ?? this.hullMaxHp)), 0, this.hullMaxHp);
-    this.heat = clamp6(Math.floor(Number(opts.heat ?? 0)), 0, 3);
+    this.hullHp = clamp7(Math.floor(Number(opts.hullHp ?? this.hullMaxHp)), 0, this.hullMaxHp);
+    this.heat = clamp7(Math.floor(Number(opts.heat ?? 0)), 0, 3);
     this.maxHeat = 3;
     this.wavesCleared = Math.max(0, Math.floor(Number(opts.wavesCleared ?? 0)));
     this.fortsCleared = Math.max(0, Math.floor(Number(opts.fortsCleared ?? 0)));
@@ -205659,14 +206229,14 @@ var FortressSystem = class _FortressSystem {
     for (const side of RIM_SIDES) {
       const m = srcRims?.[side];
       if (m && RIM_MODULE_CATALOG[m.id]) {
-        this.rims[side] = { id: m.id, level: clamp6(Math.floor(Number(m.level || 1)), 1, 3) };
+        this.rims[side] = { id: m.id, level: clamp7(Math.floor(Number(m.level || 1)), 1, 3) };
       }
     }
     this.relics = {};
     if (opts.relics && typeof opts.relics === "object") {
       for (const [id, st] of Object.entries(opts.relics)) {
         if (RELIC_CATALOG[id] && Number(st) > 0) {
-          this.relics[id] = clamp6(Math.floor(Number(st)), 1, RELIC_CATALOG[id].maxStacks);
+          this.relics[id] = clamp7(Math.floor(Number(st)), 1, RELIC_CATALOG[id].maxStacks);
         }
       }
     }
@@ -205691,7 +206261,7 @@ var FortressSystem = class _FortressSystem {
     const m = this.rims[side];
     if (!m || !RIM_MODULE_CATALOG[m.id]) return null;
     const def = RIM_MODULE_CATALOG[m.id];
-    const lvl = clamp6(m.level, 1, def.maxLevel);
+    const lvl = clamp7(m.level, 1, def.maxLevel);
     return {
       side,
       id: def.id,
@@ -205728,7 +206298,7 @@ var FortressSystem = class _FortressSystem {
     const inc = Math.max(0, Math.floor(Number(increaseMax || 0)));
     if (inc > 0) this.hullMaxHp += inc;
     const prev = this.hullHp;
-    this.hullHp = clamp6(this.hullHp + Math.floor(Number(amount || 0)), 0, this.hullMaxHp);
+    this.hullHp = clamp7(this.hullHp + Math.floor(Number(amount || 0)), 0, this.hullMaxHp);
     return this.hullHp - prev;
   }
   damageHull(amount) {
@@ -206043,7 +206613,7 @@ var FortressSystem = class _FortressSystem {
     if (effects.hullDelta > 0) this.healHull(effects.hullDelta);
     else if (effects.hullDelta < 0) this.damageHull(-effects.hullDelta);
     if (effects.rerolls) this.freeRerolls += effects.rerolls;
-    if (effects.heatDelta) this.heat = clamp6(this.heat + effects.heatDelta, 0, this.maxHeat);
+    if (effects.heatDelta) this.heat = clamp7(this.heat + effects.heatDelta, 0, this.maxHeat);
     if (effects.resetCooldowns) {
       this.cooldowns.barrage = 0;
       this.cooldowns.rally = 0;
@@ -208060,6 +208630,10 @@ var palette2 = {
 };
 function createFortArt(scene) {
   const forts = /* @__PURE__ */ new Map();
+  const zoomStrokeBoost = () => {
+    const z = Math.max(0.25, Number(scene?.cameras?.main?.zoom || 1));
+    return z >= 0.78 ? 1 : Math.min(1.42, 0.78 / z);
+  };
   const subByKey = /* @__PURE__ */ new Map();
   const smoke = scene.add.graphics().setDepth(5.15);
   const focusGfx = scene.add.graphics().setDepth(6.35);
@@ -208404,8 +208978,9 @@ function createFortArt(scene) {
       pad.fillStyle(p.edge).fillCircle(px, py, 3).fillStyle(col).fillCircle(px, py - 1, 1.6);
     }
     if (handle.maxHp > 0 && handle.hp < handle.maxHp) {
-      const bw = Math.max(30, Math.min(88, box.width * 0.82)), bh = 7, bx = box.cx - bw / 2, by = box.y - 12, p2 = clamp012(handle.hp / handle.maxHp);
-      handle.bar.fillStyle(1058095, 0.9).fillRoundedRect(bx - 2, by - 2, bw + 4, bh + 4, 3);
+      const zb = zoomStrokeBoost();
+      const bw = Math.max(30, Math.min(88, box.width * 0.82)), bh = Math.round(7 * Math.min(1.3, zb)), bx = box.cx - bw / 2, by = box.y - 10 - Math.round(bh * 0.4), p2 = clamp012(handle.hp / handle.maxHp);
+      handle.bar.fillStyle(1058095, 0.92).fillRoundedRect(bx - 2, by - 2, bw + 4, bh + 4, 3);
       handle.bar.fillStyle(6434095, 1).fillRoundedRect(bx, by, bw, bh, 2);
       handle.bar.fillStyle(p2 > 0.5 ? 5556614 : p2 > 0.25 ? 15775821 : 14768976, 1).fillRoundedRect(bx, by, bw * p2, bh, 2);
       handle.bar.lineStyle(1, 16772551, 0.7).lineBetween(bx + 2, by + 1, bx + Math.max(2, bw * p2 - 2), by + 1);
@@ -208509,11 +209084,12 @@ function createFortArt(scene) {
         const gy = Number.isFinite(gate.y) ? gate.y : gate.cy;
         if (!Number.isFinite(gx) || !Number.isFinite(gy)) continue;
         anyVisible = true;
+        const zb2 = zoomStrokeBoost();
         const p = 0.5 + 0.5 * Math.sin(now * 0.015);
-        const r2 = 18 + p * 9;
-        focusGfx.fillStyle(14427686, 0.14 + p * 0.14).fillCircle(gx, gy, r2);
-        focusGfx.lineStyle(3.2, 1059382, 0.85).strokeCircle(gx, gy, r2);
-        focusGfx.lineStyle(2, 16757575, 0.95).strokeCircle(gx, gy, r2);
+        const r2 = (18 + p * 9) * Math.min(1.25, zb2);
+        focusGfx.fillStyle(14427686, 0.16 + p * 0.14).fillCircle(gx, gy, r2);
+        focusGfx.lineStyle(3.2 * zb2, 1059382, 0.88).strokeCircle(gx, gy, r2);
+        focusGfx.lineStyle(2 * zb2, 16757575, 0.98).strokeCircle(gx, gy, r2);
       }
     }
     const ctrlFocus = ctrl?.focusedFortTarget || focusTarget;
@@ -208531,11 +209107,12 @@ function createFortArt(scene) {
       return;
     }
     focusGfx.setVisible(true);
-    const pulse = Math.sin(now * 8e-3) * 2.2, pad = 4 + pulse, len = Math.max(10, Math.min(18, b.width * 0.28));
+    const zb = zoomStrokeBoost();
+    const pulse = Math.sin(now * 8e-3) * 2.2, pad = 4 + pulse, len = Math.max(11, Math.min(22, b.width * 0.3 * Math.min(1.2, zb)));
     const l = b.x - pad, r = b.x + b.width + pad, t = b.y - pad, d = b.y + b.height + pad;
     for (const [x, y, sx, sy] of [[l, t, 1, 1], [r, t, -1, 1], [r, d, -1, -1], [l, d, 1, -1]]) {
-      focusGfx.lineStyle(5, 1059382, 0.88).lineBetween(x, y, x + sx * len, y).lineBetween(x, y, x, y + sy * len);
-      focusGfx.lineStyle(2.6, 16766814, 1).lineBetween(x, y, x + sx * len, y).lineBetween(x, y, x, y + sy * len);
+      focusGfx.lineStyle(5 * zb, 1059382, 0.9).lineBetween(x, y, x + sx * len, y).lineBetween(x, y, x, y + sy * len);
+      focusGfx.lineStyle(2.6 * zb, 16766814, 1).lineBetween(x, y, x + sx * len, y).lineBetween(x, y, x, y + sy * len);
     }
   }
   function updateHitEffects(now) {
@@ -212067,7 +212644,7 @@ function getTowerCountForStage(stageIndex) {
 function randInt(min, maxInclusive) {
   return Math.floor(Math.random() * (maxInclusive - min + 1)) + min;
 }
-function clamp7(v, a, b) {
+function clamp8(v, a, b) {
   return Math.max(a, Math.min(b, v));
 }
 function inBounds3(map, x, y) {
@@ -212200,12 +212777,12 @@ function spawnNorthFort({
   const minGY = innerY + margin;
   const maxGX = innerX + inner - tw - margin;
   const maxGY = innerY + inner - th - margin;
-  const anchorGX = clamp7(
+  const anchorGX = clamp8(
     Math.floor(innerX + inner / 2 - tw / 2),
     minGX,
     maxGX
   );
-  const anchorGY = clamp7(
+  const anchorGY = clamp8(
     innerY + margin,
     // as far north as we safely can
     minGY,
@@ -212236,9 +212813,9 @@ function spawnNorthFort({
     const towerGap = 1;
     const placedTowerFps = [{ x: towerGX, y: towerGY, w: tw, h: th }];
     const pref = [
-      { x: clamp7(towerGX - (tw + towerGap), minGX, maxGX), y: clamp7(towerGY, minGY, maxGY) },
-      { x: clamp7(towerGX + (tw + towerGap), minGX, maxGX), y: clamp7(towerGY, minGY, maxGY) },
-      { x: clamp7(towerGX, minGX, maxGX), y: clamp7(towerGY + (th + towerGap), minGY, maxGY) }
+      { x: clamp8(towerGX - (tw + towerGap), minGX, maxGX), y: clamp8(towerGY, minGY, maxGY) },
+      { x: clamp8(towerGX + (tw + towerGap), minGX, maxGX), y: clamp8(towerGY, minGY, maxGY) },
+      { x: clamp8(towerGX, minGX, maxGX), y: clamp8(towerGY + (th + towerGap), minGY, maxGY) }
     ];
     const canPlace = (gx, gy) => {
       const key4 = `${gx},${gy}`;
@@ -212373,10 +212950,10 @@ function spawnNorthFort({
   const clampMinY = innerY + 1;
   const clampMaxX = innerX + inner - 2;
   const clampMaxY = innerY + inner - 2;
-  minx = clamp7(minx, clampMinX, clampMaxX);
-  miny = clamp7(miny, clampMinY, clampMaxY);
-  maxx = clamp7(maxx, clampMinX, clampMaxX);
-  maxy = clamp7(maxy, clampMinY, clampMaxY);
+  minx = clamp8(minx, clampMinX, clampMaxX);
+  miny = clamp8(miny, clampMinY, clampMaxY);
+  maxx = clamp8(maxx, clampMinX, clampMaxX);
+  maxy = clamp8(maxy, clampMinY, clampMaxY);
   const doorX = Math.floor((minx + maxx) / 2);
   const doorY = maxy;
   for (let x = minx; x <= maxx; x++) {
@@ -213673,6 +214250,7 @@ var TownController = class {
     this._perkQueue = [];
     this.pivotPreview = { active: false, cardUid: null, label: "", gainedTowers: 0, lostTowers: 0 };
     this._pivotGfx = null;
+    this._preEditZoomMode = null;
     this.placementTypeId = null;
     this.placementPreview = null;
     this.moveBuildingId = null;
@@ -214924,6 +215502,29 @@ var TownController = class {
     }
     return null;
   }
+  _findBuildingAtWorld(origin, worldX, worldY, { forgivingTouch = false } = {}) {
+    const { lx, ly } = worldToLocal(origin, worldX, worldY);
+    const exact = this._findBuildingAtLocal(lx, ly);
+    if (exact || !forgivingTouch) return exact;
+    const camZoom = this.scene?.cameras?.main?.zoom ?? 1;
+    const sx = this.scene?.getTownViewport?.()?.sx ?? 1;
+    const pad = touchSelectPaddingWorld(camZoom, { sx, targetCssDiameter: 44, buildingWorldPx: 2 * SQUARESIZE });
+    if (!pad) return null;
+    let nearest = null, best = Infinity;
+    const consider = (id, x, y, w, h) => {
+      const dx = Math.abs(worldX - (origin.x + x + w / 2) * SQUARESIZE);
+      const dy = Math.abs(worldY - (origin.y + y + h / 2) * SQUARESIZE);
+      if (dx > w * SQUARESIZE / 2 + pad || dy > h * SQUARESIZE / 2 + pad) return;
+      const distance = dx * dx + dy * dy;
+      if (distance < best) {
+        best = distance;
+        nearest = id;
+      }
+    };
+    consider("__keep__", KEEP_RECT.x, KEEP_RECT.y, KEEP_RECT.w, KEEP_RECT.h);
+    for (const b of this.engine.buildings) consider(b.id, b.lx, b.ly, b.size, b.size);
+    return nearest;
+  }
   setHoveredBuilding(id) {
     const valid = id === "__keep__" || id && this.engine.buildings.some((b) => b.id === id) ? id : null;
     if (valid === this.hoveredBuildingId) return;
@@ -214956,44 +215557,55 @@ var TownController = class {
     if (!gfx || !Array.isArray(starSlots) || !starSlots.length) return;
     const origin = this.scene?.parcelManager?.mainIslandOrigin;
     const ghost = this.movePreview || this.placementPreview;
+    const camZoom = this.scene?.cameras?.main?.zoom ?? 1;
+    const sx = this.scene?._townViewport?.sx ?? this.scene?.getTownViewport?.()?.sx ?? 1;
     for (const slot of starSlots) {
       const direction = SOCKET_DIRECTIONS[slot.side];
       if (!direction) continue;
       const [dx, dy] = direction;
-      let offset = px / 2 + 7;
+      const radius = harmonyStarRadius(slot.lit ? 8.2 : 6.4, camZoom, {
+        sx,
+        minCssDiameter: slot.lit ? 12 : 10.5,
+        maxWorldR: slot.lit ? 13.5 : 11.5
+      });
+      let offset = px / 2 + Math.max(7, radius * 0.85);
       if (origin) {
         const { lx, ly } = worldToLocal(origin, pos.x + dx * offset, pos.y + dy * offset);
         const id = this._findBuildingAtLocal(lx, ly);
         const onGhost = ghost && lx >= ghost.lx && lx < ghost.lx + ghost.size && ly >= ghost.ly && ly < ghost.ly + ghost.size;
-        if (onGhost || id && id !== this.moveBuildingId) offset = px / 2 - 10;
+        if (onGhost || id && id !== this.moveBuildingId) offset = px / 2 - Math.max(10, radius + 1.5);
       }
-      this._drawSideStar(gfx, pos.x + dx * offset, pos.y + dy * offset, slot.lit ? 8.2 : 6.4, Boolean(slot.lit), slot.color, slot.family);
+      this._drawSideStar(gfx, pos.x + dx * offset, pos.y + dy * offset, radius, Boolean(slot.lit), slot.color, slot.family);
     }
   }
   _drawFamilyBadges(gfx, origin, t) {
-    const badge = (x, y, family) => {
+    const sx = this.scene?._townViewport?.sx ?? this.scene?.getTownViewport?.()?.sx ?? 1;
+    const scale = harmonyStarRadius(10, this.scene?.cameras?.main?.zoom, { sx, minCssDiameter: 14, maxWorldR: 14 }) / 10;
+    const badge = (cx, cy, family) => {
+      gfx.save().translateCanvas(cx, cy).scaleCanvas(scale, scale);
       const ink3 = 1059382;
-      gfx.fillStyle(ink3, 0.95).fillCircle(x, y + 1, 12);
-      gfx.fillStyle(family.colorHex, 1).fillCircle(x, y, 10);
-      gfx.lineStyle(1, 16775645, 0.85).strokeCircle(x, y, 9.6);
+      gfx.fillStyle(ink3, 0.95).fillCircle(0, 1, 12);
+      gfx.fillStyle(family.colorHex, 1).fillCircle(0, 0, 10);
+      gfx.lineStyle(1, 16775645, 0.85).strokeCircle(0, 0, 9.6);
       const polygon = (points) => gfx.fillStyle(ink3, 1).fillPoints(
-        points.map(([dx, dy]) => ({ x: x + dx, y: y + dy })),
+        points.map(([x, y]) => ({ x, y })),
         true
       );
       if (family.icon === "crown") {
         polygon([[-6, -4], [-3, 0], [0, -6], [3, 0], [6, -4], [5, 3], [-5, 3]]);
-        gfx.fillRect(x - 5, y + 4, 10, 1.5);
+        gfx.fillRect(-5, 4, 10, 1.5);
       } else if (family.icon === "leaf") {
         polygon([[-5, 3], [-5, -1], [-2, -4], [6, -6], [5, 1], [2, 4], [-2, 5]]);
-        gfx.lineStyle(1.6, family.colorHex).lineBetween(x - 5, y + 5, x + 3, y - 3);
-        gfx.lineStyle(1.6, ink3).lineBetween(x - 6, y + 6, x - 3, y + 3);
+        gfx.lineStyle(1.6, family.colorHex).lineBetween(-5, 5, 3, -3);
+        gfx.lineStyle(1.6, ink3).lineBetween(-6, 6, -3, 3);
       } else if (family.icon === "sword") {
         polygon([[-3, 0], [3, -6], [6, -6], [6, -3], [0, 3]]);
-        gfx.lineStyle(2.4, ink3).lineBetween(x - 5, y - 1, x + 1, y + 5).lineBetween(x - 2, y + 2, x - 6, y + 6);
+        gfx.lineStyle(2.4, ink3).lineBetween(-5, -1, 1, 5).lineBetween(-2, 2, -6, 6);
       } else {
         polygon([[0, -7], [5, -2], [4, 3], [0, 7], [-4, 3], [-5, -2]]);
-        gfx.lineStyle(1.3, family.colorHex).lineBetween(x, y - 5, x + 1, y - 1).lineBetween(x + 1, y - 1, x, y + 5).lineBetween(x + 1, y - 1, x + 4, y - 2);
+        gfx.lineStyle(1.3, family.colorHex).lineBetween(0, -5, 1, -1).lineBetween(1, -1, 0, 5).lineBetween(1, -1, 4, -2);
       }
+      gfx.restore();
     };
     for (const b of this.engine.buildings) {
       const pos = localToWorld(origin, b.lx, b.ly, b.size, t);
@@ -215016,6 +215628,10 @@ var TownController = class {
         label: link?.label ?? ""
       };
     });
+  }
+  refreshCameraOverlays() {
+    if (this._inspectAuraGfx) this._renderInspectAura();
+    if (this.movePreview || this.placementPreview) this._renderGhostVisual();
   }
   _renderInspectAura() {
     const s = this.scene;
@@ -215137,8 +215753,9 @@ var TownController = class {
           this.focusFortTarget(tapped.side, tapped.targetId);
           return;
         }
-        const { lx: lx2, ly: ly2 } = worldToLocal(origin, ptr.worldX, ptr.worldY);
-        const hitId = lx2 >= 0 && ly2 >= 0 && lx2 < TOWN_GRID_SIZE && ly2 < TOWN_GRID_SIZE ? this._findBuildingAtLocal(lx2, ly2) : null;
+        const hitId = this._findBuildingAtWorld(origin, ptr.worldX, ptr.worldY, {
+          forgivingTouch: !!ptr.wasTouch || ptr.pointerType === "touch" || ptr.event?.pointerType === "touch"
+        });
         if (hitId === "__keep__") {
           this.scene?.events?.emit?.("v44:openKeepHub");
         } else if (hitId) {
@@ -215165,6 +215782,24 @@ var TownController = class {
       this.confirmPlacementAt(tx, ty);
     });
   }
+  _focusTownEdit(spot2, size) {
+    const s = this.scene;
+    if (!s?.setTownZoomMode || s.islandView?.active || s.islandView?.moving) return;
+    const coarse = !!window.matchMedia?.("(pointer: coarse)")?.matches;
+    if (!(coarse || window.innerWidth <= 760) || !isCompactPortraitViewport(s.getTownViewport?.(), { coarse })) return;
+    this._preEditZoomMode ?? (this._preEditZoomMode = s.getTownZoomMode?.() || "full");
+    const origin = s.parcelManager?.mainIslandOrigin;
+    const focus = spot2 && origin ? localToWorld(origin, spot2.lx, spot2.ly, size) : s.getTownCenterWorld?.();
+    s.setTownZoomMode("close", { focus, duration: 200 });
+  }
+  _restoreTownEditZoom() {
+    if (this.placementTypeId || this.moveBuildingId || !this._preEditZoomMode) return;
+    const prevMode = this._preEditZoomMode;
+    this._preEditZoomMode = null;
+    const s = this.scene;
+    if (!s || s.islandView?.active || s.islandView?.moving || s._menuModeActive || s.isMainMenuPreview) return;
+    s.setTownZoomMode?.(prevMode, { duration: 200 });
+  }
   enterPlacementMode(typeId) {
     if (!this.isActive) return { ok: false };
     const def = TOWN_BUILDINGS[typeId];
@@ -215177,13 +215812,16 @@ var TownController = class {
     this.selectedBuildingId = null;
     this.hoveredBuildingId = null;
     this.placementTypeId = typeId;
+    this.placementPreview = null;
     this._lastStarPreviewKey = "";
     this._renderInspectAura();
     const affordable = this.engine.canAfford(this.engine.getBuildCost(typeId));
     const spot2 = this.engine.findAutoPlaceSpot(typeId);
     if (spot2) this._updateGhostAtLocal(spot2.lx, spot2.ly);
+    else this._clearGhostVisuals();
     this.syncBuildingVisuals();
     this.bridge.emitUpdate();
+    this._focusTownEdit(spot2, def.size);
     return { ok: true, typeId, spot: spot2, affordable };
   }
   cancelPlacement() {
@@ -215194,6 +215832,7 @@ var TownController = class {
     this._clearGhostVisuals();
     this.syncBuildingVisuals();
     this.bridge.emitUpdate();
+    this._restoreTownEditZoom();
   }
   enterMoveMode(buildingId = null) {
     if (!this.isActive) return { ok: false, reason: "Town inactive." };
@@ -215215,6 +215854,7 @@ var TownController = class {
     this._updateMoveGhostAtLocal(b.lx, b.ly);
     this.syncBuildingVisuals();
     this.bridge.emitUpdate();
+    this._focusTownEdit(b, b.size);
     return { ok: true, buildingId: id, preview: this.movePreview };
   }
   cancelMoveMode() {
@@ -215225,6 +215865,7 @@ var TownController = class {
     this._clearGhostVisuals();
     this.syncBuildingVisuals();
     this.bridge.emitUpdate();
+    this._restoreTownEditZoom();
     return { ok: true };
   }
   _updateMoveGhostAtWorld(wx, wy) {
@@ -215351,6 +215992,7 @@ var TownController = class {
     this._lastStarPreviewKey = "";
     this._clearGhostVisuals();
     this.syncBuildingVisuals();
+    this._restoreTownEditZoom();
     const origin = this.scene?.parcelManager?.mainIslandOrigin;
     if (origin) {
       const def = TOWN_BUILDINGS[res.building.typeId];
@@ -271638,32 +272280,32 @@ var UpdateController_default = UpdateController;
 // dep:node_modules/phaser3-rex-plugins/templates/ui/utils/scrollable/methods/ChildPositionMethods.js
 var Clamp9 = Phaser.Math.Clamp;
 var ChildPositionMethods_default = {
-  setChildOY(value, clamp14) {
-    if (clamp14 === void 0) {
-      clamp14 = false;
+  setChildOY(value, clamp15) {
+    if (clamp15 === void 0) {
+      clamp15 = false;
     }
-    if (clamp14) {
+    if (clamp15) {
       value = Clamp9(value, this.bottomChildOY, this.topChildOY);
     }
     this.childOY = value;
     return this;
   },
-  addChildOY(inc, clamp14) {
-    this.setChildOY(this.childOY + inc, clamp14);
+  addChildOY(inc, clamp15) {
+    this.setChildOY(this.childOY + inc, clamp15);
     return this;
   },
-  setT(value, clamp14) {
-    if (clamp14 === void 0) {
-      clamp14 = false;
+  setT(value, clamp15) {
+    if (clamp15 === void 0) {
+      clamp15 = false;
     }
-    if (clamp14) {
+    if (clamp15) {
       value = Clamp9(value, 0, 1);
     }
     this.t = value;
     return this;
   },
-  addT(inc, clamp14) {
-    this.setT(this.t + inc, clamp14);
+  addT(inc, clamp15) {
+    this.setT(this.t + inc, clamp15);
     return this;
   },
   scrollToTop() {
@@ -271680,32 +272322,32 @@ var ChildPositionMethods_default = {
     } while (this.t !== 1);
     return this;
   },
-  setChildOX(value, clamp14) {
-    if (clamp14 === void 0) {
-      clamp14 = false;
+  setChildOX(value, clamp15) {
+    if (clamp15 === void 0) {
+      clamp15 = false;
     }
-    if (clamp14) {
+    if (clamp15) {
       value = Clamp9(value, this.leftChildOX, this.rightChildOX);
     }
     this.childOX = value;
     return this;
   },
-  addChildOX(inc, clamp14) {
-    this.setChildOX(this.childOX + inc, clamp14);
+  addChildOX(inc, clamp15) {
+    this.setChildOX(this.childOX + inc, clamp15);
     return this;
   },
-  setS(value, clamp14) {
-    if (clamp14 === void 0) {
-      clamp14 = false;
+  setS(value, clamp15) {
+    if (clamp15 === void 0) {
+      clamp15 = false;
     }
-    if (clamp14) {
+    if (clamp15) {
       value = Clamp9(value, 0, 1);
     }
     this.s = value;
     return this;
   },
-  addS(inc, clamp14) {
-    this.setS(this.s + inc, clamp14);
+  addS(inc, clamp15) {
+    this.setS(this.s + inc, clamp15);
     return this;
   },
   scrollToLeft() {
@@ -273113,18 +273755,18 @@ var Scroller = class extends ComponentBase_default {
     this._value = value;
     this.emit("valuechange", value, oldValue);
   }
-  setValue(value, clamp14) {
-    if (clamp14 === void 0) {
-      clamp14 = false;
+  setValue(value, clamp15) {
+    if (clamp15 === void 0) {
+      clamp15 = false;
     }
-    if (clamp14) {
+    if (clamp15) {
       value = Clamp12(value, this.minValue, this.maxValue);
     }
     this.value = value;
     return this;
   }
-  addValue(inc, clamp14) {
-    this.setValue(this.value + inc, clamp14);
+  addValue(inc, clamp15) {
+    this.setValue(this.value + inc, clamp15);
     return this;
   }
   get state() {
@@ -293156,7 +293798,7 @@ var WallDestroyController = class {
 
 // parcel_system/TowerPressureController.js
 var SLOT_IDS = ["W", "E", "S"];
-function clamp8(v, a, b) {
+function clamp9(v, a, b) {
   return Math.max(a, Math.min(b, v));
 }
 function fmtMMSS(ms) {
@@ -293343,7 +293985,7 @@ var TowerPressureController = class {
     return Number(this.scene?.getSimulationNow?.() ?? this.scene?.simNowMs ?? 0);
   }
   _difficultyForCurrentStage() {
-    return clamp8(StageState.stageIndex | 0, 1, this.maxDifficulty);
+    return clamp9(StageState.stageIndex | 0, 1, this.maxDifficulty);
   }
   _pickRandomSlotId(exclude = null) {
     const rng2 = this.scene?.rng ?? Math.random;
@@ -302303,7 +302945,7 @@ function fmtMMSS2(ms) {
   const ss = String(s % 60).padStart(2, "0");
   return `${mm}:${ss}`;
 }
-function clamp9(v, min, max) {
+function clamp10(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
 function formatBonusDurationShort(ms = 0) {
@@ -302916,8 +303558,8 @@ var ContractHud = class {
   _positionPopupFor(slotId) {
     const slot = this.squares.get(slotId);
     if (!slot) return;
-    const x = clamp9(slot.group.x + 20, 120, Math.max(160, this.scene.scale.width - 150));
-    const y = clamp9(slot.group.y - 12, 52, Math.max(52, this.scene.scale.height - (this.popupH + 20)));
+    const x = clamp10(slot.group.x + 20, 120, Math.max(160, this.scene.scale.width - 150));
+    const y = clamp10(slot.group.y - 12, 52, Math.max(52, this.scene.scale.height - (this.popupH + 20)));
     this.popup.setPosition(x, y);
   }
   _refreshSquares() {
@@ -304640,7 +305282,7 @@ var PROGRESS_X = BOARD_W / 2 - 106;
 var PROGRESS_Y = 4;
 var PROGRESS_W = 86;
 var PROGRESS_H = 22;
-function clamp10(value, min, max) {
+function clamp11(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 var AchievementBoard = class {
@@ -304873,7 +305515,7 @@ var AchievementBoard = class {
     row.progressBg.lineStyle(2, completed ? 12580563 : accent, 0.28);
     row.progressBg.fillRoundedRect(PROGRESS_X, PROGRESS_Y, PROGRESS_W, PROGRESS_H, 11);
     row.progressBg.strokeRoundedRect(PROGRESS_X, PROGRESS_Y, PROGRESS_W, PROGRESS_H, 11);
-    const progressRatio = completed ? 1 : clamp10(
+    const progressRatio = completed ? 1 : clamp11(
       Number(goal.progressRatio ?? (Number(goal.progressTarget || 0) > 0 ? Number(goal.progressValue || 0) / Number(goal.progressTarget || 1) : 0)),
       0,
       1
@@ -305128,7 +305770,7 @@ var AchievementBoard = class {
   reposition() {
     const clock = this.scene.phaseClock;
     const panelWidth = Math.max(BOARD_W, Number(clock?.panelWidth || BOARD_W));
-    const centerX = clamp10(
+    const centerX = clamp11(
       Number(clock?.x || this.scene.scale.width - panelWidth / 2 - 18),
       BOARD_W / 2 + 10,
       this.scene.scale.width - BOARD_W / 2 - 10
@@ -315649,6 +316291,10 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
     this.clock = null;
     this.uiScene = null;
     this.zoomMixer = null;
+    this._townZoomMode = "full";
+    this._townViewport = null;
+    this._townTransition = null;
+    this._townLaunchActive = false;
     this.parcelSpawnUI = null;
     this.parcelManager = null;
     this.navMeshUpdater = null;
@@ -315686,6 +316332,7 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
     return MainMenu._getDraftCameraPose?.(this, overlayScene, this._pendingContinueSnapshot) || MainMenu._getMainIslandOverviewPose?.(this, overlayScene, this._pendingContinueSnapshot) || null;
   }
   _applyStartupCameraPose({ applyZoom = false } = {}) {
+    if (this._townLaunchActive) return;
     const cam = this.cameras?.main;
     if (!cam) return;
     const pose = this._getStartupCameraPose();
@@ -318752,7 +319399,11 @@ ${String(info.statusText || "").toUpperCase()}`);
       if (this._menuModeActive || this.isMainMenuPreview || this._pendingMenuPhase || this._continueCameraLockActive) {
         return;
       }
-      this.zoomMixer?.handleResize?.();
+      if (this.overworldBoard && !this.islandView?.active && !this.islandView?.moving) {
+        this.reframeTownCamera({ instant: true });
+      } else {
+        this.zoomMixer?.handleResize?.();
+      }
     });
     const syncViewportScale = () => {
       const w = Math.max(1, Math.round(window.innerWidth || 0));
@@ -319117,15 +319768,37 @@ ${String(info.statusText || "").toUpperCase()}`);
     });
     this.input.on("pointerup", (pointer) => this.onPointerUp(pointer));
   }
-  getIdealTownZoom() {
-    const w = window.innerWidth || this.scale?.width || 1280;
-    const h = window.innerHeight || this.scale?.height || 720;
-    const coarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches;
-    if (w >= 760 && h >= 520 && !coarse) return 1;
-    if (w >= 900 && h >= 600) return 1;
-    const safeW = Math.max(260, w - 16);
-    const safeH = Math.max(220, h - (w <= 760 ? 172 : 120));
-    return import_phaser35.default.Math.Clamp(Math.round(Math.min(safeW, safeH) / 510 * 100) / 100, 0.58, 0.88);
+  getTownHudBounds() {
+    const live = this._getHarbourHudBounds?.();
+    if (live) return live;
+    if (!voyage && !(this.overworldBoard?.rulesVersion >= 30)) return {};
+    const cssWidth = window.innerWidth || this.scale?.width || 1280;
+    const cssHeight = window.innerHeight || this.scale?.height || 720;
+    const portrait2 = isCompactPortraitViewport({ cssWidth, cssHeight });
+    const mobileHeader = portrait2 || cssHeight <= cssWidth && cssWidth <= 760;
+    const touchDock = mobileHeader || window.matchMedia?.("(pointer: coarse)")?.matches;
+    return {
+      headerBottom: mobileHeader ? 100 : cssHeight <= 780 ? 56 : 60,
+      footerTop: cssHeight - (touchDock ? 151 : cssHeight <= 780 ? 129 : 135)
+    };
+  }
+  getTownViewport() {
+    const rect = this.game?.canvas?.getBoundingClientRect?.();
+    return measureTownViewport(this.cameras?.main, rect, this.getTownHudBounds());
+  }
+  getTownZoomTargets(viewport = this.getTownViewport()) {
+    const coarse = !!window.matchMedia?.("(pointer: coarse)")?.matches;
+    return computeTownZooms(viewport, { coarse });
+  }
+  getIdealTownZoom(mode = null) {
+    const targets = this.getTownZoomTargets();
+    return mode === "close" ? targets.closeZoom : targets.fullZoom;
+  }
+  getTownCameraPose({ mode = this._townZoomMode, focus = null, zoom = null } = {}) {
+    const viewport = this.getTownViewport();
+    const targets = this.getTownZoomTargets(viewport);
+    const z = zoom ?? (mode === "close" ? targets.closeZoom : targets.fullZoom);
+    return { ...computeTownPose(focus || this.getTownCenterWorld(), viewport, z), mode, viewport, targets };
   }
   getTownCenterWorld() {
     const origin = this.parcelManager?.mainIslandOrigin || PARCEL.MAIN_ORIGIN;
@@ -319134,13 +319807,26 @@ ${String(info.statusText || "").toUpperCase()}`);
       y: (origin.y + PARCEL.SIZE * 0.5) * SQUARESIZE
     };
   }
-  getTownDisplacementPx() {
+  _townCameraFocus(viewport) {
+    const cam = this.cameras.main;
+    return townFocusFromCamera({
+      x: cam.scrollX + viewport.width / 2,
+      y: cam.scrollY + viewport.height / 2
+    }, viewport, cam.zoom);
+  }
+  getTownDisplacementPx(viewport = this.getTownViewport()) {
     const cam = this.cameras?.main;
     if (!cam) return 0;
     const center2 = this.getTownCenterWorld();
-    const camX = cam.scrollX + cam.width * 0.5;
-    const camY = cam.scrollY + cam.height * 0.5;
-    return Math.hypot(camX - center2.x, camY - center2.y);
+    const focus = this._townCameraFocus(viewport);
+    return Math.hypot(focus.x - center2.x, focus.y - center2.y);
+  }
+  getTownScreenRect() {
+    const cam = this.cameras?.main;
+    if (!cam) return null;
+    const vp = this.getTownViewport();
+    const pose = { x: cam.scrollX + cam.width / 2, y: cam.scrollY + cam.height / 2, zoom: cam.zoom };
+    return projectWorldRectToCss(this.getTownCenterWorld(), TOWN_WORLD_SIZE, pose, vp);
   }
   _clampTownCameraScroll(cam, scrollX, scrollY) {
     if (!cam) return { x: scrollX, y: scrollY };
@@ -319164,28 +319850,97 @@ ${String(info.statusText || "").toUpperCase()}`);
     this.graphics?.clear?.();
   }
   getTownZoomMode() {
-    const cam = this.cameras?.main;
-    const wideZoom = Math.min(0.82, this.getIdealTownZoom?.() ?? 0.72);
-    return (cam?.zoom ?? wideZoom) > wideZoom + 0.14 ? "close" : "wide";
+    return this._townZoomMode === "close" ? "close" : "full";
   }
-  toggleTownZoomMode() {
-    const cam = this.cameras?.main;
-    if (!cam || this.islandView?.active || this.islandView?.moving) return null;
-    const wideZoom = Math.min(0.82, this.getIdealTownZoom?.() ?? 0.72);
-    const nextMode = this.getTownZoomMode() === "close" ? "wide" : "close";
-    const targetZoom = nextMode === "close" ? 1.05 : wideZoom;
-    this.tweens?.killTweensOf?.(cam);
+  _stopTownCameraTransition() {
+    this._townTransition?.tween?.stop?.();
+    this._townTransition = null;
+  }
+  _syncTownCameraTarget(pose) {
+    this._townViewport = pose.viewport;
     if (this.zoomMixer) {
-      this.zoomMixer.detailedZoom = targetZoom;
-      this.zoomMixer.targetZoom = targetZoom;
+      this.zoomMixer.detailedZoom = pose.zoom;
+      this.zoomMixer.targetZoom = pose.zoom;
     }
-    this.tweens?.add?.({
-      targets: cam,
-      zoom: targetZoom,
-      duration: 180,
-      ease: "Quad.Out"
-    });
+  }
+  _frameTown(pose, duration, instant) {
+    const cam = this.cameras.main;
+    this._stopTownCameraTransition();
+    this._syncTownCameraTarget(pose);
+    if (this._mobileTouch) this._mobileTouch.velX = this._mobileTouch.velY = 0;
+    if (this._camPanState) this._camPanState.vx = this._camPanState.vy = 0;
+    const path = { progress: 0, pose };
+    const x = cam.scrollX + cam.width / 2, y = cam.scrollY + cam.height / 2, zoom = cam.zoom;
+    const finish2 = () => {
+      cam.setZoom(path.pose.zoom);
+      cam.centerOn(path.pose.x, path.pose.y);
+      this._townTransition = null;
+      this.harbourBridge?.townCtrl?.refreshCameraOverlays?.();
+    };
+    if (instant || !duration || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      finish2();
+      return;
+    }
+    this._townTransition = path;
+    const config2 = {
+      targets: path,
+      progress: 1,
+      duration,
+      ease: "Quad.easeInOut",
+      onUpdate: () => {
+        const t = path.progress, to = path.pose;
+        const z = zoom + (to.zoom - zoom) * t;
+        const remaining = (1 - t) * zoom / z;
+        cam.setZoom(z);
+        cam.centerOn(to.x + (x - to.x) * remaining, to.y + (y - to.y) * remaining);
+      },
+      onComplete: finish2
+    };
+    path.tween = this.zoomMixer?._addUnscaledTween?.(config2) ?? this.tweens?.add?.(config2);
+    if (!path.tween) finish2();
+  }
+  setTownZoomMode(mode, { focus = null, duration = 200, instant = false } = {}) {
+    if (!this.cameras?.main || this.islandView?.active || this.islandView?.moving) return null;
+    const nextMode = mode === "close" ? "close" : "full";
+    if (!focus && nextMode === "close") {
+      const vp = this._townViewport || this.getTownViewport();
+      focus = this._townCameraFocus(vp);
+      if (this.getTownZoomMode() === "full") {
+        const center2 = this.getTownCenterWorld();
+        const limit = TOWN_WORLD_SIZE / 2;
+        if (Math.hypot(focus.x - center2.x, focus.y - center2.y) < SQUARESIZE) focus = center2;
+        else focus = {
+          x: import_phaser35.default.Math.Clamp(focus.x, center2.x - limit, center2.x + limit),
+          y: import_phaser35.default.Math.Clamp(focus.y, center2.y - limit, center2.y + limit)
+        };
+      }
+    }
+    const pose = this.getTownCameraPose({ mode: nextMode, focus });
+    this._townZoomMode = nextMode;
+    this._frameTown(pose, duration, instant);
+    this.events.emit("v48:townZoomModeChanged", nextMode, pose);
     return nextMode;
+  }
+  toggleTownZoomMode(opts = {}) {
+    return this.setTownZoomMode(this.getTownZoomMode() === "close" ? "full" : "close", opts);
+  }
+  reframeTownCamera({ duration = 180, preserveFocus = false, focus = null, instant = false } = {}) {
+    if (!this.cameras?.main || this.islandView?.active || this.islandView?.moving || this._menuModeActive || this.isMainMenuPreview || this._continueCameraLockActive || this.overworldBoard?.victory) return;
+    const mode = this.getTownZoomMode();
+    const previous = this._townViewport || this.getTownViewport();
+    const path = this._townTransition;
+    if (!focus && path) {
+      focus = { x: path.pose.focusX, y: path.pose.focusY };
+    } else if (!focus && (mode === "close" || preserveFocus || this.getTownDisplacementPx(previous) >= 120)) {
+      focus = this._townCameraFocus(previous);
+    }
+    const pose = this.getTownCameraPose({ mode, focus });
+    if (path && !instant) {
+      path.pose = pose;
+      this._syncTownCameraTarget(pose);
+    } else {
+      this._frameTown(pose, duration, instant);
+    }
   }
   _isMobileTouchGestureBlocking() {
     const mt = this._mobileTouch;
@@ -325172,7 +325927,7 @@ function projectPointToEdge(point, line4) {
   const b = line4.end;
   const l2 = distanceSquared(a, b);
   let t = ((point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y)) / l2;
-  t = clamp11(t, 0, 1);
+  t = clamp12(t, 0, 1);
   const p = new Vector22(a.x + t * (b.x - a.x), a.y + t * (b.y - a.y));
   return p;
 }
@@ -325183,7 +325938,7 @@ function triarea2(a, b, c) {
   const by = c.y - a.y;
   return bx * ay - ax * by;
 }
-function clamp11(value, min, max) {
+function clamp12(value, min, max) {
   if (value < min)
     value = min;
   if (value > max)
@@ -328150,7 +328905,7 @@ var DraftStartState = class {
 };
 
 // UI/DraftUI/DraftStartPreviewController.js
-function clamp12(v, a, b) {
+function clamp13(v, a, b) {
   return Math.max(a, Math.min(b, v));
 }
 function getFloorVal(cellVal2) {
@@ -328334,10 +329089,10 @@ var DraftStartPreviewController = class {
       maxy = Math.max(maxy, p.y + p.lenY - 1);
     }
     return {
-      minx: clamp12(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      miny: clamp12(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
-      maxx: clamp12(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      maxy: clamp12(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
+      minx: clamp13(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      miny: clamp13(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
+      maxx: clamp13(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      maxy: clamp13(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
     };
   }
   _drawGhostWalls(b, wallType) {
@@ -328441,10 +329196,10 @@ var DraftStartPreviewController = class {
     this._paintRoad(x, y);
   }
   _paintRoadRing(gridX, gridY, w, h, pad = ROAD_PAD) {
-    const minx = clamp12(gridX - pad, 0, this.srcW - 1);
-    const miny = clamp12(gridY - pad, 0, this.srcH - 1);
-    const maxx = clamp12(gridX + w - 1 + pad, 0, this.srcW - 1);
-    const maxy = clamp12(gridY + h - 1 + pad, 0, this.srcH - 1);
+    const minx = clamp13(gridX - pad, 0, this.srcW - 1);
+    const miny = clamp13(gridY - pad, 0, this.srcH - 1);
+    const maxx = clamp13(gridX + w - 1 + pad, 0, this.srcW - 1);
+    const maxy = clamp13(gridY + h - 1 + pad, 0, this.srcH - 1);
     for (let x = minx; x <= maxx; x++) {
       this._paintRoad(x, miny);
       this._paintRoad(x, maxy);
@@ -328942,10 +329697,10 @@ var DraftStartPreviewController = class {
       maxy = Math.max(maxy, p.y + p.lenY - 1);
     }
     return {
-      minx: clamp12(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      miny: clamp12(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
-      maxx: clamp12(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      maxy: clamp12(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
+      minx: clamp13(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      miny: clamp13(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
+      maxx: clamp13(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      maxy: clamp13(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
     };
   }
   estimateWallTiles() {
@@ -329130,10 +329885,10 @@ var DraftStartPreviewController = class {
       maxy = Math.max(unpad.maxy, movedRect.y + movedRect.h - 1);
     }
     const bounds = {
-      minx: clamp12(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      miny: clamp12(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
-      maxx: clamp12(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
-      maxy: clamp12(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
+      minx: clamp13(minx - WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      miny: clamp13(miny - WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2),
+      maxx: clamp13(maxx + WALL_PAD, WALL_SHORE_MARGIN2, this.srcW - 1 - WALL_SHORE_MARGIN2),
+      maxy: clamp13(maxy + WALL_PAD, WALL_SHORE_MARGIN2, this.srcH - 1 - WALL_SHORE_MARGIN2)
     };
     if (this._sameBounds(bounds, this._lastGhostBounds)) {
       if (this._sameBounds(bounds, this._lastWallBounds)) {
@@ -329473,7 +330228,7 @@ function hexToColorInt(value, fallback = 16777215) {
   if (!value) return fallback;
   return import_phaser37.default.Display.Color.HexStringToColor(value).color;
 }
-function clamp13(value, min, max) {
+function clamp14(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 var DraftStartMenu = class _DraftStartMenu {
@@ -329606,14 +330361,14 @@ var DraftStartMenu = class _DraftStartMenu {
     }
   }
   _createLayout(width, height) {
-    const scale = clamp13(Math.min(width / 1920, height / 1080), 0.74, 1);
+    const scale = clamp14(Math.min(width / 1920, height / 1080), 0.74, 1);
     const compact = scale < 0.9;
     const pagePad = Math.max(18, Math.round(34 * scale));
     const gap = Math.max(10, Math.round(18 * scale));
     const headerHeight = Math.round((compact ? 110 : 126) * scale);
     const headerTopGap = 5;
     const headerY = headerTopGap + Math.round(headerHeight / 2);
-    const footerHeight = clamp13(Math.round(76 * scale), 58, 82);
+    const footerHeight = clamp14(Math.round(76 * scale), 58, 82);
     const footerY = height - pagePad - Math.round(footerHeight / 2);
     const topDeckStart = headerY + headerHeight / 2 + Math.round(14 * scale);
     const bottomDeckEnd = footerY - footerHeight / 2 - Math.round(18 * scale);
@@ -329634,11 +330389,11 @@ var DraftStartMenu = class _DraftStartMenu {
     );
     const rowCenterY = topDeckStart + Math.round(availableDeckHeight / 2);
     const teamInputWidth = compact ? 228 : 262;
-    const confirmButtonWidth = clamp13(Math.round(228 * scale), 184, 248);
-    const confirmButtonHeight = clamp13(Math.round(60 * scale), 48, 62);
+    const confirmButtonWidth = clamp14(Math.round(228 * scale), 184, 248);
+    const confirmButtonHeight = clamp14(Math.round(60 * scale), 48, 62);
     const confirmGlowWidth = confirmButtonWidth + Math.round(16 * scale);
     const confirmGlowHeight = confirmButtonHeight + Math.round(8 * scale);
-    const backButtonWidth = clamp13(Math.round(180 * scale), 148, 190);
+    const backButtonWidth = clamp14(Math.round(180 * scale), 148, 190);
     const layoutInfoHeight = 158;
     return {
       width,
@@ -329662,18 +330417,18 @@ var DraftStartMenu = class _DraftStartMenu {
       confirmGlowWidth,
       confirmGlowHeight,
       backButtonWidth,
-      layoutInfoWidth: clamp13(
+      layoutInfoWidth: clamp14(
         Math.round(360 * scale),
         300,
         Math.min(Math.round(width * 0.3), 380)
       ),
       layoutInfoHeight,
-      layoutMoveHudWidth: clamp13(Math.round(500 * scale), 320, Math.min(width - pagePad * 2, 560)),
-      layoutMoveHudHeight: clamp13(Math.round(34 * scale), 28, 36),
+      layoutMoveHudWidth: clamp14(Math.round(500 * scale), 320, Math.min(width - pagePad * 2, 560)),
+      layoutMoveHudHeight: clamp14(Math.round(34 * scale), 28, 36),
       layoutMoveHudY: footerY - Math.round(footerHeight / 2 + Math.round(24 * scale)),
       layoutLegendWidth: Math.min(Math.round(332 * scale), Math.round(width * 0.22)),
       layoutLegendHeight: Math.round((compact ? 248 : 266) * scale),
-      layoutPanelY: clamp13(
+      layoutPanelY: clamp14(
         Math.round(height * 0.36),
         headerY + headerHeight / 2 + Math.round(96 * scale),
         footerY - Math.round(180 * scale)
@@ -329940,7 +330695,7 @@ var DraftStartMenu = class _DraftStartMenu {
     const accent = data.color || accentColor || TEXT_LIGHT;
     const scale = this.layout.scale;
     const compact = !data.eyebrow && !data.description && !data.text;
-    const width = compact ? clamp13(Math.round(190 * scale), 128, 220) : clamp13(Math.round(304 * scale), 238, 326);
+    const width = compact ? clamp14(Math.round(190 * scale), 128, 220) : clamp14(Math.round(304 * scale), 238, 326);
     const padX = Math.round(18 * scale);
     const topPad = Math.round(16 * scale);
     const textLeft = -width / 2 + padX + Math.round((data.iconText ? 36 : 0) * scale);
@@ -329961,7 +330716,7 @@ var DraftStartMenu = class _DraftStartMenu {
     tooltip.desc.updateText?.();
     const eyebrowHeight = eyebrowText ? tooltip.eyebrow.height : 0;
     const contentHeight = topPad + eyebrowHeight + (eyebrowText ? Math.round(3 * scale) : 0) + tooltip.title.height + (descText ? Math.round(11 * scale) + tooltip.desc.height : 0) + Math.round(16 * scale);
-    const height = compact ? clamp13(Math.round(44 * scale), 38, 48) : clamp13(contentHeight, Math.round(82 * scale), Math.round(174 * scale));
+    const height = compact ? clamp14(Math.round(44 * scale), 38, 48) : clamp14(contentHeight, Math.round(82 * scale), Math.round(174 * scale));
     this._redrawPanel(tooltip.bg, width, height, {
       fillColor: 529694,
       fillAlpha: 0.97,
@@ -330544,7 +331299,7 @@ var DraftStartMenu = class _DraftStartMenu {
     const layout = this.layout;
     const accent = hexToColorInt(deck.accent, 16777215);
     const container = scene.add.container(x, y);
-    const contentScale = clamp13(Math.min(width / 360, height / 610), 0.72, 1);
+    const contentScale = clamp14(Math.min(width / 360, height / 610), 0.72, 1);
     const top = -height / 2;
     const bottom = height / 2;
     const sectionLeft = -width / 2 + Math.round(28 * contentScale);
@@ -331494,8 +332249,8 @@ var DraftStartMenu = class _DraftStartMenu {
     this._updateFooterSummaryLayout(layout.confirmButtonWidth);
   }
   _buildCardHoverBubble(width, height) {
-    const bubbleWidth = clamp13(Math.round(320 * this.layout.scale), 240, 340);
-    const bubbleHeight = clamp13(Math.round(190 * this.layout.scale), 152, 202);
+    const bubbleWidth = clamp14(Math.round(320 * this.layout.scale), 240, 340);
+    const bubbleHeight = clamp14(Math.round(190 * this.layout.scale), 152, 202);
     const bubble = this.scene.add.container(width / 2, height / 2).setDepth(UIDEPTH + 280).setVisible(false).setAlpha(0);
     const shadow = this._makeRoundedPanel(bubbleWidth + 16, bubbleHeight + 16, {
       fillColor: 0,
@@ -331670,7 +332425,7 @@ var DraftStartMenu = class _DraftStartMenu {
       );
     }
     const accent = isLayout ? 2062911 : hexToColorInt(selectedDeck?.accent, 2984191);
-    const confirmWidth = clamp13(
+    const confirmWidth = clamp14(
       Math.max(this.layout.confirmButtonWidth, Math.round((this.ui.confirmLabel?.width ?? 0) + 70 * this.layout.scale)),
       this.layout.confirmButtonWidth,
       Math.min(this.layout.width - Math.round(90 * this.layout.scale), 320)
@@ -339167,36 +339922,52 @@ var _MainMenu = class _MainMenu {
             y: focusPose?.centerY
           }
         ) ?? currentCenter;
-        const idealZoom = scene.getIdealTownZoom?.() ?? (zoomMixer?.detailedZoom ?? 1);
-        const targetZoom = idealZoom;
+        const startZoom = cam.zoom;
+        const startX = cam.scrollX + cam.width / 2, startY = cam.scrollY + cam.height / 2;
+        const townTarget = () => scene.getTownCameraPose?.({ mode: "full" }) ?? {
+          ...scene.getTownCenterWorld?.() ?? launchCenter,
+          zoom: scene.getIdealTownZoom?.() ?? zoomMixer?.detailedZoom ?? 1
+        };
+        let targetPose = voyage ? townTarget() : null;
+        const targetZoom = targetPose?.zoom ?? zoomMixer?.detailedZoom ?? 1;
+        const launch = { progress: 0 };
+        if (voyage) {
+          scene._townZoomMode = "full";
+          scene._townLaunchActive = true;
+        }
         if (zoomMixer) {
           zoomMixer.detailedZoom = targetZoom;
           zoomMixer.targetZoom = targetZoom;
-          zoomMixer.anchorWorld = launchCenter;
+          zoomMixer.anchorWorld = targetPose ?? launchCenter;
           zoomMixer.anchorScreen = { x: cam.width * 0.5, y: cam.height * 0.5 };
         }
         AudioManager.playWhoosh({ volume: 0.36 });
         let detailedRevealPlayed = false;
         scene.tweens.add({
-          targets: cam,
-          zoom: targetZoom,
+          targets: launch,
+          progress: 1,
           duration: isContinueTransition ? 1650 : 1e3,
           ease: "Cubic.easeInOut",
           onUpdate: () => {
-            scene._applyStartupCameraPose?.();
-            if (!isContinueTransition || detailedRevealPlayed) return;
-            const revealZoom = Math.max(zoomMixer?.IN_THRESHOLD ?? 0.45, 0.52);
-            if (cam.zoom < revealZoom) return;
+            const t = launch.progress;
+            if (targetPose?.viewport && (targetPose.viewport.width !== cam.width || targetPose.viewport.height !== cam.height)) {
+              targetPose = townTarget();
+            }
+            cam.setZoom(startZoom + ((targetPose?.zoom ?? targetZoom) - startZoom) * t);
+            if (targetPose) {
+              cam.centerOn(startX + (targetPose.x - startX) * t, startY + (targetPose.y - startY) * t);
+            } else scene._applyStartupCameraPose?.();
+            if (!isContinueTransition || detailedRevealPlayed || t < 0.65) return;
             detailedRevealPlayed = true;
             _MainMenu._restoreDetailedPresentation(scene, zoomMixer);
           },
           onComplete: () => {
-            scene._applyStartupCameraPose?.();
-            if (voyage && scene.getTownCenterWorld) {
-              const townCenter = scene.getTownCenterWorld();
-              cam.setZoom(targetZoom);
-              cam.centerOn(townCenter.x, townCenter.y);
-            }
+            scene._townLaunchActive = false;
+            if (targetPose) {
+              cam.setZoom(targetPose.zoom);
+              cam.centerOn(targetPose.x, targetPose.y);
+              scene._syncTownCameraTarget?.(targetPose);
+            } else scene._applyStartupCameraPose?.();
             if (!detailedRevealPlayed) {
               _MainMenu._restoreDetailedPresentation(scene, zoomMixer);
             }

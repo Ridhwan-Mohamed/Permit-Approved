@@ -216,11 +216,11 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var QuickSet2 = __webpack_require__2(38829);
-                var AlignTo = function(items, position, offsetX, offsetY2) {
+                var AlignTo = function(items, position, offsetX2, offsetY2) {
                   var target = items[0];
                   for (var i = 1; i < items.length; i++) {
                     var item = items[i];
-                    QuickSet2(item, target, position, offsetX, offsetY2);
+                    QuickSet2(item, target, position, offsetX2, offsetY2);
                     target = item;
                   }
                   return items;
@@ -5863,7 +5863,7 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Camera instance.
                    */
-                  startFollow: function(target, roundPixels, lerpX, lerpY, offsetX, offsetY2) {
+                  startFollow: function(target, roundPixels, lerpX, lerpY, offsetX2, offsetY2) {
                     if (roundPixels === void 0) {
                       roundPixels = false;
                     }
@@ -5873,21 +5873,21 @@ var require_phaser = __commonJS({
                     if (lerpY === void 0) {
                       lerpY = lerpX;
                     }
-                    if (offsetX === void 0) {
-                      offsetX = 0;
+                    if (offsetX2 === void 0) {
+                      offsetX2 = 0;
                     }
                     if (offsetY2 === void 0) {
-                      offsetY2 = offsetX;
+                      offsetY2 = offsetX2;
                     }
                     this._follow = target;
                     this.roundPixels = roundPixels;
                     lerpX = Clamp20(lerpX, 0, 1);
                     lerpY = Clamp20(lerpY, 0, 1);
                     this.lerp.set(lerpX, lerpY);
-                    this.followOffset.set(offsetX, offsetY2);
+                    this.followOffset.set(offsetX2, offsetY2);
                     var originX = this.width / 2;
                     var originY = this.height / 2;
-                    var fx = target.x - offsetX;
+                    var fx = target.x - offsetX2;
                     var fy = target.y - offsetY2;
                     this.midPoint.set(fx, fy);
                     this.scrollX = fx - originX;
@@ -13814,14 +13814,14 @@ var require_phaser = __commonJS({
                 var GetCenterX2 = __webpack_require__2(35893);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetCenterX2 = __webpack_require__2(88417);
-                var BottomCenter2 = function(gameObject2, alignIn, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var BottomCenter2 = function(gameObject2, alignIn, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetCenterX2(gameObject2, GetCenterX2(alignIn) + offsetX);
+                  SetCenterX2(gameObject2, GetCenterX2(alignIn) + offsetX2);
                   SetBottom2(gameObject2, GetBottom2(alignIn) + offsetY2);
                   return gameObject2;
                 };
@@ -13836,14 +13836,14 @@ var require_phaser = __commonJS({
                 var GetLeft2 = __webpack_require__2(26541);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetLeft2 = __webpack_require__2(385);
-                var BottomLeft2 = function(gameObject2, alignIn, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var BottomLeft2 = function(gameObject2, alignIn, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetLeft2(gameObject2, GetLeft2(alignIn) - offsetX);
+                  SetLeft2(gameObject2, GetLeft2(alignIn) - offsetX2);
                   SetBottom2(gameObject2, GetBottom2(alignIn) + offsetY2);
                   return gameObject2;
                 };
@@ -13858,14 +13858,14 @@ var require_phaser = __commonJS({
                 var GetRight2 = __webpack_require__2(54380);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetRight2 = __webpack_require__2(40136);
-                var BottomRight2 = function(gameObject2, alignIn, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var BottomRight2 = function(gameObject2, alignIn, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetRight2(gameObject2, GetRight2(alignIn) + offsetX);
+                  SetRight2(gameObject2, GetRight2(alignIn) + offsetX2);
                   SetBottom2(gameObject2, GetBottom2(alignIn) + offsetY2);
                   return gameObject2;
                 };
@@ -13879,14 +13879,14 @@ var require_phaser = __commonJS({
                 var CenterOn2 = __webpack_require__2(66786);
                 var GetCenterX2 = __webpack_require__2(35893);
                 var GetCenterY2 = __webpack_require__2(7702);
-                var Center2 = function(gameObject2, alignIn, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var Center2 = function(gameObject2, alignIn, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  CenterOn2(gameObject2, GetCenterX2(alignIn) + offsetX, GetCenterY2(alignIn) + offsetY2);
+                  CenterOn2(gameObject2, GetCenterX2(alignIn) + offsetX2, GetCenterY2(alignIn) + offsetY2);
                   return gameObject2;
                 };
                 module2.exports = Center2;
@@ -13900,14 +13900,14 @@ var require_phaser = __commonJS({
                 var GetLeft2 = __webpack_require__2(26541);
                 var SetCenterY2 = __webpack_require__2(20786);
                 var SetLeft2 = __webpack_require__2(385);
-                var LeftCenter2 = function(gameObject2, alignIn, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var LeftCenter2 = function(gameObject2, alignIn, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetLeft2(gameObject2, GetLeft2(alignIn) - offsetX);
+                  SetLeft2(gameObject2, GetLeft2(alignIn) - offsetX2);
                   SetCenterY2(gameObject2, GetCenterY2(alignIn) + offsetY2);
                   return gameObject2;
                 };
@@ -13933,8 +13933,8 @@ var require_phaser = __commonJS({
                 AlignInMap2[ALIGN_CONST2.LEFT_TOP] = AlignInMap2[ALIGN_CONST2.TOP_LEFT];
                 AlignInMap2[ALIGN_CONST2.RIGHT_BOTTOM] = AlignInMap2[ALIGN_CONST2.BOTTOM_RIGHT];
                 AlignInMap2[ALIGN_CONST2.RIGHT_TOP] = AlignInMap2[ALIGN_CONST2.TOP_RIGHT];
-                var QuickSet2 = function(child, alignIn, position, offsetX, offsetY2) {
-                  return AlignInMap2[position](child, alignIn, offsetX, offsetY2);
+                var QuickSet2 = function(child, alignIn, position, offsetX2, offsetY2) {
+                  return AlignInMap2[position](child, alignIn, offsetX2, offsetY2);
                 };
                 module2.exports = QuickSet2;
               })
@@ -13947,14 +13947,14 @@ var require_phaser = __commonJS({
                 var GetRight2 = __webpack_require__2(54380);
                 var SetCenterY2 = __webpack_require__2(20786);
                 var SetRight2 = __webpack_require__2(40136);
-                var RightCenter2 = function(gameObject2, alignIn, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var RightCenter2 = function(gameObject2, alignIn, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetRight2(gameObject2, GetRight2(alignIn) + offsetX);
+                  SetRight2(gameObject2, GetRight2(alignIn) + offsetX2);
                   SetCenterY2(gameObject2, GetCenterY2(alignIn) + offsetY2);
                   return gameObject2;
                 };
@@ -13969,14 +13969,14 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetCenterX2 = __webpack_require__2(88417);
                 var SetTop2 = __webpack_require__2(66737);
-                var TopCenter2 = function(gameObject2, alignIn, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var TopCenter2 = function(gameObject2, alignIn, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetCenterX2(gameObject2, GetCenterX2(alignIn) + offsetX);
+                  SetCenterX2(gameObject2, GetCenterX2(alignIn) + offsetX2);
                   SetTop2(gameObject2, GetTop2(alignIn) - offsetY2);
                   return gameObject2;
                 };
@@ -13991,14 +13991,14 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetLeft2 = __webpack_require__2(385);
                 var SetTop2 = __webpack_require__2(66737);
-                var TopLeft2 = function(gameObject2, alignIn, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var TopLeft2 = function(gameObject2, alignIn, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetLeft2(gameObject2, GetLeft2(alignIn) - offsetX);
+                  SetLeft2(gameObject2, GetLeft2(alignIn) - offsetX2);
                   SetTop2(gameObject2, GetTop2(alignIn) - offsetY2);
                   return gameObject2;
                 };
@@ -14013,14 +14013,14 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetRight2 = __webpack_require__2(40136);
                 var SetTop2 = __webpack_require__2(66737);
-                var TopRight2 = function(gameObject2, alignIn, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var TopRight2 = function(gameObject2, alignIn, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetRight2(gameObject2, GetRight2(alignIn) + offsetX);
+                  SetRight2(gameObject2, GetRight2(alignIn) + offsetX2);
                   SetTop2(gameObject2, GetTop2(alignIn) - offsetY2);
                   return gameObject2;
                 };
@@ -14067,14 +14067,14 @@ var require_phaser = __commonJS({
                 var GetCenterX2 = __webpack_require__2(35893);
                 var SetCenterX2 = __webpack_require__2(88417);
                 var SetTop2 = __webpack_require__2(66737);
-                var BottomCenter2 = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var BottomCenter2 = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetCenterX2(gameObject2, GetCenterX2(alignTo) + offsetX);
+                  SetCenterX2(gameObject2, GetCenterX2(alignTo) + offsetX2);
                   SetTop2(gameObject2, GetBottom2(alignTo) + offsetY2);
                   return gameObject2;
                 };
@@ -14089,14 +14089,14 @@ var require_phaser = __commonJS({
                 var GetLeft2 = __webpack_require__2(26541);
                 var SetLeft2 = __webpack_require__2(385);
                 var SetTop2 = __webpack_require__2(66737);
-                var BottomLeft2 = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var BottomLeft2 = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetLeft2(gameObject2, GetLeft2(alignTo) - offsetX);
+                  SetLeft2(gameObject2, GetLeft2(alignTo) - offsetX2);
                   SetTop2(gameObject2, GetBottom2(alignTo) + offsetY2);
                   return gameObject2;
                 };
@@ -14111,14 +14111,14 @@ var require_phaser = __commonJS({
                 var GetRight2 = __webpack_require__2(54380);
                 var SetRight2 = __webpack_require__2(40136);
                 var SetTop2 = __webpack_require__2(66737);
-                var BottomRight2 = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var BottomRight2 = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetRight2(gameObject2, GetRight2(alignTo) + offsetX);
+                  SetRight2(gameObject2, GetRight2(alignTo) + offsetX2);
                   SetTop2(gameObject2, GetBottom2(alignTo) + offsetY2);
                   return gameObject2;
                 };
@@ -14133,14 +14133,14 @@ var require_phaser = __commonJS({
                 var GetLeft2 = __webpack_require__2(26541);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetRight2 = __webpack_require__2(40136);
-                var LeftBottom = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var LeftBottom = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetRight2(gameObject2, GetLeft2(alignTo) - offsetX);
+                  SetRight2(gameObject2, GetLeft2(alignTo) - offsetX2);
                   SetBottom2(gameObject2, GetBottom2(alignTo) + offsetY2);
                   return gameObject2;
                 };
@@ -14155,14 +14155,14 @@ var require_phaser = __commonJS({
                 var GetLeft2 = __webpack_require__2(26541);
                 var SetCenterY2 = __webpack_require__2(20786);
                 var SetRight2 = __webpack_require__2(40136);
-                var LeftCenter2 = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var LeftCenter2 = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetRight2(gameObject2, GetLeft2(alignTo) - offsetX);
+                  SetRight2(gameObject2, GetLeft2(alignTo) - offsetX2);
                   SetCenterY2(gameObject2, GetCenterY2(alignTo) + offsetY2);
                   return gameObject2;
                 };
@@ -14177,14 +14177,14 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetRight2 = __webpack_require__2(40136);
                 var SetTop2 = __webpack_require__2(66737);
-                var LeftTop = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var LeftTop = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetRight2(gameObject2, GetLeft2(alignTo) - offsetX);
+                  SetRight2(gameObject2, GetLeft2(alignTo) - offsetX2);
                   SetTop2(gameObject2, GetTop2(alignTo) - offsetY2);
                   return gameObject2;
                 };
@@ -14209,8 +14209,8 @@ var require_phaser = __commonJS({
                 AlignToMap[ALIGN_CONST2.TOP_CENTER] = __webpack_require__2(49440);
                 AlignToMap[ALIGN_CONST2.TOP_LEFT] = __webpack_require__2(81288);
                 AlignToMap[ALIGN_CONST2.TOP_RIGHT] = __webpack_require__2(61323);
-                var QuickSet2 = function(child, alignTo, position, offsetX, offsetY2) {
-                  return AlignToMap[position](child, alignTo, offsetX, offsetY2);
+                var QuickSet2 = function(child, alignTo, position, offsetX2, offsetY2) {
+                  return AlignToMap[position](child, alignTo, offsetX2, offsetY2);
                 };
                 module2.exports = QuickSet2;
               })
@@ -14223,14 +14223,14 @@ var require_phaser = __commonJS({
                 var GetRight2 = __webpack_require__2(54380);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetLeft2 = __webpack_require__2(385);
-                var RightBottom = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var RightBottom = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetLeft2(gameObject2, GetRight2(alignTo) + offsetX);
+                  SetLeft2(gameObject2, GetRight2(alignTo) + offsetX2);
                   SetBottom2(gameObject2, GetBottom2(alignTo) + offsetY2);
                   return gameObject2;
                 };
@@ -14245,14 +14245,14 @@ var require_phaser = __commonJS({
                 var GetRight2 = __webpack_require__2(54380);
                 var SetCenterY2 = __webpack_require__2(20786);
                 var SetLeft2 = __webpack_require__2(385);
-                var RightCenter2 = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var RightCenter2 = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetLeft2(gameObject2, GetRight2(alignTo) + offsetX);
+                  SetLeft2(gameObject2, GetRight2(alignTo) + offsetX2);
                   SetCenterY2(gameObject2, GetCenterY2(alignTo) + offsetY2);
                   return gameObject2;
                 };
@@ -14267,14 +14267,14 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetLeft2 = __webpack_require__2(385);
                 var SetTop2 = __webpack_require__2(66737);
-                var RightTop = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var RightTop = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetLeft2(gameObject2, GetRight2(alignTo) + offsetX);
+                  SetLeft2(gameObject2, GetRight2(alignTo) + offsetX2);
                   SetTop2(gameObject2, GetTop2(alignTo) - offsetY2);
                   return gameObject2;
                 };
@@ -14289,14 +14289,14 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetCenterX2 = __webpack_require__2(88417);
-                var TopCenter2 = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var TopCenter2 = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetCenterX2(gameObject2, GetCenterX2(alignTo) + offsetX);
+                  SetCenterX2(gameObject2, GetCenterX2(alignTo) + offsetX2);
                   SetBottom2(gameObject2, GetTop2(alignTo) - offsetY2);
                   return gameObject2;
                 };
@@ -14311,14 +14311,14 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetLeft2 = __webpack_require__2(385);
-                var TopLeft2 = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var TopLeft2 = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetLeft2(gameObject2, GetLeft2(alignTo) - offsetX);
+                  SetLeft2(gameObject2, GetLeft2(alignTo) - offsetX2);
                   SetBottom2(gameObject2, GetTop2(alignTo) - offsetY2);
                   return gameObject2;
                 };
@@ -14333,14 +14333,14 @@ var require_phaser = __commonJS({
                 var GetTop2 = __webpack_require__2(17717);
                 var SetBottom2 = __webpack_require__2(86327);
                 var SetRight2 = __webpack_require__2(40136);
-                var TopRight2 = function(gameObject2, alignTo, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var TopRight2 = function(gameObject2, alignTo, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
-                  SetRight2(gameObject2, GetRight2(alignTo) + offsetX);
+                  SetRight2(gameObject2, GetRight2(alignTo) + offsetX2);
                   SetBottom2(gameObject2, GetTop2(alignTo) - offsetY2);
                   return gameObject2;
                 };
@@ -14501,8 +14501,8 @@ var require_phaser = __commonJS({
               /***/
               ((module2) => {
                 var SetCenterX2 = function(gameObject2, x) {
-                  var offsetX = gameObject2.width * gameObject2.originX;
-                  gameObject2.x = x + offsetX - gameObject2.width * 0.5;
+                  var offsetX2 = gameObject2.width * gameObject2.originX;
+                  gameObject2.x = x + offsetX2 - gameObject2.width * 0.5;
                   return gameObject2;
                 };
                 module2.exports = SetCenterX2;
@@ -16581,9 +16581,9 @@ var require_phaser = __commonJS({
                 var FX_CONST = __webpack_require__2(14811);
                 var Bloom = new Class({
                   Extends: Controller,
-                  initialize: function Bloom2(gameObject2, color, offsetX, offsetY2, blurStrength, strength, steps2) {
-                    if (offsetX === void 0) {
-                      offsetX = 1;
+                  initialize: function Bloom2(gameObject2, color, offsetX2, offsetY2, blurStrength, strength, steps2) {
+                    if (offsetX2 === void 0) {
+                      offsetX2 = 1;
                     }
                     if (offsetY2 === void 0) {
                       offsetY2 = 1;
@@ -16599,7 +16599,7 @@ var require_phaser = __commonJS({
                     }
                     Controller.call(this, FX_CONST.BLOOM, gameObject2);
                     this.steps = steps2;
-                    this.offsetX = offsetX;
+                    this.offsetX = offsetX2;
                     this.offsetY = offsetY2;
                     this.blurStrength = blurStrength;
                     this.strength = strength;
@@ -18730,8 +18730,8 @@ var require_phaser = __commonJS({
             3217: (
               /***/
               ((module2) => {
-                var BatchChar = function(pipeline, src, char, glyph, offsetX, offsetY2, calcMatrix, roundPixels, tintTL, tintTR, tintBL, tintBR, tintEffect, texture, textureUnit) {
-                  var x = char.x - src.displayOriginX + offsetX;
+                var BatchChar = function(pipeline, src, char, glyph, offsetX2, offsetY2, calcMatrix, roundPixels, tintTL, tintTR, tintBL, tintBR, tintEffect, texture, textureUnit) {
+                  var x = char.x - src.displayOriginX + offsetX2;
                   var y = char.y - src.displayOriginY + offsetY2;
                   var xw = x + char.w;
                   var yh = y + char.h;
@@ -19091,7 +19091,7 @@ var require_phaser = __commonJS({
                   var textureY = frame.cutY;
                   var textureWidth = frame.source.width;
                   var textureHeight = frame.source.height;
-                  var offsetX = GetValue261(config2, "offset.x", 0);
+                  var offsetX2 = GetValue261(config2, "offset.x", 0);
                   var offsetY2 = GetValue261(config2, "offset.y", 0);
                   var spacingX = GetValue261(config2, "spacing.x", 0);
                   var spacingY = GetValue261(config2, "spacing.y", 0);
@@ -19103,7 +19103,7 @@ var require_phaser = __commonJS({
                       charsPerRow = letters2.length;
                     }
                   }
-                  var x = offsetX;
+                  var x = offsetX2;
                   var y = offsetY2;
                   var data = {
                     retroFont: true,
@@ -19139,7 +19139,7 @@ var require_phaser = __commonJS({
                     r++;
                     if (r === charsPerRow) {
                       r = 0;
-                      x = offsetX;
+                      x = offsetX2;
                       y += h + spacingY;
                     } else {
                       x += w + spacingX;
@@ -22638,8 +22638,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.FX.Bloom} The Bloom FX Controller.
                    */
-                  addBloom: function(color, offsetX, offsetY2, blurStrength, strength, steps2) {
-                    return this.add(new Effects.Bloom(this.gameObject, color, offsetX, offsetY2, blurStrength, strength, steps2));
+                  addBloom: function(color, offsetX2, offsetY2, blurStrength, strength, steps2) {
+                    return this.add(new Effects.Bloom(this.gameObject, color, offsetX2, offsetY2, blurStrength, strength, steps2));
                   },
                   /**
                    * Adds a ColorMatrix effect.
@@ -26008,7 +26008,7 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This TransformMatrix.
                    */
-                  multiplyWithOffset: function(src, offsetX, offsetY2) {
+                  multiplyWithOffset: function(src, offsetX2, offsetY2) {
                     var matrix = this.matrix;
                     var otherMatrix = src.matrix;
                     var a0 = matrix[0];
@@ -26017,8 +26017,8 @@ var require_phaser = __commonJS({
                     var d0 = matrix[3];
                     var tx0 = matrix[4];
                     var ty0 = matrix[5];
-                    var pse = offsetX * a0 + offsetY2 * c0 + tx0;
-                    var psf = offsetX * b0 + offsetY2 * d0 + ty0;
+                    var pse = offsetX2 * a0 + offsetY2 * c0 + tx0;
+                    var psf = offsetX2 * b0 + offsetY2 * d0 + ty0;
                     var a1 = otherMatrix[0];
                     var b1 = otherMatrix[1];
                     var c1 = otherMatrix[2];
@@ -36769,9 +36769,9 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Particle Emitter.
                    */
-                  startFollow: function(target, offsetX, offsetY2, trackVisible) {
-                    if (offsetX === void 0) {
-                      offsetX = 0;
+                  startFollow: function(target, offsetX2, offsetY2, trackVisible) {
+                    if (offsetX2 === void 0) {
+                      offsetX2 = 0;
                     }
                     if (offsetY2 === void 0) {
                       offsetY2 = 0;
@@ -36780,7 +36780,7 @@ var require_phaser = __commonJS({
                       trackVisible = false;
                     }
                     this.follow = target;
-                    this.followOffset.set(offsetX, offsetY2);
+                    this.followOffset.set(offsetX2, offsetY2);
                     this.trackVisible = trackVisible;
                     return this;
                   },
@@ -79115,9 +79115,9 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Physics.Arcade.Body} This Body object.
                    */
-                  setCircle: function(radius, offsetX, offsetY2) {
-                    if (offsetX === void 0) {
-                      offsetX = this.offset.x;
+                  setCircle: function(radius, offsetX2, offsetY2) {
+                    if (offsetX2 === void 0) {
+                      offsetX2 = this.offset.x;
                     }
                     if (offsetY2 === void 0) {
                       offsetY2 = this.offset.y;
@@ -79131,7 +79131,7 @@ var require_phaser = __commonJS({
                       this.height = this.sourceHeight * this._sy;
                       this.halfWidth = Math.floor(this.width / 2);
                       this.halfHeight = Math.floor(this.height / 2);
-                      this.offset.set(offsetX, offsetY2);
+                      this.offset.set(offsetX2, offsetY2);
                       this.updateCenter();
                     } else {
                       this.isCircle = false;
@@ -81459,9 +81459,9 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Physics.Arcade.StaticBody} This Static Body object.
                    */
-                  setCircle: function(radius, offsetX, offsetY2) {
-                    if (offsetX === void 0) {
-                      offsetX = this.offset.x;
+                  setCircle: function(radius, offsetX2, offsetY2) {
+                    if (offsetX2 === void 0) {
+                      offsetX2 = this.offset.x;
                     }
                     if (offsetY2 === void 0) {
                       offsetY2 = this.offset.y;
@@ -81474,7 +81474,7 @@ var require_phaser = __commonJS({
                       this.height = radius * 2;
                       this.halfWidth = Math.floor(this.width / 2);
                       this.halfHeight = Math.floor(this.height / 2);
-                      this.offset.set(offsetX, offsetY2);
+                      this.offset.set(offsetX2, offsetY2);
                       this.updateCenter();
                       this.world.staticTree.insert(this);
                     } else {
@@ -84488,8 +84488,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Game Object.
                    */
-                  setCircle: function(radius, offsetX, offsetY2) {
-                    this.body.setCircle(radius, offsetX, offsetY2);
+                  setCircle: function(radius, offsetX2, offsetY2) {
+                    this.body.setCircle(radius, offsetX2, offsetY2);
                     return this;
                   }
                 };
@@ -109538,14 +109538,14 @@ var require_phaser = __commonJS({
                     var bounds = canvas.getBoundingClientRect();
                     var width = bounds.width;
                     var height = bounds.height;
-                    var offsetX = Math.floor((this.parentSize.width - width) / 2);
+                    var offsetX2 = Math.floor((this.parentSize.width - width) / 2);
                     var offsetY2 = Math.floor((this.parentSize.height - height) / 2);
                     if (autoCenter === CONST2.CENTER.CENTER_HORIZONTALLY) {
                       offsetY2 = 0;
                     } else if (autoCenter === CONST2.CENTER.CENTER_VERTICALLY) {
-                      offsetX = 0;
+                      offsetX2 = 0;
                     }
-                    style2.marginLeft = offsetX + "px";
+                    style2.marginLeft = offsetX2 + "px";
                     style2.marginTop = offsetY2 + "px";
                   },
                   /**
@@ -128763,9 +128763,9 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Tilemaps.Tileset} This Tileset object.
                    */
-                  updateTileData: function(imageWidth, imageHeight, offsetX, offsetY2) {
-                    if (offsetX === void 0) {
-                      offsetX = 0;
+                  updateTileData: function(imageWidth, imageHeight, offsetX2, offsetY2) {
+                    if (offsetX2 === void 0) {
+                      offsetX2 = 0;
                     }
                     if (offsetY2 === void 0) {
                       offsetY2 = 0;
@@ -128781,14 +128781,14 @@ var require_phaser = __commonJS({
                     this.columns = colCount;
                     this.total = rowCount * colCount;
                     this.texCoordinates.length = 0;
-                    var tx = this.tileMargin + offsetX;
+                    var tx = this.tileMargin + offsetX2;
                     var ty = this.tileMargin + offsetY2;
                     for (var y = 0; y < this.rows; y++) {
                       for (var x = 0; x < this.columns; x++) {
                         this.texCoordinates.push({ x: tx, y: ty });
                         tx += this.tileWidth + this.tileSpacing;
                       }
-                      tx = this.tileMargin + offsetX;
+                      tx = this.tileMargin + offsetX2;
                       ty += this.tileHeight + this.tileSpacing;
                     }
                     return this;
@@ -128924,11 +128924,11 @@ var require_phaser = __commonJS({
                     newTile.copy(tile2);
                     copyTiles.push(newTile);
                   });
-                  var offsetX = destTileX - srcTileX;
+                  var offsetX2 = destTileX - srcTileX;
                   var offsetY2 = destTileY - srcTileY;
                   for (var i = 0; i < copyTiles.length; i++) {
                     var copy = copyTiles[i];
-                    var tileX = copy.x + offsetX;
+                    var tileX = copy.x + offsetX2;
                     var tileY = copy.y + offsetY2;
                     if (IsInLayerBounds(tileX, tileY, layer)) {
                       if (layer.data[tileY][tileX]) {
@@ -131708,15 +131708,15 @@ var require_phaser = __commonJS({
                   return { x: p.x, y: p.y };
                 };
                 var commonObjectProps = ["id", "name", "type", "rotation", "properties", "visible", "x", "y", "width", "height"];
-                var ParseObject = function(tiledObject, offsetX, offsetY2) {
-                  if (offsetX === void 0) {
-                    offsetX = 0;
+                var ParseObject = function(tiledObject, offsetX2, offsetY2) {
+                  if (offsetX2 === void 0) {
+                    offsetX2 = 0;
                   }
                   if (offsetY2 === void 0) {
                     offsetY2 = 0;
                   }
                   var parsedObject = Pick(tiledObject, commonObjectProps);
-                  parsedObject.x += offsetX;
+                  parsedObject.x += offsetX2;
                   parsedObject.y += offsetY2;
                   if (tiledObject.gid) {
                     var gidInfo = ParseGID(tiledObject.gid);
@@ -131778,11 +131778,11 @@ var require_phaser = __commonJS({
                       continue;
                     }
                     curo.name = curGroupState.name + curo.name;
-                    var offsetX = curGroupState.x + GetFastValue4(curo, "startx", 0) + GetFastValue4(curo, "offsetx", 0);
+                    var offsetX2 = curGroupState.x + GetFastValue4(curo, "startx", 0) + GetFastValue4(curo, "offsetx", 0);
                     var offsetY2 = curGroupState.y + GetFastValue4(curo, "starty", 0) + GetFastValue4(curo, "offsety", 0);
                     var objects = [];
                     for (var j = 0; j < curo.objects.length; j++) {
-                      var parsedObject = ParseObject(curo.objects[j], offsetX, offsetY2);
+                      var parsedObject = ParseObject(curo.objects[j], offsetX2, offsetY2);
                       objects.push(parsedObject);
                     }
                     var objectLayer = new ObjectLayer(curo);
@@ -131895,11 +131895,11 @@ var require_phaser = __commonJS({
                       }
                       for (c = 0, len = curl.chunks.length; c < len; c++) {
                         var chunk = curl.chunks[c];
-                        var offsetX = chunk.x - layerOffsetX;
+                        var offsetX2 = chunk.x - layerOffsetX;
                         var offsetY2 = chunk.y - layerOffsetY;
                         var y = 0;
                         for (var t = 0, len2 = chunk.data.length; t < len2; t++) {
-                          var newOffsetX = x + offsetX;
+                          var newOffsetX = x + offsetX2;
                           var newOffsetY = y + offsetY2;
                           gidInfo = ParseGID(chunk.data[t]);
                           if (gidInfo.gid > 0) {
@@ -153291,15 +153291,16 @@ var _ZoomMixer = class _ZoomMixer {
     if (this.isCenterZoomTransitionActive()) return false;
     const scene = _ZoomMixer.scene;
     if (scene?.overworldBoard && scene.islandView && !scene.overworldBoard.victory) {
-      if (this.zoomOutLocked || scene.isSimulationPaused()) return false;
+      if (this.zoomOutLocked || scene.stageCompleteLock || scene.isSimulationPaused()) return false;
       let mode = opts?.targetMode;
       if (mode !== "town" && mode !== "near" && mode !== "full") {
-        const full = scene.getIdealTownZoom?.();
-        if (scene.islandView.active) {
-          mode = targetZoom >= Math.min(this.detailedZoom || 0.4, (full || 0.4) - 0.02) ? "town" : "near";
-        } else {
-          mode = targetZoom < Math.min(this.OUT_THRESHOLD, (full || 0.5) - 0.04) ? "near" : "town";
+        const targets = scene.getTownZoomTargets?.();
+        const matches = (z) => Math.abs(z - targetZoom) < 1e-4;
+        const townMode = matches(targets?.defaultZoom) ? targets.defaultMode : matches(targets?.toggleZoom) ? targets.toggleMode : null;
+        if (townMode && !scene.islandView.active && scene.setTownZoomMode) {
+          return !!scene.setTownZoomMode(townMode, { duration });
         }
+        mode = !townMode && !matches(this.detailedZoom) && targetZoom <= this.overviewZoom ? "near" : "town";
       }
       return scene.islandView.show(mode);
     }
@@ -153605,7 +153606,7 @@ var _ZoomMixer = class _ZoomMixer {
   hookKeys(zoomOut = this.overviewZoom, zoomIn = this.detailedZoom) {
     const scene = _ZoomMixer.scene;
     const isTyping = () => {
-      const el = document.activeElement;
+      const el = document.activeElement?.shadowRoot?.activeElement ?? document.activeElement;
       if (!el) return false;
       const tag = (el.tagName || "").toUpperCase();
       return tag === "INPUT" || tag === "TEXTAREA" || el.isContentEditable;
@@ -153615,7 +153616,13 @@ var _ZoomMixer = class _ZoomMixer {
       if (isTyping()) return;
       if (this.isCenterZoomTransitionActive()) return;
       if (scene.overworldBoard && scene.islandView && !scene.overworldBoard.victory) {
-        if (!this.zoomOutLocked) scene.islandView.show(scene.islandView.active ? "town" : "near");
+        const town = scene.islandView.active;
+        this.requestCenterZoomTo(
+          town ? this.detailedZoom : this.overviewZoom,
+          300,
+          "Quad.easeInOut",
+          { targetMode: town ? "town" : "near" }
+        );
         return;
       }
       const targetZoom = this.mode !== "detailed" ? zoomIn : zoomOut;
@@ -161776,15 +161783,15 @@ var _Projectile = class _Projectile {
   }
   constructor(x, y, angle, teamNumber, weapon, player = null, offset = false, options = null) {
     const speed = weapon?.speed ?? 0;
-    let offsetX = 0, offsetY2 = 0;
+    let offsetX2 = 0, offsetY2 = 0;
     if (typeof offset === "number") {
-      offsetX = Math.cos(angle) * offset;
+      offsetX2 = Math.cos(angle) * offset;
       offsetY2 = Math.sin(angle) * offset;
     } else if (offset) {
-      offsetX = Math.cos(angle) * 25;
+      offsetX2 = Math.cos(angle) * 25;
       offsetY2 = Math.sin(angle) * 25;
     }
-    const startX = x + offsetX;
+    const startX = x + offsetX2;
     const startY = y + offsetY2;
     if (player) AudioManager.playWeaponAttack(player, weapon);
     const preferV37 = weapon?.v37TextureKey && _Projectile.scene?.textures?.exists?.(weapon.v37TextureKey);
@@ -173345,13 +173352,60 @@ var TOWN_TILE_PX = 32;
 var TOWN_WORLD_SIZE = TOWN_PARCEL_TILES * TOWN_TILE_PX;
 var TOWN_FULL_MARGIN_TILES = 1;
 var TOWN_FULL_SPAN = (TOWN_PARCEL_TILES + TOWN_FULL_MARGIN_TILES * 2) * TOWN_TILE_PX;
+var TOWN_DESKTOP_RAIL_SPAN = TOWN_WORLD_SIZE + 24;
+var DESKTOP_RAIL_MIN_WIDTH = 960;
+var DESKTOP_RAIL_MIN_HEIGHT = 540;
+var DESKTOP_RAIL_EXPANDED_MIN_WIDTH = 1200;
+var DESKTOP_RAIL_COMPACT_MAX_HEIGHT = 711;
+var DESKTOP_LEFT_RAIL_WIDTH = 200;
+var DESKTOP_RIGHT_RAIL_WIDTH = 240;
+var DESKTOP_RIGHT_COLLAPSED_WIDTH = 52;
 var TROOP_VISUAL_TARGET_PX = 24;
+var TROOP_VISUAL_NORMAL_MAX_SCALE = 1.18;
 var TROOP_VISUAL_MAX_SCALE = 1.32;
 var TROOP_GOLEM_MAX_TOTAL_SCALE = 1.38;
 var TROOP_ELITE_MAX_TOTAL_SCALE = 1.42;
 var clamp3 = (v, min, max) => Math.min(max, Math.max(min, v));
 var round2 = (v) => Math.round(v * 100) / 100;
 var round3 = (v) => Math.round(v * 1e3) / 1e3;
+function getTownRailLayout({
+  cssWidth = 1280,
+  cssHeight = 720,
+  coarse = false,
+  finePointer = null,
+  collapsed = null,
+  editing = false
+} = {}) {
+  const w = Math.max(1, Number(cssWidth) || 1280);
+  const h = Math.max(1, Number(cssHeight) || 720);
+  const fine = finePointer == null ? !coarse : Boolean(finePointer);
+  const eligible = Boolean(
+    fine && !coarse && w >= DESKTOP_RAIL_MIN_WIDTH && h >= DESKTOP_RAIL_MIN_HEIGHT && w > h
+  );
+  const compact = eligible && h <= DESKTOP_RAIL_COMPACT_MAX_HEIGHT;
+  const defaultCollapsed = eligible && w < DESKTOP_RAIL_EXPANDED_MIN_WIDTH;
+  const isCollapsed = collapsed == null ? defaultCollapsed : Boolean(collapsed);
+  const isEditing = Boolean(editing);
+  const leftInset = eligible ? DESKTOP_LEFT_RAIL_WIDTH : 0;
+  const rightInset = !eligible ? 0 : isEditing ? 0 : isCollapsed ? DESKTOP_RIGHT_COLLAPSED_WIDTH : DESKTOP_RIGHT_RAIL_WIDTH;
+  const openWidth = Math.max(220, w - leftInset - rightInset);
+  const centerX = leftInset + openWidth * 0.5;
+  return {
+    eligible,
+    compact,
+    defaultCollapsed,
+    collapsed: isCollapsed,
+    editing: isEditing,
+    leftInset,
+    rightInset,
+    openWidth,
+    openHeight: h,
+    centerX,
+    safeLeft: leftInset + 12,
+    safeRight: w - rightInset - 12,
+    minimapSize: compact ? 112 : 146
+  };
+}
 function measureTownViewport(cam, rect, bounds = {}) {
   const width = Math.max(1, Number(cam?.width) || Number(rect?.width) || 1280);
   const height = Math.max(1, Number(cam?.height) || Number(rect?.height) || 720);
@@ -173367,8 +173421,8 @@ function measureTownViewport(cam, rect, bounds = {}) {
   const bottomEdge = Number.isFinite(bounds.footerTop) ? Number(bounds.footerTop) : oy + cssHeight;
   const headerCss = clamp3(topEdge - oy, 0, cssHeight * 0.45);
   const footerCss = clamp3(oy + cssHeight - bottomEdge, 0, cssHeight * 0.55);
-  const leftCss = clamp3(Number(bounds.leftInset) || 0, 0, cssWidth * 0.35);
-  const rightCss = clamp3(Number(bounds.rightInset) || 0, 0, cssWidth * 0.35);
+  const leftCss = clamp3(Number(bounds.leftInset) || 0, 0, cssWidth * 0.45);
+  const rightCss = clamp3(Number(bounds.rightInset) || 0, 0, cssWidth * 0.45);
   return {
     width,
     height,
@@ -173394,7 +173448,7 @@ function isCompactPortraitViewport(viewport, { coarse = false } = {}) {
   const cssH = viewport.cssHeight ?? viewport.height * (viewport.sy ?? 1);
   return cssH > cssW && (cssW <= 760 || coarse && cssW <= 860);
 }
-function computeTownZooms(viewport, { coarse = false } = {}) {
+function computeTownZooms(viewport, { coarse = false, finePointer = null, desktopRail = null } = {}) {
   const sx = Number(viewport?.sx) > 0 ? Number(viewport.sx) : 1;
   const sy = Number(viewport?.sy) > 0 ? Number(viewport.sy) : 1;
   const cssW = viewport?.cssWidth ?? (viewport?.width || 1280) * sx;
@@ -173404,28 +173458,100 @@ function computeTownZooms(viewport, { coarse = false } = {}) {
   const leftCss = viewport?.leftCss ?? (viewport?.left || 0) * sx;
   const rightCss = viewport?.rightCss ?? (viewport?.right || 0) * sx;
   const isPortrait = cssH > cssW;
+  const railCheck = typeof desktopRail === "object" && desktopRail ? desktopRail : getTownRailLayout({ cssWidth: cssW, cssHeight: cssH, coarse, finePointer });
+  const useDesktopRail = desktopRail === true ? true : desktopRail === false ? false : Boolean(railCheck?.eligible && headerCss <= 8 && footerCss <= 8);
+  if (useDesktopRail) {
+    const availW2 = Math.max(220, cssW - leftCss - rightCss - 12);
+    const availH2 = Math.max(160, cssH - headerCss - footerCss - 12);
+    const fullCssZoom = round3(clamp3(
+      Math.min(1, availW2 / TOWN_DESKTOP_RAIL_SPAN, availH2 / TOWN_DESKTOP_RAIL_SPAN),
+      0.55,
+      1
+    ));
+    const closeCssZoom2 = round2(clamp3(Math.max(0.95, fullCssZoom >= 0.8 ? 1.1 : fullCssZoom + 0.22), 0.95, 1.1));
+    return {
+      layout: "desktop-rail",
+      defaultMode: "full",
+      toggleMode: "close",
+      defaultZoom: fullCssZoom / sx,
+      toggleZoom: closeCssZoom2 / sx,
+      defaultCssZoom: fullCssZoom,
+      toggleCssZoom: closeCssZoom2,
+      fullZoom: fullCssZoom / sx,
+      normalZoom: fullCssZoom / sx,
+      wideZoom: fullCssZoom / sx,
+      closeZoom: closeCssZoom2 / sx,
+      fullCssZoom,
+      normalCssZoom: fullCssZoom,
+      wideCssZoom: fullCssZoom,
+      closeCssZoom: closeCssZoom2,
+      isCompact: false,
+      isPortrait: false,
+      isDesktopRail: true,
+      availW: availW2,
+      availH: availH2
+    };
+  }
   const isCompact = Boolean(coarse || cssW <= 760 || cssH <= 500);
   const padX = cssW <= 440 ? 4 : 16;
   const padY = cssH <= 500 ? 6 : 16;
   const availW = Math.max(220, cssW - leftCss - rightCss - padX);
   const availH = Math.max(160, cssH - headerCss - footerCss - padY);
-  const fitCssZoom = Math.min(availW / TOWN_FULL_SPAN, availH / TOWN_FULL_SPAN);
-  const fullCssZoom = round2(clamp3(fitCssZoom, 0.34, 0.96));
+  const wideCssZoom = round2(clamp3(Math.min(availW / TOWN_FULL_SPAN, availH / TOWN_FULL_SPAN), 0.34, 0.96));
+  let normalCssZoom;
   let closeCssZoom;
   if (isCompact) {
-    const shortLandscape = !isPortrait && cssH <= 460;
-    const baseClose = shortLandscape ? 0.72 : 0.78;
-    closeCssZoom = round2(clamp3(Math.max(baseClose, fullCssZoom + 0.24), 0.72, 0.88));
-  } else {
-    closeCssZoom = round2(clamp3(Math.max(0.9, fullCssZoom + 0.22), 0.9, 1.1));
+    if (isPortrait) {
+      normalCssZoom = round2(clamp3(availW / 600, 0.6, 0.72));
+      closeCssZoom = round2(clamp3(Math.max(0.78, normalCssZoom + 0.14), 0.76, 0.88));
+    } else {
+      normalCssZoom = round2(clamp3(Math.max(0.6, availH / 310), 0.58, 0.68));
+      closeCssZoom = round2(clamp3(Math.max(0.76, normalCssZoom + 0.14), 0.74, 0.86));
+    }
+    return {
+      layout: "mobile-bars",
+      defaultMode: "normal",
+      toggleMode: "wide",
+      defaultZoom: normalCssZoom / sx,
+      toggleZoom: wideCssZoom / sx,
+      defaultCssZoom: normalCssZoom,
+      toggleCssZoom: wideCssZoom,
+      fullZoom: wideCssZoom / sx,
+      wideZoom: wideCssZoom / sx,
+      normalZoom: normalCssZoom / sx,
+      closeZoom: closeCssZoom / sx,
+      fullCssZoom: wideCssZoom,
+      wideCssZoom,
+      normalCssZoom,
+      closeCssZoom,
+      isCompact: true,
+      isPortrait,
+      isDesktopRail: false,
+      availW,
+      availH
+    };
   }
+  normalCssZoom = wideCssZoom;
+  closeCssZoom = round2(clamp3(Math.max(0.9, wideCssZoom + 0.22), 0.9, 1.1));
   return {
-    fullZoom: fullCssZoom / sx,
+    layout: "horizontal-bars",
+    defaultMode: "full",
+    toggleMode: "close",
+    defaultZoom: wideCssZoom / sx,
+    toggleZoom: closeCssZoom / sx,
+    defaultCssZoom: wideCssZoom,
+    toggleCssZoom: closeCssZoom,
+    fullZoom: wideCssZoom / sx,
+    wideZoom: wideCssZoom / sx,
+    normalZoom: normalCssZoom / sx,
     closeZoom: closeCssZoom / sx,
-    fullCssZoom,
+    fullCssZoom: wideCssZoom,
+    wideCssZoom,
+    normalCssZoom,
     closeCssZoom,
-    isCompact,
+    isCompact: false,
     isPortrait,
+    isDesktopRail: false,
     availW,
     availH
   };
@@ -173502,7 +173628,8 @@ function troopVisualScale(camZoom, {
   const cssZoom = Math.max(0.15, (Number(camZoom) || 1) * (Number(sx) > 0 ? Number(sx) : 1));
   if (cssZoom >= 0.78) return 1;
   const safeBase = Math.max(0.5, Number(baseScale) || 1);
-  const maxTotal = isBoss || isLeader ? TROOP_ELITE_MAX_TOTAL_SCALE : isGolem ? TROOP_GOLEM_MAX_TOTAL_SCALE : TROOP_VISUAL_MAX_SCALE;
+  const normalMaxTotal = cssZoom >= 0.56 ? TROOP_VISUAL_NORMAL_MAX_SCALE : TROOP_VISUAL_MAX_SCALE;
+  const maxTotal = isBoss || isLeader ? TROOP_ELITE_MAX_TOTAL_SCALE : isGolem ? TROOP_GOLEM_MAX_TOTAL_SCALE : normalMaxTotal;
   const maxMult = Math.max(1, maxTotal / safeBase);
   const rawMult = TROOP_VISUAL_TARGET_PX / (TOWN_TILE_PX * cssZoom);
   return round3(clamp3(rawMult, 1, maxMult));
@@ -184371,13 +184498,14 @@ var DANGER_DIE_CSS = `
   .v43-face i{font-style:normal;font-size:10px;line-height:1;opacity:.92}
   .v43-die-peek-sub{font:700 11.5px/1.25 "Source Sans 3",sans-serif;color:#ccece8}
 
-  #v43DieTray{position:fixed;z-index:48;left:50%;top:calc(var(--bar,64px) + 14px);bottom:auto;transform:translateX(-50%);
+  #v43DieTray{position:fixed;z-index:48;left:var(--v49-center-x,50%);top:calc(var(--bar,64px) + 14px);bottom:auto;transform:translateX(-50%);
     display:flex;align-items:center;gap:12px;min-width:236px;max-width:min(360px,calc(100vw - 24px));
     padding:9px 14px 9px 10px;border-radius:2px;border:2px solid var(--craft-brass,#e4b554);
     background:var(--craft-oak-grain,none),linear-gradient(180deg,var(--craft-oak,#153947),var(--craft-oak-deep,#0c2631));
     box-shadow:inset 0 0 0 1px #0a1f2b,0 12px 28px #04131cd0;
     color:#fff5d6;cursor:pointer;pointer-events:auto;user-select:none;
     transition:opacity .18s ease,border-color .18s ease}
+  :host([data-desktop-rail]) #v43DieTray{top:var(--v49-after-combat,12px);max-width:min(360px,calc(var(--v49-open-w) - 24px))}
   #v43DieTray[hidden]{display:none}
   #v43DieTray.rolling .v43-die-cube{animation:v47DieTumble .28s cubic-bezier(.32,1.35,.58,1) infinite}
   #v43DieTray.stay.rolling .v43-die-cube{animation:v47DieTumble .28s cubic-bezier(.28,1.42,.55,1) infinite}
@@ -185539,9 +185667,10 @@ function axis(center2, start, length, span) {
   if (span >= length) return start + length / 2;
   return clamp5(center2, start + span / 2, start + length - span / 2);
 }
+var offsetX = ({ left = 0, right = 0 }, zoom) => (right - left) / (2 * zoom);
 var offsetY = ({ header, footer }, zoom) => (footer - header) / (2 * zoom);
 function focusFromCamera({ x, y, zoom }, viewport) {
-  return { x, y: y - offsetY(viewport, zoom) };
+  return { x: x - offsetX(viewport, zoom), y: y - offsetY(viewport, zoom) };
 }
 function islandViewport(cam, rect, top, bottom) {
   const { width, height } = cam;
@@ -185561,7 +185690,7 @@ function islandViewport(cam, rect, top, bottom) {
 }
 function relativePoint(p, v, z) {
   return {
-    x: ((p.x - v.ox) / v.sx - v.width / 2) / z,
+    x: ((p.x - v.ox) / v.sx - v.width / 2) / z + offsetX(v, z),
     y: ((p.y - v.oy) / v.sy - (v.height + v.header - v.footer) / 2) / z
   };
 }
@@ -186491,7 +186620,9 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   const getTop = () => {
     if (!voyage) return 46;
     const header = document.querySelector("harbour-hud")?.shadowRoot?.querySelector("header");
-    const bottom = header?.getBoundingClientRect?.().bottom;
+    const rect = header?.getBoundingClientRect?.();
+    if (rect?.height > window.innerHeight * 0.45) return 58;
+    const bottom = rect?.bottom;
     if (Number.isFinite(bottom) && bottom > 24) return Math.ceil(bottom) + 4;
     return top ?? (window.innerWidth <= 760 ? 110 : 70);
   };
@@ -186504,14 +186635,13 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   }
   const pose = (name2, focus) => islandPose(geometry, viewport, name2, focus);
   function townPose(focus = null) {
-    const mode = scene.getTownZoomMode?.() || "full";
-    const target = scene.getTownCameraPose?.({ mode, focus });
+    const target = scene.getTownCameraPose?.({ focus });
     if (target) return target;
     const g = geometry || measure();
     return {
       x: focus?.x ?? g.townX,
       y: focus?.y ?? g.townY,
-      zoom: scene.getIdealTownZoom?.(mode) ?? scene.zoomMixer.detailedZoom
+      zoom: scene.getIdealTownZoom?.() ?? scene.zoomMixer.detailedZoom
     };
   }
   const setView = ({ x, y, zoom }) => {
@@ -187174,6 +187304,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     scene._resetMobileTouch?.();
     closeWreckDialog();
     const entering = !active();
+    if (name2 !== "town") scene._setHarbourRailMode?.(false);
     if (entering) {
       viewport = readViewport();
       featureBoard = null;
@@ -187183,6 +187314,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       focus = anchor2 ? anchoredFocus(previous, viewport, viewport, islandZoom(geometry, viewport, name2), anchor2) : retainedFocus ?? focusFromCamera(previous, viewport);
     }
     level = name2;
+    if (name2 === "town") scene._setHarbourRailMode?.(true);
     if (!entering) syncStreams(scene.overworldBoard, Number(scene.overworldBoard.rulesVersion || 0) >= 30);
     if (entering) {
       cancelWarm?.();
@@ -188379,7 +188511,8 @@ function watchStock(root, scene = null) {
     } else if (xpRail) {
       xpRail.hidden = true;
     }
-    const wideXp = innerWidth >= 1080 && !root.host?.hasAttribute?.("data-tight") && !root.host?.hasAttribute?.("data-compact");
+    const ledger = root.host?.hasAttribute?.("data-desktop-rail");
+    const wideXp = !ledger && innerWidth >= 1080 && !root.host?.hasAttribute?.("data-tight") && !root.host?.hasAttribute?.("data-compact");
     for (const item of items) {
       const { el, key: key4, scope, count, caption, value } = item;
       if (isV30) {
@@ -188405,6 +188538,7 @@ function watchStock(root, scene = null) {
           el.title = `${caption.textContent} \xB7 Click for harvest & source info`;
         }
         if (count.textContent !== text2) count.textContent = text2;
+        el.classList.toggle("long-count", text2.length > 7);
         el.classList.toggle("low", key4 === "keepHp" && n2 < maxKeep * 0.4);
         if (value !== null && n2 > value && key4 !== "keepHp" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
           item.pulse?.cancel();
@@ -188648,6 +188782,60 @@ aside h2,dialog h2{font-family:Bitter,Georgia,serif;line-height:1.25}
   header #militia small{display:none!important}
   button.crate b{font-size:10.5px}
 }
+
+/* The chart occupies the last grid row. Reserve the bottom 126px for the
+   contextual action, including the brass rules and breathing room. */
+:host([data-desktop-rail]) header.v30-bar{
+  position:fixed;inset:0 auto 0 0;width:var(--v49-left);max-width:none;height:auto;margin:0;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
+  grid-template-areas:"town town town town" "speed speed pause pause" "patrol patrol patrol patrol"
+    "keep keep harmony harmony" "xp xp xp xp" "gold gold wood wood" "stone stone iron iron"
+    "aether aether aether aether" "chart chart chart chart";
+  grid-template-rows:44px 44px 40px 50px 6px repeat(3,44px) minmax(202px,1fr);
+  gap:clamp(7px,calc(4vh - 22px),16px) 4px;padding:10px 9px 126px 11px;
+  border:0;border-right:2px solid var(--craft-ink);border-radius:0;
+  box-shadow:inset -2px 0 var(--craft-brass),inset -5px 0 #071e29,inset -6px 0 #e4b55466,4px 0 12px #04151f66;
+  background:var(--craft-oak-grain),linear-gradient(100deg,#0c2936,#174352 42%,#0d2a35);font-size:15px
+}
+:host([data-desktop-rail]) header.v30-bar>button{min-width:0;width:100%;height:100%;min-height:0;padding:0 3px;margin:0;gap:3px;border-radius:1px}
+:host([data-desktop-rail]) header.v30-bar #town{grid-area:town;margin:0;border-bottom:1px solid #e4b55488;box-shadow:0 1px #051d27;font-size:17px}
+:host([data-desktop-rail]) header #town b{display:block;max-width:100%;min-width:0}
+:host([data-desktop-rail]) header.v30-bar :is(#speed,#pause){min-width:0;border:1px solid #b49051;background:#0a2936;box-shadow:inset 0 1px #fff3c022}
+:host([data-desktop-rail]) header.v30-bar :is(#speed,#pause,#town):hover{background:#215567}
+:host([data-desktop-rail]) #speed{grid-area:speed}
+:host([data-desktop-rail]) #speed svg{display:block}
+:host([data-desktop-rail]) #pause{grid-area:pause}
+:host([data-desktop-rail]) header.v30-bar #v35PatrolBtn{grid-area:patrol;margin:0;height:100%;font-size:12px}
+:host([data-desktop-rail]) #keep{grid-area:keep}
+:host([data-desktop-rail]) #v37CohesionBtn{grid-area:harmony}
+:host([data-desktop-rail]) #v47XpRail{grid-area:xp;position:relative;inset:auto;height:6px;outline:1px solid #e4b55466}
+:host([data-desktop-rail]) #cash{grid-area:gold}
+:host([data-desktop-rail]) #wood{grid-area:wood}
+:host([data-desktop-rail]) #stone{grid-area:stone}
+:host([data-desktop-rail]) #iron{grid-area:iron}
+:host([data-desktop-rail]) header.v30-bar #aether{grid-area:aether;margin:0}
+:host([data-desktop-rail]) header.v30-bar button.crate{padding-inline:2px;gap:3px;box-shadow:0 1px 0 #031923}
+:host([data-desktop-rail]) header.v30-bar button.crate svg{width:21px;height:23px;max-width:none}
+:host([data-desktop-rail]) header.v30-bar button.crate small{display:block;font-size:10.5px;line-height:1;letter-spacing:.02em}
+:host([data-desktop-rail]) header.v30-bar button.crate b{font-size:15px;font-variant-numeric:tabular-nums}
+:host([data-desktop-rail]) header.v30-bar #keep b{font-size:13px}
+:host([data-desktop-rail]) header.v30-bar button.crate.long-count svg{display:none}
+:host([data-desktop-rail]) header.v30-bar button.crate.long-count b{font-size:12px}
+:host([data-desktop-rail]) #v37CohesionBtn svg.co-crest{width:20px;height:23px}
+:host([data-desktop-rail]) #v37CohesionBtn .co-pips{gap:1px}
+:host([data-desktop-rail]) #v37CohesionBtn .co-lbl{font-size:10px}
+:host([data-desktop-rail]) #v49ChartTools{grid-area:chart;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+:host([data-desktop-compact]) header.v30-bar{
+  grid-template-areas:"town town speed pause" "patrol patrol patrol patrol" "keep keep harmony harmony"
+    "xp xp xp xp" "gold gold wood wood" "stone stone iron iron" "aether aether aether aether" "chart chart chart chart";
+  grid-template-rows:44px 36px 44px 6px repeat(3,38px) minmax(112px,1fr);
+  padding:8px 7px 126px 9px;gap:4px
+}
+:host([data-desktop-compact]) header.v30-bar #town{font-size:13px;padding:0 1px}
+:host([data-desktop-compact]) header #town b{white-space:normal;overflow-wrap:anywhere;max-height:3.05em}
+:host([data-desktop-compact]) header #town svg{width:16px}
+:host([data-desktop-compact]) #speed svg{display:none}
+:host([data-desktop-compact]) #v49ChartTools{flex-direction:row;gap:6px}
 `;
 
 // overworld/IslandEdges.js
@@ -192046,6 +192234,10 @@ var townMinimapCSS = `
 #v34MiniShow[hidden]{display:none}
 #v34MiniShow svg{width:22px;height:22px}
 #v34MiniShow:hover{background:#1b576e;color:#fff}
+:host([data-desktop-rail]) #v34MiniWrap,:host([data-desktop-rail]) #v34MiniShow{
+  position:relative;inset:auto;width:var(--v49-minimap);flex:none;margin:0}
+:host([data-desktop-rail]) #v34MiniWrap{height:var(--v49-minimap)}
+:host([data-desktop-rail]) #v34MiniShow::after{content:"Show Map";font:800 13px/1 "Source Sans 3",sans-serif}
 @media(max-width:760px){
   #v34MiniWrap{width:116px;height:116px;border-radius:2px;top:calc(var(--bar) + 6px)}
   #v34MiniHide{width:44px;height:44px;min-width:44px;min-height:44px;top:0;right:0}
@@ -192458,7 +192650,8 @@ function createTownMinimap(scene, root, overview) {
     if (!collapsed) paint(true);
   }
   function autoFold() {
-    if (innerWidth <= 480 && innerHeight > innerWidth && scene.getTownZoomMode?.() !== "close") return true;
+    if (root.host.hasAttribute("data-desktop-rail")) return false;
+    if (innerWidth <= 480 && innerHeight > innerWidth) return true;
     const town = scene.getTownScreenRect?.();
     if (!town) return false;
     if (!wrap.hidden) return minimapOverlapsTownCorner(town, wrap.getBoundingClientRect());
@@ -192645,6 +192838,8 @@ var TUTORIAL_CSS = `
   #v44CoachPill .coach-copy span{color:#d7f2ec;font-size:12px}
   #v44CoachPill button{flex:none;margin-left:auto;min-height:36px;min-width:44px;padding:4px 10px;border-radius:2px;
     border:1px solid var(--craft-brass,#e4b554);background:#0f2e3b;color:#fff4ce;font:820 11.5px/1 "Source Sans 3",sans-serif;cursor:pointer}
+  :host([data-desktop-rail]) :is(#v43TutPill,#v44CoachPill){
+    left:var(--v49-center-x);top:var(--v49-after-notices,12px);max-width:min(540px,calc(var(--v49-open-w) - 24px))}
   .v43-tut-pulse{outline:2.5px solid #ffda76!important;box-shadow:0 0 0 3px #ffda7655,0 0 16px #ffda76aa!important;animation:v43TutGlow 1.15s ease-in-out infinite!important}
   @keyframes v43TutGlow{50%{box-shadow:0 0 0 6px #ffda7688,0 0 22px #ffe899dd}}
   @media(max-width:760px){
@@ -192766,6 +192961,10 @@ function createFirstVoyageTutorial(root, scene, overview) {
     coach.hidden = true;
   }
   function positionCoachBelowCombatBar() {
+    if (root.host?.hasAttribute("data-desktop-rail")) {
+      coach.style.top = "";
+      return;
+    }
     if (coach.hidden) return;
     const combatBar = root.querySelector("#v45CombatBar");
     if (combatBar && !combatBar.hidden) {
@@ -192968,12 +193167,15 @@ function createFirstVoyageTutorial(root, scene, overview) {
     scene.events?.emit?.("v43:tutorialGoalHighlight", step === 3);
     const shoreCopy = describeStartingShore(overworld, tv30);
     const suggestedId = findSuggestedBuildingId(tv30);
-    const suggestHint = suggestedId === "cottage" ? "Choose a Cottage and place it beside the Town Hall or a matching star socket." : "Pick a building below & match a coloured star socket (Town Hall matches all).";
+    const rail = root.host?.hasAttribute("data-desktop-rail");
+    const folded = rail && shopBar?.classList.contains("collapsed");
+    const buildHint = folded ? "Open Build on the right" : "Pick a building on the right";
+    const suggestHint = rail ? `${buildHint} and match a coloured star socket. Town Hall matches all.` : suggestedId === "cottage" ? "Choose a Cottage and place it beside the Town Hall or a matching star socket." : "Pick a building below & match a coloured star socket (Town Hall matches all).";
     const beats = [
       {
         num: "1",
         title: shoreCopy.title,
-        sub: shoreCopy.sub,
+        sub: rail ? `${shoreCopy.sub} ${buildHint}.` : shoreCopy.sub,
         action: `<button type="button" class="tut-ok" data-tut="next">Next</button>`
       },
       {
@@ -193000,7 +193202,9 @@ function createFirstVoyageTutorial(root, scene, overview) {
       markComplete();
       return;
     }
-    if (step === 1 && !board && shopBar && suggestedId) {
+    if (step <= 1 && !board && folded) {
+      pulseElement(root.querySelector("#v40BarToggle"));
+    } else if (step === 1 && !board && shopBar && suggestedId) {
       const btn = shopBar.querySelector(`button[data-do="v30tile:${suggestedId}"]`);
       pulseElement(btn);
     } else if (step === 2 && !board) {
@@ -193008,7 +193212,7 @@ function createFirstVoyageTutorial(root, scene, overview) {
     } else {
       clearPulse();
     }
-    const renderKey = `${step}|${overview?.active ? 1 : 0}|${suggestedId || ""}|${shoreCopy.title}`;
+    const renderKey = `${step}|${overview?.active ? 1 : 0}|${suggestedId || ""}|${shoreCopy.title}|${beat.sub}`;
     if (renderKey !== lastRenderKey) {
       lastRenderKey = renderKey;
       pill.dataset.step = String(step + 1);
@@ -193396,7 +193600,7 @@ dialog p:empty{display:none}dialog p{margin:.3em 0}dialog .split{display:flex;ga
 #v48CamTools button:hover{background:#1b576e;color:#fff}
 #v48CamTools button:focus-visible{outline:3px solid #fff5c9}
 #v48CamTools svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#v48CamTools [aria-pressed=true] .zoom-in,#v48CamTools [aria-pressed=false] .zoom-out{display:none}
+#v48CamTools [data-zoom-out=true] .zoom-in,#v48CamTools [data-zoom-out=false] .zoom-out{display:none}
 @media(pointer:coarse),(max-width:760px){
   #v48CamTools{top:calc(var(--bar) + 6px);left:max(8px,env(safe-area-inset-left))}
   #v48CamTools button{min-height:44px;padding-inline:8px}
@@ -193682,6 +193886,10 @@ header.v30-bar #speed,header.v30-bar #pause{border:0;box-shadow:none;background:
   #v30Tabs button,header.v30-bar #v35PatrolBtn,header.v30-bar #town,header.v30-bar #pause,
   #v30Float button,#v45CombatBar button{min-width:44px;min-height:44px}
 }
+@media(min-width:761px) and (max-height:500px){
+  :host([data-v30]){--dock-h:129px;--thumb:28px}
+  #v30Shelf .v30-tile{min-height:70px;padding-block:0}
+}
 @media(min-width:761px) and (max-width:980px){
   #v48CamTools{flex-direction:column}
   #v45CombatBar{max-width:calc(100vw - 328px)}
@@ -193913,6 +194121,96 @@ header.v30-bar #speed,header.v30-bar #pause{border:0;box-shadow:none;background:
   #v30Float>.v30-pill{flex:none}
 }
 `;
+var deskStyle = `
+:host{--v49-left:0px;--v49-right:0px;--v49-open-w:100vw;--v49-center-x:50vw}
+#v49ChartTools{display:none}
+:host([data-desktop-rail]) #v48CamTools{position:static;flex-direction:row;justify-content:center;gap:6px}
+:host([data-desktop-rail]) #v48CamTools button{height:40px;padding:0 7px}
+:host([data-desktop-compact]) #v48CamTools{flex-direction:column;width:62px}
+:host([data-desktop-compact]) #v48CamTools button{flex-direction:column;height:46px;padding:0;gap:1px;font-size:12px}
+
+/* One set of build controls. The tools participate in the outer grid, so
+   only the blueprint shelf scrolls between the filters and the card hand. */
+:host([data-desktop-rail]) #v42DockAnchor{display:contents}
+:host([data-desktop-rail]) #v30Bar{
+  position:fixed;inset:0 0 0 auto;width:var(--v49-right);height:auto;z-index:7;pointer-events:auto;
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:44px minmax(0,1fr) 44px 58px;
+  gap:6px;padding:8px;transition:none;transform:none;border-left:2px solid var(--craft-ink);
+  background:var(--craft-oak-grain),linear-gradient(100deg,#0c2936,#174352 42%,#0d2a35);
+  box-shadow:inset 2px 0 var(--craft-brass),inset 5px 0 #071e29,inset 6px 0 #e4b55466,-4px 0 12px #04151f66}
+:host([data-desktop-rail]) #v30Bar .v40-bar-tools{display:contents}
+:host([data-desktop-rail]) #v40BarToggle{grid-row:1;flex-direction:row-reverse;justify-content:space-between;
+  padding-inline:13px;background:none;border:0;border-bottom:1px solid #e4b55499;box-shadow:0 1px #031923;
+  font:820 19px/1 Bitter,Georgia,serif;letter-spacing:.025em}
+:host([data-desktop-rail]) #v40BarToggle:hover{background:#246072}
+:host([data-desktop-rail]) #v40BarToggle span{display:inline}
+:host([data-desktop-rail]) #v40BarToggle svg{transform:rotate(-90deg)}
+:host([data-desktop-rail]) #v30Dock{grid-row:2;align-self:stretch;min-height:0;height:auto;border:0;box-shadow:none;
+  padding:0;gap:6px;background:none;transition:none}
+:host([data-desktop-rail]) #v30Tabs{height:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#071d2880}
+:host([data-desktop-rail]) #v30Tabs button{height:100%;padding:0;letter-spacing:0;font-size:13px}
+:host([data-desktop-rail]) #v30Tabs button.on{background:#e4b55433;box-shadow:inset 0 1px #ffe69b55}
+:host([data-desktop-rail]) #v30Shelf{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(102px,calc((100dvh - 246px)/4),142px);
+  align-content:start;gap:6px;padding:3px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;
+  --thumb:clamp(32px,calc(10vh - 29px),56px);scroll-padding:3px}
+:host([data-desktop-rail]) #v30Shelf .v30-tile{min-width:0;width:100%;padding:5px 2px;gap:1px}
+:host([data-desktop-rail]) #v30Shelf .v30-tile:hover{transform:none;outline:1px solid var(--craft-brass)}
+:host([data-desktop-rail]) #v30Shelf .v30-tile :is(.tname,.v30-role,.v30-clue,.tcost){
+  max-width:100%;white-space:normal;justify-content:center;line-height:1.05}
+:host([data-desktop-rail]) #v30Shelf .tname{font-size:13px}
+:host([data-desktop-rail]) #v30Shelf .tcost{flex-wrap:wrap;gap:2px 3px}
+:host([data-desktop-rail]) #v30Shelf .tcost:has(:nth-child(4)){gap:1px}
+:host([data-desktop-rail]) #v30Shelf .tcost:has(:nth-child(4)) svg{width:11px}
+:host([data-desktop-rail]) #v30Shelf .v30-price{font-size:11.5px}
+:host([data-desktop-rail]) #v30Shelf .v30-role{padding:0;gap:1px}
+:host([data-desktop-rail]) #v30Shelf .v30-clue{padding:3px;min-height:28px}
+:host([data-desktop-rail]) #v30Shelf .v43-tut-pulse{outline-offset:-2px}
+:host([data-desktop-rail]) #v44CardsBtn{grid-row:3;flex-direction:row;height:44px;font-size:15px;gap:7px}
+:host([data-desktop-rail]) #v44CardsBtn .hc-cnt{font-size:13px}
+:host([data-desktop-rail]) #v30Bar #v30MapBtn{grid-row:4;height:100%;display:flex;flex-direction:row;font-size:18px;gap:8px}
+:host([data-desktop-rail]) #v30Bar.collapsed{padding:8px 3px;grid-template-rows:60px 1fr 66px 68px;box-shadow:inset 1px 0 var(--craft-brass),-3px 0 9px #04151f66}
+:host([data-desktop-rail]) #v30Bar.collapsed #v30Dock{display:none}
+:host([data-desktop-rail]) #v30Bar.collapsed :is(#v40BarToggle,#v44CardsBtn,#v30MapBtn){
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:44px;min-width:44px;height:100%;gap:4px;padding:0;font:820 12px/1 "Source Sans 3",sans-serif}
+:host([data-desktop-rail]) #v30Bar.collapsed #v40BarToggle svg{transform:rotate(90deg)}
+:host([data-desktop-rail]) #v30Bar.collapsed #v30MapBtn .sail-pip{padding:1px}
+
+/* The contextual action stays on the ledger. All inspection and edit
+   controls instead share the open canvas with the camera's world focus. */
+:host([data-desktop-rail]) #v30Float{position:fixed;bottom:12px;left:var(--v49-center-x);transform:translateX(-50%);
+  max-width:calc(var(--v49-open-w) - 24px);max-height:calc(100dvh - 24px);overflow:visible;align-items:center}
+:host([data-desktop-rail]) #v30Float:not(.rail-action)>.v30-pill{max-width:100%;max-height:calc(100dvh - 24px);overflow-y:auto;flex-wrap:nowrap}
+:host([data-desktop-rail]) #v30Float.rail-action{left:10px;width:calc(var(--v49-left) - 20px);transform:none;gap:6px;align-items:stretch}
+:host([data-desktop-rail]) #v30Float.rail-action>.v47-dock-cta:not([id]){height:48px}
+:host([data-desktop-rail]) #v30Float.rail-action .v47-dock-cta button{
+  width:100%;min-width:0;border:0;padding:3px 5px;white-space:normal;font-size:12px;line-height:1.06}
+:host([data-desktop-rail]) #v30Float.rail-action .v47-retreat-pill{flex-direction:column;max-height:108px}
+:host([data-desktop-rail]) .v47-retreat-pill button{width:100%}
+:host([data-desktop-rail]) .v47-retreat-pill span{white-space:normal;text-align:center}
+:host([data-desktop-rail]) #v30Float .v33-stay{height:54px}
+:host([data-desktop-rail]) #v30Float .v33-stay button{display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto;
+  gap:2px;width:100%;height:100%;padding:3px 6px;border:0;background:none;color:#103240;font-size:14px}
+:host([data-desktop-rail]) #v30Float .v33-stay button:hover{background:#fff9}
+:host([data-desktop-rail]) .v33-stay .haul{grid-column:1/-1;justify-content:center;gap:4px;font-size:11.5px;line-height:1.05}
+:host([data-desktop-rail]) .v33-stay .haul>span{display:inline-flex;align-items:center}
+:host([data-desktop-rail]) .v33-stay .haul svg{width:14px;height:14px}
+:host([data-desktop-rail]) .v33-stay .raid-step{padding:4px 5px;border:0;background:#103240;color:#ffdf86}
+:host([data-desktop-rail]) .v33-stay .guaranteed{background:#8f1e1a;color:#fff1ed}
+#v30Float #v49NearbyActions{position:fixed;left:calc(var(--v49-left) + 12px);bottom:72px;z-index:9;
+  width:276px;display:grid;gap:4px;padding:5px;max-height:calc(100dvh - 84px);overflow-y:auto}
+:host([data-desktop-rail]) #v30Float #v49NearbyActions button{font-size:13px;padding:6px}
+
+:host([data-desktop-rail]) :is(#v45CombatBar,#v30Banner,#v40HarmonyToast,#v44PerkToast){
+  left:var(--v49-center-x);top:12px;max-width:min(560px,calc(var(--v49-open-w) - 24px))}
+:host([data-desktop-rail]) .v45-boss-pill{flex-wrap:wrap;justify-content:center}
+:host([data-desktop-rail]) #v44HandSheet{left:var(--v49-center-x);max-width:calc(var(--v49-open-w) - 24px);bottom:12px}
+:host([data-desktop-rail]) #v30HoverTip{left:auto;right:calc(var(--v49-right) + 12px)}
+:host([data-desktop-rail]) #v30Bar:has(#v30HoverTip:not([hidden])){z-index:39}
+:host([data-desktop-rail]) :is(#v35PatrolCard,#v44ResCard,#v37CohesionCard){
+  z-index:42;max-height:calc(100dvh - 24px);overflow-y:auto}
+`;
 var wellSummary = (d) => Number(d.rulesVersion || 0) >= 10 ? d.water + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (d.nearestUnclaimedSpringCrossings === 0 ? " \xB7 Spring beside town" : d.nearestUnclaimedSpringCrossings != null ? " \xB7 next Spring " + d.nearestUnclaimedSpringCrossings + " away" : " \xB7 route-driven Well") : d.water + "/" + d.waterCap + " drinks \xB7 " + (d.nextDawnForecast?.owed ?? d.crew) + " due at dawn" + (d.warmBoiler?.active ? " \xB7 " + d.warmBoiler.drinks + " boiling" : d.inFlightWater ? " \xB7 Cook " + (d.wellStatus?.activeJobKind === "spring_hose" ? "fetching " : "boiling ") + d.inFlightWater : d.inFlightMeals ? " \xB7 Cook baking meals" : !d.crewAssignment?.buckets.stoke ? " \xB7 No Cook" : Object.values(d.springStatus || {}).some((v) => !v.reserved && v.remaining) ? " \xB7 Spring in reach" : " \xB7 Cook boils as needed");
 var sides = { N: "North", E: "East", S: "South", W: "West" };
 var sideOrder = ["N", "E", "S", "W"];
@@ -193933,12 +194231,13 @@ function createHarbourHUD(s, saves, open, overview) {
   const root = host.attachShadow({ mode: "open" });
   const effects = s.harbourFX = createTideFX(s);
   const meter = (id, k, label) => `<button data-do="${id}" id="${id}" aria-label="${label}" title="${label}">${icon(k)}<span><b></b><small></small></span></button>`;
-  root.innerHTML = `<style>${styles + watchStyle + workStyle + provisionsStyle + townMinimapCSS + DANGER_DIE_CSS + TUTORIAL_CSS}</style><header>
+  root.innerHTML = `<style>${styles + watchStyle + workStyle + provisionsStyle + townMinimapCSS + DANGER_DIE_CSS + TUTORIAL_CSS + deskStyle}</style><header>
  <button id="town" data-do="log" title="Town log" aria-label="Town log">${icon("anchor")}<b></b></button>
  <button id="v35PatrolBtn" data-do="v35patrol" aria-controls="v35PatrolCard" aria-expanded="false" hidden></button>
  ${meter("clock", "dawn", "Clock and defences")}<button data-do="bell" id="militia" aria-label="Militia Bell" title="Militia Bell \xB7 Drop cargo and defend home" aria-pressed="false">${tally("bell")}<small>Militia</small></button>${meter("trip", "sail", "Island map")}${crates}
  <button data-do="speed" id="speed" title="Simulation speed">${icon("time")}<b></b></button>
- <button data-do="pause" id="pause" title="Pause and settings" aria-label="Pause and settings">${icon("pause")}</button></header>
+ <button data-do="pause" id="pause" title="Pause and settings" aria-label="Pause and settings">${icon("pause")}</button>
+ <div id="v49ChartTools"></div></header>
  <div id="v35PatrolCard" role="status" hidden></div>
  <div id="v44ResCard" role="status" hidden></div>
  <div id="v44PerkToast" role="status" hidden></div>
@@ -194699,9 +194998,123 @@ function createHarbourHUD(s, saves, open, overview) {
   const v30Bar = q("#v30Bar"), barToggle = q("#v40BarToggle"), dock = q("#v30Dock");
   const header = q("header"), dockAnchor = q("#v42DockAnchor"), v30Float = q("#v30Float");
   const camTools = q("#v48CamTools"), zoomToggle = q("#v48ZoomToggle");
+  const chartTools = q("#v49ChartTools"), miniWrap = q("#v34MiniWrap"), miniShow = q("#v34MiniShow");
   let dockSuspended = false, townLayout = null;
+  let desktopRail = null, userBarCollapsed = null, horizontalCollapsed = false, editingTown = false;
+  const shelfOffsets = /* @__PURE__ */ new Map();
+  const shelfAxis = () => desktopRail ? "scrollTop" : "scrollLeft";
+  const shelfKey = () => shelfAxis() + ":" + shelf.dataset.category;
+  function rememberShelf() {
+    if (!dock.inert && !v30Bar.hidden && shelf.dataset.category) shelfOffsets.set(shelfKey(), shelf[shelfAxis()]);
+  }
+  function restoreShelf() {
+    shelf[shelfAxis()] = shelfOffsets.get(shelfKey()) || 0;
+  }
+  function closeNearby(returnFocus = false) {
+    const actions = q("#v49NearbyActions");
+    if (!actions || actions.hidden) return false;
+    actions.hidden = true;
+    const trigger = q('[data-do="v49nearby"]');
+    setAttr(trigger, "aria-expanded", false);
+    if (returnFocus) trigger.focus();
+    return true;
+  }
+  function coastalActions(buttons, port) {
+    const cls = "v47-dock-cta" + (port ? " v42-port-cta" : "");
+    if (!desktopRail || buttons.length < 2) return `<div class="${cls}">${buttons.join("")}</div>`;
+    return `<div class="v47-dock-cta"><button type="button" data-do="v49nearby" aria-expanded="false"
+     aria-controls="v49NearbyActions">Nearby Actions (${buttons.length}) \u25B8</button></div>
+     <div id="v49NearbyActions" class="v47-dock-cta" role="group" aria-label="Nearby actions" hidden>${buttons.join("")}</div>`;
+  }
+  function ledgerStay(harvest, detail2, die) {
+    const yields = Object.keys(resourceNames).filter((key5) => harvest?.[key5] > 0).map((key5) => `<span>${priceIcons[key5]}+${esc(harvest[key5])}</span>`).join("");
+    const label = esc(harvest?.summaryText || "Harvest");
+    return `<div class="v30-pill v33-stay${die.guaranteed ? " warn" : ""}">
+     <button type="button" class="ok" data-do="v30stay" title="${label} \xB7 ${esc(die.text)}">
+       \u2692 Stay 1 Turn<span class="raid-step${die.guaranteed ? " guaranteed" : ""}">${esc(die.text)}</span>
+       <span class="haul" aria-label="${label}">${yields || detail2}</span>
+     </button></div>`;
+  }
+  function townRailLayout() {
+    return s.getTownRailLayout({ collapsed: userBarCollapsed, editing: editingTown });
+  }
+  function syncRail(enabled) {
+    const layout = townRailLayout();
+    const rail = enabled && layout.eligible ? layout : null;
+    const collapsed = layout.eligible ? layout.collapsed : horizontalCollapsed;
+    const switched = Boolean(desktopRail) !== Boolean(rail);
+    const changed = switched || collapsed !== dock.inert;
+    if (changed) rememberShelf();
+    desktopRail = rail;
+    host.toggleAttribute("data-desktop-rail", !!rail);
+    host.toggleAttribute("data-desktop-compact", !!rail?.compact);
+    const px = (key5, n) => {
+      const name2 = "--v49-" + key5, value = n + "px";
+      if (host.style.getPropertyValue(name2) !== value) host.style.setProperty(name2, value);
+    };
+    px("left", rail?.leftInset ?? 0);
+    px("right", rail?.rightInset ?? 0);
+    px("open-w", rail?.openWidth ?? innerWidth);
+    px("center-x", rail?.centerX ?? innerWidth / 2);
+    px("minimap", layout.minimapSize);
+    if (switched) {
+      if (rail) chartTools.append(miniWrap, miniShow, camTools);
+      else {
+        q("#coilQuick").before(camTools);
+        q("#cue").before(miniWrap, miniShow);
+      }
+      closeHover();
+      worldTip.hidden = true;
+      closeNearby();
+    }
+    v30Bar.classList.toggle("collapsed", collapsed);
+    if (dock.inert !== collapsed) dock.inert = collapsed;
+    const label = collapsed ? "Show build bar" : "Hide build bar";
+    setAttr(barToggle, "aria-expanded", !collapsed);
+    setAttr(barToggle, "aria-label", label);
+    if (barToggle.title !== label) barToggle.title = label;
+    if (changed && !collapsed && !v30Bar.hidden) restoreShelf();
+  }
+  function setHarbourRailMode(enabled) {
+    if (!enabled && !desktopRail) rememberShelf();
+    syncRail(enabled && host.hasAttribute("data-v30"));
+    if (!enabled) {
+      dockSuspended = true;
+      v30Bar.hidden = v30Float.hidden = camTools.hidden = handSheet.hidden = true;
+      miniShow.hidden = miniWrap.hidden = true;
+      handOpen = false;
+    } else if (desktopRail && !editingTown && !pause.open && !portModal.open && !keepModal.open && !retreatModal.open) {
+      dockSuspended = false;
+      v30Bar.hidden = false;
+      v30Bar.inert = !!data?.townV30?.activePopup;
+      if (!dock.inert) restoreShelf();
+    }
+    next = 0;
+  }
+  const isEditing = (town) => !!(town?.placementTypeId || town?.moveBuildingId || town?.pivotPreview?.active);
+  function onHarbourUpdate(state) {
+    const editing = isEditing(state?.townV30);
+    if (editing === editingTown) return;
+    editingTown = editing;
+    if (!host.hasAttribute("data-v30") || overview.active) return;
+    if (editing) rememberShelf();
+    syncRail(true);
+    if (desktopRail && !dockSuspended) {
+      v30Bar.hidden = editing;
+      if (!editing) restoreShelf();
+    }
+    next = 0;
+  }
+  function resizeHarbour() {
+    closeHover();
+    syncRail(host.hasAttribute("data-v30") && !overview.active);
+    next = 0;
+  }
   function harbourHudBounds() {
-    if (host.hidden || !host.hasAttribute("data-v30")) return null;
+    if (!host.hasAttribute("data-v30")) return null;
+    const rail = townRailLayout();
+    if (rail.eligible) return { leftInset: rail.leftInset, rightInset: rail.rightInset };
+    if (host.hidden || desktopRail) return null;
     const headerBottom = header.getBoundingClientRect().bottom || (innerWidth <= 760 ? 98 : 56);
     let footerTop = innerHeight - 8;
     if (!v30Bar.hidden) {
@@ -194717,45 +195130,46 @@ function createHarbourHUD(s, saves, open, overview) {
     return { headerBottom, footerTop };
   }
   s._getHarbourHudBounds = harbourHudBounds;
+  s._setHarbourRailMode = setHarbourRailMode;
+  s.events?.on?.("harbour:updated", onHarbourUpdate);
   function syncTownLayout(editKey) {
-    if (dockSuspended || townLayout === editKey) return;
+    const layoutKey = (desktopRail ? "rail:" : "bars:") + editKey;
+    if (dockSuspended || townLayout === layoutKey) return;
     const first = townLayout === null;
-    townLayout = editKey;
+    townLayout = layoutKey;
     if (overview.moving) {
       overview.resize();
       return;
     }
-    s.reframeTownCamera?.({ duration: 200, instant: first });
+    s.reframeTownCamera?.({ duration: 200, instant: first, preserveFocus: editingTown });
   }
   function syncCameraButtons() {
-    const close = s.getTownZoomMode?.() === "close";
-    setAttr(zoomToggle, "aria-pressed", close);
-    setAttr(zoomToggle, "aria-label", close ? "Show Full Town" : "Show Close view");
-    text("#v48ZoomToggle span", close ? "Full" : "Close");
-    text("#zoomToggle", close ? "Wide view" : "Close view");
-    next = 0;
+    const targets = s.getTownZoomTargets();
+    const toggled = s.getTownZoomMode(targets) === targets.toggleMode;
+    const dest = toggled ? targets.defaultMode : targets.toggleMode;
+    const label = dest[0].toUpperCase() + dest.slice(1);
+    setAttr(zoomToggle, "aria-pressed", toggled);
+    setAttr(zoomToggle, "aria-label", "Show " + label + " view");
+    text("#v48ZoomToggle span", label);
+    text("#zoomToggle", label + " view");
+    setAttr(zoomToggle, "data-zoom-out", dest === "wide" || dest === "full");
   }
   s.events?.on?.("v48:townZoomModeChanged", syncCameraButtons);
-  let shelfOffset = 0;
   function toggleBuildBar() {
-    const collapsed = v30Bar.classList.toggle("collapsed");
-    const label = collapsed ? "Show build bar" : "Hide build bar";
-    barToggle.setAttribute("aria-expanded", String(!collapsed));
-    barToggle.setAttribute("aria-label", label);
-    barToggle.title = label;
-    dock.inert = collapsed;
-    if (collapsed) {
-      shelfOffset = shelf.scrollLeft;
-      closeHover();
-      previewReinforcement(null);
-    } else shelf.scrollLeft = shelfOffset;
+    if (desktopRail) userBarCollapsed = !desktopRail.collapsed;
+    else horizontalCollapsed = !horizontalCollapsed;
+    syncRail(!overview.active && host.hasAttribute("data-v30"));
+    closeHover();
+    previewReinforcement(null);
     s.reframeTownCamera?.({ duration: 200 });
     next = 0;
   }
   shelf.addEventListener("wheel", (event) => {
-    if (event.ctrlKey || event.deltaX || shelf.scrollWidth <= shelf.clientWidth) return;
+    if (event.ctrlKey || !event.deltaY) return;
+    if (desktopRail ? shelf.scrollHeight <= shelf.clientHeight : event.deltaX || shelf.scrollWidth <= shelf.clientWidth) return;
     event.preventDefault();
-    shelf.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+    event.stopPropagation();
+    shelf[shelfAxis()] += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? shelf.clientHeight : 1);
   }, { passive: false });
   const isReinforcement = (id) => id === "muster_horn";
   let previewCardId = null;
@@ -194810,6 +195224,7 @@ function createHarbourHUD(s, saves, open, overview) {
     patrolCardOpen = false;
     cohesionOpen = false;
     if (overview.active) overview.show("town", null, ms);
+    else if (!editingTown && !overview.moving) s.setTownZoomMode?.(null, { duration: ms });
     next = 0;
   };
   const onRaidIncoming = () => smoothZoomToTown(480);
@@ -194821,6 +195236,7 @@ function createHarbourHUD(s, saves, open, overview) {
   s.events?.on?.("v43:fortBattleStart", onFortBattleStart);
   const onOutsidePopovers = (event) => {
     const path = event.composedPath?.() || [];
+    if (!path.includes(v30Float)) closeNearby();
     if (patrolCardOpen && !path.includes(q("#v35PatrolBtn")) && !path.includes(q("#v35PatrolCard"))) {
       patrolCardOpen = false;
       q("#v35PatrolCard").hidden = true;
@@ -194887,8 +195303,30 @@ function createHarbourHUD(s, saves, open, overview) {
   const closeHover = () => {
     if (!hoverTip.hidden) hoverTip.hidden = true;
   };
-  s.scale?.on?.("resize", closeHover);
+  s.scale?.on?.("resize", resizeHarbour);
+  window.addEventListener("resize", resizeHarbour);
+  syncRail(false);
+  function positionLedgerCard(card, button2, alignLeft = false) {
+    const rect = button2.getBoundingClientRect();
+    const { width, height } = card.getBoundingClientRect();
+    if (desktopRail) {
+      card.style.left = "calc(var(--v49-left) + 12px)";
+      card.style.top = Math.max(12, Math.min(rect.top, innerHeight - height - 12)) + "px";
+    } else {
+      card.style.left = Math.max(8, Math.min(innerWidth - width - 8, alignLeft ? 8 : rect.left)) + "px";
+      card.style.top = Math.round(Math.max(rect.bottom, header.getBoundingClientRect().bottom) + 6) + "px";
+    }
+  }
   function positionTownTip(tip, x, y = null) {
+    if (desktopRail) {
+      tip.style.maxHeight = innerHeight - 24 + "px";
+      const { width: width2, height: height2 } = tip.getBoundingClientRect();
+      const blueprint = tip === hoverTip;
+      tip.style.left = blueprint ? "" : Math.max(desktopRail.safeLeft, Math.min(desktopRail.safeRight - width2, x - width2 / 2)) + "px";
+      const top = blueprint ? y - height2 / 2 : y - height2;
+      tip.style.top = Math.max(12, Math.min(innerHeight - height2 - 12, top)) + "px";
+      return;
+    }
     const { headerBottom, footerTop } = harbourHudBounds() || { headerBottom: 56, footerTop: innerHeight - 8 };
     const minY = headerBottom + 6, maxY = footerTop - 6;
     tip.style.maxHeight = Math.max(0, maxY - minY) + "px";
@@ -194918,7 +195356,7 @@ function createHarbourHUD(s, saves, open, overview) {
     }
     hoverTip.hidden = false;
     const bounds = tile2.getBoundingClientRect();
-    positionTownTip(hoverTip, bounds.left + bounds.width / 2);
+    positionTownTip(hoverTip, bounds.left + bounds.width / 2, desktopRail ? bounds.top + bounds.height / 2 : null);
   }
   shelf.addEventListener("pointerover", showHover);
   shelf.addEventListener("focusin", (event) => {
@@ -195362,6 +195800,16 @@ function createHarbourHUD(s, saves, open, overview) {
       cohesionPinned = false;
     }
     if (!["v44hand", "v30card", "v44pivotpreview"].includes(a)) handOpen = false;
+    if (a === "v49nearby") {
+      const actions = q("#v49NearbyActions");
+      if (actions) {
+        actions.hidden = !actions.hidden;
+        setAttr(source, "aria-expanded", !actions.hidden);
+      }
+      next = 0;
+      return;
+    }
+    closeNearby();
     if (a === "v44keep" || a === "log" && Number(data?.rulesVersion || 0) >= 30 && data?.townV30) {
       openKeepModal();
       return;
@@ -195390,6 +195838,10 @@ function createHarbourHUD(s, saves, open, overview) {
     }
     if (a === "v44hand") {
       handOpen = !handOpen;
+      if (handOpen) {
+        inspectDetailsId = "";
+        if (v30Float.querySelector(".v30-inspect")) v30Float.hidden = true;
+      }
       if (!handOpen) previewReinforcement(null);
       patrolCardOpen = false;
       resCardKey = "";
@@ -196181,6 +196633,7 @@ function createHarbourHUD(s, saves, open, overview) {
       if (tv30?.activePopup || tv30?.defeated || tv30?.defeatSummary) return;
       next = 0;
       if (e.key === "Escape") {
+        if (closeNearby(true)) return;
         if (tv30?.pivotPreview?.active) {
           c.v44CancelPivot?.();
           return;
@@ -196337,11 +196790,9 @@ function createHarbourHUD(s, saves, open, overview) {
              <tr><td>4+</td><td>4+</td><td>\u2620</td><td>\u2620</td><td>\u2620</td></tr>
              <tr><td>\u2620</td><td>\u2620</td><td>\u2620</td><td>\u2620</td><td>\u2620</td></tr></tbody></table>
          </details>`);
-        const rect = patrolBtn.getBoundingClientRect(), hdrBottom = q("header")?.getBoundingClientRect?.().bottom || rect.bottom;
         const cardWidth = room < 760 ? Math.min(innerWidth - 128, 258) : Math.min(innerWidth * 0.92, 316);
         patrolCard.style.maxWidth = Math.round(cardWidth) + "px";
-        patrolCard.style.left = Math.max(8, Math.min(innerWidth - cardWidth - 8, room < 760 ? 8 : rect.left)) + "px";
-        patrolCard.style.top = Math.round(Math.max(rect.bottom, hdrBottom) + 6) + "px";
+        positionLedgerCard(patrolCard, patrolBtn, room < 760);
       }
     } else {
       patrolCardOpen = false;
@@ -196401,11 +196852,7 @@ function createHarbourHUD(s, saves, open, overview) {
          ${resCardKey === "gold" ? `<div class="rc-row"><span>New landing income</span><strong>+$${landingG} Gold</strong></div>` : `<div class="rc-row"><span>Next harvest here</span><strong>${nextGain > 0 ? "+" + nextGain : "0 (sail to a matching shore)"}</strong></div>`}`);
         setHidden(resCard, false);
         const anchorBtn = q(`#${resCardKey === "gold" ? "cash" : resCardKey}`);
-        const rect = anchorBtn?.getBoundingClientRect?.() || { left: 12, bottom: 64 };
-        const hdrBottom = q("header")?.getBoundingClientRect?.().bottom || rect.bottom;
-        const cw = Math.min(280, innerWidth - 16);
-        resCard.style.left = Math.max(8, Math.min(innerWidth - cw - 8, rect.left)) + "px";
-        resCard.style.top = Math.round(Math.max(rect.bottom, hdrBottom) + 6) + "px";
+        positionLedgerCard(resCard, anchorBtn);
         return;
       }
     }
@@ -196447,6 +196894,8 @@ function createHarbourHUD(s, saves, open, overview) {
     const isV30 = Number(d.rulesVersion || 0) >= 30 && !!d.townV30;
     host.toggleAttribute("data-v30", isV30);
     const tv30 = d.townV30;
+    editingTown = isV30 && isEditing(tv30);
+    syncRail(isV30 && !board);
     if (tv30?.defeated || tv30?.defeatSummary) return showDefeat(tv30.defeatSummary, d);
     const isV20 = !isV30 && Number(d.rulesVersion || 0) >= 20 && !!d.fortress;
     const fortV20 = d.fortress;
@@ -196567,9 +197016,7 @@ function createHarbourHUD(s, saves, open, overview) {
           setHTML(cohesionCard, `<div class="v37-peek-head">${cohesionCrestSvg(glowColor, tier)}<div><b>Harbour Harmony</b><small>${esc(cohesion.tierName || "Unranked")}</small></div><strong>${score}/100</strong></div>
            <div class="v37-peek-body">${capPeekHtml}<div class="v37-peek-next">${nextHtml}</div></div>
            <div class="v37-peek-cta">Click to View Formations \u25B8</div>`);
-          const rect = cohesionBtn.getBoundingClientRect(), hdrBottom = q("header")?.getBoundingClientRect?.().bottom || rect.bottom, cardWidth = Math.min(316, innerWidth - 16);
-          cohesionCard.style.left = Math.max(8, Math.min(innerWidth - cardWidth - 8, rect.left)) + "px";
-          cohesionCard.style.top = Math.round(Math.max(rect.bottom, hdrBottom) + 6) + "px";
+          positionLedgerCard(cohesionCard, cohesionBtn);
         }
         if (showSheet) {
           harmonySheet.style.setProperty("--cohesion", glowColor);
@@ -196744,7 +197191,7 @@ function createHarbourHUD(s, saves, open, overview) {
     const cameraVisible = isV30 && !board && !pause.open && !portModal.open && !keepModal.open && !retreatModal.open && !tv30.activePopup && !collapsing;
     setHidden(camTools, !cameraVisible);
     setHidden(q("#v48RecenterBtn"), !displaced);
-    if (s.getTownZoomMode?.() === "close" !== (zoomToggle.getAttribute("aria-pressed") === "true")) syncCameraButtons();
+    if (isV30 && !board) syncCameraButtons();
     const portCoil = d.armory?.trophySockets?.port;
     const showCoil = !isV20 && !isV30 && !hideOverlay && !unitVisible && !!portCoil?.commissioned;
     setHidden(q("#coilQuick"), !showCoil);
@@ -196786,11 +197233,13 @@ function createHarbourHUD(s, saves, open, overview) {
         if (port?.key !== portModal.dataset.port) closePort();
         else renderPort(port, tv30.resources);
       }
-      const editingTown = !tv30.activePopup && !!(tv30.placementTypeId || tv30.moveBuildingId || tv30.pivotPreview?.active);
       if (retreatModal.open && (!tv30.retreat?.available || board || pause.open || tv30.defeated || collapsing)) closeRetreatModal();
       if (editingTown || board || pause.open || portModal.open || keepModal.open || retreatModal.open || tv30.activePopup || collapsing) handOpen = false;
       dockSuspended = board || pause.open || portModal.open || keepModal.open || retreatModal.open || collapsing;
+      const wasHidden = v30Bar.hidden;
+      if (!wasHidden && (dockSuspended || editingTown)) rememberShelf();
       setHidden(v30Bar, dockSuspended || editingTown);
+      if (wasHidden && !v30Bar.hidden && !dock.inert) restoreShelf();
       if (v30Bar.hidden) {
         closeHover();
         previewReinforcement(null);
@@ -196805,14 +197254,14 @@ function createHarbourHUD(s, saves, open, overview) {
         ];
         setHTML(
           q("#v30Tabs"),
-          tabs.map(([id, lbl]) => `<button data-do="v30cat:${id}" class="v30-cat ${cat === id ? "on" : ""}">${lbl}</button>`).join("")
+          tabs.map(([id, lbl]) => `<button data-do="v30cat:${id}" class="v30-cat ${cat === id ? "on" : ""}">${desktopRail ? lbl.split(" ").at(-1) : lbl}</button>`).join("")
         );
         const shelfHtml = tv30.catalog.map((item) => buildTile(item, tv30)).join("");
         if (shelf._html !== shelfHtml) {
-          const offset = shelf.dataset.category === cat ? shelf.scrollLeft : 0;
+          rememberShelf();
           setHTML(shelf, shelfHtml);
           shelf.dataset.category = cat;
-          shelf.scrollLeft = offset;
+          restoreShelf();
           closeHover();
         }
       }
@@ -196822,7 +197271,7 @@ function createHarbourHUD(s, saves, open, overview) {
           cardsBtn.classList.toggle("v38-cards-ready", readyCard);
           setAttr(cardsBtn, "aria-expanded", handOpen);
           setAttr(cardsBtn, "aria-label", `Open cards in hand (${tv30.hand.length})`);
-          setHTML(cardsBtn, `<span>\u{1F0CF} Cards</span><b class="hc-cnt">${tv30.hand.length}</b>`);
+          setHTML(cardsBtn, `${desktopRail ? icon("log") : ""}<span>${desktopRail ? "" : "\u{1F0CF} "}Cards</span><b class="hc-cnt">${tv30.hand.length}</b>`);
         }
         const mapBtnHtml = `${icon("chart")}<span>Map</span>${tv30.activeSailBonus ? `<span class="sail-pip">\u26F5 ${tv30.maxSailSteps}</span>` : ""}`;
         setHTML(q("#v30MapBtn"), mapBtnHtml);
@@ -196919,6 +197368,7 @@ function createHarbourHUD(s, saves, open, overview) {
       const dockedPortal = peacefulDock && tv30.dockedPortal ? tv30.dockedPortal : null;
       const nearbyBeacon = peacefulDock && tv30.nearbyBeacon && !tv30.nearbyBeacon.lit ? tv30.nearbyBeacon : null;
       const unclaimedAtoll = peacefulDock && Array.isArray(tv30.nearbyAtolls) ? tv30.nearbyAtolls.find((a) => a && !a.claimed) : null;
+      let coastHtml = "";
       if (!board && !floatHtml && (dockedPortal || port || nearbyBeacon || unclaimedAtoll)) {
         const dockBtns = [];
         if (dockedPortal) {
@@ -196941,14 +197391,14 @@ function createHarbourHUD(s, saves, open, overview) {
           const aLabel = unclaimedAtoll.canSalvage ? `\u2693 Salvage ${aName}${aRew}` : `\u2693 ${aName} \xB7 Need Crane/Salvage Yard`;
           dockBtns.push(`<button type="button" class="v47-atoll-btn" data-do="v47atoll:${aCoord.row},${aCoord.col}" ${unclaimedAtoll.canSalvage ? "" : 'disabled title="Build a Dock Crane or Salvage Yard to salvage"'}>${esc(aLabel)}</button>`);
         }
-        if (stay?.available) {
+        if (!desktopRail && stay?.available) {
           const stayDie = formatDieBadge(stay?.stayDie ?? (stay?.raidGuaranteed ? 3 : Math.min(3, (Number(patrol?.pressure) || 0) + 2)));
           const guaranteed = stayDie.guaranteed;
           dockBtns.push(`<button type="button" class="v47-stay-sub" data-do="v30stay">\u2692 Stay &amp; Work<span class="risk${guaranteed ? " high" : ""}">${esc(staySummaryText ? `${staySummaryText} \xB7 ${stayDie.shortText}` : stayDie.text)}</span></button>`);
         }
-        floatHtml = `<div class="v47-dock-cta${port ? " v42-port-cta" : ""}">${dockBtns.join("")}</div>`;
+        coastHtml = coastalActions(dockBtns, port);
       }
-      if (!board && !floatHtml && stay?.available) {
+      if (!board && !floatHtml && (!coastHtml || desktopRail) && stay?.available) {
         const products = (stay.products || stay.previewProducts || []).map((p) => typeof p === "string" ? p : p?.kind).filter((p) => priceIcons[p]);
         const detail2 = staySummaryText ? esc(staySummaryText) : products.length ? `${products.map((p) => priceIcons[p]).join("")} \xB7 Harvest` : "Harvest";
         const stayDie = formatDieBadge(stay.stayDie ?? (stay.raidGuaranteed ? 3 : Math.min(3, (Number(patrol?.pressure) || 0) + 2)));
@@ -196958,13 +197408,16 @@ function createHarbourHUD(s, saves, open, overview) {
          <button class="ok" data-do="v30stay">${btnLabel}</button>
          <span class="haul">${detail2}</span><span class="raid-step${guaranteed ? " guaranteed" : ""}">${esc(stayDie.text)}</span>
        </div>`;
-        floatHtml = stayHtml;
+        floatHtml = desktopRail ? ledgerStay(stayHarvest, detail2, stayDie) : stayHtml;
       }
-      setHidden(v30Float, !floatHtml || portModal.open || keepModal.open || retreatModal.open || collapsing);
+      floatHtml = coastHtml + floatHtml;
+      setHidden(v30Float, !floatHtml || portModal.open || keepModal.open || retreatModal.open || collapsing || handOpen && !!tv30.selectedBuilding);
       v30Float.inert = !!tv30.activePopup;
       v30Bar.inert = v30Bar.hidden || !!tv30.activePopup;
       setHTML(v30Float, floatHtml);
-      const sideDock = (innerWidth >= 900 || innerWidth >= 720 && innerHeight <= 500) && peacefulDock && !!v30Float.querySelector(".v33-stay,.v47-dock-cta");
+      const railAction = !!desktopRail && !!v30Float.querySelector(".v33-stay,.v47-dock-cta,.v47-retreat-pill");
+      v30Float.classList.toggle("rail-action", railAction);
+      const sideDock = !desktopRail && (innerWidth >= 900 || innerWidth >= 720 && innerHeight <= 500) && peacefulDock && !!v30Float.querySelector(".v33-stay,.v47-dock-cta");
       v30Float.classList.toggle("side-dock", sideDock);
       syncTownLayout(editingTown ? tv30.placementTypeId || tv30.moveBuildingId || "pivot" : "build");
       if (sideDock) {
@@ -196993,7 +197446,19 @@ function createHarbourHUD(s, saves, open, overview) {
       if (!v30Banner.hidden) {
         setHTML(v30Banner, `<b>\u2728 Blueprint Unlocked: ${esc(tv30.discoveryToast.name)}!</b><small>${esc(tv30.discoveryToast.shortBlurb || tv30.discoveryToast.blurb)}</small>`);
       }
-      if (!rankToast.hidden) {
+      if (desktopRail) {
+        let top = combatBar.hidden ? 12 : Math.ceil(combatBar.getBoundingClientRect().bottom) + 8;
+        host.style.setProperty("--v49-after-combat", top + "px");
+        for (const notice2 of [q("#v43DieTray"), v30Banner, rankToast, perkToastEl]) {
+          if (!notice2 || notice2.hidden) continue;
+          if (notice2.id !== "v43DieTray") notice2.style.top = top + "px";
+          top += notice2.offsetHeight + 8;
+        }
+        host.style.setProperty("--v49-after-notices", top + "px");
+      } else {
+        v30Banner.style.top = perkToastEl.style.top = "";
+      }
+      if (!desktopRail && !rankToast.hidden) {
         let top = q("header").getBoundingClientRect().bottom + 8;
         for (const obstacle of [v30Banner, combatBar, patrolCard, camTools]) {
           if (obstacle && !obstacle.hidden) top = Math.max(top, obstacle.getBoundingClientRect().bottom + 6);
@@ -197253,7 +197718,10 @@ function createHarbourHUD(s, saves, open, overview) {
     return data?.droppedBundles;
   }, sync, notice, detail, togglePause, arrange: () => change("layout"), close: () => change(), destroy() {
     if (s._getHarbourHudBounds === harbourHudBounds) delete s._getHarbourHudBounds;
-    s.scale?.off?.("resize", closeHover);
+    if (s._setHarbourRailMode === setHarbourRailMode) delete s._setHarbourRailMode;
+    s.events?.off?.("harbour:updated", onHarbourUpdate);
+    s.scale?.off?.("resize", resizeHarbour);
+    window.removeEventListener("resize", resizeHarbour);
     s.events?.off?.("v48:townZoomModeChanged", syncCameraButtons);
     s.events?.off?.("coast:defeat", onDefeat);
     s.events?.off?.("v44:openKeepHub", onOpenKeepHub);
@@ -203509,7 +203977,6 @@ var LiveParcels = class {
       cy = origin.y + (side === "N" ? 3 : side === "S" ? 22 : 12.5);
     }
     const focus = { x: cx * SQUARESIZE, y: cy * SQUARESIZE };
-    if (!side) scene._townZoomMode = "full";
     if (scene.islandView?.active) {
       scene.islandView.show("town", focus);
       return;
@@ -203518,10 +203985,9 @@ var LiveParcels = class {
     if (!cam) return;
     scene._stopTownCameraTransition?.();
     const overview = scene.zoomMixer?.mode === "overview";
-    const mode = scene.getTownZoomMode?.() || "full";
-    const pose = scene.getTownCameraPose?.(side ? { mode, focus, zoom: overview ? null : cam.zoom } : { mode: "full" }) ?? {
+    const pose = scene.getTownCameraPose?.({ mode: null, focus }) ?? {
       ...focus,
-      zoom: side && !overview ? cam.zoom : scene.getIdealTownZoom?.() ?? 1
+      zoom: scene.getIdealTownZoom?.() ?? 1
     };
     cam.setZoom(pose.zoom);
     cam.centerOn(pose.x, pose.y);
@@ -215786,11 +216252,25 @@ var TownController = class {
     const s = this.scene;
     if (!s?.setTownZoomMode || s.islandView?.active || s.islandView?.moving) return;
     const coarse = !!window.matchMedia?.("(pointer: coarse)")?.matches;
-    if (!(coarse || window.innerWidth <= 760) || !isCompactPortraitViewport(s.getTownViewport?.(), { coarse })) return;
-    this._preEditZoomMode ?? (this._preEditZoomMode = s.getTownZoomMode?.() || "full");
+    const viewport = s.getTownViewport?.();
+    if (!isCompactPortraitViewport(viewport, { coarse })) return;
+    const targets = s.getTownZoomTargets(viewport);
+    if (targets.layout !== "mobile-bars") return;
+    const wide = s.getTownZoomMode(targets) === "wide";
+    if (wide) this._preEditZoomMode = "wide";
     const origin = s.parcelManager?.mainIslandOrigin;
-    const focus = spot2 && origin ? localToWorld(origin, spot2.lx, spot2.ly, size) : s.getTownCenterWorld?.();
-    s.setTownZoomMode("close", { focus, duration: 200 });
+    const focus = spot2 && origin ? localToWorld(origin, spot2.lx, spot2.ly, size) : s.getTownCenterWorld();
+    if (!wide) {
+      const current = s._townCameraFocus(s._townViewport || viewport);
+      const half = (size || 1) * SQUARESIZE / 2;
+      const pan = (from, to, span) => {
+        const reach = Math.max(0, (span / 2 - 64) / targets.normalCssZoom - half);
+        return Math.min(to + reach, Math.max(to - reach, from));
+      };
+      focus.x = pan(current.x, focus.x, targets.availW);
+      focus.y = pan(current.y, focus.y, targets.availH);
+    }
+    s.setTownZoomMode("normal", { focus, duration: 200 });
   }
   _restoreTownEditZoom() {
     if (this.placementTypeId || this.moveBuildingId || !this._preEditZoomMode) return;
@@ -215798,7 +216278,7 @@ var TownController = class {
     this._preEditZoomMode = null;
     const s = this.scene;
     if (!s || s.islandView?.active || s.islandView?.moving || s._menuModeActive || s.isMainMenuPreview) return;
-    s.setTownZoomMode?.(prevMode, { duration: 200 });
+    if (s.getTownZoomTargets?.().layout === "mobile-bars") s.setTownZoomMode?.(prevMode, { duration: 200 });
   }
   enterPlacementMode(typeId) {
     if (!this.isActive) return { ok: false };
@@ -226718,7 +227198,7 @@ var SetBaseTexture = function(key4, baseFrameName, columns, rows) {
   }
   var unknownRowHeight = unknownRowHeightCount ? remainderTextureHeight / unknownRowHeightCount : 0;
   var row, col, rowHeight, colWidth, frameName;
-  var offsetX = 0, offsetY2 = 0;
+  var offsetX2 = 0, offsetY2 = 0;
   for (var j = 0, jcnt = rows.length; j < jcnt; j++) {
     if (rows[j] === void 0) {
       rows[j] = unknownRowHeight;
@@ -226733,7 +227213,7 @@ var SetBaseTexture = function(key4, baseFrameName, columns, rows) {
     rowHeight = row.height;
     this.rows.stretch += row.stretch | 0;
     this.rows.minHeight += row.stretch > 0 ? 0 : rowHeight;
-    offsetX = 0;
+    offsetX2 = 0;
     for (var i = 0, icnt = columns.length; i < icnt; i++) {
       if (columns[i] === void 0) {
         columns[i] = unknownColumnWidth;
@@ -226757,7 +227237,7 @@ var SetBaseTexture = function(key4, baseFrameName, columns, rows) {
           texture.add(
             frameName,
             0,
-            offsetX + baseFrame.cutX,
+            offsetX2 + baseFrame.cutX,
             offsetY2 + baseFrame.cutY,
             colWidth,
             rowHeight
@@ -226765,7 +227245,7 @@ var SetBaseTexture = function(key4, baseFrameName, columns, rows) {
         }
       } else {
       }
-      offsetX += colWidth;
+      offsetX2 += colWidth;
     }
     offsetY2 += rowHeight;
   }
@@ -226826,13 +227306,13 @@ var UpdateTexture = function() {
     proportionHeight = 0;
   }
   var frameName, col, row, colWidth, rowHeight;
-  var offsetX = 0, offsetY2 = 0;
+  var offsetX2 = 0, offsetY2 = 0;
   var imageType;
   this._beginDraw();
   for (var j = 0, jcnt = this.rows.count; j < jcnt; j++) {
     row = this.rows.data[j];
     rowHeight = row.stretch === 0 ? row.height * fixedPartScaleY : proportionHeight * row.stretch;
-    offsetX = 0;
+    offsetX2 = 0;
     for (var i = 0, icnt = this.columns.count; i < icnt; i++) {
       col = this.columns.data[i];
       colWidth = col.stretch === 0 ? col.width * fixedPartScaleX : proportionWidth * col.stretch;
@@ -226851,7 +227331,7 @@ var UpdateTexture = function() {
           this._drawImage(
             this.textureKey,
             frameName,
-            offsetX,
+            offsetX2,
             offsetY2,
             colWidth,
             rowHeight
@@ -226860,14 +227340,14 @@ var UpdateTexture = function() {
           this._drawTileSprite(
             this.textureKey,
             frameName,
-            offsetX,
+            offsetX2,
             offsetY2,
             colWidth,
             rowHeight
           );
         }
       }
-      offsetX += colWidth;
+      offsetX2 += colWidth;
     }
     offsetY2 += rowHeight;
   }
@@ -231375,7 +231855,7 @@ var DrawMethods_default = {
       drawLineStartIdx = 0;
     }
     drawLineEndIdx = drawLineStartIdx + drawLinesNum;
-    var offsetX, offsetY2;
+    var offsetX2, offsetY2;
     var rtl = this.rtl, rtlOffset = rtl ? this.parent.width : void 0;
     if (valign === "center") {
       offsetY2 = Math.max((textHeight - drawLinesNum * lineHeight) / 2, 0);
@@ -231400,24 +231880,24 @@ var DrawMethods_default = {
         }
       }
       if (halign === "center") {
-        offsetX = (textWidth - lineWidth) / 2;
+        offsetX2 = (textWidth - lineWidth) / 2;
       } else if (halign === "right") {
-        offsetX = !rtl ? textWidth - lineWidth : 0;
+        offsetX2 = !rtl ? textWidth - lineWidth : 0;
       } else {
-        offsetX = !rtl ? 0 : textWidth - lineWidth;
+        offsetX2 = !rtl ? 0 : textWidth - lineWidth;
       }
-      offsetX += startX;
+      offsetX2 += startX;
       for (var penIdx = 0; penIdx < penCount; penIdx++) {
-        this.drawPen(pens[penIdx], offsetX, offsetY2, rtlOffset);
+        this.drawPen(pens[penIdx], offsetX2, offsetY2, rtlOffset);
       }
     }
     context.restore();
   },
-  drawPen(pen, offsetX, offsetY2, rtlOffset) {
-    offsetX += pen.x;
+  drawPen(pen, offsetX2, offsetY2, rtlOffset) {
+    offsetX2 += pen.x;
     offsetY2 += pen.y + (pen.prop.y || 0);
     if (rtlOffset !== void 0) {
-      offsetX = rtlOffset - offsetX;
+      offsetX2 = rtlOffset - offsetX2;
     }
     var canvas = this.canvas;
     var context = this.context;
@@ -231427,24 +231907,24 @@ var DrawMethods_default = {
       var metrics = this.defaultStyle.metrics;
       var bgTLY = offsetY2 - metrics.ascent;
       var bgHeight = metrics.fontSize;
-      this.drawRectangle(offsetX, bgTLY, pen.width, bgHeight, curStyle.bgcolor, curStyle);
+      this.drawRectangle(offsetX2, bgTLY, pen.width, bgHeight, curStyle.bgcolor, curStyle);
     }
     if (curStyle.underlineThickness > 0 && pen.width > 0) {
       var lineOffsetY = offsetY2 + curStyle.underlineOffset - curStyle.underlineThickness / 2;
-      this.drawLine(offsetX, lineOffsetY, pen.width, curStyle.underlineThickness, curStyle.underlineColor, curStyle);
+      this.drawLine(offsetX2, lineOffsetY, pen.width, curStyle.underlineThickness, curStyle.underlineColor, curStyle);
     }
     if (pen.isTextPen) {
       curStyle.buildFont();
       curStyle.syncFont(canvas, context);
       curStyle.syncStyle(canvas, context);
-      this.drawText(offsetX, offsetY2, pen.text, curStyle);
+      this.drawText(offsetX2, offsetY2, pen.text, curStyle);
     }
     if (pen.isImagePen) {
-      this.drawImage(offsetX, offsetY2, pen.prop.img, pen.prop.color, curStyle);
+      this.drawImage(offsetX2, offsetY2, pen.prop.img, pen.prop.color, curStyle);
     }
     if (curStyle.strikethroughThickness > 0 && pen.width > 0) {
       var lineOffsetY = offsetY2 + curStyle.strikethroughOffset - curStyle.strikethroughThickness / 2;
-      this.drawLine(offsetX, lineOffsetY, pen.width, curStyle.strikethroughThickness, curStyle.strikethroughColor, curStyle);
+      this.drawLine(offsetX2, lineOffsetY, pen.width, curStyle.strikethroughThickness, curStyle.strikethroughColor, curStyle);
     }
     context.restore();
     if (pen.hasAreaMarker && pen.width > 0) {
@@ -231462,7 +231942,7 @@ var DrawMethods_default = {
         };
       }
       this.hitAreaManager.add(
-        offsetX,
+        offsetX2,
         // x
         offsetY2 - this.startYOffset,
         // y
@@ -234371,21 +234851,21 @@ var BobPositionToWorldPosition = function(dynamicText, bob, bobX, bobY, out2) {
 var BobPositionToWorldPosition_default = BobPositionToWorldPosition;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/utils/transform/GetBobWorldPosition.js
-var GetBobWorldPosition = function(dynamicText, bob, offsetX, offsetY2, out2) {
-  if (typeof offsetX !== "number") {
-    out2 = offsetX;
-    offsetX = 0;
+var GetBobWorldPosition = function(dynamicText, bob, offsetX2, offsetY2, out2) {
+  if (typeof offsetX2 !== "number") {
+    out2 = offsetX2;
+    offsetX2 = 0;
     offsetY2 = 0;
   }
-  var bobX = bob.drawCenterX + offsetX;
+  var bobX = bob.drawCenterX + offsetX2;
   var bobY = bob.drawCenterY + offsetY2;
   return BobPositionToWorldPosition_default(dynamicText, bob, bobX, bobY, out2);
 };
 var GetBobWorldPosition_default = GetBobWorldPosition;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/bob/renderbase/GetWorldPosition.js
-var GetWorldPosition = function(offsetX, offsetY2, out2) {
-  return GetBobWorldPosition_default(this.parent, this, offsetX, offsetY2, out2);
+var GetWorldPosition = function(offsetX2, offsetY2, out2) {
+  return GetBobWorldPosition_default(this.parent, this, offsetX2, offsetY2, out2);
 };
 var GetWorldPosition_default = GetWorldPosition;
 
@@ -235199,14 +235679,14 @@ var TextStyle2 = class _TextStyle {
     this.shadowColor = GetStyle_default(color);
     return this;
   }
-  setShadowOffset(offsetX, offsetY2) {
-    if (offsetX === void 0) {
-      offsetX = 0;
+  setShadowOffset(offsetX2, offsetY2) {
+    if (offsetX2 === void 0) {
+      offsetX2 = 0;
     }
     if (offsetY2 === void 0) {
       offsetY2 = 0;
     }
-    this.shadowOffsetX = offsetX;
+    this.shadowOffsetX = offsetX2;
     this.shadowOffsetY = offsetY2;
     return this;
   }
@@ -235217,8 +235697,8 @@ var TextStyle2 = class _TextStyle {
     this.shaodwBlur = blur;
     return this;
   }
-  setShadow(color, offsetX, offsetY2, blur) {
-    this.setShadowColor(color).setShadowOffset(offsetX, offsetY2).setShadowBlur(blur);
+  setShadow(color, offsetX2, offsetY2, blur) {
+    this.setShadowColor(color).setShadowOffset(offsetX2, offsetY2).setShadowBlur(blur);
     return this;
   }
   setBackgroundColor(color) {
@@ -235244,11 +235724,11 @@ var TextStyle2 = class _TextStyle {
     this.backgroundRightX = x;
     return this;
   }
-  setOffsetX(offsetX) {
-    if (offsetX === void 0) {
-      offsetX = 0;
+  setOffsetX(offsetX2) {
+    if (offsetX2 === void 0) {
+      offsetX2 = 0;
     }
-    this.offsetX = offsetX;
+    this.offsetX = offsetX2;
     return this;
   }
   setOffsetY(offsetY2) {
@@ -235258,8 +235738,8 @@ var TextStyle2 = class _TextStyle {
     this.offsetY = offsetY2;
     return this;
   }
-  setOffset(offsetX, offsetY2) {
-    this.setOffsetX(offsetX).setOffsetY(offsetY2);
+  setOffset(offsetX2, offsetY2) {
+    this.setOffsetX(offsetX2).setOffsetY(offsetY2);
     return this;
   }
   setLeftSpace(space) {
@@ -236269,8 +236749,8 @@ var GetChildrenAlign = function(children) {
 var GetChildrenAlign_default = GetChildrenAlign;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/wrap/OffsetChildren.js
-var OffsetChildren = function(children, offsetX, offsetY2) {
-  if (offsetX === 0 && offsetY2 === 0) {
+var OffsetChildren = function(children, offsetX2, offsetY2) {
+  if (offsetX2 === 0 && offsetY2 === 0) {
     return;
   }
   for (var i = 0, cnt = children.length; i < cnt; i++) {
@@ -236278,7 +236758,7 @@ var OffsetChildren = function(children, offsetX, offsetY2) {
     if (!child.renderable) {
       continue;
     }
-    child.x += offsetX;
+    child.x += offsetX2;
     child.y += offsetY2;
   }
 };
@@ -236288,7 +236768,7 @@ var OffsetChildren_default = OffsetChildren;
 var AlignLines = function(result, width, height) {
   var hAlign = result.hAlign, vAlign = result.vAlign, justifyPercentage = result.justifyPercentage;
   var lines = result.lines;
-  var offsetX, offsetY2;
+  var offsetX2, offsetY2;
   for (var li = 0, lcnt = lines.length; li < lcnt; li++) {
     var line4 = lines[li];
     var lineWidth = line4.width, children = line4.children;
@@ -236299,19 +236779,19 @@ var AlignLines = function(result, width, height) {
     switch (lineHAlign) {
       case 0:
       case "left":
-        offsetX = 0;
+        offsetX2 = 0;
         break;
       case 1:
       // center
       case "center":
         var remainderWidth = width - lineWidth;
-        offsetX = remainderWidth / 2;
+        offsetX2 = remainderWidth / 2;
         break;
       case 2:
       // right
       case "right":
         var remainderWidth = width - lineWidth;
-        offsetX = remainderWidth;
+        offsetX2 = remainderWidth;
         break;
       case 3:
       case "justify":
@@ -236320,9 +236800,9 @@ var AlignLines = function(result, width, height) {
         var remainderPercentage = remainderWidth / width;
         if (remainderPercentage < justifyPercentage) {
           JustifyChildren(children, remainderWidth);
-          offsetX = 0;
+          offsetX2 = 0;
         } else {
-          offsetX = 0;
+          offsetX2 = 0;
         }
         break;
       case 4:
@@ -236331,9 +236811,9 @@ var AlignLines = function(result, width, height) {
         var remainderPercentage = remainderWidth / width;
         if (remainderPercentage < justifyPercentage) {
           JustifyChildren(children, remainderWidth);
-          offsetX = 0;
+          offsetX2 = 0;
         } else {
-          offsetX = remainderWidth / 2;
+          offsetX2 = remainderWidth / 2;
         }
         break;
       case 5:
@@ -236342,13 +236822,13 @@ var AlignLines = function(result, width, height) {
         var remainderPercentage = remainderWidth / width;
         if (remainderPercentage < justifyPercentage) {
           JustifyChildren(children, remainderWidth);
-          offsetX = 0;
+          offsetX2 = 0;
         } else {
-          offsetX = remainderWidth;
+          offsetX2 = remainderWidth;
         }
         break;
       default:
-        offsetX = 0;
+        offsetX2 = 0;
         break;
     }
     var linesHeight = result.linesHeight;
@@ -236367,7 +236847,7 @@ var AlignLines = function(result, width, height) {
         offsetY2 = 0;
         break;
     }
-    OffsetChildren_default(children, offsetX, offsetY2);
+    OffsetChildren_default(children, offsetX2, offsetY2);
   }
 };
 var JustifyChildren = function(children, remainderWidth) {
@@ -236575,26 +237055,26 @@ var RunWordWrap_default2 = RunWordWrap2;
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/wrap/runverticalwrap/AlignLines.js
 var AlignLines2 = function(result, width, height) {
   var hAlign = result.hAlign, vAlign = result.vAlign;
-  var offsetX, offsetY2;
+  var offsetX2, offsetY2;
   var rtl = result.rtl;
   var lines = result.lines, lineWidth = result.lineWidth, linesWidth = result.linesWidth;
   switch (hAlign) {
     case 1:
     // center
     case "center":
-      offsetX = (width - linesWidth) / 2;
+      offsetX2 = (width - linesWidth) / 2;
       break;
     case 2:
     // right
     case "right":
-      offsetX = width - linesWidth;
+      offsetX2 = width - linesWidth;
       break;
     default:
-      offsetX = 0;
+      offsetX2 = 0;
       break;
   }
   if (rtl) {
-    offsetX += lineWidth;
+    offsetX2 += lineWidth;
   }
   for (var li = 0, lcnt = lines.length; li < lcnt; li++) {
     var line4 = lines[rtl ? lcnt - li - 1 : li];
@@ -236619,8 +237099,8 @@ var AlignLines2 = function(result, width, height) {
         offsetY2 = 0;
         break;
     }
-    OffsetChildren_default(children, offsetX, offsetY2);
-    offsetX += lineWidth;
+    OffsetChildren_default(children, offsetX2, offsetY2);
+    offsetX2 += lineWidth;
   }
 };
 var AlignLines_default2 = AlignLines2;
@@ -236979,13 +237459,13 @@ var GetLastAppendedChildren2 = function() {
 var GetLastAppendedChildren_default2 = GetLastAppendedChildren2;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/utils/transform/GetBobCenterPosition.js
-var GetBobCenterPosition = function(bob, offsetX, offsetY2, out2) {
-  if (typeof offsetX !== "number") {
-    out2 = offsetX;
-    offsetX = 0;
+var GetBobCenterPosition = function(bob, offsetX2, offsetY2, out2) {
+  if (typeof offsetX2 !== "number") {
+    out2 = offsetX2;
+    offsetX2 = 0;
     offsetY2 = 0;
   }
-  var bobX = bob.drawCenterX + offsetX;
+  var bobX = bob.drawCenterX + offsetX2;
   var bobY = bob.drawCenterY + offsetY2;
   return BobPositionToCanvasPosition_default(bob, bobX, bobY, out2);
 };
@@ -237009,11 +237489,11 @@ var GetNearestChild = function(canvasX, canvasY) {
 var GetNearestChild_default = GetNearestChild;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/gameobjects/dynamictext/dynamictext/methods/GetCharWorldPosition.js
-var GetCharWorldPosition = function(child, offsetX, offsetY2, out2) {
+var GetCharWorldPosition = function(child, offsetX2, offsetY2, out2) {
   if (typeof child === "number") {
     child = this.getCharChild(child, true);
   }
-  return GetBobWorldPosition_default(this, child, offsetX, offsetY2, out2);
+  return GetBobWorldPosition_default(this, child, offsetX2, offsetY2, out2);
 };
 var GetCharWorldPosition_default = GetCharWorldPosition;
 
@@ -256130,21 +256610,21 @@ var SetBottom_default = SetBottom;
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/bounds/SetCenterX.js
 var SetCenterX = function(gameObject2, x) {
   var width = GetDisplayWidth(gameObject2);
-  var offsetX = width * gameObject2.originX;
-  gameObject2.x = x + offsetX - width * 0.5;
+  var offsetX2 = width * gameObject2.originX;
+  gameObject2.x = x + offsetX2 - width * 0.5;
   return gameObject2;
 };
 var SetCenterX_default = SetCenterX;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/BottomCenter.js
-var BottomCenter = function(gameObject2, alignIn, offsetX, offsetY2) {
-  if (offsetX === void 0) {
-    offsetX = 0;
+var BottomCenter = function(gameObject2, alignIn, offsetX2, offsetY2) {
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
   }
-  SetCenterX_default(gameObject2, GetCenterX_default(alignIn) + offsetX);
+  SetCenterX_default(gameObject2, GetCenterX_default(alignIn) + offsetX2);
   SetBottom_default(gameObject2, GetBottom_default(alignIn) + offsetY2);
   return gameObject2;
 };
@@ -256166,14 +256646,14 @@ var SetLeft = function(gameObject2, value) {
 var SetLeft_default = SetLeft;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/BottomLeft.js
-var BottomLeft = function(gameObject2, alignIn, offsetX, offsetY2) {
-  if (offsetX === void 0) {
-    offsetX = 0;
+var BottomLeft = function(gameObject2, alignIn, offsetX2, offsetY2) {
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
   }
-  SetLeft_default(gameObject2, GetLeft_default(alignIn) - offsetX);
+  SetLeft_default(gameObject2, GetLeft_default(alignIn) - offsetX2);
   SetBottom_default(gameObject2, GetBottom_default(alignIn) + offsetY2);
   return gameObject2;
 };
@@ -256195,14 +256675,14 @@ var SetRight = function(gameObject2, value) {
 var SetRight_default = SetRight;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/BottomRight.js
-var BottomRight = function(gameObject2, alignIn, offsetX, offsetY2) {
-  if (offsetX === void 0) {
-    offsetX = 0;
+var BottomRight = function(gameObject2, alignIn, offsetX2, offsetY2) {
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
   }
-  SetRight_default(gameObject2, GetRight_default(alignIn) + offsetX);
+  SetRight_default(gameObject2, GetRight_default(alignIn) + offsetX2);
   SetBottom_default(gameObject2, GetBottom_default(alignIn) + offsetY2);
   return gameObject2;
 };
@@ -256232,41 +256712,41 @@ var GetCenterY = function(gameObject2) {
 var GetCenterY_default = GetCenterY;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/Center.js
-var Center = function(gameObject2, alignIn, offsetX, offsetY2) {
-  if (offsetX === void 0) {
-    offsetX = 0;
+var Center = function(gameObject2, alignIn, offsetX2, offsetY2) {
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
   }
-  CenterOn_default(gameObject2, GetCenterX_default(alignIn) + offsetX, GetCenterY_default(alignIn) + offsetY2);
+  CenterOn_default(gameObject2, GetCenterX_default(alignIn) + offsetX2, GetCenterY_default(alignIn) + offsetY2);
   return gameObject2;
 };
 var Center_default = Center;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/LeftCenter.js
-var LeftCenter = function(gameObject2, alignIn, offsetX, offsetY2) {
-  if (offsetX === void 0) {
-    offsetX = 0;
+var LeftCenter = function(gameObject2, alignIn, offsetX2, offsetY2) {
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
   }
-  SetLeft_default(gameObject2, GetLeft_default(alignIn) - offsetX);
+  SetLeft_default(gameObject2, GetLeft_default(alignIn) - offsetX2);
   SetCenterY_default(gameObject2, GetCenterY_default(alignIn) + offsetY2);
   return gameObject2;
 };
 var LeftCenter_default = LeftCenter;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/RightCenter.js
-var RightCenter = function(gameObject2, alignIn, offsetX, offsetY2) {
-  if (offsetX === void 0) {
-    offsetX = 0;
+var RightCenter = function(gameObject2, alignIn, offsetX2, offsetY2) {
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
   }
-  SetRight_default(gameObject2, GetRight_default(alignIn) + offsetX);
+  SetRight_default(gameObject2, GetRight_default(alignIn) + offsetX2);
   SetCenterY_default(gameObject2, GetCenterY_default(alignIn) + offsetY2);
   return gameObject2;
 };
@@ -256288,42 +256768,42 @@ var SetTop = function(gameObject2, value) {
 var SetTop_default = SetTop;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/TopCenter.js
-var TopCenter = function(gameObject2, alignIn, offsetX, offsetY2) {
-  if (offsetX === void 0) {
-    offsetX = 0;
+var TopCenter = function(gameObject2, alignIn, offsetX2, offsetY2) {
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
   }
-  SetCenterX_default(gameObject2, GetCenterX_default(alignIn) + offsetX);
+  SetCenterX_default(gameObject2, GetCenterX_default(alignIn) + offsetX2);
   SetTop_default(gameObject2, GetTop_default(alignIn) - offsetY2);
   return gameObject2;
 };
 var TopCenter_default = TopCenter;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/TopLeft.js
-var TopLeft = function(gameObject2, alignIn, offsetX, offsetY2) {
-  if (offsetX === void 0) {
-    offsetX = 0;
+var TopLeft = function(gameObject2, alignIn, offsetX2, offsetY2) {
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
   }
-  SetLeft_default(gameObject2, GetLeft_default(alignIn) - offsetX);
+  SetLeft_default(gameObject2, GetLeft_default(alignIn) - offsetX2);
   SetTop_default(gameObject2, GetTop_default(alignIn) - offsetY2);
   return gameObject2;
 };
 var TopLeft_default = TopLeft;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/utils/align/align/in/TopRight.js
-var TopRight = function(gameObject2, alignIn, offsetX, offsetY2) {
-  if (offsetX === void 0) {
-    offsetX = 0;
+var TopRight = function(gameObject2, alignIn, offsetX2, offsetY2) {
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
   }
-  SetRight_default(gameObject2, GetRight_default(alignIn) + offsetX);
+  SetRight_default(gameObject2, GetRight_default(alignIn) + offsetX2);
   SetTop_default(gameObject2, GetTop_default(alignIn) - offsetY2);
   return gameObject2;
 };
@@ -256340,8 +256820,8 @@ AlignInMap[const_default2.RIGHT_CENTER] = RightCenter_default;
 AlignInMap[const_default2.TOP_CENTER] = TopCenter_default;
 AlignInMap[const_default2.TOP_LEFT] = TopLeft_default;
 AlignInMap[const_default2.TOP_RIGHT] = TopRight_default;
-var QuickSet = function(child, alignIn, position, offsetX, offsetY2) {
-  return AlignInMap[position](child, alignIn, offsetX, offsetY2);
+var QuickSet = function(child, alignIn, position, offsetX2, offsetY2) {
+  return AlignInMap[position](child, alignIn, offsetX2, offsetY2);
 };
 var QuickSet_default = QuickSet;
 
@@ -257334,11 +257814,11 @@ var Anchor = class extends ComponentBase_default {
       alignY = 0.5;
       configY = o.centerY;
     }
-    var percentageX, offsetX;
+    var percentageX, offsetX2;
     if (configX !== void 0) {
       configX = configX.replace("left", "0%").replace("right", "100%").replace("center", "50%").split("%");
       percentageX = parseFloat(configX[0]) / 100;
-      offsetX = configX[1] === "" ? 0 : parseFloat(configX[1]);
+      offsetX2 = configX[1] === "" ? 0 : parseFloat(configX[1]);
     }
     var percentageY, offsetY2;
     if (configY !== void 0) {
@@ -257362,7 +257842,7 @@ var Anchor = class extends ComponentBase_default {
     }
     this.setAlign(alignX, alignY);
     this.setPercentage(percentageX, percentageY);
-    this.setOffset(offsetX, offsetY2);
+    this.setOffset(offsetX2, offsetY2);
     this.setSizePercentage(percentageWidth, percentageHeight);
     this.setSizePadding(paddingWidth, paddingHeight);
     var onResizeCallback = GetValue74(o, "onResizeCallback", DefaultResizeCallback_default);
@@ -260110,15 +260590,15 @@ var PreLayoutChild = function(child) {
 var PreLayoutChild_default = PreLayoutChild;
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/basesizer/utils/LayoutChild.js
-var LayoutChild = function(child, x, y, width, height, align, offsetX, offsetY2) {
-  if (offsetX === void 0) {
-    offsetX = 0;
+var LayoutChild = function(child, x, y, width, height, align, offsetX2, offsetY2) {
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
   }
   AlignIn_default(child, x, y, width, height, align);
-  child.x += offsetX;
+  child.x += offsetX2;
   child.y += offsetY2;
   this.resetChildPositionState(child);
   if (this.sizerEventsEnable) {
@@ -263017,7 +263497,7 @@ var IsPlainObject28 = Phaser.Utils.Objects.IsPlainObject;
 var GetValue102 = Phaser.Utils.Objects.GetValue;
 var ALIGN_CENTER2 = Phaser.Display.Align.CENTER;
 var UUID3 = Phaser.Utils.String.UUID;
-var Add2 = function(gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX, offsetY2, aspectRatio) {
+var Add2 = function(gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX2, offsetY2, aspectRatio) {
   var offsetOriginX, offsetOriginY;
   AddChild_default4.call(this, gameObject2);
   if (IsPlainObject28(childKey)) {
@@ -263030,7 +263510,7 @@ var Add2 = function(gameObject2, childKey, align, padding, expand, minWidth, min
       minWidth = GetValue102(config2, "minWidth", gameObject2._minWidth);
       minHeight = GetValue102(config2, "minHeight", gameObject2._minHeighted);
     }
-    offsetX = GetValue102(config2, "offsetX", 0);
+    offsetX2 = GetValue102(config2, "offsetX", 0);
     offsetY2 = GetValue102(config2, "offsetY", 0);
     offsetOriginX = GetValue102(config2, "offsetOriginX", 0);
     offsetOriginY = GetValue102(config2, "offsetOriginY", 0);
@@ -263060,8 +263540,8 @@ var Add2 = function(gameObject2, childKey, align, padding, expand, minWidth, min
       minHeight = gameObject2._minHeight;
     }
   }
-  if (offsetX === void 0) {
-    offsetX = 0;
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
@@ -263104,7 +263584,7 @@ var Add2 = function(gameObject2, childKey, align, padding, expand, minWidth, min
       gameObject2.minHeight = minHeight === void 0 ? GetDisplayHeight(gameObject2) : minHeight;
     }
   }
-  config2.alignOffsetX = offsetX;
+  config2.alignOffsetX = offsetX2;
   config2.alignOffsetY = offsetY2;
   config2.alignOffsetOriginX = offsetOriginX;
   config2.alignOffsetOriginY = offsetOriginY;
@@ -265109,12 +265589,12 @@ var GenerateFrames = function(scene, key4, frame, columns, rows, getFrameNameCal
   var cellX, cellY, cellName;
   var cellWidth = baseWidth / columns, cellHeight = baseHeight / rows;
   var frameCutX = baseFrame.cutX, frameCutY = baseFrame.cutY;
-  var offsetX = 0, offsetY2 = 0;
+  var offsetX2 = 0, offsetY2 = 0;
   for (var y = 0; y < rows; y++) {
-    offsetX = 0;
+    offsetX2 = 0;
     for (var x = 0; x < columns; x++) {
       cellName = getFrameNameCallback(x, y);
-      cellX = offsetX + frameCutX;
+      cellX = offsetX2 + frameCutX;
       cellY = offsetY2 + frameCutY;
       texture.add(
         cellName,
@@ -265124,7 +265604,7 @@ var GenerateFrames = function(scene, key4, frame, columns, rows, getFrameNameCal
         cellWidth,
         cellHeight
       );
-      offsetX += cellWidth;
+      offsetX2 += cellWidth;
     }
     offsetY2 += cellHeight;
   }
@@ -268291,7 +268771,7 @@ var PROPORTIONMODE = {
   full: -1
 };
 var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, childKey, index2, minWidth, minHeight, fitRatio) {
-  var offsetX, offsetY2;
+  var offsetX2, offsetY2;
   var offsetOriginX, offsetOriginY;
   AddChild_default4.call(this, gameObject2);
   var isRexSpace = gameObject2.isRexSpace;
@@ -268314,7 +268794,7 @@ var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, child
       minHeight = GetValue122(config2, "minHeight", void 0);
     }
     fitRatio = GetValue122(config2, "fitRatio", 0);
-    offsetX = GetValue122(config2, "offsetX", 0);
+    offsetX2 = GetValue122(config2, "offsetX", 0);
     offsetY2 = GetValue122(config2, "offsetY", 0);
     offsetOriginX = GetValue122(config2, "offsetOriginX", 0);
     offsetOriginY = GetValue122(config2, "offsetOriginY", 0);
@@ -268353,8 +268833,8 @@ var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, child
   } else if (fitRatio === true) {
     fitRatio = GetDisplayWidth(gameObject2) / GetDisplayHeight(gameObject2);
   }
-  if (offsetX === void 0) {
-    offsetX = 0;
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
@@ -268371,7 +268851,7 @@ var Add3 = function(gameObject2, proportion, align, paddingConfig, expand, child
   config2.padding = GetBoundsConfig_default2(paddingConfig);
   config2.expand = expand;
   config2.fitRatio = proportion === 0 ? fitRatio : 0;
-  config2.alignOffsetX = offsetX;
+  config2.alignOffsetX = offsetX2;
   config2.alignOffsetY = offsetY2;
   config2.alignOffsetOriginX = offsetOriginX;
   config2.alignOffsetOriginY = offsetOriginY;
@@ -270784,7 +271264,7 @@ var GetEmptyCellIndex = function(columnIndex, rowIndex, cells, columnCount, rowC
   return null;
 };
 var Add5 = function(gameObject2, columnIndex, rowIndex, align, paddingConfig, expand, childKey) {
-  var offsetX, offsetY2;
+  var offsetX2, offsetY2;
   var offsetOriginX, offsetOriginY;
   AddChild_default4.call(this, gameObject2);
   if (IsPlainObject42(columnIndex)) {
@@ -270795,7 +271275,7 @@ var Add5 = function(gameObject2, columnIndex, rowIndex, align, paddingConfig, ex
     paddingConfig = GetValue136(config2, "padding", 0);
     expand = GetValue136(config2, "expand", false);
     childKey = GetValue136(config2, "key", void 0);
-    offsetX = GetValue136(config2, "offsetX", 0);
+    offsetX2 = GetValue136(config2, "offsetX", 0);
     offsetY2 = GetValue136(config2, "offsetY", 0);
     offsetOriginX = GetValue136(config2, "offsetOriginX", 0);
     offsetOriginY = GetValue136(config2, "offsetOriginY", 0);
@@ -270824,8 +271304,8 @@ var Add5 = function(gameObject2, columnIndex, rowIndex, align, paddingConfig, ex
   if (expand === void 0) {
     expand = true;
   }
-  if (offsetX === void 0) {
-    offsetX = 0;
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
@@ -270846,7 +271326,7 @@ var Add5 = function(gameObject2, columnIndex, rowIndex, align, paddingConfig, ex
     config2.expandWidth = expand;
     config2.expandHeight = expand;
   }
-  config2.alignOffsetX = offsetX;
+  config2.alignOffsetX = offsetX2;
   config2.alignOffsetY = offsetY2;
   config2.alignOffsetOriginX = offsetOriginX;
   config2.alignOffsetOriginY = offsetOriginY;
@@ -271686,7 +272166,7 @@ var Add6 = function(gameObject2, paddingConfig, childKey, index2) {
     this.addNewLine();
     return this;
   }
-  var offsetX, offsetY2;
+  var offsetX2, offsetY2;
   var offsetOriginX, offsetOriginY;
   AddChild_default4.call(this, gameObject2);
   if (IsPlainObject44(paddingConfig)) {
@@ -271694,7 +272174,7 @@ var Add6 = function(gameObject2, paddingConfig, childKey, index2) {
     paddingConfig = GetValue139(config2, "padding", 0);
     childKey = GetValue139(config2, "key", void 0);
     index2 = GetValue139(config2, "index", void 0);
-    offsetX = GetValue139(config2, "offsetX", 0);
+    offsetX2 = GetValue139(config2, "offsetX", 0);
     offsetY2 = GetValue139(config2, "offsetY", 0);
     offsetOriginX = GetValue139(config2, "offsetOriginX", 0);
     offsetOriginY = GetValue139(config2, "offsetOriginY", 0);
@@ -271702,8 +272182,8 @@ var Add6 = function(gameObject2, paddingConfig, childKey, index2) {
   if (paddingConfig === void 0) {
     paddingConfig = 0;
   }
-  if (offsetX === void 0) {
-    offsetX = 0;
+  if (offsetX2 === void 0) {
+    offsetX2 = 0;
   }
   if (offsetY2 === void 0) {
     offsetY2 = 0;
@@ -271717,7 +272197,7 @@ var Add6 = function(gameObject2, paddingConfig, childKey, index2) {
   var config2 = this.getSizerConfig(gameObject2);
   config2.align = ALIGN_CENTER5;
   config2.padding = GetBoundsConfig_default2(paddingConfig);
-  config2.alignOffsetX = offsetX;
+  config2.alignOffsetX = offsetX2;
   config2.alignOffsetY = offsetY2;
   config2.alignOffsetOriginX = offsetOriginX;
   config2.alignOffsetOriginY = offsetOriginY;
@@ -284826,9 +285306,9 @@ SetValue_default(window, "RexPlugins.UI.BadgeLabel", BadgeLabel_default);
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/pages/methods/AddChildMethods.js
 var OverlapSizerAdd = OverlapSizer_default.prototype.add;
-var Add9 = function(gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX, offsetY2) {
+var Add9 = function(gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX2, offsetY2) {
   gameObject2.setVisible(false);
-  OverlapSizerAdd.call(this, gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX, offsetY2);
+  OverlapSizerAdd.call(this, gameObject2, childKey, align, padding, expand, minWidth, minHeight, offsetX2, offsetY2);
   return this;
 };
 var AddChildMethods_default9 = {
@@ -316291,7 +316771,7 @@ var mapView = class _mapView extends import_phaser35.default.Scene {
     this.clock = null;
     this.uiScene = null;
     this.zoomMixer = null;
-    this._townZoomMode = "full";
+    this._townZoomMode = null;
     this._townViewport = null;
     this._townTransition = null;
     this._townLaunchActive = false;
@@ -319768,18 +320248,34 @@ ${String(info.statusText || "").toUpperCase()}`);
     });
     this.input.on("pointerup", (pointer) => this.onPointerUp(pointer));
   }
+  getTownRailLayout({ collapsed = null, editing = false } = {}) {
+    return getTownRailLayout({
+      cssWidth: window.innerWidth || this.scale?.width,
+      cssHeight: window.innerHeight || this.scale?.height,
+      finePointer: !!window.matchMedia?.("(pointer: fine)")?.matches,
+      coarse: !!window.matchMedia?.("(pointer: coarse)")?.matches,
+      collapsed,
+      editing
+    });
+  }
   getTownHudBounds() {
     const live = this._getHarbourHudBounds?.();
     if (live) return live;
     if (!voyage && !(this.overworldBoard?.rulesVersion >= 30)) return {};
+    const rail = this.getTownRailLayout();
+    if (rail.eligible && (!this.overworldBoard || this.overworldBoard.rulesVersion >= 30)) {
+      return { leftInset: rail.leftInset, rightInset: rail.rightInset };
+    }
     const cssWidth = window.innerWidth || this.scale?.width || 1280;
     const cssHeight = window.innerHeight || this.scale?.height || 720;
     const portrait2 = isCompactPortraitViewport({ cssWidth, cssHeight });
     const mobileHeader = portrait2 || cssHeight <= cssWidth && cssWidth <= 760;
     const touchDock = mobileHeader || window.matchMedia?.("(pointer: coarse)")?.matches;
+    const shortLandscape = cssWidth > 760 && cssHeight <= 500;
+    const dockHeight = shortLandscape ? 129 : touchDock ? 144 : cssHeight <= 780 ? 122 : 128;
     return {
       headerBottom: mobileHeader ? 100 : cssHeight <= 780 ? 56 : 60,
-      footerTop: cssHeight - (touchDock ? 151 : cssHeight <= 780 ? 129 : 135)
+      footerTop: cssHeight - dockHeight - 7
     };
   }
   getTownViewport() {
@@ -319788,16 +320284,17 @@ ${String(info.statusText || "").toUpperCase()}`);
   }
   getTownZoomTargets(viewport = this.getTownViewport()) {
     const coarse = !!window.matchMedia?.("(pointer: coarse)")?.matches;
-    return computeTownZooms(viewport, { coarse });
+    const finePointer = !!window.matchMedia?.("(pointer: fine)")?.matches;
+    return computeTownZooms(viewport, { coarse, finePointer, desktopRail: viewport.leftCss > 0 });
   }
-  getIdealTownZoom(mode = null) {
-    const targets = this.getTownZoomTargets();
-    return mode === "close" ? targets.closeZoom : targets.fullZoom;
+  getIdealTownZoom() {
+    return this.getTownZoomTargets().defaultZoom;
   }
   getTownCameraPose({ mode = this._townZoomMode, focus = null, zoom = null } = {}) {
     const viewport = this.getTownViewport();
     const targets = this.getTownZoomTargets(viewport);
-    const z = zoom ?? (mode === "close" ? targets.closeZoom : targets.fullZoom);
+    mode = mode === targets.toggleMode ? mode : targets.defaultMode;
+    const z = zoom ?? (mode === targets.toggleMode ? targets.toggleZoom : targets.defaultZoom);
     return { ...computeTownPose(focus || this.getTownCenterWorld(), viewport, z), mode, viewport, targets };
   }
   getTownCenterWorld() {
@@ -319849,8 +320346,8 @@ ${String(info.statusText || "").toUpperCase()}`);
     this._clearTrackpadWorldSelection?.();
     this.graphics?.clear?.();
   }
-  getTownZoomMode() {
-    return this._townZoomMode === "close" ? "close" : "full";
+  getTownZoomMode(targets = this.getTownZoomTargets()) {
+    return this._townZoomMode === targets.toggleMode ? targets.toggleMode : targets.defaultMode;
   }
   _stopTownCameraTransition() {
     this._townTransition?.tween?.stop?.();
@@ -319858,6 +320355,7 @@ ${String(info.statusText || "").toUpperCase()}`);
   }
   _syncTownCameraTarget(pose) {
     this._townViewport = pose.viewport;
+    this._townZoomMode = pose.mode;
     if (this.zoomMixer) {
       this.zoomMixer.detailedZoom = pose.zoom;
       this.zoomMixer.targetZoom = pose.zoom;
@@ -319901,11 +320399,12 @@ ${String(info.statusText || "").toUpperCase()}`);
   }
   setTownZoomMode(mode, { focus = null, duration = 200, instant = false } = {}) {
     if (!this.cameras?.main || this.islandView?.active || this.islandView?.moving) return null;
-    const nextMode = mode === "close" ? "close" : "full";
+    const targets = this.getTownZoomTargets();
+    const nextMode = mode === targets.toggleMode ? mode : targets.defaultMode;
     if (!focus && nextMode === "close") {
       const vp = this._townViewport || this.getTownViewport();
       focus = this._townCameraFocus(vp);
-      if (this.getTownZoomMode() === "full") {
+      if (this.getTownZoomMode(targets) === "full") {
         const center2 = this.getTownCenterWorld();
         const limit = TOWN_WORLD_SIZE / 2;
         if (Math.hypot(focus.x - center2.x, focus.y - center2.y) < SQUARESIZE) focus = center2;
@@ -319916,22 +320415,23 @@ ${String(info.statusText || "").toUpperCase()}`);
       }
     }
     const pose = this.getTownCameraPose({ mode: nextMode, focus });
-    this._townZoomMode = nextMode;
     this._frameTown(pose, duration, instant);
     this.events.emit("v48:townZoomModeChanged", nextMode, pose);
     return nextMode;
   }
   toggleTownZoomMode(opts = {}) {
-    return this.setTownZoomMode(this.getTownZoomMode() === "close" ? "full" : "close", opts);
+    const targets = this.getTownZoomTargets();
+    const toggled = this.getTownZoomMode(targets) === targets.toggleMode;
+    return this.setTownZoomMode(toggled ? targets.defaultMode : targets.toggleMode, opts);
   }
   reframeTownCamera({ duration = 180, preserveFocus = false, focus = null, instant = false } = {}) {
-    if (!this.cameras?.main || this.islandView?.active || this.islandView?.moving || this._menuModeActive || this.isMainMenuPreview || this._continueCameraLockActive || this.overworldBoard?.victory) return;
+    if (!this.cameras?.main || this.islandView?.active || this.islandView?.moving || this._townLaunchActive || this._menuModeActive || this.isMainMenuPreview || this._continueCameraLockActive || this.overworldBoard?.victory) return;
     const mode = this.getTownZoomMode();
     const previous = this._townViewport || this.getTownViewport();
     const path = this._townTransition;
     if (!focus && path) {
       focus = { x: path.pose.focusX, y: path.pose.focusY };
-    } else if (!focus && (mode === "close" || preserveFocus || this.getTownDisplacementPx(previous) >= 120)) {
+    } else if (!focus && this._townViewport && (mode === "close" || preserveFocus || this.getTownDisplacementPx(previous) >= 120)) {
       focus = this._townCameraFocus(previous);
     }
     const pose = this.getTownCameraPose({ mode, focus });
@@ -338763,13 +339263,13 @@ var _MainMenu = class _MainMenu {
       const clampedX = Phaser.Math.Clamp(Number(nx) || 0, -1, 1);
       const clampedY = Phaser.Math.Clamp(Number(ny) || 0, -1, 1);
       for (const layer of parallaxLayers) {
-        const offsetX = clampedX * layer.xStrength;
+        const offsetX2 = clampedX * layer.xStrength;
         const offsetY2 = clampedY * layer.yStrength;
         if (immediate) {
-          layer.node.setPosition(offsetX, offsetY2);
+          layer.node.setPosition(offsetX2, offsetY2);
           continue;
         }
-        layer.node.x = Phaser.Math.Linear(layer.node.x, offsetX, 0.14);
+        layer.node.x = Phaser.Math.Linear(layer.node.x, offsetX2, 0.14);
         layer.node.y = Phaser.Math.Linear(layer.node.y, offsetY2, 0.14);
       }
     };
@@ -339924,7 +340424,7 @@ var _MainMenu = class _MainMenu {
         ) ?? currentCenter;
         const startZoom = cam.zoom;
         const startX = cam.scrollX + cam.width / 2, startY = cam.scrollY + cam.height / 2;
-        const townTarget = () => scene.getTownCameraPose?.({ mode: "full" }) ?? {
+        const townTarget = () => scene.getTownCameraPose?.({ mode: null }) ?? {
           ...scene.getTownCenterWorld?.() ?? launchCenter,
           zoom: scene.getIdealTownZoom?.() ?? zoomMixer?.detailedZoom ?? 1
         };
@@ -339932,7 +340432,7 @@ var _MainMenu = class _MainMenu {
         const targetZoom = targetPose?.zoom ?? zoomMixer?.detailedZoom ?? 1;
         const launch = { progress: 0 };
         if (voyage) {
-          scene._townZoomMode = "full";
+          scene._townZoomMode = targetPose?.mode ?? null;
           scene._townLaunchActive = true;
         }
         if (zoomMixer) {

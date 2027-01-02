@@ -731,14 +731,14 @@ var require_phaser = __commonJS({
               /***/
               ((module2, __unused_webpack_exports, __webpack_require__2) => {
                 var MathRotateAroundDistance = __webpack_require__2(1163);
-                var RotateAroundDistance2 = function(items, point, angle, distance) {
+                var RotateAroundDistance2 = function(items, point, angle, distance2) {
                   var x = point.x;
                   var y = point.y;
-                  if (distance === 0) {
+                  if (distance2 === 0) {
                     return items;
                   }
                   for (var i = 0; i < items.length; i++) {
-                    MathRotateAroundDistance(items[i], x, y, angle, distance);
+                    MathRotateAroundDistance(items[i], x, y, angle, distance2);
                   }
                   return items;
                 };
@@ -7158,7 +7158,7 @@ var require_phaser = __commonJS({
                     if (this._elapsed < this.duration) {
                       var v = this.ease(progress);
                       this.current = cam.rotation;
-                      var distance = 0;
+                      var distance2 = 0;
                       var maxRad = 360 * Math.PI / 180;
                       var target = this.destination;
                       var current = this.current;
@@ -7167,15 +7167,15 @@ var require_phaser = __commonJS({
                         current = this.destination;
                       }
                       if (target >= current) {
-                        distance = Math.abs(target - current);
+                        distance2 = Math.abs(target - current);
                       } else {
-                        distance = Math.abs(target + maxRad) - current;
+                        distance2 = Math.abs(target + maxRad) - current;
                       }
                       var r = 0;
                       if (this.clockwise) {
-                        r = cam.rotation + distance * v;
+                        r = cam.rotation + distance2 * v;
                       } else {
-                        r = cam.rotation - distance * v;
+                        r = cam.rotation - distance2 * v;
                       }
                       cam.rotation = r;
                       if (this._onUpdate) {
@@ -9825,9 +9825,9 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.Geom.Point[]} An Array of Point objects.
                    */
-                  getDistancePoints: function(distance) {
+                  getDistancePoints: function(distance2) {
                     var len = this.getLength();
-                    var spaced = Math.max(1, len / distance);
+                    var spaced = Math.max(1, len / distance2);
                     return this.getSpacedPoints(spaced);
                   },
                   /**
@@ -10087,11 +10087,11 @@ var require_phaser = __commonJS({
                    *
                    * @return {number} The distance.
                    */
-                  getTFromDistance: function(distance, divisions) {
-                    if (distance <= 0) {
+                  getTFromDistance: function(distance2, divisions) {
+                    if (distance2 <= 0) {
                       return 0;
                     }
-                    return this.getUtoTmapping(0, distance, divisions);
+                    return this.getUtoTmapping(0, distance2, divisions);
                   },
                   /**
                    * Given u ( 0 .. 1 ), get a t to find p. This gives you points which are equidistant.
@@ -10105,13 +10105,13 @@ var require_phaser = __commonJS({
                    *
                    * @return {number} The equidistant value.
                    */
-                  getUtoTmapping: function(u, distance, divisions) {
+                  getUtoTmapping: function(u, distance2, divisions) {
                     var arcLengths = this.getLengths(divisions);
                     var i = 0;
                     var il = arcLengths.length;
                     var targetArcLength;
-                    if (distance) {
-                      targetArcLength = Math.min(distance, arcLengths[il - 1]);
+                    if (distance2) {
+                      targetArcLength = Math.min(distance2, arcLengths[il - 1]);
                     } else {
                       targetArcLength = u * arcLengths[il - 1];
                     }
@@ -10712,12 +10712,12 @@ var require_phaser = __commonJS({
                    *
                    * @return {number} The equidistant value.
                    */
-                  getUtoTmapping: function(u, distance, divisions) {
+                  getUtoTmapping: function(u, distance2, divisions) {
                     var t;
-                    if (distance) {
+                    if (distance2) {
                       var arcLengths = this.getLengths(divisions);
                       var lineLength = arcLengths[arcLengths.length - 1];
-                      var targetLineLength = Math.min(distance, lineLength);
+                      var targetLineLength = Math.min(distance2, lineLength);
                       t = targetLineLength / lineLength;
                     } else {
                       t = u;
@@ -22485,8 +22485,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {Phaser.FX.Glow} The Glow FX Controller.
                    */
-                  addGlow: function(color, outerStrength, innerStrength, knockout, quality, distance) {
-                    return this.add(new Effects.Glow(this.gameObject, color, outerStrength, innerStrength, knockout), { quality, distance });
+                  addGlow: function(color, outerStrength, innerStrength, knockout, quality, distance2) {
+                    return this.add(new Effects.Glow(this.gameObject, color, outerStrength, innerStrength, knockout), { quality, distance: distance2 });
                   },
                   /**
                    * Adds a Shadow effect.
@@ -31561,8 +31561,8 @@ var require_phaser = __commonJS({
                    *
                    * @return {this} This Group object.
                    */
-                  rotateAroundDistance: function(point, angle, distance) {
-                    Actions.RotateAroundDistance(this.children.entries, point, angle, distance);
+                  rotateAroundDistance: function(point, angle, distance2) {
+                    Actions.RotateAroundDistance(this.children.entries, point, angle, distance2);
                     return this;
                   },
                   /**
@@ -71193,8 +71193,8 @@ var require_phaser = __commonJS({
             38265: (
               /***/
               ((module2) => {
-                var GetSpeed = function(distance, time) {
-                  return distance / time / 1e3;
+                var GetSpeed = function(distance2, time) {
+                  return distance2 / time / 1e3;
                 };
                 module2.exports = GetSpeed;
               })
@@ -74055,10 +74055,10 @@ var require_phaser = __commonJS({
             1163: (
               /***/
               ((module2) => {
-                var RotateAroundDistance2 = function(point, x, y, angle, distance) {
+                var RotateAroundDistance2 = function(point, x, y, angle, distance2) {
                   var t = angle + Math.atan2(point.y - y, point.x - x);
-                  point.x = x + distance * Math.cos(t);
-                  point.y = y + distance * Math.sin(t);
+                  point.x = x + distance2 * Math.cos(t);
+                  point.y = y + distance2 * Math.sin(t);
                   return point;
                 };
                 module2.exports = RotateAroundDistance2;
@@ -74068,9 +74068,9 @@ var require_phaser = __commonJS({
             70336: (
               /***/
               ((module2) => {
-                var RotateTo2 = function(point, x, y, angle, distance) {
-                  point.x = x + distance * Math.cos(angle);
-                  point.y = y + distance * Math.sin(angle);
+                var RotateTo2 = function(point, x, y, angle, distance2) {
+                  point.x = x + distance2 * Math.cos(angle);
+                  point.y = y + distance2 * Math.sin(angle);
                   return point;
                 };
                 module2.exports = RotateTo2;
@@ -76067,11 +76067,11 @@ var require_phaser = __commonJS({
                 var NormalizeAngle2 = __webpack_require__2(12407);
                 var TAU4 = 2 * Math.PI;
                 var GetCounterClockwiseDistance = function(angle1, angle2) {
-                  var distance = NormalizeAngle2(angle2 - angle1);
-                  if (distance > 0) {
-                    distance -= TAU4;
+                  var distance2 = NormalizeAngle2(angle2 - angle1);
+                  if (distance2 > 0) {
+                    distance2 -= TAU4;
                   }
-                  return distance;
+                  return distance2;
                 };
                 module2.exports = GetCounterClockwiseDistance;
               })
@@ -78297,10 +78297,10 @@ var require_phaser = __commonJS({
                       if (source === target || source === body || source === body.gameObject || source === body.center) {
                         continue;
                       }
-                      var distance = DistanceSquared(x, y, body.center.x, body.center.y);
-                      if (distance < min) {
+                      var distance2 = DistanceSquared(x, y, body.center.x, body.center.y);
+                      if (distance2 < min) {
                         closest = target;
-                        min = distance;
+                        min = distance2;
                       }
                     }
                     return closest;
@@ -78339,10 +78339,10 @@ var require_phaser = __commonJS({
                       if (source === target || source === body || source === body.gameObject || source === body.center) {
                         continue;
                       }
-                      var distance = DistanceSquared(x, y, body.center.x, body.center.y);
-                      if (distance > max) {
+                      var distance2 = DistanceSquared(x, y, body.center.x, body.center.y);
+                      if (distance2 > max) {
                         farthest = target;
-                        max = distance;
+                        max = distance2;
                       }
                     }
                     return farthest;
@@ -91745,12 +91745,12 @@ var require_phaser = __commonJS({
                     result.overlap = overlapMin;
                   };
                   Collision._findSupports = function(bodyA, bodyB, normal, direction) {
-                    var vertices = bodyB.vertices, verticesLength = vertices.length, bodyAPositionX = bodyA.position.x, bodyAPositionY = bodyA.position.y, normalX = normal.x * direction, normalY = normal.y * direction, vertexA = vertices[0], vertexB = vertexA, nearestDistance = normalX * (bodyAPositionX - vertexB.x) + normalY * (bodyAPositionY - vertexB.y), vertexC, distance, j;
+                    var vertices = bodyB.vertices, verticesLength = vertices.length, bodyAPositionX = bodyA.position.x, bodyAPositionY = bodyA.position.y, normalX = normal.x * direction, normalY = normal.y * direction, vertexA = vertices[0], vertexB = vertexA, nearestDistance = normalX * (bodyAPositionX - vertexB.x) + normalY * (bodyAPositionY - vertexB.y), vertexC, distance2, j;
                     for (j = 1; j < verticesLength; j += 1) {
                       vertexB = vertices[j];
-                      distance = normalX * (bodyAPositionX - vertexB.x) + normalY * (bodyAPositionY - vertexB.y);
-                      if (distance < nearestDistance) {
-                        nearestDistance = distance;
+                      distance2 = normalX * (bodyAPositionX - vertexB.x) + normalY * (bodyAPositionY - vertexB.y);
+                      if (distance2 < nearestDistance) {
+                        nearestDistance = distance2;
                         vertexA = vertexB;
                       }
                     }
@@ -98281,15 +98281,15 @@ var require_phaser = __commonJS({
                    *
                    * @return {string} The modified Fragment Shader source.
                    */
-                  setGlowQuality: function(shader, game, quality, distance) {
+                  setGlowQuality: function(shader, game, quality, distance2) {
                     if (quality === void 0) {
                       quality = game.config.glowFXQuality;
                     }
-                    if (distance === void 0) {
-                      distance = game.config.glowFXDistance;
+                    if (distance2 === void 0) {
+                      distance2 = game.config.glowFXDistance;
                     }
-                    shader = shader.replace(/__SIZE__/gi, (1 / quality / distance).toFixed(7));
-                    shader = shader.replace(/__DIST__/gi, distance.toFixed(0) + ".0");
+                    shader = shader.replace(/__SIZE__/gi, (1 / quality / distance2).toFixed(7));
+                    shader = shader.replace(/__DIST__/gi, distance2.toFixed(0) + ".0");
                     return shader;
                   }
                 };
@@ -107024,10 +107024,10 @@ var require_phaser = __commonJS({
                   Extends: PostFXPipeline2,
                   initialize: function GlowFXPipeline2(game, config2) {
                     var quality = GetFastValue4(config2, "quality", 0.1);
-                    var distance = GetFastValue4(config2, "distance", 10);
+                    var distance2 = GetFastValue4(config2, "distance", 10);
                     PostFXPipeline2.call(this, {
                       game,
-                      fragShader: Utils5.setGlowQuality(GlowFrag, game, quality, distance)
+                      fragShader: Utils5.setGlowQuality(GlowFrag, game, quality, distance2)
                     });
                     this.outerStrength = 4;
                     this.innerStrength = 0;
@@ -140694,6 +140694,863 @@ button.go:focus-visible,button.dark:focus-visible{outline:3px solid var(--craft-
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
 `;
 
+// UI/Harbour/Lettering.js
+var blocks = {
+  P: [89, "M2 2H53Q86 2 86 36T48 74H39V95H51V110H2V95H11V18H2ZM39 21V54H47Q59 54 59 37Q59 21 47 21Z"],
+  E: [87, "M2 2H84L86 36H65L62 22H39V45H61V65H39V90H63L67 75H86L83 110H2V95H11V18H2Z"],
+  R: [98, "M2 2H54Q87 2 87 35Q87 57 69 64L86 94L96 96V110H62L43 70H39V95H47V110H2V95H11V18H2ZM39 21V51H47Q59 51 59 36T47 21Z"],
+  M: [121, "M2 2H44L61 52L78 2H119V18H111V94H119V110H72V94H81V48L65 92H52L36 48V94H45V110H2V94H10V18H2Z"],
+  I: [54, "M2 2H52V19H41V93H52V110H2V93H13V19H2Z"],
+  T: [98, "M3 2H95L97 41H77L73 22H63V94H76V110H22V94H35V22H25L21 41H1Z"]
+};
+var stamp = {
+  A: [68, "M1 76L20 2H48L67 76H44L41 63H25L22 76ZM28 48H38L33 20Z"],
+  P: [58, "M2 76V2H31Q56 1 56 26Q56 52 30 52H24V76ZM24 17V37H28Q35 37 35 26T24 17Z"],
+  R: [62, "M2 76V2H33Q57 2 57 25Q57 41 47 45L61 76H37L26 50H24V76ZM24 17V35H28Q35 35 35 26T24 17Z"],
+  O: [64, "M32 0Q62 0 62 39T32 78T2 39T32 0ZM32 17Q25 17 25 39T32 61T39 39T32 17Z"],
+  V: [67, "M0 2H24L33 53L43 2H66L48 76H18Z"],
+  E: [54, "M2 76V2H51V19H24V30H47V47H24V59H52V76Z"],
+  D: [63, "M2 76V2H29Q61 2 61 39T29 76ZM24 18V60H28Q38 60 38 39Q38 18 28 18Z"],
+  "!": [30, "M2 2H28L23 51H7ZM15 56A11 11 0 1 1 14.99 56Z"]
+};
+function typeLine(word, alphabet, primary) {
+  const pieces = [];
+  let x = 0;
+  for (const [i, letter] of Array.from(word).entries()) {
+    const [width, shape2] = alphabet[letter];
+    const y = primary ? [14, 5, 0, 0, 6, 14][i] : [1, 0, 1, 0, 2, 0, -1, 1, -1][i];
+    const slant = primary ? [-6, -4, -1.8, 1.4, 3, 5.6][i] : [-3, 1, -1, 0, -2, 1, 0, 0, 4][i];
+    pieces.push(`<g transform="translate(${x} ${y}) rotate(${slant} ${width * 0.5} ${primary ? 56 : 38})"><g class="cap" style="--k:${i}"><path d="${shape2}"/></g></g>`);
+    x += width + (primary ? 6 : 3);
+  }
+  const line4 = pieces.join("");
+  const name2 = primary ? "permit" : "approved";
+  return `<g transform="translate(${-(x - (primary ? 6 : 3)) / 2} 0)" fill-rule="evenodd" stroke-linejoin="round" paint-order="stroke fill">
+    <defs><g id="face-${name2}">${line4}</g></defs>
+    <use href="#face-${name2}" y="${primary ? 13 : 5}" fill="${primary ? "#071d30" : "#752024"}" stroke="${primary ? "#061c31" : "#722227"}" stroke-width="${primary ? 19 : 4}"/>
+    ${primary ? `<use href="#face-permit" y="6" fill="#2c6672" stroke="#102e42" stroke-width="16"/>
+    <use href="#face-permit" y="3" fill="#cc7929" stroke="#0f3144" stroke-width="10"/>` : ""}
+    <use href="#face-${name2}" fill="url(#${name2}Paint)" stroke="${primary ? "#713f22" : "#a43021"}" stroke-width="${primary ? 2.7 : 2}"/>
+  </g>`;
+}
+function bunting() {
+  const cloth = ["#e84d36", "#ffcb4c", "#fff4d6", "#21bba7", "#f57c35"];
+  return `<g stroke="#102d40" stroke-linejoin="round">
+    <path d="M0 0Q90 81 228 23" fill="none" stroke-width="7"/>
+    <path d="M1 -1Q90 79 227 22" fill="none" stroke-width="2.1" stroke="#f1c479"/>
+    ${cloth.map((col, i) => {
+    const t = (i + 0.37) / 5.1;
+    const x = 180 * (1 - t) * t + 228 * t * t, y = 162 * (1 - t) * t + 23 * t * t;
+    return `<g transform="translate(${x},${y}) rotate(${35 - i * 13})"><g class="flaglet" style="--k:${i}">
+        <path d="M-15 1H15L1 ${i % 2 ? 41 : 34}Z" fill="${col}" stroke-width="3.6"/>
+        <path d="M-9 5H9L7 9H-7Z" fill="#fff6be" stroke="none" opacity=".6"/>
+      </g></g>`;
+  }).join("")}
+  </g>`;
+}
+var skipper = `<g transform="translate(350 74)" stroke="#092b3d" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
+  <g class="skipper">
+    <path fill="#fff4cf" d="M-35 34Q-58 12-48 -17Q-46 -55 -4 -55Q42 -56 47 -24Q54 5 40 34L21 49H-21Z"/>
+    <path fill="#b4e3de" stroke="none" d="M-43 -23Q-45 17-13 19Q24 27 41 9L31 40H-24Q-55 23-43 -23"/>
+    <path fill="#fffef0" stroke="none" d="M-37 -20Q-31 -49 4 -48Q38 -47 42 -18Q41 11 13 15Q-31 22 -37 -20"/>
+    <path fill="#ee5832" d="M-40 18Q-8 34 37 17L33 31Q-7 47-38 32Z"/>
+    <path fill="#fef2cb" d="M35 24Q61 6 72 28L71 43H35Z"/>
+    <g class="salute"><path fill="#fff3cf" d="M-40 30Q-69 45-81 -3Q-69 -23-56 -20L-45 -11L-54 -3L-31 19Z"/>
+      <path stroke-width="4" fill="#65afbf" d="M-80 4Q-83 -20-60 -22L-44 -17L-48 -7Q-65 -4-66 8Z"/></g>
+    <g class="eyes" fill="#08283b" stroke="none">
+      <ellipse cx="-15" cy="-11" rx="6" ry="8.5"/><ellipse cx="24" cy="-13" rx="6" ry="8.5"/>
+      <circle cx="-13" cy="-14" r="2" fill="#fff"/><circle cx="26" cy="-16" r="2" fill="#fff"/>
+    </g>
+    <path d="M-31 2l9 1M30 0l7 -2" stroke="#f69668" stroke-width="6"/>
+    <path fill="#e77e26" stroke-width="4" d="M-6 2Q-2 29 22 8L26 0Z"/>
+    <path fill="#ffbf36" stroke-width="4" d="M-7 4Q-7 -12 9 -9Q22 -10 33 3Q17 3 7 10Z"/>
+    <path d="M3 -3L10 -4" stroke="#fff1a8" stroke-width="3.5"/>
+    <g class="cap-hat" transform="rotate(-8 -5 -32)">
+      <path d="M-50 -30Q-85 -52 -49 -62Q-8 -86 29 -62Q71 -61 47 -38L41 -29Z" fill="#fff6dc"/>
+      <path d="M-52 -52Q-24 -64 5 -66" fill="none" stroke="white" stroke-width="5"/>
+      <path d="M-49 -42Q-13 -50 45 -38L44 -24Q-12 -35-47 -24Z" fill="#11405b"/>
+      <path d="M-28 -27Q19 -32 44 -27Q44 -15 16 -19Z" fill="#092c44" stroke-width="4"/>
+      <path d="M-45 -31Q-15 -41 39 -31" stroke="#f0b23a" fill="none" stroke-width="4"/>
+      <circle cx="-3" cy="-42" r="17" fill="#14445c" stroke-width="4"/>
+      <path d="M-3 -47V-32M-12 -40Q-9 -30-3 -32Q3 -31 6 -40M-9 -43H3" fill="none" stroke="#ffcf56" stroke-width="3.5"/>
+      <circle cx="-3" cy="-50" r="2.8" fill="none" stroke="#ffcf56" stroke-width="2.5"/>
+    </g>
+  </g>
+</g>`;
+var logotype = `<svg viewBox="0 -7 700 375" class="letters" aria-label="Permit Approved!" role="img">
+  <defs>
+    <linearGradient id="permitPaint" x2="0" y2="1">
+      <stop stop-color="#fffef1"/><stop offset=".5" stop-color="#fff7da"/>
+      <stop offset=".51" stop-color="#ffe9a9"/><stop offset=".94" stop-color="#ffd57a"/><stop offset=".95" stop-color="#f7a544"/>
+    </linearGradient>
+    <linearGradient id="approvedPaint" x2="0" y2="1"><stop stop-color="#fffef1"/><stop offset=".83" stop-color="#ffedae"/><stop offset="1" stop-color="#ffce6a"/></linearGradient>
+    <linearGradient id="cloth" x2="0" y2="1"><stop stop-color="#ff8141"/><stop offset=".22" stop-color="#ec4930"/><stop offset="1" stop-color="#b22026"/></linearGradient>
+  </defs>
+  <g transform="translate(65,39)">${bunting()}</g><g transform="translate(635,39) scale(-1,1)">${bunting()}</g>
+  ${skipper}
+  <g transform="translate(350 95) scale(1.12 1.17)">${typeLine("PERMIT", blocks, true)}</g>
+  <g class="approval">
+    <g transform="rotate(-3 350 278)" stroke="#09263a" stroke-width="8" stroke-linejoin="round">
+      <path fill="#b5292b" d="M15 248L106 250 102 342 4 338 35 290ZM680 254L589 257 591 344 687 343 660 294Z"/>
+      <path d="M4 338L65 304 105 342ZM687 343L625 314 591 344Z" fill="#782127"/>
+      <path fill="url(#cloth)" d="M56 222Q346 215 646 229L634 329Q343 315 68 323Z"/>
+      <path d="M62 228Q346 221 639 235M73 316Q344 308 630 322" stroke="#ffb85a" stroke-width="3" fill="none"/>
+      <path stroke="#ffb963" stroke-width="3" stroke-dasharray="10 7" fill="none" d="M75 236L84 308M626 241L619 314"/>
+      <g transform="translate(351 232) scale(1.012 1)">${typeLine("APPROVED!", stamp, false)}</g>
+    </g>
+  </g>
+</svg>`;
+function shoal(x, y, scale) {
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <g class="shoal" fill="#074965" opacity=".35">
+      ${[[0, 0, 1], [45, 18, 0.65], [51, -26, 0.78], [89, -5, 0.52]].map(([u, v, k]) => `<path transform="translate(${u} ${v}) scale(${k})" d="M-26 0Q-14 -14 12 -3L23 -10 20 0 23 10 12 3Q-12 14-26 0"/>`).join("")}
+    </g></g>`;
+}
+var wavelets = [[40, 152], [201, 44], [80, 359], [54, 610], [220, 660], [480, 599], [536, 377], [600, 132], [810, 51], [820, 620], [1205, 94], [1226, 422], [1060, 625], [708, 255], [1048, 101], [582, 547], [1240, 265], [470, 25]];
+var seaSketch = `<svg class="sea-sketch" aria-hidden="true" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+ <g fill="#81f9d7" opacity=".1">
+   <path d="M510 0H1280V95L1112 117 1141 100 790 146 910 109 627 127 751 94 382 102 457 83 217 78Z"/>
+   <path d="M1280 443L1139 493 1211 486 944 558 1079 549 769 631 1002 596 636 720H1280Z"/>
+   <path d="M1280 196L1190 215 1247 213 1098 242 1280 226Z"/>
+ </g>
+ <g fill="#082f57" opacity=".13"><path d="M0 450L103 466 74 477 329 542 178 527 748 718H0Z"/><path d="M0 0H427L300 41 353 37 0 158Z"/></g>
+ ${shoal(1134, 580, 1.1)}${shoal(622, 86, 0.72)}${shoal(33, 526, 0.9)}
+ <g stroke-linecap="round" fill="none">
+   ${wavelets.map(([x, y], i) => `<g transform="translate(${x} ${y}) scale(${0.55 + i % 5 * 0.18})">
+     <g class="wavelet" style="--k:${i}" stroke="#b0ffe5" stroke-width="3" opacity=".38">
+       <path d="M-36 0Q-19 -4 -2 0T32 0M-8 8L15 9"/>${i % 3 ? "" : '<path d="M12 -15V-3M6 -9H18" stroke="#ffffd9"/>'}
+     </g></g>`).join("")}
+   <g stroke="#fff8d1" opacity=".88" class="sea-gulls" stroke-width="3.2">
+     <path d="M1004 75q12 -5 19 6q9 -13 23 -9M965 99q10 -2 14 4q7 -9 16 -6M1061 93q7 -2 11 4q6 -9 15 -6"/>
+   </g>
+ </g>
+</svg>`;
+
+// UI/Harbour/FirstVoyageTutorial.js
+var TUTORIAL_STORAGE_KEY = "permit_approved_v43_tutorial_done";
+var BACKUP_COACH_KEY = "permit_approved_v44_coach_backup";
+var SHIELD_COACH_KEY = "permit_approved_v44_coach_fort_shield";
+var CARDS_COACH_KEY = "permit_approved_v54_coach_cards";
+var TUTORIAL_CSS = `
+  #v43TutPill{position:fixed;z-index:34;left:50%;top:calc(var(--bar,44px) + 10px);transform:translateX(-50%);
+    display:flex;align-items:center;gap:9px;max-width:min(520px,calc(100vw - 20px));
+    padding:7px 10px;border-radius:2px;border:1.5px solid var(--craft-brass,#e4b554);border-left:4px solid var(--craft-brass,#e4b554);
+    background:var(--craft-oak-grain,none),linear-gradient(180deg,var(--craft-oak,#153947),var(--craft-oak-deep,#0c2631));color:#fff6da;
+    box-shadow:0 8px 20px #051822aa,0 0 0 1px #09202b;font:700 13.5px/1.22 "Source Sans 3",sans-serif;
+    pointer-events:auto}
+  #v43TutPill[hidden]{display:none}
+  #v43TutPill .tut-badge{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+  #v43TutPill .tut-gull{width:34px;height:30px;display:block;filter:drop-shadow(0 1px 1px #04182288)}
+  #v43TutPill .tut-step{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:18px;padding:0 5px;border-radius:2px;
+    background:var(--craft-brass,#e4b554);color:var(--craft-ink,#103240);font:900 10.5px/1 Bitter,Georgia,serif;border:1px solid #103240}
+  #v43TutPill .tut-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+  #v43TutPill .tut-copy b{font:850 14px/1.15 Bitter,Georgia,serif;color:#ffe69c}
+  #v43TutPill .tut-copy span{font:700 12px/1.22 "Source Sans 3",sans-serif;color:#d6f1ec}
+  #v43TutPill .tut-actions{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
+  #v43TutPill button{min-height:36px;min-width:44px;padding:4px 10px;border-radius:2px;border:1.5px solid #103240;
+    font:850 12px/1 "Source Sans 3",sans-serif;cursor:pointer;white-space:nowrap}
+  #v43TutPill .tut-ok{background:linear-gradient(180deg,#ffe07d,#e5ae40);color:#103240;border-bottom:2.5px solid #8b5c22}
+  #v43TutPill .tut-skip{background:transparent;border:0;color:#c3e4e0;text-decoration:underline;text-underline-offset:3px}
+  #v43TutPill .tut-skip:hover{color:#fff7dc}
+  #v44CoachPill{position:fixed;z-index:33;left:50%;top:calc(var(--bar,44px) + 10px);transform:translateX(-50%);
+    display:flex;align-items:center;gap:9px;max-width:min(440px,calc(100vw - 24px));
+    padding:6px 10px;border-radius:2px;border:1.5px solid #5eead4;border-left:4px solid #5eead4;
+    background:var(--craft-oak-grain,none),linear-gradient(180deg,#123d4df5,#0b2734f8);color:#fff7de;
+    box-shadow:0 7px 20px #041620b8;font:700 12.5px/1.22 "Source Sans 3",sans-serif;pointer-events:auto}
+  #v44CoachPill.warn{border-color:#e4b554;border-left-color:#e4b554;background:var(--craft-oak-grain,none),linear-gradient(180deg,#382515f5,#20140cf8)}
+  #v44CoachPill[hidden]{display:none}
+  #v44CoachPill .coach-ico{font-size:17px;line-height:1;flex:none}
+  #v44CoachPill .coach-gull{width:30px;height:26px;flex:none;display:block}
+  #v44CoachPill .coach-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+  #v44CoachPill .coach-copy b{font:850 13px/1.15 Bitter,Georgia,serif;color:#ffe69b}
+  #v44CoachPill .coach-copy span{color:#d7f2ec;font-size:12px}
+  #v44CoachPill button{flex:none;margin-left:auto;min-height:36px;min-width:44px;padding:4px 10px;border-radius:2px;
+    border:1px solid var(--craft-brass,#e4b554);background:#0f2e3b;color:#fff4ce;font:820 11.5px/1 "Source Sans 3",sans-serif;cursor:pointer}
+  .v43-tut-pulse{outline:2.5px solid #ffda76!important;box-shadow:0 0 0 3px #ffda7655,0 0 16px #ffda76aa!important;animation:v43TutGlow 1.15s ease-in-out infinite!important}
+  @keyframes v43TutGlow{50%{box-shadow:0 0 0 6px #ffda7688,0 0 22px #ffe899dd}}
+  @media(max-width:760px){
+    #v43TutPill,#v44CoachPill{top:calc(var(--bar,92px) + 6px);left:8px;transform:none;width:calc(100vw - 132px);max-width:calc(100vw - 132px);padding:6px 8px;gap:6px;box-sizing:border-box}
+    #v48CamTools:not([hidden])~:is(#v43TutPill,#v44CoachPill){top:calc(var(--bar,92px) + 58px)}
+    #v43TutPill{flex-wrap:wrap}
+    #v44CoachPill{flex-wrap:nowrap;align-items:center}
+    #v44CoachPill .coach-ico{font-size:15px}
+    #v44CoachPill .coach-copy{flex:1;min-width:0}
+    #v44CoachPill .coach-copy b{font-size:12px}
+    #v44CoachPill .coach-copy span{font-size:11px;line-height:1.18}
+    #v44CoachPill button{padding:4px 8px;font-size:11px}
+    #v43TutPill .tut-gull{width:26px;height:22px}
+    #v43TutPill .tut-step{min-width:24px;height:16px;font-size:10px}
+    #v43TutPill .tut-copy{flex:1;min-width:120px}
+    #v43TutPill .tut-copy b{font-size:12.5px}
+    #v43TutPill .tut-copy span{font-size:11px}
+    #v43TutPill .tut-actions{width:100%;justify-content:flex-end}
+    #v43TutPill button,#v44CoachPill button{min-height:44px;min-width:44px}
+  }
+  @media(min-width:720px) and (max-height:500px){
+    #v43TutPill,#v44CoachPill{top:calc(var(--bar,48px) + 6px);max-width:min(460px,calc(100vw - 260px));padding:5px 8px;gap:7px}
+    #v43TutPill .tut-gull{width:26px;height:22px}
+    #v43TutPill .tut-copy b{font-size:12.5px}
+    #v43TutPill .tut-copy span{font-size:11px}
+  }
+  @media(pointer:coarse){
+    #v43TutPill button,#v44CoachPill button{min-height:44px;min-width:44px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .v43-tut-pulse{animation:none!important}
+  }
+`;
+function readFlag(key4) {
+  try {
+    return typeof window !== "undefined" && window.localStorage?.getItem(key4) === "1";
+  } catch {
+    return false;
+  }
+}
+function writeFlag(key4, value) {
+  try {
+    if (typeof window === "undefined") return;
+    if (value) window.localStorage?.setItem(key4, "1");
+    else window.localStorage?.removeItem(key4);
+  } catch {
+  }
+}
+function isCoarsePointer() {
+  try {
+    return typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  } catch {
+    return false;
+  }
+}
+function nowMs() {
+  return typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+}
+function getHarmonyLinkCount(tv30) {
+  return Number(
+    tv30?.cohesion?.linkCount ?? tv30?.harmonyLinks?.length ?? tv30?.cohesion?.harmonyLinkCount ?? tv30?.cohesion?.links ?? 0
+  );
+}
+function formatHaulItems(items) {
+  if (!Array.isArray(items) || !items.length) return "";
+  const names2 = { gold: "Gold", wood: "Wood", stone: "Stone", iron: "Iron", aether: "Aether", fish: "Fish" };
+  const parts = [];
+  for (const item of items) {
+    if (!item) continue;
+    const amt = Math.max(0, Math.round(Number(item.amount ?? item.count ?? item.qty ?? 0)));
+    const kind = String(item.kind ?? item.resource ?? item.key ?? "").toLowerCase();
+    if (amt > 0 && names2[kind]) parts.push(`+${amt} ${names2[kind]}`);
+  }
+  return parts.slice(0, 3).join(", ");
+}
+function describeStartingShore(board, tv30, observedHaulText = "") {
+  if (observedHaulText) {
+    return {
+      title: `Supplies hauled in (${observedHaulText})!`,
+      sub: "Your town gathers nearby shores automatically each arrival. Stay & Work later for more."
+    };
+  }
+  const preview = tv30?.nextHarvestPreview;
+  if (preview?.hasProductive && preview.summaryText) {
+    return {
+      title: "Supplies gather automatically.",
+      sub: `This berth yields ${preview.summaryText}. Watch them haul in \u2014 or tap Next.`
+    };
+  }
+  const nbrs = board?.getCardinalNeighbors?.() || {};
+  const terrains = Object.values(nbrs).map((c) => c?.terrain).filter(Boolean);
+  if (terrains.includes("CRYSTAL")) {
+    return {
+      title: "Crystal Isle nearby!",
+      sub: "Your town hauls nearby shores automatically. Build an Arcane Spire here or sail onward."
+    };
+  }
+  if (terrains.includes("IRON_REEF")) {
+    return {
+      title: "Iron Reef nearby!",
+      sub: "Your town hauls nearby shores automatically. Add a Mining Rig or sail to forests & quarries."
+    };
+  }
+  if (terrains.includes("FOREST") || terrains.includes("ROCK")) {
+    return {
+      title: "Town Hall hauls basic Wood & Stone.",
+      sub: "Add Sawmills or Mining Rigs to gather even more from adjacent shores each turn."
+    };
+  }
+  return {
+    title: "Your town gathers nearby shores automatically.",
+    sub: "Dock beside forests, quarries, or coves to collect materials each turn."
+  };
+}
+function gullMarkup(cls = "tut-gull") {
+  return `<svg class="${cls}" viewBox="262 -8 170 140" aria-hidden="true">${skipper}</svg>`;
+}
+function createFirstVoyageTutorial(root, scene, overview) {
+  const pill = document.createElement("div");
+  pill.id = "v43TutPill";
+  pill.setAttribute("role", "status");
+  pill.setAttribute("aria-label", "First orders guide");
+  pill.hidden = true;
+  root.append(pill);
+  const coach = document.createElement("div");
+  coach.id = "v44CoachPill";
+  coach.setAttribute("role", "status");
+  coach.hidden = true;
+  root.append(coach);
+  let step = 0;
+  let done = readFlag(TUTORIAL_STORAGE_KEY);
+  let replaying = false;
+  let backupCoachSeen = readFlag(BACKUP_COACH_KEY);
+  let shieldCoachSeen = readFlag(SHIELD_COACH_KEY);
+  let cardsCoachSeen = readFlag(CARDS_COACH_KEY);
+  let coachActive = null;
+  let initializedRunKey = null;
+  let startCoord = "";
+  let startHarmonyLinks = 0;
+  let startTurn = 1;
+  let farmSeenAt = 0;
+  let haulObserved = false;
+  let haulObservedAt = 0;
+  let haulObservedSummary = "";
+  let unlinkedNudge = false;
+  let sailedOnce = false;
+  let routeConfirm = null;
+  let lastRenderKey = "";
+  let pulsedEl = null;
+  let lastSnapshot = null;
+  let lastBoard = null;
+  let destroyed = false;
+  function setPreferHarmonyFlag(value) {
+    if (scene && typeof scene === "object") {
+      scene._v54PreferHarmonySpot = Boolean(value);
+    }
+  }
+  function clearPulse() {
+    if (pulsedEl) {
+      pulsedEl.classList?.remove?.("v43-tut-pulse");
+      pulsedEl = null;
+    }
+  }
+  function pulseElement(el) {
+    if (pulsedEl === el) return;
+    clearPulse();
+    if (el) {
+      el.classList?.add?.("v43-tut-pulse");
+      pulsedEl = el;
+    }
+  }
+  function clearRouteGuide() {
+    if (routeConfirm?.slotEl) {
+      routeConfirm.slotEl.hidden = true;
+      routeConfirm.slotEl.innerHTML = "";
+    }
+    if (routeConfirm?.sailBtnEl && pulsedEl === routeConfirm.sailBtnEl) {
+      clearPulse();
+    }
+  }
+  function hideCoach() {
+    coachActive = null;
+    coach.hidden = true;
+  }
+  function positionCoachBelowCombatBar() {
+    if (coach.hidden) return;
+    const combatBar = root.querySelector?.("#v45CombatBar");
+    if (combatBar && !combatBar.hidden) {
+      const rect = combatBar.getBoundingClientRect?.();
+      if (rect && rect.height > 0) {
+        coach.style.top = `${Math.ceil(rect.bottom + 8)}px`;
+        return;
+      }
+    }
+    coach.style.top = "";
+  }
+  function showCoach(kind, { ico, gull = false, title, body, warn = false, durationMs = 7e3 }) {
+    coachActive = { kind, expiresAt: nowMs() + durationMs };
+    coach.classList.toggle("warn", warn);
+    coach.dataset.coach = kind;
+    const lead = gull ? gullMarkup("coach-gull") : `<span class="coach-ico" aria-hidden="true">${ico}</span>`;
+    coach.innerHTML = `${lead}
+      <div class="coach-copy"><b>${title}</b><span>${body}</span></div>
+      <button type="button" data-coach-close="1">Got it</button>`;
+    coach.hidden = false;
+    positionCoachBelowCombatBar();
+  }
+  coach.addEventListener("click", (event) => {
+    if (event.target?.closest?.("button")) hideCoach();
+  });
+  function markComplete() {
+    done = true;
+    replaying = false;
+    step = 4;
+    unlinkedNudge = false;
+    setPreferHarmonyFlag(false);
+    writeFlag(TUTORIAL_STORAGE_KEY, true);
+    clearPulse();
+    clearRouteGuide();
+    pill.hidden = true;
+    scene?.events?.emit?.("v43:tutorialGoalHighlight", false);
+  }
+  function resetForTesting() {
+    done = false;
+    replaying = false;
+    step = 0;
+    initializedRunKey = null;
+    farmSeenAt = 0;
+    haulObserved = false;
+    haulObservedAt = 0;
+    haulObservedSummary = "";
+    unlinkedNudge = false;
+    sailedOnce = false;
+    lastRenderKey = "";
+    setPreferHarmonyFlag(false);
+    clearPulse();
+    clearRouteGuide();
+    writeFlag(TUTORIAL_STORAGE_KEY, false);
+  }
+  function replay(tv30 = lastSnapshot, board = lastBoard) {
+    done = false;
+    replaying = true;
+    step = 0;
+    unlinkedNudge = false;
+    lastRenderKey = "";
+    const ov = board || scene?.overworldBoard;
+    const town = tv30 || scene?.getHarbourState?.()?.townV30 || null;
+    const runKey = `${ov?.seedCode || ov?.seed || "run"}:${town?.charterId || "base"}`;
+    initializedRunKey = runKey;
+    startTurn = Number(town?.turn || 1);
+    startCoord = ov?.town ? `${ov.town.row},${ov.town.col}` : "";
+    startHarmonyLinks = getHarmonyLinkCount(town);
+    farmSeenAt = nowMs();
+    haulObserved = false;
+    haulObservedAt = 0;
+    haulObservedSummary = "";
+    setPreferHarmonyFlag(false);
+    hideCoach();
+    clearPulse();
+    clearRouteGuide();
+    scene?.events?.emit?.("v43:tutorialGoalHighlight", false);
+    return true;
+  }
+  if (typeof window !== "undefined") {
+    window.__v43ResetTutorial = resetForTesting;
+    window.__v43SkipTutorial = markComplete;
+    window.__v54ReplayTutorial = () => replay();
+  }
+  function onIntroFinished() {
+    farmSeenAt = nowMs();
+    lastRenderKey = "";
+  }
+  function onHaulPresented(payload = {}) {
+    haulObserved = true;
+    haulObservedAt = nowMs();
+    const formatted = formatHaulItems(payload?.items);
+    if (formatted) haulObservedSummary = formatted;
+    lastRenderKey = "";
+  }
+  function onTownCommit(payload = {}) {
+    if (done) return;
+    const linkDelta = Number(payload?.linkDelta || 0);
+    const newCount = Number(payload?.newLinkCount ?? 0);
+    const madeLink = linkDelta > 0 || newCount > 0 && newCount > startHarmonyLinks;
+    if (step <= 1) {
+      if (madeLink) {
+        unlinkedNudge = false;
+        step = 2;
+        setPreferHarmonyFlag(false);
+        lastRenderKey = "";
+      } else if (step === 1 && payload?.action === "build") {
+        unlinkedNudge = true;
+        lastRenderKey = "";
+      }
+    }
+  }
+  function onSailCommitted(payload = {}) {
+    sailedOnce = true;
+    if (done) return;
+    const nextCoord = Number.isInteger(payload?.row) && Number.isInteger(payload?.col) ? `${payload.row},${payload.col}` : "";
+    if (!nextCoord || !startCoord || nextCoord !== startCoord) {
+      if (step <= 2) {
+        step = 3;
+        setPreferHarmonyFlag(false);
+        clearRouteGuide();
+        lastRenderKey = "";
+      }
+    }
+  }
+  function renderRouteGuide() {
+    if (!routeConfirm?.open || !routeConfirm.slotEl) {
+      clearRouteGuide();
+      return false;
+    }
+    if (done || step !== 2 || scene?._v54IntroActive) {
+      routeConfirm.slotEl.hidden = true;
+      routeConfirm.slotEl.innerHTML = "";
+      return false;
+    }
+    const tip = routeConfirm.canSail ? "The cross previews the 4 shores & Danger Die. Tap Sail to move your town!" : "Pick a connected glowing sea tile, then tap Sail.";
+    routeConfirm.slotEl.innerHTML = `<span class="v54-rg-badge">3/4</span><span>${tip}</span>`;
+    routeConfirm.slotEl.hidden = false;
+    if (routeConfirm.canSail && routeConfirm.sailBtnEl) {
+      pulseElement(routeConfirm.sailBtnEl);
+    }
+    return true;
+  }
+  function onRouteConfirmState(state = null) {
+    if (routeConfirm?.slotEl && (!state?.open || state.slotEl !== routeConfirm.slotEl)) {
+      clearRouteGuide();
+    }
+    routeConfirm = state?.open ? state : null;
+    renderRouteGuide();
+    lastRenderKey = "";
+  }
+  scene?.events?.on?.("v54:introFinished", onIntroFinished);
+  scene?.events?.on?.("v54:haulPresented", onHaulPresented);
+  scene?.events?.on?.("v54:townCommit", onTownCommit);
+  scene?.events?.on?.("v54:sailCommitted", onSailCommitted);
+  scene?.events?.on?.("v54:routeConfirmState", onRouteConfirmState);
+  function findSuggestedBuilding(tv30) {
+    const items = tv30?.allCatalog || tv30?.catalog || [];
+    const affordable = items.filter((item) => item && item.unlocked !== false && item.affordable !== false && item.id);
+    if (!affordable.length) return null;
+    const cottage = affordable.find((item) => item.id === "cottage");
+    if (cottage) return cottage;
+    const ownedFamilies = new Set((tv30?.buildings || []).map((b) => b.category || b.family).filter(Boolean));
+    const match = affordable.find((item) => ownedFamilies.has(item.category || item.family));
+    return match || affordable[0];
+  }
+  function getPlacementHint(tv30) {
+    if (done || step !== 1 || !tv30 || scene?._v54IntroActive) return null;
+    const touch2 = isCoarsePointer();
+    if (tv30.placementTypeId) {
+      const pp = tv30.placementPreview;
+      const links = (pp?.harmonyLinks?.length || 0) > 0 || Number(pp?.cohesionPreview?.afterLinkCount || 0) > Number(pp?.cohesionPreview?.beforeLinkCount || 0);
+      if (pp?.ok && links) {
+        return {
+          tone: "ready",
+          text: touch2 ? "\u2605 Star lit! Drag to explore, or tap \u2713 Build Here." : "\u2605 Star lit! Click to build & forge this Harmony link."
+        };
+      }
+      if (pp?.ok) {
+        return {
+          tone: "guide",
+          text: touch2 ? "Drag beside Town Hall or a matching star across a 1-tile street." : "Slide beside Town Hall or a matching star across a 1-tile street."
+        };
+      }
+      return {
+        tone: "warn",
+        text: "Slide onto open grass \u2014 keep a 1-tile street between lots."
+      };
+    }
+    if (tv30.moveBuildingId) {
+      const mp = tv30.movePreview;
+      const links = (mp?.harmonyLinks?.length || 0) > 0 || Number(mp?.cohesionPreview?.afterLinkCount || 0) > Number(mp?.cohesionPreview?.beforeLinkCount || 0);
+      if (mp?.ok && links) {
+        return {
+          tone: "ready",
+          text: touch2 ? "\u2605 Link ready! Tap \u2713 Move Here to connect." : "\u2605 Link ready! Click to move & connect."
+        };
+      }
+      return {
+        tone: "guide",
+        text: "Place across a 1-tile street from Town Hall or a matching star."
+      };
+    }
+    return null;
+  }
+  pill.addEventListener("click", (event) => {
+    const btn = event.target?.closest?.("button");
+    if (!btn) return;
+    if (btn.dataset.tut === "skip" || btn.dataset.tut === "finish") {
+      markComplete();
+      return;
+    }
+    if (btn.dataset.tut === "next" && step < 3) {
+      step += 1;
+      unlinkedNudge = false;
+      setPreferHarmonyFlag(step === 1);
+      lastRenderKey = "";
+    }
+  });
+  function syncContextualCoaches({ live, isV30, tv30, boardOpen, modalOpen, pauseOpen }) {
+    const popoverOpen = Boolean(
+      !root.querySelector?.("#v35PatrolCard")?.hidden || !root.querySelector?.("#v44ResCard")?.hidden || !root.querySelector?.("#v37CohesionCard")?.hidden
+    );
+    if (!live || !isV30 || !tv30 || scene?._v54IntroActive || boardOpen || modalOpen || pauseOpen || popoverOpen || tv30.defeated || tv30.fortCollapse?.active || scene?.overworldBoard?.victory) {
+      if (!coach.hidden) coach.hidden = true;
+      return;
+    }
+    const coreProt = tv30.activeFortState?.coreProtection;
+    const liveSources = (coreProt?.sources || []).filter((src) => src && Number(src.hp ?? 1) > 0);
+    const focusTargets = tv30.activeFortState?.focusTargets || [];
+    const anyExposed = liveSources.length > 0 && (focusTargets.length > 0 ? liveSources.some((src) => focusTargets.some((ft) => ft.targetId === src.id)) : false);
+    const fortShield = coreProt?.active ? {
+      active: true,
+      reductionPct: Math.round(Number(coreProt.reductionPct ?? 60)),
+      count: liveSources.length,
+      labels: liveSources.map((src) => String(src.label || src.id || "").trim()).filter(Boolean),
+      exposed: anyExposed
+    } : tv30.fortCoreProtected || (tv30.activeFortState?.anchorAlive ? { active: true, reductionPct: 60, count: 1, labels: [tv30.activeFortState.anchorLabel || "the command building"], exposed: anyExposed } : null);
+    const now = nowMs();
+    if (coachActive && (now >= coachActive.expiresAt || coachActive.kind === "fort_shield" && !fortShield?.active)) {
+      hideCoach();
+    }
+    if (coachActive) {
+      if (coach.hidden) coach.hidden = false;
+      positionCoachBelowCombatBar();
+      return;
+    }
+    if (!done || !pill.hidden || tv30.placementTypeId || tv30.moveBuildingId || tv30.pivotPreview?.active) return;
+    if (!shieldCoachSeen && fortShield?.active) {
+      shieldCoachSeen = true;
+      writeFlag(SHIELD_COACH_KEY, true);
+      const pct = Math.max(10, Math.round(Number(fortShield.reductionPct ?? 60)));
+      const labels3 = fortShield.labels || [];
+      const count = Math.max(1, fortShield.count || labels3.length || 1);
+      const allConduits = labels3.length > 1 && labels3.every((l) => /conduit/i.test(l));
+      const allPillars = labels3.length > 1 && labels3.every((l) => /pillar|relay|pylon/i.test(l));
+      const targetDesc = count > 1 ? `the ${count} ${allConduits ? "conduits" : allPillars ? "relays" : "shield structures"}` : labels3[0] || "the shield structure";
+      showCoach("fort_shield", {
+        ico: "\u{1F6E1}",
+        title: `Shield \u2212${pct}%`,
+        body: fortShield.exposed ? `Target ${targetDesc} above, or use Siege.` : `Break the wall, then target ${targetDesc}.`,
+        warn: true
+      });
+      return;
+    }
+    const usedBackup = Number(tv30.firstBackupSeq || 0) > 0 || Boolean(tv30.spawnerSummary?.inCombat && tv30.spawnerSummary?.anySpentBackup);
+    if (!backupCoachSeen && usedBackup) {
+      backupCoachSeen = true;
+      writeFlag(BACKUP_COACH_KEY, true);
+      showCoach("backup", {
+        ico: "\u2659",
+        title: "Backup Deployed!",
+        body: "Backups replace fallen troops during battle and refill after battle or sailing."
+      });
+      return;
+    }
+    const inCombat = Boolean(tv30.inCombat || tv30.patrol?.activeRaid || tv30.activeFortState?.active);
+    const hasCards = Array.isArray(tv30.hand) && tv30.hand.length > 0;
+    const afterFirstSail = sailedOnce || Number(tv30.turn || 1) >= 2;
+    if (!cardsCoachSeen && afterFirstSail && hasCards && !inCombat) {
+      cardsCoachSeen = true;
+      writeFlag(CARDS_COACH_KEY, true);
+      showCoach("cards_hand", {
+        gull: true,
+        title: "Cards on the table!",
+        body: isCoarsePointer() ? "Tap a card in the bottom-left corner to inspect or play it." : "Click a card at bottom-left (or press 1\u20135) to play a bonus order.",
+        durationMs: 6500
+      });
+    }
+  }
+  function sync({ live, isV30, tv30, board, modalOpen, pauseOpen, shopBar }) {
+    const overworld = scene?.overworldBoard;
+    lastSnapshot = tv30 || lastSnapshot;
+    lastBoard = overworld || lastBoard;
+    const inCombat = Boolean(tv30?.inCombat || tv30?.patrol?.activeRaid || tv30?.activeFortState?.active || tv30?.fortCollapse?.active);
+    const editing = Boolean(tv30?.placementTypeId || tv30?.moveBuildingId || tv30?.pivotPreview?.active);
+    if (done || !live || !isV30 || !tv30 || scene?._v54IntroActive || modalOpen || pauseOpen || tv30.defeated || tv30.fortCollapse?.active || overworld?.victory) {
+      setPreferHarmonyFlag(false);
+      clearPulse();
+      clearRouteGuide();
+      if (!pill.hidden) pill.hidden = true;
+      syncContextualCoaches({ live, isV30, tv30, boardOpen: board, modalOpen, pauseOpen });
+      return;
+    }
+    const runKey = `${overworld?.seedCode || overworld?.seed || "run"}:${tv30.charterId || "base"}`;
+    const curCoord = overworld?.town ? `${overworld.town.row},${overworld.town.col}` : "";
+    if (initializedRunKey !== runKey) {
+      const switchingRun = initializedRunKey !== null;
+      initializedRunKey = runKey;
+      const turn = Number(tv30.turn || 1);
+      const bCount = (tv30.buildings || []).length;
+      if (!replaying && (turn > 1 || bCount > 6)) {
+        done = true;
+        step = 4;
+        setPreferHarmonyFlag(false);
+        pill.hidden = true;
+        syncContextualCoaches({ live, isV30, tv30, boardOpen: board, modalOpen, pauseOpen });
+        return;
+      }
+      step = 0;
+      startTurn = turn;
+      startCoord = curCoord;
+      startHarmonyLinks = getHarmonyLinkCount(tv30);
+      if (switchingRun) {
+        farmSeenAt = nowMs();
+        haulObserved = false;
+        haulObservedAt = 0;
+        haulObservedSummary = "";
+      } else if (!farmSeenAt) {
+        farmSeenAt = nowMs();
+      }
+      unlinkedNudge = false;
+    }
+    const now = nowMs();
+    const curLinks = getHarmonyLinkCount(tv30);
+    const madeRealHarmonyLink = curLinks > startHarmonyLinks;
+    const relocated = Boolean(startCoord && curCoord && curCoord !== startCoord);
+    if (step === 0) {
+      const manifestObserved = Boolean(
+        haulObserved || tv30.haulManifest?.summaryItems?.length || tv30.haulManifest?.beats?.length || tv30.haulManifest?.items?.length || tv30.activeWorkLines?.length || !replaying && tv30.keepLastHaulTurn >= startTurn
+      );
+      if (manifestObserved && !haulObserved) {
+        haulObserved = true;
+        haulObservedAt = now;
+        const fromManifest = formatHaulItems(tv30.haulManifest?.summaryItems || tv30.haulManifest?.items);
+        if (fromManifest && !haulObservedSummary) haulObservedSummary = fromManifest;
+      }
+      if (relocated) {
+        step = 3;
+      } else if (madeRealHarmonyLink) {
+        step = 2;
+      } else if (!replaying && haulObserved && now - Math.max(farmSeenAt, haulObservedAt) >= 3400) {
+        step = 1;
+      }
+    } else if (step === 1) {
+      if (relocated) {
+        step = 3;
+      } else if (madeRealHarmonyLink) {
+        unlinkedNudge = false;
+        step = 2;
+      }
+    } else if (step === 2) {
+      if (relocated) {
+        step = 3;
+      }
+    }
+    setPreferHarmonyFlag(!done && step === 1);
+    if (inCombat || editing) {
+      clearPulse();
+      clearRouteGuide();
+      if (!pill.hidden) pill.hidden = true;
+      scene?.events?.emit?.("v43:tutorialGoalHighlight", false);
+      syncContextualCoaches({ live, isV30, tv30, boardOpen: board, modalOpen, pauseOpen });
+      return;
+    }
+    if (step === 2 && routeConfirm?.open && renderRouteGuide()) {
+      if (!pill.hidden) pill.hidden = true;
+      if (!coach.hidden) coach.hidden = true;
+      scene?.events?.emit?.("v43:tutorialGoalHighlight", false);
+      return;
+    }
+    clearRouteGuide();
+    scene?.events?.emit?.("v43:tutorialGoalHighlight", step === 3);
+    const touch2 = isCoarsePointer();
+    const shoreCopy = describeStartingShore(overworld, tv30, haulObservedSummary);
+    const suggested = findSuggestedBuilding(tv30);
+    const suggestedId = suggested?.id || null;
+    const folded = shopBar?.classList?.contains?.("collapsed");
+    const activeCat = String(scene?.harbourBridge?.townCtrl?.activeCategory || "all");
+    const hiddenByCategory = Boolean(suggested && activeCat !== "all" && suggested.category && suggested.category !== activeCat);
+    const canMoveAny = Boolean((tv30.buildings || []).some((b) => b && !b.isKeep && b.canMove !== false));
+    let beat2Sub = "";
+    let beat2Action = "";
+    if (unlinkedNudge) {
+      beat2Sub = "No star lit yet \u2014 place beside Town Hall or match a coloured star across a 1-tile street.";
+    } else if (folded) {
+      beat2Sub = "Open Build below, then place a building across a 1-tile street from Town Hall.";
+    } else if (hiddenByCategory && suggested) {
+      beat2Sub = `Switch to All below to pick ${suggested.name}, then place it beside Town Hall.`;
+    } else if (suggestedId === "cottage") {
+      beat2Sub = touch2 ? "Tap Cottage below \u2014 place it across a 1-tile street from Town Hall to light a star." : "Click Cottage below \u2014 place it beside Town Hall or a matching star across a 1-tile street.";
+    } else if (suggested) {
+      beat2Sub = `Pick ${suggested.name} below and match a coloured star (Town Hall matches all).`;
+    } else if (canMoveAny) {
+      beat2Sub = "Tap a building \u2192 Move it across a 1-tile street from Town Hall or a matching star.";
+      beat2Action = `<button type="button" class="tut-ok" data-tut="next">Next</button>`;
+    } else {
+      beat2Sub = "Sail to gather resources, then link matching star sockets to build Harmony.";
+      beat2Action = `<button type="button" class="tut-ok" data-tut="next">Next</button>`;
+    }
+    const beats = [
+      {
+        num: "1/4",
+        title: shoreCopy.title,
+        sub: shoreCopy.sub,
+        action: `<button type="button" class="tut-ok" data-tut="next">Next</button>`
+      },
+      {
+        num: "2/4",
+        title: "Light a star to forge Harmony",
+        sub: beat2Sub,
+        action: beat2Action
+      },
+      {
+        num: "3/4",
+        title: overview?.active ? "Pick a glowing sea tile" : "Sail your town",
+        sub: overview?.active ? "Tap a bright sea space to inspect its 4 shores & Danger Die." : touch2 ? "Tap Map below (or pinch out) to choose your next berth." : "Open Map below (or scroll out / press M) to chart your next move.",
+        action: ""
+      },
+      {
+        num: "4/4",
+        title: "Reach the Grand Citadel!",
+        sub: "Grow your town eastward and capture the golden Crown to win the voyage.",
+        action: `<button type="button" class="tut-ok" data-tut="finish">Got it!</button>`
+      }
+    ];
+    const beat = beats[step];
+    if (!beat) {
+      markComplete();
+      return;
+    }
+    if (step === 1 && !board && folded) {
+      pulseElement(root.querySelector?.("#v40BarToggle"));
+    } else if (step === 1 && !board && hiddenByCategory) {
+      pulseElement(root.querySelector?.('#v30Tabs button[data-do="v30cat:all"]'));
+    } else if (step === 1 && !board && shopBar && suggestedId) {
+      pulseElement(shopBar.querySelector?.(`button[data-do="v30tile:${suggestedId}"]`));
+    } else if (step === 2 && !board) {
+      pulseElement(root.querySelector?.("#v30MapBtn"));
+    } else {
+      clearPulse();
+    }
+    const renderKey = `${step}|${overview?.active ? 1 : 0}|${suggestedId || ""}|${unlinkedNudge ? 1 : 0}|${folded ? 1 : 0}|${hiddenByCategory ? 1 : 0}|${shoreCopy.title}|${beat.sub}`;
+    if (renderKey !== lastRenderKey) {
+      lastRenderKey = renderKey;
+      pill.dataset.step = String(step + 1);
+      pill.innerHTML = `
+        <span class="tut-badge" aria-hidden="true">${gullMarkup("tut-gull")}<span class="tut-step">${beat.num}</span></span>
+        <div class="tut-copy"><b>${beat.title}</b><span>${beat.sub}</span></div>
+        <div class="tut-actions">${beat.action}<button type="button" class="tut-skip" data-tut="skip">Skip</button></div>`;
+    }
+    pill.hidden = false;
+    if (!coach.hidden) coach.hidden = true;
+  }
+  return {
+    sync,
+    skip: markComplete,
+    reset: resetForTesting,
+    replay,
+    getPlacementHint,
+    get step() {
+      return step;
+    },
+    get active() {
+      return !done && (!pill.hidden || Boolean(routeConfirm?.open));
+    },
+    get coachVisible() {
+      return !coach.hidden;
+    },
+    get suppressCameraCoach() {
+      return !done || !coach.hidden;
+    },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      setPreferHarmonyFlag(false);
+      scene?.events?.off?.("v54:introFinished", onIntroFinished);
+      scene?.events?.off?.("v54:haulPresented", onHaulPresented);
+      scene?.events?.off?.("v54:townCommit", onTownCommit);
+      scene?.events?.off?.("v54:sailCommitted", onSailCommitted);
+      scene?.events?.off?.("v54:routeConfirmState", onRouteConfirmState);
+      clearPulse();
+      clearRouteGuide();
+      hideCoach();
+      scene?.events?.emit?.("v43:tutorialGoalHighlight", false);
+      pill.remove();
+      coach.remove();
+    }
+  };
+}
+
 // asset:public\logoMini.png
 var logoMini_default = "./assets/logoMini-3NIGHTUM.png";
 
@@ -141155,9 +142012,9 @@ function getAmbientRaidSpecV41(level = 1) {
   const lv = Math.max(1, Math.min(5, Math.floor(Number(level || 1))));
   return AMBIENT_RAID_V41[lv] || AMBIENT_RAID_V41[1];
 }
-function tryCommitAttack(unit, nowMs, durationMs, kind = "troop") {
-  if (!unit || !Number.isFinite(nowMs) || nowMs < (unit._v45NextAttackAtMs ?? 0)) return false;
-  unit._v45NextAttackAtMs = nowMs + Math.max(1, Number(durationMs) || 1);
+function tryCommitAttack(unit, nowMs2, durationMs, kind = "troop") {
+  if (!unit || !Number.isFinite(nowMs2) || nowMs2 < (unit._v45NextAttackAtMs ?? 0)) return false;
+  unit._v45NextAttackAtMs = nowMs2 + Math.max(1, Number(durationMs) || 1);
   unit._v45AttackKind = kind;
   return true;
 }
@@ -152476,9 +153333,9 @@ var AudioManager = class {
     const centerY = worldView.y + worldView.height / 2;
     const dx = (sprite2.x ?? centerX) - centerX;
     const dy = (sprite2.y ?? centerY) - centerY;
-    const distance = Math.hypot(dx, dy);
+    const distance2 = Math.hypot(dx, dy);
     const maxDistance = Math.max(1, Math.hypot(worldView.width, worldView.height) * this.MOVE_SOUND_DISTANCE_SCREENS);
-    const normalized = this._clamp(1 - distance / maxDistance, 0, 1);
+    const normalized = this._clamp(1 - distance2 / maxDistance, 0, 1);
     if (normalized <= 0) return 0;
     const inView2 = sprite2.x >= worldView.x && sprite2.x <= worldView.x + worldView.width && sprite2.y >= worldView.y && sprite2.y <= worldView.y + worldView.height;
     const proximityGain = 0.28 + 0.72 * Math.pow(normalized, 1.2);
@@ -153349,6 +154206,14 @@ var _ZoomMixer = class _ZoomMixer {
     const centerY = Number(cam.scrollY || 0) + cam.height * 0.5 / Math.max(1e-4, Number(cam.zoom || 1));
     this.anchorWorld = { x: centerX, y: centerY };
     this.anchorScreen = { x: cam.width * 0.5, y: cam.height * 0.5 };
+  }
+  landInTown(cam) {
+    this._killManagedTweensOf(cam);
+    this.mode = "detailed";
+    this.detailedZoom = this.targetZoom = cam.zoom;
+    this.zoomVel.v = this.scrollVel.x = this.scrollVel.y = 0;
+    this.anchorScreen = { x: cam.width / 2, y: cam.height / 2 };
+    this.anchorWorld = { x: cam.scrollX + cam.width / 2, y: cam.scrollY + cam.height / 2 };
   }
   captureOverviewState() {
     const scene = _ZoomMixer.scene;
@@ -162367,8 +163232,8 @@ var _Projectile = class _Projectile {
     if (!target.body) return { x: target.x, y: target.y };
     const dx = target.x - attacker.x;
     const dy = target.y - attacker.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-    const time = distance / projectileSpeed;
+    const distance2 = Math.sqrt(dx * dx + dy * dy);
+    const time = distance2 / projectileSpeed;
     return {
       x: target.x + target.body.velocity.x * time,
       y: target.y + target.body.velocity.y * time
@@ -164208,10 +165073,10 @@ var WallPlacementController = class _WallPlacementController {
       const next = seg[i + 1];
       const straightThrough = prev?.x === cell.x && next?.x === cell.x || prev?.y === cell.y && next?.y === cell.y;
       if (!straightThrough) continue;
-      const distance = Math.abs(i - centerIndex);
-      if (distance < bestDistance || distance === bestDistance && i < bestIndex) {
+      const distance2 = Math.abs(i - centerIndex);
+      if (distance2 < bestDistance || distance2 === bestDistance && i < bestIndex) {
         best = cell;
-        bestDistance = distance;
+        bestDistance = distance2;
         bestIndex = i;
       }
     }
@@ -166803,11 +167668,11 @@ var _Raider = class _Raider {
   }
   static _isInBuildingDestroyRange(troop, task) {
     if (!troop?.active || !_Raider._isBuildingTaskValid(task)) return false;
-    const distance = _Raider._distanceToTaskFootprint(troop, task);
-    if (!Number.isFinite(distance)) return false;
+    const distance2 = _Raider._distanceToTaskFootprint(troop, task);
+    if (!Number.isFinite(distance2)) return false;
     const weaponRange = Number(troop.weapon?.range ?? 0);
     const range = troop.isBomber ? SQUARESIZE * 1.35 : Math.max(SQUARESIZE * 0.75, Number.isFinite(weaponRange) ? weaponRange : 0);
-    return distance <= range;
+    return distance2 <= range;
   }
   static _startMissionDestroyInPlace(troop, task) {
     if (!troop?.active || !_Raider._isBuildingTaskValid(task)) return false;
@@ -170737,10 +171602,10 @@ var _buildingManager = class _buildingManager {
           sprite2,
           true
         );
-        const nowMs = this.scene?.getSimulationNow?.() ?? Date.now();
+        const nowMs2 = this.scene?.getSimulationNow?.() ?? Date.now();
         const hpFrac = live.total > 0 ? live.current / live.total : 1;
-        sprite2._lastStructureHitMs = nowMs;
-        sprite2._commitUntilMs = Math.max(Number(sprite2._commitUntilMs || 0), nowMs + (hpFrac < 0.5 ? 4e3 : 2500));
+        sprite2._lastStructureHitMs = nowMs2;
+        sprite2._commitUntilMs = Math.max(Number(sprite2._commitUntilMs || 0), nowMs2 + (hpFrac < 0.5 ? 4e3 : 2500));
         const reloadDuration = this._destroyAttackDuration(sprite2);
         Player.markRangedReload?.(sprite2, reloadDuration);
         if (sprite2.timer) {
@@ -170767,10 +171632,10 @@ var _buildingManager = class _buildingManager {
           fightManager.playAttackPresentation(sprite2, targetObj?.sprite || targetObj);
         }
         this.applyDestroyDamage(task, damage, { critical: roll?.critical });
-        const nowMs = this.scene?.getSimulationNow?.() ?? Date.now();
+        const nowMs2 = this.scene?.getSimulationNow?.() ?? Date.now();
         const remainFrac = task.totalDuration > 0 ? task.duration / task.totalDuration : 1;
-        sprite2._lastStructureHitMs = nowMs;
-        sprite2._commitUntilMs = Math.max(Number(sprite2._commitUntilMs || 0), nowMs + (remainFrac < 0.5 ? 4e3 : 2500));
+        sprite2._lastStructureHitMs = nowMs2;
+        sprite2._commitUntilMs = Math.max(Number(sprite2._commitUntilMs || 0), nowMs2 + (remainFrac < 0.5 ? 4e3 : 2500));
       }
       if (task.duration <= 0) {
         if (sprite2.timer) {
@@ -170862,9 +171727,9 @@ var _buildingManager = class _buildingManager {
         x: (tx + 0.5) * SQUARESIZE,
         y: (ty + 0.5) * SQUARESIZE
       });
-      const nowMs = this.scene?.getSimulationNow?.() ?? Date.now();
-      sprite2._lastStructureHitMs = nowMs;
-      sprite2._commitUntilMs = Math.max(Number(sprite2._commitUntilMs || 0), nowMs + 2500);
+      const nowMs2 = this.scene?.getSimulationNow?.() ?? Date.now();
+      sprite2._lastStructureHitMs = nowMs2;
+      sprite2._commitUntilMs = Math.max(Number(sprite2._commitUntilMs || 0), nowMs2 + 2500);
     }
     task.totalHp = wall.maxHp;
     task.hp = wall.hp;
@@ -173057,7 +173922,7 @@ var PathDebugDrawer = class {
     }
     g.strokePath();
   }
-  static tickUnit(unit, nowMs) {
+  static tickUnit(unit, nowMs2) {
     if (!this.enabled) return;
     if (!unit?.active) return;
     const path = unit.currentPath;
@@ -173067,8 +173932,8 @@ var PathDebugDrawer = class {
     }
     const id = unit.id ?? unit.name ?? unit;
     const last = this._lastDrawAt.get(id) ?? 0;
-    if (nowMs - last < this.REDRAW_EVERY_MS) return;
-    this._lastDrawAt.set(id, nowMs);
+    if (nowMs2 - last < this.REDRAW_EVERY_MS) return;
+    this._lastDrawAt.set(id, nowMs2);
     this.redrawForUnit(unit);
   }
 };
@@ -175106,14 +175971,14 @@ var _Player = class _Player {
         const perpendicularDistance = import_phaser11.default.Math.Distance.BetweenPoints(neighbourPosition, closestPoint);
         const collisionThreshold = troop.displayWidth / 2;
         if (perpendicularDistance <= collisionThreshold) {
-          const distance = import_phaser11.default.Math.Distance.Between(
+          const distance2 = import_phaser11.default.Math.Distance.Between(
             troopPosition.x,
             troopPosition.y,
             neighbourPosition.x,
             neighbourPosition.y
           );
-          if (distance < shortestDistance) {
-            shortestDistance = distance;
+          if (distance2 < shortestDistance) {
+            shortestDistance = distance2;
             mostThreat = neighbour;
           }
         }
@@ -176540,8 +177405,8 @@ var _Player = class _Player {
     if (troop.task && isObjectiveTaskState) {
       if (!isPlayerFighter) return;
       if (troop.task.overworldAssault) {
-        const nowMs = this._sceneNowMs(troop);
-        const committed = nowMs < Number(troop._commitUntilMs || 0);
+        const nowMs2 = this._sceneNowMs(troop);
+        const committed = nowMs2 < Number(troop._commitUntilMs || 0);
         const recentAttacker = this._getRecentCombatAttacker(troop);
         const peelRadius = this._isRangedKiter(troop) ? SQUARESIZE * 3.8 : SQUARESIZE * 2.5;
         const personalThreat = recentAttacker?.active && recentAttacker.health > 0 && this._combatDistance(troop, recentAttacker) <= peelRadius ? recentAttacker : this._isRangedKiter(troop) ? this.findClosestEnemyBody(troop, neighbours)?.gameObject ?? null : null;
@@ -186105,11 +186970,11 @@ function advancePan(motion, now, pan) {
   const speed = Math.hypot(motion.vx, motion.vy);
   if (speed <= 0.02 || motion.left <= 0) return false;
   const tau = 100, decay = Math.max(0.02 / speed, Math.exp(-Math.max(0, now - motion.last) / tau));
-  const distance = Math.min(motion.left, speed * tau * (1 - decay));
+  const distance2 = Math.min(motion.left, speed * tau * (1 - decay));
   motion.last = now;
-  if (!distance) return true;
-  const step = pan(motion.vx * distance / speed, motion.vy * distance / speed);
-  motion.left -= distance;
+  if (!distance2) return true;
+  const step = pan(motion.vx * distance2 / speed, motion.vy * distance2 / speed);
+  motion.left -= distance2;
   motion.vx = step.clampX ? 0 : motion.vx * decay;
   motion.vy = step.clampY ? 0 : motion.vy * decay;
   return motion.left > 0 && Math.hypot(motion.vx, motion.vy) > 0.02;
@@ -186844,6 +187709,36 @@ var overviewStyle = guideCSS + crestStyle + `
     #survey.small #chart [data-shore]:is(.move,.swap)::after{font-size:9.5px;padding:1px 3px;left:1px;top:1px}}
   @media(max-width:460px){#survey nav span{display:none}#survey #battleLock{top:4px;font-size:10.5px;padding-left:8px;gap:6px}#survey #battleLock button{padding:5px 7px}}
 `;
+function flightPose(start, to, { townX, townY }, t) {
+  const zoom = start.zoom * Math.pow(to.zoom / start.zoom, t);
+  const axis2 = (key4, town) => town - ((town - start[key4]) * start.zoom * (1 - t) + (town - to[key4]) * to.zoom * t) / zoom;
+  return { x: axis2("x", townX), y: axis2("y", townY), zoom };
+}
+var diveTimes = {
+  new: [650, 650, 850, 150],
+  returning: [260, 380, 610, 100],
+  replay: [0, 0, 700, 100]
+};
+function introFrame(mode, elapsed, geometry, view, town) {
+  const [hold, approach, dive, settle] = diveTimes[mode] || diveTimes.new;
+  const worldZoom = Math.min(view.width / geometry.width, view.height / geometry.height) * 0.96;
+  const world = islandPose(geometry, view, "full", null, worldZoom);
+  const region = islandPose(geometry, view, "near");
+  const ease = (t2) => t2 < 0.5 ? 4 * t2 * t2 * t2 : 1 - 4 * (1 - t2) ** 3;
+  const regionalAt = hold + approach;
+  if (elapsed < regionalAt) {
+    const t2 = ease(Math.max(0, (elapsed - hold) / approach));
+    return { level: "full", pose: flightPose(world, region, geometry, t2), alpha: 1, markers: 1 - t2 };
+  }
+  const t = ease(Math.min(1, (elapsed - regionalAt) / dive));
+  return {
+    level: t < 1 ? "near" : "town",
+    pose: flightPose(region, town, geometry, t),
+    alpha: Math.max(0, 1 - t * 1.65),
+    markers: 0,
+    done: elapsed >= regionalAt + dive + settle
+  };
+}
 function createIslandOverview(scene, root, chart, inspect, townName) {
   const sheet2 = chart.parentElement;
   const survey = document.createElement("div");
@@ -187002,6 +187897,147 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   const setText = (el, value) => {
     if (el.textContent !== value) el.textContent = value;
   };
+  let intro = null, introFinished = false;
+  function finishIntro(skipped = false, shutdown = false) {
+    if (!intro || introFinished) return;
+    introFinished = true;
+    const { mode, overlay, previousRound } = intro;
+    intro = null;
+    window.removeEventListener("keydown", skipInput, true);
+    window.removeEventListener("pointerdown", skipInput, true);
+    overlay?.remove();
+    if (overlay) {
+      surface.layer.setVisible(false).setAlpha(1);
+      setOuterWaterHidden(false);
+      scene.harbourFX?.project?.(null);
+      hud(false);
+      cam.roundPixels = previousRound;
+      scene.setSimulationPause?.("voyage-intro", false);
+    }
+    level = "town";
+    scene._v54IntroPending = scene._v54IntroActive = false;
+    delete document.documentElement.dataset.v54Intro;
+    if (shutdown) return;
+    scene._savedTownCam = null;
+    scene._stopTownCameraTransition?.();
+    scene._resetMobileTouch?.();
+    if (scene._camPanState) scene._camPanState.vx = scene._camPanState.vy = 0;
+    const target = townPose(null, "normal");
+    setView(target);
+    scene._syncTownCameraTarget?.(target);
+    scene.zoomMixer.landInTown(cam);
+    scene.harbourBridge?.townCtrl?.refreshCameraOverlays?.();
+    delete document.documentElement.dataset.embarking;
+    scene.events.emit("v54:introFinished", { skipped, mode });
+    scene.harbourHUD?.sync?.(true, root.querySelector("dialog"));
+    scene.harbourBridge?.townCtrl?.presentLandingHaul?.();
+  }
+  function skipInput(event) {
+    if (!intro) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.type === "keydown") {
+      if (event.repeat || !(["Escape", "Enter", " "].includes(event.key) || event.code === "Space")) return;
+      const consumeRepeat = (e) => {
+        if (e.code !== event.code) return;
+        if (e.type === "keyup" || !e.repeat) release();
+        else {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      };
+      const release = () => {
+        window.removeEventListener("keydown", consumeRepeat, true);
+        window.removeEventListener("keyup", consumeRepeat, true);
+        window.removeEventListener("blur", release);
+      };
+      window.addEventListener("keydown", consumeRepeat, true);
+      window.addEventListener("keyup", consumeRepeat, true);
+      window.addEventListener("blur", release);
+    }
+    finishIntro(true);
+  }
+  function stepIntro() {
+    const { mode, overlay, start, crown, began } = intro;
+    const view = islandViewport(cam, scene.game.canvas.getBoundingClientRect(), 0, innerHeight);
+    view.header = view.footer = 0;
+    const frame = introFrame(mode, performance.now() - began, geometry, view, townPose(null, "normal"));
+    if (frame.done || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finishIntro(false);
+      return;
+    }
+    level = frame.level;
+    const { x, y, zoom } = frame.pose;
+    setView(frame.pose);
+    scene.zoomMixer.targetZoom = zoom;
+    surface.layer.setAlpha(frame.alpha);
+    surface.place(current, geometry, false, 0, 0, false, true);
+    if (frame.alpha < 1) setOuterWaterHidden(false);
+    const mark = (node, coord, size) => {
+      node.hidden = !coord || !frame.markers;
+      if (node.hidden) return;
+      const px = view.ox + (cam.width / 2 + (geometry.left + (coord.col + 0.5) * geometry.pitch - x) * zoom) * view.sx;
+      const py = view.oy + (cam.height / 2 + (geometry.top + (coord.row + 0.5) * geometry.pitch - y) * zoom) * view.sy;
+      node.style.width = node.style.height = size + "px";
+      node.style.opacity = frame.markers;
+      node.style.transform = `translate3d(${px}px,${py}px,0) translate(-50%,-50%)`;
+    };
+    const pitch = geometry.pitch * zoom * view.sx;
+    const small = view.width * view.sx < 480;
+    mark(start, current.town, Math.max(small ? 37 : 28, pitch * 0.94));
+    mark(crown, current.citadel, Math.max(small ? 32 : 24, pitch * 0.7));
+    overlay.dataset.level = level;
+  }
+  function startIntro(mode) {
+    if (intro || introFinished) return;
+    intro = { mode, previousRound: cam.roundPixels };
+    if (mode === "continue" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finishIntro(false);
+      return;
+    }
+    cancelWarm?.();
+    cancelWarm = null;
+    scene._stopTownCameraTransition?.();
+    scene._resetMobileTouch?.();
+    scene.zoomMixer._killManagedTweensOf(cam);
+    cam.roundPixels = false;
+    current = scene.overworldBoard;
+    geometry = measure();
+    ensureSurface(current).paint(current, geometry);
+    surface.composite(current, false);
+    scene.harbourHUD?.sync?.(true, root.querySelector("dialog"));
+    scene.harbourFX?.project?.(0, 0);
+    surface.layer.setVisible(true).setAlpha(1);
+    setOuterWaterHidden(true);
+    hud(true);
+    const overlay = document.createElement("div");
+    overlay.id = "v54Intro";
+    overlay.innerHTML = `<i class="start" aria-hidden="true"></i><i class="crown" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="100%" height="100%">
+            <path fill="#f5bd46" stroke="#603519" stroke-width="2.5" stroke-linejoin="round"
+              d="M6 29 3 10 13 18 20 5 27 18 37 10 34 29Z M6 33H34"/>
+            <path fill="#fff1a4" d="M9 26 7 17 14 22 20 11 26 22 33 17 31 26Z"/>
+            <path fill="#b43d28" d="M20 16 24 22 20 27 16 22Z"/></svg></i>
+            <button type="button">Skip intro</button>`;
+    Object.assign(intro, {
+      overlay,
+      start: overlay.querySelector(".start"),
+      crown: overlay.querySelector(".crown"),
+      began: performance.now()
+    });
+    overlay.onclick = skipInput;
+    document.body.append(overlay);
+    scene._v54IntroActive = true;
+    scene.zoomMixer.mode = "island";
+    scene.setSimulationPause?.("voyage-intro", true);
+    stepIntro();
+    if (!intro) return;
+    document.documentElement.dataset.v54Intro = mode;
+    window.addEventListener("pointerdown", skipInput, true);
+    window.addEventListener("keydown", skipInput, true);
+    scene.harbourFX?.playSfx?.("victory_ping");
+    intro.began = performance.now();
+  }
   const sideNames = { N: "North", E: "East", S: "South", W: "West" };
   const patrolView = () => scene.harbourBridge?.townCtrl?.getPatrolState?.() || null;
   function routeRaidPreview(coord) {
@@ -187465,6 +188501,10 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     }
   }
   function postUpdate() {
+    if (intro) {
+      stepIntro();
+      return;
+    }
     if (!active() && !animation || !geometry || survey.hidden) return;
     const now = performance.now();
     if (now >= nextTopCheck || viewport.width !== cam.width || viewport.height !== cam.height) resize();
@@ -187585,8 +188625,6 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   function fly(to, ms, slideX = 0, slideY = 0) {
     resetTouches();
     const start = centre2(), out2 = !active();
-    const { townX, townY } = geometry;
-    const x0 = (townX - start.x) * start.zoom, y0 = (townY - start.y) * start.zoom;
     flight = to;
     slide.x = slideX;
     slide.y = slideY;
@@ -187621,9 +188659,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
       ease: "Cubic.easeInOut",
       onUpdate: () => {
         if (id !== transition2) return;
-        const t = path.progress, zoom = start.zoom * Math.pow(to.zoom / start.zoom, t);
-        const x1 = (townX - to.x) * to.zoom, y1 = (townY - to.y) * to.zoom;
-        setView({ x: townX - (x0 + (x1 - x0) * t) / zoom, y: townY - (y0 + (y1 - y0) * t) / zoom, zoom });
+        const t = path.progress;
+        setView(flightPose(start, to, geometry, t));
         const opacity = out2 ? Math.max(0, 1 - t * 1.65) : Math.min(1, alpha + t * 1.6);
         surface.layer.setAlpha(opacity);
         const lift = jump ? (current.moveHistory.at(-1).from.row + current.town.row + 1 > current.rows ? -1 : 1) * geometry.pitch * 4.8 * t * (1 - t) : 0;
@@ -187644,6 +188681,8 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     }
   }
   function show(name2, focus = null, ms = 460, anchor2 = null, townMode) {
+    const ctrl = scene.harbourBridge?.townCtrl;
+    if (intro || name2 !== "town" && (ctrl?.placementTypeId || ctrl?.moveBuildingId)) return false;
     if (!scene.overworldBoard || !scene.zoomMixer || scene.stageCompleteLock) return false;
     if (name2 === "town" && !active()) return false;
     scene._stopTownCameraTransition?.();
@@ -187719,6 +188758,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     return { x, y, clampX: Math.abs(x - dx) > 1e-6, clampY: Math.abs(y - dy) > 1e-6 };
   }
   function sync(enabled) {
+    if (intro) return;
     if (!active()) {
       if (enabled && !animation && scene.overworldBoard !== surfaceBoard) warmSurface();
       return;
@@ -187751,6 +188791,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     }
   }
   function resize() {
+    if (intro) return;
     if (retreatTarget) {
       retreatTarget = townPose();
       scene._syncTownCameraTarget?.(retreatTarget);
@@ -188122,9 +189163,10 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   let sum = 0, last = 0, steppedAt = 0;
   function zoomStep(out2, anchor2 = null) {
     const mixer = scene.zoomMixer, ctrl = scene.harbourBridge?.townCtrl;
-    if (!mixer || victoryMode || animation || retreatTween || mixer.isCenterZoomTransitionActive?.() || scene.stageCompleteLock || mixer.zoomOutLocked || survey.classList.contains("sailing") || scene.isSimulationPaused?.() && !battleState().active || ctrl?.hasPendingPopup?.() || ctrl?.placementTypeId || ctrl?.moveBuildingId || ctrl?.pivotPreview?.active || root.querySelector?.("dialog[open]")?.open) return false;
+    if (!mixer || victoryMode || animation || retreatTween || mixer.isCenterZoomTransitionActive?.() || scene.stageCompleteLock || mixer.zoomOutLocked || survey.classList.contains("sailing") || scene.isSimulationPaused?.() && !battleState().active || ctrl?.hasPendingPopup?.() || intro || ctrl?.pivotPreview?.active || root.querySelector?.("dialog[open]")?.open) return false;
     const voyage2 = Number(scene.overworldBoard?.rulesVersion) >= 30;
     const wide = scene.getTownZoomMode?.() === "wide";
+    if ((ctrl?.placementTypeId || ctrl?.moveBuildingId) && (!voyage2 || active() || out2 === wide)) return false;
     if (!active() && !out2 && (!voyage2 || !wide) || out2 && level === "full") return false;
     scene.events.emit("v53:cameraGesture", "zoom");
     if (voyage2 && !active() && out2 !== wide) {
@@ -188153,6 +189195,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     wheel(event.deltaY * (event.deltaMode === 1 ? 16 : 1));
   }, { passive: false });
   function destroy() {
+    finishIntro(true, true);
     ++transition2;
     cancelWarm?.();
     animation?.stop();
@@ -188181,6 +189224,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
   return {
     sync,
     postUpdate,
+    startIntro,
     show,
     showVictoryMap,
     resize,
@@ -188190,7 +189234,7 @@ function createIslandOverview(scene, root, chart, inspect, townName) {
     destroy,
     clearSelectedRoute,
     get moving() {
-      return !!animation || !!retreatTween || !survey.hidden && survey.classList.contains("turning");
+      return !!intro || !!animation || !!retreatTween || !survey.hidden && survey.classList.contains("turning");
     },
     get sailing() {
       return active() && survey.classList.contains("sailing");
@@ -189888,9 +190932,11 @@ function createTideFX(scene) {
   const coilGfx = scene.add.graphics().setDepth(5.2);
   const rimGfx = scene.add.graphics().setDepth(4.8);
   const cohesionGfx = scene.add.graphics().setDepth(2.045);
+  const groundJuiceGfx = scene.add.graphics().setDepth(2.08);
   const v30Gfx = scene.add.graphics().setDepth(4.52);
   const previewGfx = scene.add.graphics().setDepth(9.39).setVisible(false);
   const badgeGfx = scene.add.graphics().setDepth(4.53);
+  const commitGfx = scene.add.graphics().setDepth(4.56);
   const boltGfx = scene.add.graphics().setDepth(9.86);
   const atmosphereGfx = scene.add.graphics().setDepth(9.875);
   const atmosphereTint = scene.add.rectangle(0, 0, 1, 1, 1516613).setDepth(9.775).setVisible(false);
@@ -189905,8 +190951,16 @@ function createTideFX(scene) {
   const activeHarpoons = [];
   const activeSplinters = [];
   const activeSiegeShots = [];
+  const activeDropShadows = [];
+  const activeStreetGlints = [];
+  const activeWireZips = [];
+  const activeBuildRings = [];
+  const activeRoofHighlights = [];
+  const activeRallyPuffs = [];
+  const activePreviewShimmers = [];
   const spawnerLabels = [];
   let plazaKey = "", pierKey = "", rimKey = "", nextCoilDraw = 0, nextFishDraw = 0, nextV30Draw = 0;
+  let milestoneEdgeBoostUntil = 0, juiceIdle = true, haulClinkSeq = 0, lastHaulClinkAt = 0;
   function drawFortressRims(o, t) {
     const rv = Number(scene.overworldBoard?.rulesVersion || 0);
     const isV20 = rv >= 20 && rv < 30;
@@ -190079,8 +191133,17 @@ function createTideFX(scene) {
     const actualProducts = (Array.isArray(products) ? products : []).filter((k) => harvestTint[k]);
     if (!actualProducts.length && harvestTint[kind]) actualProducts.push(kind);
     const cableKind = harvestTint[lineKind] ? lineKind : kind || actualProducts[0];
-    if (view || media() || !actualProducts.length || ![fromX, fromY, toX, toY].every(Number.isFinite)) return;
-    deliveries.push({ fromX, fromY, toX, toY, kind: actualProducts[0], lineKind: cableKind, products: actualProducts, amount, side, at: performance.now() });
+    if (!actualProducts.length || ![fromX, fromY, toX, toY].every(Number.isFinite)) return;
+    const now = performance.now();
+    if (now - lastHaulClinkAt > 900) haulClinkSeq = 0;
+    lastHaulClinkAt = now;
+    const pitchStep = haulClinkSeq++ % 5;
+    if (view) return;
+    if (media()) {
+      playSfx("haul_clink", { material: actualProducts[0], pitchStep });
+      return;
+    }
+    deliveries.push({ fromX, fromY, toX, toY, kind: actualProducts[0], lineKind: cableKind, products: actualProducts, amount, side, pitchStep, clinked: false, at: now });
     if (deliveries.length > 12) deliveries.shift();
   }
   function drawWorkLine(line4, now) {
@@ -190194,17 +191257,29 @@ function createTideFX(scene) {
       }
       for (let n = 0; n < products.length; n++) {
         const product = products[n], elapsed = now - at2 - n * 120, t = elapsed / 900;
-        if (t >= 1 && !delivery.landed.has(n)) delivery.landed.set(n, now);
+        if (t >= 1 && !delivery.landed.has(n)) {
+          delivery.landed.set(n, now);
+          if (!delivery.clinked) {
+            delivery.clinked = true;
+            playSfx("haul_clink", { material: product, pitchStep: delivery.pitchStep || 0 });
+          }
+          if (!media()) {
+            activeRoofHighlights.push({ x: toX, y: toY, r: 24, color: harvestTint[product] || 16769946, dur: 120, at: now });
+            if (activeRoofHighlights.length > 16) activeRoofHighlights.shift();
+          }
+        }
         const landedAt = delivery.landed.get(n);
         if (landedAt) {
           const burst = (now - landedAt) / 220;
           if (burst < 1) {
-            const fade = 1 - burst, r = 5 + burst * 20;
-            g.lineStyle(2.2, harvestTint[product] || 16769946, fade).strokeCircle(toX, toY, r);
+            const fade = 1 - burst, r = 5 + burst * 20, tint = harvestTint[product] || 16769946;
+            g.lineStyle(2.2, tint, fade).strokeCircle(toX, toY, r);
             for (let j = 0; j < 5; j++) {
               const ang = j * Math.PI * 2 / 5;
               g.lineBetween(toX + Math.cos(ang) * r * 0.45, toY + Math.sin(ang) * r * 0.45, toX + Math.cos(ang) * r, toY + Math.sin(ang) * r);
             }
+            const gl = 6 + burst * 7;
+            g.lineStyle(1.8, 16775643, fade * 0.95).lineBetween(toX - gl, toY - 4, toX + gl, toY - 4).lineBetween(toX, toY - 4 - gl, toX, toY - 4 + gl);
           }
         }
         if (t < 0 || t >= 1) continue;
@@ -190311,10 +191386,13 @@ function createTideFX(scene) {
     }
     const inspected = ctrl.hoveredBuildingId || ctrl.selectedBuildingId || ctrl.engine?.selectedBuildingId;
     const moving = preview?.buildingId ?? ctrl.moveBuildingId;
+    const milestoneHot = now < milestoneEdgeBoostUntil;
+    const zippingKeys = activeWireZips.length ? new Set(activeWireZips.filter((z) => z.key && now < z.at + z.delay + z.dur).map((z) => z.key)) : null;
     function beam(link, ghost) {
       if (!ghost && moving && preview?.harmonyLinks && (link.fromId === moving || link.toId === moving)) return;
+      if (!ghost && zippingKeys && link.edgeKey && zippingKeys.has(link.edgeKey)) return;
       const ids = projected && link.edgeKey && !ghost ? projected.get(link.edgeKey) : link.shapeIds;
-      const hot = ghost || link.fromId === inspected || link.toId === inspected || ids?.some(weight);
+      const hot = ghost || milestoneHot || link.fromId === inspected || link.toId === inspected || ids?.some(weight);
       drawConnection(
         ghost ? previewGfx : v30Gfx,
         link,
@@ -190698,10 +191776,10 @@ function createTideFX(scene) {
     v30Gfx.setVisible(true);
     const preview = ctrl.movePreview || ctrl.placementPreview;
     const inspector = ctrl.hoveredBuildingId || ctrl.selectedBuildingId;
-    if (now < nextV30Draw && preview === lastPreview && inspector === lastInspector) return;
+    if (now < nextV30Draw && preview === lastPreview && inspector === lastInspector && !activeWireZips.length && now >= milestoneEdgeBoostUntil) return;
     lastPreview = preview;
     lastInspector = inspector;
-    nextV30Draw = now + 45;
+    nextV30Draw = now + (activeWireZips.length ? 16 : 45);
     v30Gfx.clear();
     for (const teamNo of [1, 0]) {
       const list = Teams.teamLists?.[teamNo]?.playerList || [];
@@ -190873,7 +191951,9 @@ function createTideFX(scene) {
         boltGfx.lineStyle(2 * zb, 16777215, a).strokeCircle(hp.x1, hp.y1, 8 + p * 14);
       }
       for (let i = activeSplinters.length - 1; i >= 0; i--) {
-        const sp = activeSplinters[i], p = (now - sp.at) / sp.dur;
+        const sp = activeSplinters[i], elapsed = now - sp.at - (sp.delay || 0);
+        if (elapsed < 0) continue;
+        const p = elapsed / sp.dur;
         if (p >= 1) {
           activeSplinters.splice(i, 1);
           continue;
@@ -190882,7 +191962,9 @@ function createTideFX(scene) {
         boltGfx.fillStyle(sp.color, 1 - p).fillRect(x - 2.5, y - 2, 5, 4);
       }
       for (let i = activeWaves.length - 1; i >= 0; i--) {
-        const w = activeWaves[i], p = (now - w.at) / w.dur;
+        const w = activeWaves[i], elapsed = now - w.at - (w.delay || 0);
+        if (elapsed < 0) continue;
+        const p = elapsed / w.dur;
         if (p >= 1) {
           activeWaves.splice(i, 1);
           continue;
@@ -191189,6 +192271,309 @@ function createTideFX(scene) {
       flag.fillStyle(16431942).fillTriangle(x, y, x + 72, y + 17, x, y + 34);
     }
   }
+  function drawBuildJuice(now) {
+    const hasAny = activeDropShadows.length || activeStreetGlints.length || activeWireZips.length || activeBuildRings.length || activeRoofHighlights.length || activeRallyPuffs.length || activePreviewShimmers.length;
+    if (!hasAny) {
+      if (!juiceIdle) {
+        groundJuiceGfx.clear().setVisible(false);
+        commitGfx.clear().setVisible(false);
+        juiceIdle = true;
+      }
+      return;
+    }
+    juiceIdle = false;
+    groundJuiceGfx.setVisible(true).clear();
+    commitGfx.setVisible(true).clear();
+    const scale = beamScale();
+    for (let i = activeDropShadows.length - 1; i >= 0; i--) {
+      const sh = activeDropShadows[i], p = (now - sh.at) / sh.dur;
+      if (p >= 1) {
+        activeDropShadows.splice(i, 1);
+        continue;
+      }
+      const ease = p * p;
+      const w = sh.size * (1.18 - 0.28 * ease), h = sh.size * (0.44 - 0.12 * ease);
+      groundJuiceGfx.fillStyle(795181, 0.14 + 0.22 * ease).fillEllipse(sh.x, sh.y, w, h);
+    }
+    const streetTints = { stone: 16773826, eco: 16770204, war: 14411756, magic: 13105151 };
+    for (let i = activeStreetGlints.length - 1; i >= 0; i--) {
+      const gl = activeStreetGlints[i], elapsed = now - gl.at - gl.delay;
+      if (elapsed < 0) continue;
+      const p = elapsed / gl.dur;
+      if (p >= 1) {
+        activeStreetGlints.splice(i, 1);
+        continue;
+      }
+      const alpha = Math.sin(p * Math.PI);
+      const col = streetTints[gl.style] || 16773826;
+      groundJuiceGfx.fillStyle(col, alpha * 0.34).fillRoundedRect(gl.wx - 14, gl.wy - 14, 28, 28, 3);
+      groundJuiceGfx.lineStyle(1.6, 16776160, alpha * 0.72).strokeRoundedRect(gl.wx - 14, gl.wy - 14, 28, 28, 3);
+      const s = 4 + p * 4;
+      groundJuiceGfx.lineStyle(1.3, 16777215, alpha * 0.85).lineBetween(gl.wx - s, gl.wy, gl.wx + s, gl.wy).lineBetween(gl.wx, gl.wy - s, gl.wx, gl.wy + s);
+    }
+    for (let i = activeBuildRings.length - 1; i >= 0; i--) {
+      const rg = activeBuildRings[i], elapsed = now - rg.at - (rg.delay || 0);
+      if (elapsed < 0) continue;
+      const p = elapsed / rg.dur;
+      if (p >= 1) {
+        activeBuildRings.splice(i, 1);
+        continue;
+      }
+      const ease = 1 - (1 - p) * (1 - p), fade = 1 - p;
+      const r = rg.startR + (rg.endR - rg.startR) * ease;
+      groundJuiceGfx.lineStyle((rg.width || 2.6) * scale * (1 - 0.3 * p), rg.color, fade * 0.86).strokeCircle(rg.x, rg.y, r);
+      if (rg.colorB != null) {
+        groundJuiceGfx.lineStyle(Math.max(1.2, 1.4 * scale), rg.colorB, fade * 0.72).strokeCircle(rg.x, rg.y, Math.max(6, r - 5 * scale));
+      }
+      if (rg.kind === "milestone") {
+        groundJuiceGfx.fillStyle(rg.color, fade * 0.08).fillCircle(rg.x, rg.y, r);
+      }
+    }
+    for (let i = activeWireZips.length - 1; i >= 0; i--) {
+      const z = activeWireZips[i], elapsed = now - z.at - z.delay;
+      if (elapsed < 0) continue;
+      const p = elapsed / z.dur;
+      if (p >= 1) {
+        activeWireZips.splice(i, 1);
+        continue;
+      }
+      const ease = 1 - Math.pow(1 - p, 3);
+      const cx = z.fromX + (z.toX - z.fromX) * ease, cy = z.fromY + (z.toY - z.fromY) * ease;
+      const col = z.shape && shapeColors[z.shape] ? shapeColors[z.shape] : z.color;
+      const colB = z.shape && shapeColors[z.shape] ? shapeColors[z.shape] : z.colorB ?? col;
+      const mx = (z.fromX + cx) / 2, my = (z.fromY + cy) / 2;
+      commitGfx.lineStyle(6.5 * scale, 1059382, 0.32).lineBetween(z.fromX, z.fromY, cx, cy);
+      commitGfx.lineStyle(9.5 * scale, col, 0.38).lineBetween(z.fromX, z.fromY, cx, cy);
+      if (colB !== col) {
+        commitGfx.lineStyle(4.2 * scale, col, 1).lineBetween(z.fromX, z.fromY, mx, my);
+        commitGfx.lineStyle(4.2 * scale, colB, 1).lineBetween(mx, my, cx, cy);
+      } else {
+        commitGfx.lineStyle(4.2 * scale, col, 1).lineBetween(z.fromX, z.fromY, cx, cy);
+      }
+      commitGfx.lineStyle(1.3 * scale, 16776424, 0.85).lineBetween(z.fromX, z.fromY, cx, cy);
+      commitGfx.fillStyle(colB, 0.55).fillCircle(cx, cy, 7 * scale);
+      commitGfx.fillStyle(16776678, 1).fillCircle(cx, cy, 3.4 * scale);
+      if (p > 0.78) {
+        const lp = (p - 0.78) / 0.22, lFade = 1 - lp;
+        commitGfx.lineStyle(2.2 * scale, 16774333, lFade * 0.95).strokeCircle(z.toX, z.toY, 4 + lp * 16);
+      }
+    }
+    for (let i = activeRoofHighlights.length - 1; i >= 0; i--) {
+      const rh = activeRoofHighlights[i], p = (now - rh.at) / rh.dur;
+      if (p >= 1) {
+        activeRoofHighlights.splice(i, 1);
+        continue;
+      }
+      const fade = Math.sin((1 - p) * Math.PI * 0.5);
+      commitGfx.fillStyle(rh.color, fade * 0.24).fillCircle(rh.x, rh.y, rh.r * (0.92 + 0.18 * p));
+      commitGfx.lineStyle(2.2 * scale, 16775638, fade * 0.82).strokeCircle(rh.x, rh.y, rh.r * (0.8 + 0.25 * p));
+    }
+    for (let i = activeRallyPuffs.length - 1; i >= 0; i--) {
+      const rp = activeRallyPuffs[i], p = (now - rp.at) / rp.dur;
+      if (p >= 1) {
+        activeRallyPuffs.splice(i, 1);
+        continue;
+      }
+      const fade = 1 - p, rise = p * 22;
+      if (p < 0.68) {
+        const dp = p / 0.68, df = 1 - dp;
+        for (let k = 0; k < 4; k++) {
+          const a = k * Math.PI * 0.5 + 0.4, dist = 4 + dp * 14;
+          groundJuiceGfx.fillStyle(15917758, df * 0.58).fillCircle(rp.x + Math.cos(a) * dist, rp.y + 6 + Math.sin(a) * dist * 0.55, 3.5 + dp * 4.5);
+        }
+      }
+      const ay = rp.y - 14 - rise;
+      commitGfx.lineStyle(3.2 * scale, 1059382, fade * 0.9).lineBetween(rp.x - 6, ay + 4, rp.x, ay - 3).lineBetween(rp.x, ay - 3, rp.x + 6, ay + 4);
+      commitGfx.lineStyle(1.9 * scale, 16768877, fade).lineBetween(rp.x - 6, ay + 4, rp.x, ay - 3).lineBetween(rp.x, ay - 3, rp.x + 6, ay + 4);
+    }
+    for (let i = activePreviewShimmers.length - 1; i >= 0; i--) {
+      const ps = activePreviewShimmers[i], p = (now - ps.at) / ps.dur;
+      if (p >= 1) {
+        activePreviewShimmers.splice(i, 1);
+        continue;
+      }
+      const fade = 1 - p, r = 18 + p * 28;
+      commitGfx.lineStyle(2.2 * scale, ps.color, fade * 0.82).strokeCircle(ps.x, ps.y, r);
+      commitGfx.lineStyle(1.2 * scale, 16776160, fade * 0.7).strokeCircle(ps.x, ps.y, r * 0.78);
+    }
+  }
+  function clearBuildJuice() {
+    activeDropShadows.length = 0;
+    activeStreetGlints.length = 0;
+    activeWireZips.length = 0;
+    activeBuildRings.length = 0;
+    activeRoofHighlights.length = 0;
+    activeRallyPuffs.length = 0;
+    activePreviewShimmers.length = 0;
+    milestoneEdgeBoostUntil = 0;
+    if (!juiceIdle) {
+      groundJuiceGfx.clear().setVisible(false);
+      commitGfx.clear().setVisible(false);
+      juiceIdle = true;
+    }
+  }
+  function buildCommit(payload = {}) {
+    const {
+      action = "build",
+      family = "eco",
+      x,
+      y,
+      size = 64,
+      newStreetCells = [],
+      newEdges = [],
+      newlyFormedShapes = [],
+      stars = 0,
+      starterSpawn = null
+    } = payload || {};
+    const mat = String(family || "eco").toLowerCase();
+    const isMove = action === "move";
+    const amp = isMove ? 0.7 : 1;
+    const now = performance.now();
+    const edgeCount = Array.isArray(newEdges) ? newEdges.length : 0;
+    const starCount = Math.max(0, Number(stars) || 0);
+    playSfx(isMove ? "build_move" : "build_place", { family: mat });
+    if (edgeCount > 0 || starCount > 0) {
+      playSfx("star_snap", {
+        step: Math.max(1, Math.min(3, starCount || 1)),
+        count: Math.max(1, Math.min(5, edgeCount || starCount || 1)),
+        family: mat,
+        delaySec: media() ? 0 : 0.16
+      });
+    }
+    if (Array.isArray(newlyFormedShapes) && newlyFormedShapes.length > 0) {
+      playSfx("shape_formed", { family: newlyFormedShapes[0]?.id || mat });
+    }
+    if (starterSpawn && Number.isFinite(starterSpawn.x) && Number.isFinite(starterSpawn.y)) {
+      playSfx("rally_deploy");
+    }
+    if (destroyed || media() || view || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+    const low = preset === "low";
+    const sz = Math.max(32, Number(size) || 64);
+    activeDropShadows.push({ x, y: y + sz * 0.34, size: sz * 0.84, dropPx: 16 * amp, dur: 115, at: now });
+    if (activeDropShadows.length > 12) activeDropShadows.shift();
+    const dustCount = low ? 2 : 4;
+    const dustCol = mat === "war" ? 14144712 : mat === "magic" ? 14468351 : 16049345;
+    for (let k = 0; k < dustCount; k++) {
+      const ang = k / dustCount * Math.PI * 2 + 0.35;
+      activeWaves.push({ x: x + Math.cos(ang) * sz * 0.22, y: y + sz * 0.18 + Math.sin(ang) * sz * 0.14, color: dustCol, maxR: 12 * amp, dur: 210, delay: 95, at: now });
+    }
+    if (mat === "war") {
+      const fragCount = low ? 3 : 5;
+      const masonry = [9345955, 12109262, 6517370];
+      for (let k = 0; k < fragCount; k++) {
+        const ang = k / fragCount * Math.PI * 2 + k % 2 * 0.28, spd = (28 + k * 7) * amp;
+        activeSplinters.push({ x, y: y + 6, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.7 - 22 * amp, color: masonry[k % masonry.length], dur: 280, delay: 95, at: now });
+      }
+      for (let k = 0; k < 2; k++) {
+        const ang = k ? -0.65 : -2.45, spd = 52 * amp;
+        activeSplinters.push({ x: x + (k ? 8 : -8), y: y + 2, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 18 * amp, color: k ? 16768890 : 16774604, dur: 220, delay: 100, at: now });
+      }
+    } else if (mat === "magic") {
+      const fleckCount = low ? 4 : 6;
+      const crystals = [12616956, 15324671, 8246268];
+      for (let k = 0; k < fleckCount; k++) {
+        const ang = k / fleckCount * Math.PI * 2, spd = (26 + k % 3 * 12) * amp;
+        activeSplinters.push({ x, y: y + 2, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.72 - 26 * amp, color: crystals[k % crystals.length], dur: 310, delay: 95, at: now });
+      }
+      activeBuildRings.push({ x, y, startR: sz * 0.26, endR: sz * 0.78 * amp, color: 12616956, colorB: 9369087, width: 2.2, delay: 95, dur: 240, at: now, kind: "magic" });
+    } else {
+      const chipCount = low ? 4 : 6;
+      const timber = [14659931, 13010498, 16243596];
+      for (let k = 0; k < chipCount; k++) {
+        const ang = k / chipCount * Math.PI * 2 + 0.2, spd = (26 + k % 3 * 11) * amp;
+        activeSplinters.push({ x, y: y + 6, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.68 - 22 * amp, color: timber[k % timber.length], dur: 270, delay: 95, at: now });
+      }
+    }
+    if (Array.isArray(newStreetCells) && newStreetCells.length) {
+      const sorted = newStreetCells.filter((c) => c && Number.isFinite(c.wx) && Number.isFinite(c.wy)).slice().sort((a, b) => Math.hypot(a.wx - x, a.wy - y) - Math.hypot(b.wx - x, b.wy - y)).slice(0, low ? 10 : 24);
+      sorted.forEach((cell, idx2) => {
+        activeStreetGlints.push({
+          wx: cell.wx,
+          wy: cell.wy,
+          style: cell.style || "stone",
+          delay: 110 + Math.min(85, idx2 * 18),
+          dur: 150,
+          at: now
+        });
+      });
+      if (activeStreetGlints.length > 40) activeStreetGlints.splice(0, activeStreetGlints.length - 40);
+    }
+    if (edgeCount > 0) {
+      newEdges.slice(0, 12).forEach((edge3, idx2) => {
+        if (!edge3 || ![edge3.fromX, edge3.fromY, edge3.toX, edge3.toY].every(Number.isFinite)) return;
+        activeWireZips.push({
+          key: edge3.key || null,
+          fromX: edge3.fromX,
+          fromY: edge3.fromY,
+          toX: edge3.toX,
+          toY: edge3.toY,
+          color: colourNumber(edge3.color ?? 16639626),
+          colorB: edge3.colorB != null ? colourNumber(edge3.colorB) : null,
+          shape: edge3.shape || null,
+          delay: 145 + idx2 * 48,
+          dur: 185,
+          at: now
+        });
+      });
+      if (activeWireZips.length > 20) activeWireZips.splice(0, activeWireZips.length - 20);
+    }
+    if (Array.isArray(newlyFormedShapes) && newlyFormedShapes.length > 0) {
+      const sh = newlyFormedShapes[0];
+      const shCol = shapeColors[sh?.id] ?? colourNumber(sh?.color || sh?.colorHex || 16498468);
+      activeBuildRings.push({ x, y, startR: sz * 0.4, endR: sz * 1.45, color: shCol, colorB: 16774856, width: 3.2, delay: 220, dur: 250, at: now, kind: "shape" });
+    }
+    if (starterSpawn && Number.isFinite(starterSpawn.x) && Number.isFinite(starterSpawn.y)) {
+      activeRallyPuffs.push({ x: starterSpawn.x, y: starterSpawn.y, dur: 380, at: now });
+      if (activeRallyPuffs.length > 8) activeRallyPuffs.shift();
+    }
+    return true;
+  }
+  function previewStep(payload = {}) {
+    const { x, y, ok = true, links = 0, stars = 0, gainedLink = false, gainedStar = false } = payload || {};
+    if (!ok) {
+      playSfx("preview_invalid");
+      return false;
+    }
+    if (gainedStar || gainedLink) {
+      playSfx("preview_chime", { stars: Math.max(1, Number(stars) || Number(links) || 1) });
+      if (!destroyed && !media() && !view && Number.isFinite(x) && Number.isFinite(y)) {
+        activePreviewShimmers.push({ x, y, color: gainedStar ? 16770180 : 6220500, dur: 210, at: performance.now() });
+        if (activePreviewShimmers.length > 8) activePreviewShimmers.shift();
+      }
+      return true;
+    }
+    playSfx("preview_tick");
+    return true;
+  }
+  function pickupMove({ x, y, family = "eco" } = {}) {
+    playSfx("move_pickup", { family });
+    if (!destroyed && !media() && !view && Number.isFinite(x) && Number.isFinite(y)) {
+      activeBuildRings.push({ x, y, startR: 12, endR: 34, color: 16770208, width: 2, delay: 0, dur: 180, at: performance.now(), kind: "pickup" });
+    }
+    return true;
+  }
+  function townMilestone({ kind = "harmony", x, y, tier = 1, level = 1 } = {}) {
+    void tier;
+    void level;
+    playSfx(kind === "level" ? "level_up" : "cohesion_tier");
+    if (destroyed || media() || view || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+    const now = performance.now();
+    activeBuildRings.push({
+      x,
+      y,
+      startR: 46,
+      endR: kind === "level" ? 148 : 215,
+      color: 16172115,
+      colorB: 16774852,
+      width: kind === "level" ? 3 : 4,
+      delay: 0,
+      dur: 520,
+      at: now,
+      kind: "milestone"
+    });
+    milestoneEdgeBoostUntil = now + 620;
+    return true;
+  }
   let sprayIdle = true;
   const raidOverlays = /* @__PURE__ */ new Set(), raidAudioContexts = /* @__PURE__ */ new Set();
   function finishRaidOverlay(entry) {
@@ -191367,6 +192752,12 @@ function createTideFX(scene) {
     shield_block: 150,
     build_place: 72,
     build_move: 62,
+    move_pickup: 70,
+    preview_tick: 90,
+    preview_chime: 220,
+    preview_invalid: 160,
+    rally_deploy: 160,
+    haul_clink: 40,
     star_snap: 58,
     shape_formed: 520,
     cohesion_tier: 720,
@@ -191614,22 +193005,91 @@ function createTideFX(scene) {
         tone(410, 0.16, 0.11, "triangle", 0, 330);
         tone(620, 0.11, 0.055, "sine", 0.012, 530);
         break;
-      case "build_place":
-        noise2(0.1, 0.13, 740);
-        tone(145, 0.14, 0.16, "sine", 0, 88);
-        tone(410, 0.12, 0.08, "triangle", 0.035, 360);
+      case "build_place": {
+        const fam = String(opts.family || "eco").toLowerCase();
+        if (fam === "war") {
+          noise2(0.09, 0.15, 480, "lowpass");
+          tone(112, 0.14, 0.2, "sine", 0, 56);
+          tone(740, 0.13, 0.055, "triangle", 0.025, 620);
+        } else if (fam === "magic") {
+          tone(440, 0.14, 0.11, "sine", 0, 444);
+          tone(659.25, 0.18, 0.085, "sine", 0.018, 668);
+          tone(1318.5, 0.22, 0.045, "triangle", 0.032, 1340);
+          noise2(0.045, 0.035, 2800, "highpass");
+        } else {
+          noise2(0.065, 0.12, 680, "bandpass");
+          tone(168, 0.12, 0.18, "triangle", 0, 92);
+          tone(340, 0.08, 0.08, "sine", 0.015, 290);
+        }
         break;
-      case "build_move":
-        noise2(0.075, 0.1, 1e3);
-        tone(210, 0.12, 0.13, "triangle", 0, 310);
+      }
+      case "build_move": {
+        const fam = String(opts.family || "eco").toLowerCase();
+        if (fam === "war") {
+          noise2(0.07, 0.11, 560, "lowpass");
+          tone(138, 0.11, 0.14, "sine", 0, 74);
+          tone(680, 0.1, 0.04, "triangle", 0.02, 590);
+        } else if (fam === "magic") {
+          tone(494, 0.12, 0.09, "sine", 0, 502);
+          tone(740, 0.14, 0.065, "sine", 0.016, 748);
+        } else {
+          noise2(0.06, 0.09, 940, "bandpass");
+          tone(210, 0.11, 0.12, "triangle", 0, 295);
+        }
         break;
+      }
+      case "move_pickup":
+        noise2(0.045, 0.06, 1350, "bandpass");
+        tone(260, 0.085, 0.08, "triangle", 0, 355);
+        break;
+      case "preview_tick":
+        noise2(0.022, 0.038, 1650, "bandpass");
+        tone(310, 0.035, 0.035, "triangle", 0, 250);
+        break;
+      case "preview_chime": {
+        const step = Math.max(1, Math.min(4, Number(opts.stars) || 1));
+        const base2 = [392, 440, 523.25, 587.33][step - 1];
+        tone(base2, 0.13, 0.06, "sine", 0, base2 * 1.015);
+        tone(base2 * 1.5, 0.12, 0.03, "triangle", 0.02, base2 * 1.51);
+        break;
+      }
+      case "preview_invalid":
+        tone(135, 0.065, 0.045, "triangle", 0, 108);
+        break;
+      case "rally_deploy":
+        noise2(0.055, 0.075, 920, "bandpass");
+        tone(196, 0.08, 0.07, "triangle", 0.015, 246);
+        tone(392, 0.09, 0.045, "sine", 0.04, 415);
+        break;
+      case "haul_clink": {
+        const mat = String(opts.material || "wood").toLowerCase();
+        const mult = 1 + Math.min(5, Math.max(0, Number(opts.pitchStep) || 0)) * 0.055;
+        if (mat === "gold") {
+          tone(988 * mult, 0.11, 0.075, "sine");
+          tone(1480 * mult, 0.09, 0.04, "triangle", 0.022);
+        } else if (mat === "aether") {
+          tone(784 * mult, 0.15, 0.065, "sine", 0, 795 * mult);
+          tone(1568 * mult, 0.13, 0.032, "sine", 0.018, 1585 * mult);
+        } else if (mat === "fish") {
+          tone(320 * mult, 0.09, 0.065, "sine", 0, 560 * mult);
+          noise2(0.05, 0.045, 2100, "bandpass", 0.01);
+        } else if (mat === "stone" || mat === "iron") {
+          noise2(0.042, 0.06, 1750 * mult, "bandpass");
+          tone((mat === "iron" ? 680 : 420) * mult, 0.085, 0.07, "triangle", 0, (mat === "iron" ? 540 : 280) * mult);
+        } else {
+          noise2(0.04, 0.065, 820 * mult, "bandpass");
+          tone(265 * mult, 0.07, 0.075, "triangle", 0, 180 * mult);
+        }
+        break;
+      }
       case "star_snap": {
         const step = Math.max(1, Math.min(3, Number(opts.step) || 1)), count = Math.max(1, Math.min(5, Number(opts.count) || step));
+        const baseDelay = Math.max(0, Number(opts.delaySec) || 0);
         const raw = String(opts.family || opts.buildingType || "").toLowerCase();
         const family = raw.includes("forge") || raw.includes("smith") ? "forge" : raw.includes("arcane") || raw.includes("magic") || raw.includes("aether") ? "magic" : raw.includes("war") || raw.includes("tower") || raw.includes("keep") ? "war" : "eco";
         const roots = { forge: 196, eco: 261.63, magic: 329.63, war: 220 }, root = roots[family] * [1, 1.25, 1.5][step - 1], pent = [1, 1.125, 1.25, 1.5, 1.667];
         for (let i = 0; i < count; i++) {
-          const delay2 = i * 0.055, freq = root * pent[i % pent.length];
+          const delay2 = baseDelay + i * 0.055, freq = root * pent[i % pent.length];
           tone(freq, 0.13 + (i === count - 1 ? 0.1 : 0), 0.075 + (i === count - 1 ? 0.025 : 0), family === "magic" ? "sine" : family === "war" ? "sawtooth" : "triangle", delay2, freq * 1.008);
           if (family === "forge") noise2(0.045, 0.045, 1850, "bandpass", delay2);
           else if (family === "eco") noise2(0.035, 0.028, 900, "bandpass", delay2);
@@ -191743,6 +193203,7 @@ function createTideFX(scene) {
   }
   function clearSpectacles() {
     for (const entry of [...spectacle]) finishSpectacle(entry, false);
+    clearBuildJuice();
   }
   const colourNumber = (value) => typeof value === "number" ? value : parseInt(String(value || "#ffb74d").replace("#", ""), 16) || 16758605;
   function fxZoomBoost(cap = 1.36) {
@@ -192097,6 +193558,7 @@ function createTideFX(scene) {
     }
     if (isBuilding) {
       const ctrl = scene.harbourBridge?.townCtrl;
+      ctrl?.buildingAnimator?.cancelSettle?.(evt.targetId);
       const vis = ctrl?.getVisualForCombatHit?.(evt) || ctrl?.visuals?.get?.(evt.targetId) || null;
       pulseBuildingSprite(vis?.sprite || vis);
     } else if (isFort && evt.side) {
@@ -192150,6 +193612,10 @@ function createTideFX(scene) {
     shapeFormationBurst,
     playFortCollapse,
     salvageSkiff,
+    buildCommit,
+    previewStep,
+    pickupMove,
+    townMilestone,
     get quality() {
       return preset;
     },
@@ -192157,7 +193623,14 @@ function createTideFX(scene) {
       return preset !== "legacy" && !!scene.overworldBoard;
     },
     get stats() {
-      return { cargoVisible: cargo3.visible && !!cargoKey, shader: !!shader, water: !!shader?.visible, lamps: lamps.filter((l) => l.visible).length, mode: preset };
+      return {
+        cargoVisible: cargo3.visible && !!cargoKey,
+        shader: !!shader,
+        water: !!shader?.visible,
+        lamps: lamps.filter((l) => l.visible).length,
+        mode: preset,
+        activeEffects: activeDropShadows.length + activeStreetGlints.length + activeWireZips.length + activeBuildRings.length + activeRoofHighlights.length + activeRallyPuffs.length + activePreviewShimmers.length
+      };
     },
     setQuality(mode, persist = false) {
       preset = mode;
@@ -192174,8 +193647,16 @@ function createTideFX(scene) {
         return;
       }
       regional.hide();
+      if (shader?.visible) shader.setVisible(false);
+      lastWater = null;
+      if (grade.visible) grade.setVisible(false);
+      if (ray.visible) ray.setVisible(false);
+      for (const g of [cargo3, gauge, plazaGfx, groundJuiceGfx, commitGfx, v30Gfx, previewGfx, cohesionGfx, rimGfx, pierGfx, fishFxGfx, coilGfx, badgeGfx]) if (g?.visible) g.setVisible(false);
+      for (const sd of ["N", "E", "S", "W"]) if (pierZones[sd]?.visible) pierZones[sd].setVisible(false);
+      for (let i = 0; i < lamps.length; i++) if (lamps[i]?.visible) lamps[i].setVisible(false);
       if (!view || view.dx !== dx || view.dy !== dy) view = { dx, dy };
       if (deliveries.length) deliveries.length = 0;
+      clearBuildJuice();
     },
     skipCrossing() {
       travel = 0;
@@ -192318,6 +193799,7 @@ function createTideFX(scene) {
         cistern(o, t, now);
         drawV10TownAccents(o, t, now);
         drawV30TownFX(o, t, now);
+        drawBuildJuice(now);
         drawFortressRims(o, t);
         drawCoastalFishing(o, t, now);
         lights(o, t, dark, now);
@@ -192325,6 +193807,8 @@ function createTideFX(scene) {
         if (cargo3.visible) cargo3.setVisible(false);
         if (gauge.visible) gauge.setVisible(false);
         if (plazaGfx.visible) plazaGfx.setVisible(false);
+        if (groundJuiceGfx.visible) groundJuiceGfx.setVisible(false);
+        if (commitGfx.visible) commitGfx.setVisible(false);
         if (v30Gfx.visible) v30Gfx.setVisible(false);
         if (previewGfx.visible) previewGfx.setVisible(false);
         if (cohesionGfx.visible) cohesionGfx.setVisible(false);
@@ -192360,7 +193844,7 @@ function createTideFX(scene) {
       closeSfx();
       shores2.destroy();
       for (const a of audio) a.pause();
-      for (const x of [shader, spray, flag, grade, ray, well, gauge, plazaGfx, cohesionGfx, v30Gfx, previewGfx, badgeGfx, rimGfx, pierGfx, fishFxGfx, coilGfx, boltGfx, atmosphereGfx, atmosphereTint, cargo3, danger, ...Object.values(pierZones), ...lamps, ...spawnerLabels, ...boostLabels]) if (x?.scene) x.destroy();
+      for (const x of [shader, spray, flag, grade, ray, well, gauge, plazaGfx, cohesionGfx, groundJuiceGfx, v30Gfx, previewGfx, badgeGfx, commitGfx, rimGfx, pierGfx, fishFxGfx, coilGfx, boltGfx, atmosphereGfx, atmosphereTint, cargo3, danger, ...Object.values(pierZones), ...lamps, ...spawnerLabels, ...boostLabels]) if (x?.scene) x.destroy();
       if (mask && scene.textures.exists(key2)) scene.textures.remove(key2);
       scene.harbourFX = null;
     }
@@ -193694,138 +195178,6 @@ function createTabletop(root, scene, { play, preview, openHall }) {
   };
 }
 
-// UI/Harbour/Lettering.js
-var blocks = {
-  P: [89, "M2 2H53Q86 2 86 36T48 74H39V95H51V110H2V95H11V18H2ZM39 21V54H47Q59 54 59 37Q59 21 47 21Z"],
-  E: [87, "M2 2H84L86 36H65L62 22H39V45H61V65H39V90H63L67 75H86L83 110H2V95H11V18H2Z"],
-  R: [98, "M2 2H54Q87 2 87 35Q87 57 69 64L86 94L96 96V110H62L43 70H39V95H47V110H2V95H11V18H2ZM39 21V51H47Q59 51 59 36T47 21Z"],
-  M: [121, "M2 2H44L61 52L78 2H119V18H111V94H119V110H72V94H81V48L65 92H52L36 48V94H45V110H2V94H10V18H2Z"],
-  I: [54, "M2 2H52V19H41V93H52V110H2V93H13V19H2Z"],
-  T: [98, "M3 2H95L97 41H77L73 22H63V94H76V110H22V94H35V22H25L21 41H1Z"]
-};
-var stamp = {
-  A: [68, "M1 76L20 2H48L67 76H44L41 63H25L22 76ZM28 48H38L33 20Z"],
-  P: [58, "M2 76V2H31Q56 1 56 26Q56 52 30 52H24V76ZM24 17V37H28Q35 37 35 26T24 17Z"],
-  R: [62, "M2 76V2H33Q57 2 57 25Q57 41 47 45L61 76H37L26 50H24V76ZM24 17V35H28Q35 35 35 26T24 17Z"],
-  O: [64, "M32 0Q62 0 62 39T32 78T2 39T32 0ZM32 17Q25 17 25 39T32 61T39 39T32 17Z"],
-  V: [67, "M0 2H24L33 53L43 2H66L48 76H18Z"],
-  E: [54, "M2 76V2H51V19H24V30H47V47H24V59H52V76Z"],
-  D: [63, "M2 76V2H29Q61 2 61 39T29 76ZM24 18V60H28Q38 60 38 39Q38 18 28 18Z"],
-  "!": [30, "M2 2H28L23 51H7ZM15 56A11 11 0 1 1 14.99 56Z"]
-};
-function typeLine(word, alphabet, primary) {
-  const pieces = [];
-  let x = 0;
-  for (const [i, letter] of Array.from(word).entries()) {
-    const [width, shape2] = alphabet[letter];
-    const y = primary ? [14, 5, 0, 0, 6, 14][i] : [1, 0, 1, 0, 2, 0, -1, 1, -1][i];
-    const slant = primary ? [-6, -4, -1.8, 1.4, 3, 5.6][i] : [-3, 1, -1, 0, -2, 1, 0, 0, 4][i];
-    pieces.push(`<g transform="translate(${x} ${y}) rotate(${slant} ${width * 0.5} ${primary ? 56 : 38})"><g class="cap" style="--k:${i}"><path d="${shape2}"/></g></g>`);
-    x += width + (primary ? 6 : 3);
-  }
-  const line4 = pieces.join("");
-  const name2 = primary ? "permit" : "approved";
-  return `<g transform="translate(${-(x - (primary ? 6 : 3)) / 2} 0)" fill-rule="evenodd" stroke-linejoin="round" paint-order="stroke fill">
-    <defs><g id="face-${name2}">${line4}</g></defs>
-    <use href="#face-${name2}" y="${primary ? 13 : 5}" fill="${primary ? "#071d30" : "#752024"}" stroke="${primary ? "#061c31" : "#722227"}" stroke-width="${primary ? 19 : 4}"/>
-    ${primary ? `<use href="#face-permit" y="6" fill="#2c6672" stroke="#102e42" stroke-width="16"/>
-    <use href="#face-permit" y="3" fill="#cc7929" stroke="#0f3144" stroke-width="10"/>` : ""}
-    <use href="#face-${name2}" fill="url(#${name2}Paint)" stroke="${primary ? "#713f22" : "#a43021"}" stroke-width="${primary ? 2.7 : 2}"/>
-  </g>`;
-}
-function bunting() {
-  const cloth = ["#e84d36", "#ffcb4c", "#fff4d6", "#21bba7", "#f57c35"];
-  return `<g stroke="#102d40" stroke-linejoin="round">
-    <path d="M0 0Q90 81 228 23" fill="none" stroke-width="7"/>
-    <path d="M1 -1Q90 79 227 22" fill="none" stroke-width="2.1" stroke="#f1c479"/>
-    ${cloth.map((col, i) => {
-    const t = (i + 0.37) / 5.1;
-    const x = 180 * (1 - t) * t + 228 * t * t, y = 162 * (1 - t) * t + 23 * t * t;
-    return `<g transform="translate(${x},${y}) rotate(${35 - i * 13})"><g class="flaglet" style="--k:${i}">
-        <path d="M-15 1H15L1 ${i % 2 ? 41 : 34}Z" fill="${col}" stroke-width="3.6"/>
-        <path d="M-9 5H9L7 9H-7Z" fill="#fff6be" stroke="none" opacity=".6"/>
-      </g></g>`;
-  }).join("")}
-  </g>`;
-}
-var skipper = `<g transform="translate(350 74)" stroke="#092b3d" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
-  <g class="skipper">
-    <path fill="#fff4cf" d="M-35 34Q-58 12-48 -17Q-46 -55 -4 -55Q42 -56 47 -24Q54 5 40 34L21 49H-21Z"/>
-    <path fill="#b4e3de" stroke="none" d="M-43 -23Q-45 17-13 19Q24 27 41 9L31 40H-24Q-55 23-43 -23"/>
-    <path fill="#fffef0" stroke="none" d="M-37 -20Q-31 -49 4 -48Q38 -47 42 -18Q41 11 13 15Q-31 22 -37 -20"/>
-    <path fill="#ee5832" d="M-40 18Q-8 34 37 17L33 31Q-7 47-38 32Z"/>
-    <path fill="#fef2cb" d="M35 24Q61 6 72 28L71 43H35Z"/>
-    <g class="salute"><path fill="#fff3cf" d="M-40 30Q-69 45-81 -3Q-69 -23-56 -20L-45 -11L-54 -3L-31 19Z"/>
-      <path stroke-width="4" fill="#65afbf" d="M-80 4Q-83 -20-60 -22L-44 -17L-48 -7Q-65 -4-66 8Z"/></g>
-    <g class="eyes" fill="#08283b" stroke="none">
-      <ellipse cx="-15" cy="-11" rx="6" ry="8.5"/><ellipse cx="24" cy="-13" rx="6" ry="8.5"/>
-      <circle cx="-13" cy="-14" r="2" fill="#fff"/><circle cx="26" cy="-16" r="2" fill="#fff"/>
-    </g>
-    <path d="M-31 2l9 1M30 0l7 -2" stroke="#f69668" stroke-width="6"/>
-    <path fill="#e77e26" stroke-width="4" d="M-6 2Q-2 29 22 8L26 0Z"/>
-    <path fill="#ffbf36" stroke-width="4" d="M-7 4Q-7 -12 9 -9Q22 -10 33 3Q17 3 7 10Z"/>
-    <path d="M3 -3L10 -4" stroke="#fff1a8" stroke-width="3.5"/>
-    <g class="cap-hat" transform="rotate(-8 -5 -32)">
-      <path d="M-50 -30Q-85 -52 -49 -62Q-8 -86 29 -62Q71 -61 47 -38L41 -29Z" fill="#fff6dc"/>
-      <path d="M-52 -52Q-24 -64 5 -66" fill="none" stroke="white" stroke-width="5"/>
-      <path d="M-49 -42Q-13 -50 45 -38L44 -24Q-12 -35-47 -24Z" fill="#11405b"/>
-      <path d="M-28 -27Q19 -32 44 -27Q44 -15 16 -19Z" fill="#092c44" stroke-width="4"/>
-      <path d="M-45 -31Q-15 -41 39 -31" stroke="#f0b23a" fill="none" stroke-width="4"/>
-      <circle cx="-3" cy="-42" r="17" fill="#14445c" stroke-width="4"/>
-      <path d="M-3 -47V-32M-12 -40Q-9 -30-3 -32Q3 -31 6 -40M-9 -43H3" fill="none" stroke="#ffcf56" stroke-width="3.5"/>
-      <circle cx="-3" cy="-50" r="2.8" fill="none" stroke="#ffcf56" stroke-width="2.5"/>
-    </g>
-  </g>
-</g>`;
-var logotype = `<svg viewBox="0 -7 700 375" class="letters" aria-label="Permit Approved!" role="img">
-  <defs>
-    <linearGradient id="permitPaint" x2="0" y2="1">
-      <stop stop-color="#fffef1"/><stop offset=".5" stop-color="#fff7da"/>
-      <stop offset=".51" stop-color="#ffe9a9"/><stop offset=".94" stop-color="#ffd57a"/><stop offset=".95" stop-color="#f7a544"/>
-    </linearGradient>
-    <linearGradient id="approvedPaint" x2="0" y2="1"><stop stop-color="#fffef1"/><stop offset=".83" stop-color="#ffedae"/><stop offset="1" stop-color="#ffce6a"/></linearGradient>
-    <linearGradient id="cloth" x2="0" y2="1"><stop stop-color="#ff8141"/><stop offset=".22" stop-color="#ec4930"/><stop offset="1" stop-color="#b22026"/></linearGradient>
-  </defs>
-  <g transform="translate(65,39)">${bunting()}</g><g transform="translate(635,39) scale(-1,1)">${bunting()}</g>
-  ${skipper}
-  <g transform="translate(350 95) scale(1.12 1.17)">${typeLine("PERMIT", blocks, true)}</g>
-  <g class="approval">
-    <g transform="rotate(-3 350 278)" stroke="#09263a" stroke-width="8" stroke-linejoin="round">
-      <path fill="#b5292b" d="M15 248L106 250 102 342 4 338 35 290ZM680 254L589 257 591 344 687 343 660 294Z"/>
-      <path d="M4 338L65 304 105 342ZM687 343L625 314 591 344Z" fill="#782127"/>
-      <path fill="url(#cloth)" d="M56 222Q346 215 646 229L634 329Q343 315 68 323Z"/>
-      <path d="M62 228Q346 221 639 235M73 316Q344 308 630 322" stroke="#ffb85a" stroke-width="3" fill="none"/>
-      <path stroke="#ffb963" stroke-width="3" stroke-dasharray="10 7" fill="none" d="M75 236L84 308M626 241L619 314"/>
-      <g transform="translate(351 232) scale(1.012 1)">${typeLine("APPROVED!", stamp, false)}</g>
-    </g>
-  </g>
-</svg>`;
-function shoal(x, y, scale) {
-  return `<g transform="translate(${x} ${y}) scale(${scale})">
-    <g class="shoal" fill="#074965" opacity=".35">
-      ${[[0, 0, 1], [45, 18, 0.65], [51, -26, 0.78], [89, -5, 0.52]].map(([u, v, k]) => `<path transform="translate(${u} ${v}) scale(${k})" d="M-26 0Q-14 -14 12 -3L23 -10 20 0 23 10 12 3Q-12 14-26 0"/>`).join("")}
-    </g></g>`;
-}
-var wavelets = [[40, 152], [201, 44], [80, 359], [54, 610], [220, 660], [480, 599], [536, 377], [600, 132], [810, 51], [820, 620], [1205, 94], [1226, 422], [1060, 625], [708, 255], [1048, 101], [582, 547], [1240, 265], [470, 25]];
-var seaSketch = `<svg class="sea-sketch" aria-hidden="true" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
- <g fill="#81f9d7" opacity=".1">
-   <path d="M510 0H1280V95L1112 117 1141 100 790 146 910 109 627 127 751 94 382 102 457 83 217 78Z"/>
-   <path d="M1280 443L1139 493 1211 486 944 558 1079 549 769 631 1002 596 636 720H1280Z"/>
-   <path d="M1280 196L1190 215 1247 213 1098 242 1280 226Z"/>
- </g>
- <g fill="#082f57" opacity=".13"><path d="M0 450L103 466 74 477 329 542 178 527 748 718H0Z"/><path d="M0 0H427L300 41 353 37 0 158Z"/></g>
- ${shoal(1134, 580, 1.1)}${shoal(622, 86, 0.72)}${shoal(33, 526, 0.9)}
- <g stroke-linecap="round" fill="none">
-   ${wavelets.map(([x, y], i) => `<g transform="translate(${x} ${y}) scale(${0.55 + i % 5 * 0.18})">
-     <g class="wavelet" style="--k:${i}" stroke="#b0ffe5" stroke-width="3" opacity=".38">
-       <path d="M-36 0Q-19 -4 -2 0T32 0M-8 8L15 9"/>${i % 3 ? "" : '<path d="M12 -15V-3M6 -9H18" stroke="#ffffd9"/>'}
-     </g></g>`).join("")}
-   <g stroke="#fff8d1" opacity=".88" class="sea-gulls" stroke-width="3.2">
-     <path d="M1004 75q12 -5 19 6q9 -13 23 -9M965 99q10 -2 14 4q7 -9 16 -6M1061 93q7 -2 11 4q6 -9 15 -6"/>
-   </g>
- </g>
-</svg>`;
-
 // UI/Harbour/CameraCoach.js
 var touch = () => matchMedia("(pointer:coarse)").matches;
 function controlHelp() {
@@ -193859,6 +195211,7 @@ function createCameraCoach(root, scene, overview, command) {
   } catch {
   }
   function mark(id) {
+    if (scene._v54IntroActive) return;
     if (!learned.has(id)) {
       learned.add(id);
       try {
@@ -193886,7 +195239,7 @@ function createCameraCoach(root, scene, overview, command) {
   function sync(town, blocked) {
     const now = performance.now();
     if (showing && now >= until) mark(showing);
-    if (blocked || cam.hidden || town.inCombat || town.selectedBuilding || town.discoveryToast || root.querySelector("#v44PerkToast:not([hidden]),#v43TutPill:not([hidden]),#v44CoachPill:not([hidden]),#v53Peek:not([hidden]),#v44ResCard:not([hidden]),#v35PatrolCard:not([hidden])")) {
+    if (blocked || scene._v54IntroActive || cam.hidden || town.inCombat || town.selectedBuilding || town.discoveryToast || root.querySelector("#v44PerkToast:not([hidden]),#v43TutPill:not([hidden]),#v44CoachPill:not([hidden]),#v53Peek:not([hidden]),#v44ResCard:not([hidden]),#v35PatrolCard:not([hidden])")) {
       el.hidden = true;
       showing = "";
       next = now + 1200;
@@ -193902,6 +195255,7 @@ function createCameraCoach(root, scene, overview, command) {
     el.hidden = false;
   }
   function key4(e, blocked) {
+    if (scene._v54IntroActive) return false;
     if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return false;
     if (!["KeyM", "KeyZ", "Space"].includes(e.code)) return false;
     if (e.code === "Space" && e.composedPath().some((n) => n?.matches?.("button:focus-visible,[role=button]:focus-visible"))) return false;
@@ -193920,441 +195274,6 @@ function createCameraCoach(root, scene, overview, command) {
     scene.game.canvas.removeEventListener("pointerdown", leaveButtons, true);
     el.remove();
   } };
-}
-
-// UI/Harbour/FirstVoyageTutorial.js
-var TUTORIAL_STORAGE_KEY = "permit_approved_v43_tutorial_done";
-var BACKUP_COACH_KEY = "permit_approved_v44_coach_backup";
-var SHIELD_COACH_KEY = "permit_approved_v44_coach_fort_shield";
-var TUTORIAL_CSS = `
-  #v43TutPill{position:fixed;z-index:34;left:50%;top:calc(var(--bar,44px) + 10px);transform:translateX(-50%);
-    display:flex;align-items:center;gap:10px;max-width:min(490px,calc(100vw - 20px));
-    padding:7px 10px 7px 10px;border-radius:2px;border:1.5px solid var(--craft-brass,#e4b554);border-left:4px solid var(--craft-brass,#e4b554);
-    background:var(--craft-oak-grain,none),linear-gradient(180deg,var(--craft-oak,#153947),var(--craft-oak-deep,#0c2631));color:#fff6da;
-    box-shadow:0 8px 20px #051822aa,0 0 0 1px #09202b;font:700 13.5px/1.22 "Source Sans 3",sans-serif;
-    pointer-events:auto}
-  #v43TutPill[hidden]{display:none}
-  #v43TutPill .tut-step{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:2px;
-    background:var(--craft-brass,#e4b554);color:var(--craft-ink,#103240);font:900 12px/1 Bitter,Georgia,serif;border:1px solid #103240}
-  #v43TutPill .tut-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
-  #v43TutPill .tut-copy b{font:850 14px/1.15 Bitter,Georgia,serif;color:#ffe69c}
-  #v43TutPill .tut-copy span{font:700 12px/1.22 "Source Sans 3",sans-serif;color:#d6f1ec}
-  #v43TutPill .tut-actions{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
-  #v43TutPill button{min-height:36px;min-width:44px;padding:4px 10px;border-radius:2px;border:1.5px solid #103240;
-    font:850 12px/1 "Source Sans 3",sans-serif;cursor:pointer;white-space:nowrap}
-  #v43TutPill .tut-ok{background:linear-gradient(180deg,#ffe07d,#e5ae40);color:#103240;border-bottom:2.5px solid #8b5c22}
-  #v43TutPill .tut-skip{background:transparent;border:0;color:#c3e4e0;text-decoration:underline;text-underline-offset:3px}
-  #v43TutPill .tut-skip:hover{color:#fff7dc}
-  #v44CoachPill{position:fixed;z-index:33;left:50%;top:calc(var(--bar,44px) + 10px);transform:translateX(-50%);
-    display:flex;align-items:center;gap:9px;max-width:min(440px,calc(100vw - 24px));
-    padding:6px 10px;border-radius:2px;border:1.5px solid #5eead4;border-left:4px solid #5eead4;
-    background:var(--craft-oak-grain,none),linear-gradient(180deg,#123d4df5,#0b2734f8);color:#fff7de;
-    box-shadow:0 7px 20px #041620b8;font:700 12.5px/1.22 "Source Sans 3",sans-serif;pointer-events:auto}
-  #v44CoachPill.warn{border-color:#e4b554;border-left-color:#e4b554;background:var(--craft-oak-grain,none),linear-gradient(180deg,#382515f5,#20140cf8)}
-  #v44CoachPill[hidden]{display:none}
-  #v44CoachPill .coach-ico{font-size:17px;line-height:1;flex:none}
-  #v44CoachPill .coach-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
-  #v44CoachPill .coach-copy b{font:850 13px/1.15 Bitter,Georgia,serif;color:#ffe69b}
-  #v44CoachPill .coach-copy span{color:#d7f2ec;font-size:12px}
-  #v44CoachPill button{flex:none;margin-left:auto;min-height:36px;min-width:44px;padding:4px 10px;border-radius:2px;
-    border:1px solid var(--craft-brass,#e4b554);background:#0f2e3b;color:#fff4ce;font:820 11.5px/1 "Source Sans 3",sans-serif;cursor:pointer}
-  .v43-tut-pulse{outline:2.5px solid #ffda76!important;box-shadow:0 0 0 3px #ffda7655,0 0 16px #ffda76aa!important;animation:v43TutGlow 1.15s ease-in-out infinite!important}
-  @keyframes v43TutGlow{50%{box-shadow:0 0 0 6px #ffda7688,0 0 22px #ffe899dd}}
-  @media(max-width:760px){
-    #v43TutPill,#v44CoachPill{top:calc(var(--bar,92px) + 6px);left:8px;transform:none;width:calc(100vw - 132px);max-width:calc(100vw - 132px);padding:6px 8px;gap:6px;box-sizing:border-box}
-    #v48CamTools:not([hidden])~:is(#v43TutPill,#v44CoachPill){top:calc(var(--bar,92px) + 60px)}
-    #v43TutPill{flex-wrap:wrap}
-    #v44CoachPill{flex-wrap:nowrap;align-items:center}
-    #v44CoachPill .coach-ico{font-size:15px}
-    #v44CoachPill .coach-copy{flex:1;min-width:0}
-    #v44CoachPill .coach-copy b{font-size:12px}
-    #v44CoachPill .coach-copy span{font-size:11px;line-height:1.18}
-    #v44CoachPill button{padding:4px 8px;font-size:11px}
-    #v43TutPill .tut-step{width:22px;height:22px;font-size:11px}
-    #v43TutPill .tut-copy{flex:1;min-width:130px}
-    #v43TutPill .tut-copy b{font-size:12.5px}
-    #v43TutPill .tut-copy span{font-size:11px}
-    #v43TutPill .tut-actions{width:100%;justify-content:flex-end}
-    #v43TutPill button,#v44CoachPill button{min-height:44px;min-width:44px}
-  }
-  @media(pointer:coarse){
-    #v43TutPill button,#v44CoachPill button{min-height:44px;min-width:44px}
-  }
-  @media(prefers-reduced-motion:reduce){
-    .v43-tut-pulse{animation:none!important}
-  }
-`;
-function readFlag(key4) {
-  try {
-    return window.localStorage?.getItem(key4) === "1";
-  } catch {
-    return false;
-  }
-}
-function writeFlag(key4, value) {
-  try {
-    if (value) window.localStorage?.setItem(key4, "1");
-    else window.localStorage?.removeItem(key4);
-  } catch {
-  }
-}
-function getHarmonyLinkCount(tv30) {
-  return Number(
-    tv30?.cohesion?.linkCount ?? tv30?.harmonyLinks?.length ?? tv30?.cohesion?.harmonyLinkCount ?? tv30?.cohesion?.links ?? 0
-  );
-}
-function describeStartingShore(board, tv30) {
-  const preview = tv30?.nextHarvestPreview;
-  if (preview?.hasProductive && preview.summaryText) {
-    return {
-      title: "Your town gathers nearby resources automatically.",
-      sub: `This stop yields ${preview.summaryText} each turn.`
-    };
-  }
-  const nbrs = board?.getCardinalNeighbors?.() || {};
-  const terrains = Object.values(nbrs).map((c) => c?.terrain).filter(Boolean);
-  if (terrains.includes("CRYSTAL")) {
-    return {
-      title: "Crystal Isle nearby!",
-      sub: "Build an Arcane Spire to harvest Aether, or sail to forests & quarries."
-    };
-  }
-  if (terrains.includes("IRON_REEF")) {
-    return {
-      title: "Iron Reef nearby!",
-      sub: "Build a Mining Rig or Salvage Yard to collect Iron, or sail onward."
-    };
-  }
-  if (terrains.includes("FOREST") || terrains.includes("ROCK")) {
-    return {
-      title: "Your Town Hall collects basic Wood & Stone automatically.",
-      sub: "Add Sawmills or Mining Rigs to haul even more each turn."
-    };
-  }
-  return {
-    title: "Your town gathers nearby resources automatically.",
-    sub: "Dock beside forests, quarries, or coves to collect materials each turn."
-  };
-}
-function createFirstVoyageTutorial(root, scene, overview) {
-  const pill = document.createElement("div");
-  pill.id = "v43TutPill";
-  pill.setAttribute("role", "status");
-  pill.setAttribute("aria-label", "First voyage guide");
-  pill.hidden = true;
-  root.append(pill);
-  const coach = document.createElement("div");
-  coach.id = "v44CoachPill";
-  coach.setAttribute("role", "status");
-  coach.hidden = true;
-  root.append(coach);
-  let step = 0;
-  let done = readFlag(TUTORIAL_STORAGE_KEY);
-  let backupCoachSeen = readFlag(BACKUP_COACH_KEY);
-  let shieldCoachSeen = readFlag(SHIELD_COACH_KEY);
-  let coachActive = null;
-  let initializedRunKey = null;
-  let startCoord = "";
-  let startHarmonyLinks = 0;
-  let startTurn = 1;
-  let farmSeenAt = 0;
-  let goalShownAt = 0;
-  let lastRenderKey = "";
-  let pulsedEl = null;
-  function clearPulse() {
-    if (pulsedEl) {
-      pulsedEl.classList.remove("v43-tut-pulse");
-      pulsedEl = null;
-    }
-  }
-  function pulseElement(el) {
-    if (pulsedEl === el) return;
-    clearPulse();
-    if (el) {
-      el.classList.add("v43-tut-pulse");
-      pulsedEl = el;
-    }
-  }
-  function hideCoach() {
-    coachActive = null;
-    coach.hidden = true;
-  }
-  function positionCoachBelowCombatBar() {
-    if (coach.hidden) return;
-    const combatBar = root.querySelector("#v45CombatBar");
-    if (combatBar && !combatBar.hidden) {
-      const rect = combatBar.getBoundingClientRect();
-      if (rect.height > 0) {
-        coach.style.top = `${Math.ceil(rect.bottom + 8)}px`;
-        return;
-      }
-    }
-    coach.style.top = "";
-  }
-  function showCoach(kind, { ico, title, body, warn = false }) {
-    coachActive = { kind, expiresAt: performance.now() + 7e3 };
-    coach.classList.toggle("warn", warn);
-    coach.dataset.coach = kind;
-    coach.innerHTML = `<span class="coach-ico" aria-hidden="true">${ico}</span>
-      <div class="coach-copy"><b>${title}</b><span>${body}</span></div>
-      <button type="button" data-coach-close="1">Got it</button>`;
-    coach.hidden = false;
-    positionCoachBelowCombatBar();
-  }
-  coach.addEventListener("click", (event) => {
-    if (event.target.closest("button")) hideCoach();
-  });
-  function markComplete() {
-    done = true;
-    step = 4;
-    writeFlag(TUTORIAL_STORAGE_KEY, true);
-    clearPulse();
-    pill.hidden = true;
-    scene.events?.emit?.("v43:tutorialGoalHighlight", false);
-  }
-  function resetForTesting() {
-    done = false;
-    step = 0;
-    initializedRunKey = null;
-    farmSeenAt = 0;
-    goalShownAt = 0;
-    lastRenderKey = "";
-    writeFlag(TUTORIAL_STORAGE_KEY, false);
-  }
-  if (typeof window !== "undefined") {
-    window.__v43ResetTutorial = resetForTesting;
-    window.__v43SkipTutorial = markComplete;
-  }
-  function findSuggestedBuildingId(tv30) {
-    const items = tv30?.allCatalog || tv30?.catalog || [];
-    const affordable = items.filter((item) => item && item.unlocked !== false && item.affordable !== false && item.id);
-    if (!affordable.length) return null;
-    const cottage = affordable.find((item) => item.id === "cottage");
-    if (cottage) return "cottage";
-    const ownedFamilies = new Set((tv30?.buildings || []).map((b) => b.category || b.family).filter(Boolean));
-    const match = affordable.find((item) => ownedFamilies.has(item.category || item.family));
-    return (match || affordable[0]).id;
-  }
-  pill.addEventListener("click", (event) => {
-    const btn = event.target.closest("button");
-    if (!btn) return;
-    if (btn.dataset.tut === "skip" || btn.dataset.tut === "finish") {
-      markComplete();
-      return;
-    }
-    if (btn.dataset.tut === "next" && step < 3) {
-      step += 1;
-      if (step === 3) goalShownAt = performance.now();
-      lastRenderKey = "";
-    }
-  });
-  function syncContextualCoaches({ live, isV30, tv30, boardOpen, modalOpen, pauseOpen }) {
-    const popoverOpen = Boolean(
-      !root.querySelector("#v35PatrolCard")?.hidden || !root.querySelector("#v44ResCard")?.hidden || !root.querySelector("#v37CohesionCard")?.hidden
-    );
-    if (!live || !isV30 || !tv30 || boardOpen || modalOpen || pauseOpen || popoverOpen || tv30.defeated || tv30.fortCollapse?.active || scene.overworldBoard?.victory) {
-      if (!coach.hidden) coach.hidden = true;
-      return;
-    }
-    const coreProt = tv30.activeFortState?.coreProtection;
-    const liveSources = (coreProt?.sources || []).filter((src) => src && Number(src.hp ?? 1) > 0);
-    const focusTargets = tv30.activeFortState?.focusTargets || [];
-    const anyExposed = liveSources.length > 0 && (focusTargets.length > 0 ? liveSources.some((src) => focusTargets.some((ft) => ft.targetId === src.id)) : false);
-    const fortShield = coreProt?.active ? {
-      active: true,
-      reductionPct: Math.round(Number(coreProt.reductionPct ?? 60)),
-      count: liveSources.length,
-      labels: liveSources.map((src) => String(src.label || src.id || "").trim()).filter(Boolean),
-      exposed: anyExposed
-    } : tv30.fortCoreProtected || (tv30.activeFortState?.anchorAlive ? { active: true, reductionPct: 60, count: 1, labels: [tv30.activeFortState.anchorLabel || "the command building"], exposed: anyExposed } : null);
-    const now = performance.now();
-    if (coachActive && (now >= coachActive.expiresAt || coachActive.kind === "fort_shield" && !fortShield?.active)) {
-      hideCoach();
-    }
-    if (coachActive) {
-      if (coach.hidden) coach.hidden = false;
-      positionCoachBelowCombatBar();
-      return;
-    }
-    if (!done && !pill.hidden) return;
-    if (!shieldCoachSeen && fortShield?.active) {
-      shieldCoachSeen = true;
-      writeFlag(SHIELD_COACH_KEY, true);
-      const pct = Math.max(10, Math.round(Number(fortShield.reductionPct ?? 60)));
-      const labels3 = fortShield.labels || [];
-      const count = Math.max(1, fortShield.count || labels3.length || 1);
-      const allConduits = labels3.length > 1 && labels3.every((l) => /conduit/i.test(l));
-      const allPillars = labels3.length > 1 && labels3.every((l) => /pillar|relay|pylon/i.test(l));
-      const targetDesc = count > 1 ? `the ${count} ${allConduits ? "conduits" : allPillars ? "relays" : "shield structures"}` : labels3[0] || "the shield structure";
-      showCoach("fort_shield", {
-        ico: "\u{1F6E1}",
-        title: `Shield \u2212${pct}%`,
-        body: fortShield.exposed ? `Target ${targetDesc} above, or use Siege.` : `Break the wall, then target ${targetDesc}.`,
-        warn: true
-      });
-      return;
-    }
-    const usedBackup = Number(tv30.firstBackupSeq || 0) > 0 || Boolean(tv30.spawnerSummary?.inCombat && tv30.spawnerSummary?.anySpentBackup);
-    if (!backupCoachSeen && usedBackup) {
-      backupCoachSeen = true;
-      writeFlag(BACKUP_COACH_KEY, true);
-      showCoach("backup", {
-        ico: "\u2659",
-        title: "Backup Deployed!",
-        body: "Backups replace fallen troops during battle and refill after battle or sailing."
-      });
-    }
-  }
-  function sync({ live, isV30, tv30, board, modalOpen, pauseOpen, shopBar }) {
-    const overworld = scene.overworldBoard;
-    const inCombat = Boolean(tv30?.inCombat || tv30?.patrol?.activeRaid || tv30?.activeFortState?.active || tv30?.fortCollapse?.active);
-    const editing = Boolean(tv30?.placementTypeId || tv30?.moveBuildingId || tv30?.pivotPreview?.active);
-    if (done || !live || !isV30 || !tv30 || modalOpen || pauseOpen || tv30.defeated || tv30.fortCollapse?.active || overworld?.victory) {
-      clearPulse();
-      if (!pill.hidden) pill.hidden = true;
-      syncContextualCoaches({ live, isV30, tv30, boardOpen: board, modalOpen, pauseOpen });
-      return;
-    }
-    const runKey = `${overworld?.seedCode || overworld?.seed || "run"}:${tv30.charterId || "base"}`;
-    const curCoord = overworld?.town ? `${overworld.town.row},${overworld.town.col}` : "";
-    if (initializedRunKey !== runKey) {
-      initializedRunKey = runKey;
-      const turn = Number(tv30.turn || 1);
-      const bCount = (tv30.buildings || []).length;
-      if (turn > 1 || bCount > 6) {
-        done = true;
-        step = 4;
-        pill.hidden = true;
-        syncContextualCoaches({ live, isV30, tv30, boardOpen: board, modalOpen, pauseOpen });
-        return;
-      }
-      step = 0;
-      startTurn = turn;
-      startCoord = curCoord;
-      startHarmonyLinks = getHarmonyLinkCount(tv30);
-      farmSeenAt = performance.now();
-      goalShownAt = 0;
-    }
-    const now = performance.now();
-    const curTurn = Number(tv30.turn || 1);
-    const curLinks = getHarmonyLinkCount(tv30);
-    const madeRealHarmonyLink = curLinks > startHarmonyLinks;
-    const relocated = Boolean(startCoord && curCoord && curCoord !== startCoord);
-    if (step === 0) {
-      const haulObserved = Boolean(
-        tv30.haulManifest?.items?.length || tv30.activeWorkLines?.length || tv30.keepLastHaulTurn >= startTurn
-      );
-      if (relocated) {
-        step = 3;
-        goalShownAt = now;
-      } else if (madeRealHarmonyLink) {
-        step = 2;
-      } else if (haulObserved && now - farmSeenAt >= 2800) {
-        step = 1;
-      }
-    } else if (step === 1) {
-      if (relocated) {
-        step = 3;
-        goalShownAt = now;
-      } else if (madeRealHarmonyLink) {
-        step = 2;
-      }
-    } else if (step === 2) {
-      if (relocated) {
-        step = 3;
-        goalShownAt = now;
-      }
-    } else if (step === 3) {
-      if (!goalShownAt) goalShownAt = now;
-      if (curTurn >= startTurn + 2 || now - goalShownAt >= 7500) {
-        markComplete();
-        syncContextualCoaches({ live, isV30, tv30, boardOpen: board, modalOpen, pauseOpen });
-        return;
-      }
-    }
-    if (inCombat || editing) {
-      clearPulse();
-      if (!pill.hidden) pill.hidden = true;
-      scene.events?.emit?.("v43:tutorialGoalHighlight", false);
-      syncContextualCoaches({ live, isV30, tv30, boardOpen: board, modalOpen, pauseOpen });
-      return;
-    }
-    scene.events?.emit?.("v43:tutorialGoalHighlight", step === 3);
-    const shoreCopy = describeStartingShore(overworld, tv30);
-    const suggestedId = findSuggestedBuildingId(tv30);
-    const folded = shopBar?.classList.contains("collapsed");
-    const suggestHint = folded ? "Open Build below and place a building beside the Town Hall or a matching star socket." : suggestedId === "cottage" ? "Choose a Cottage and place it beside the Town Hall or a matching star socket." : "Pick a building below & match a coloured star socket (Town Hall matches all).";
-    const beats = [
-      {
-        num: "1",
-        title: shoreCopy.title,
-        sub: shoreCopy.sub,
-        action: `<button type="button" class="tut-ok" data-tut="next">Next</button>`
-      },
-      {
-        num: "2",
-        title: "Light a star to create Harmony!",
-        sub: suggestHint,
-        action: ""
-      },
-      {
-        num: "3",
-        title: "Choose where to sail.",
-        sub: overview?.active ? "Tap a bright sea space to check harvest & Danger Die." : "Open the Map button to chart your next voyage move.",
-        action: ""
-      },
-      {
-        num: "4",
-        title: "Capture the Grand Citadel!",
-        sub: "Follow the golden Crown east and grow your town along the way.",
-        action: `<button type="button" class="tut-ok" data-tut="finish">Got it!</button>`
-      }
-    ];
-    const beat = beats[step];
-    if (!beat) {
-      markComplete();
-      return;
-    }
-    if (step === 1 && !board && folded) {
-      pulseElement(root.querySelector("#v40BarToggle"));
-    } else if (step === 1 && !board && shopBar && suggestedId) {
-      const btn = shopBar.querySelector(`button[data-do="v30tile:${suggestedId}"]`);
-      pulseElement(btn);
-    } else if (step === 2 && !board) {
-      pulseElement(root.querySelector("#v30MapBtn"));
-    } else {
-      clearPulse();
-    }
-    const renderKey = `${step}|${overview?.active ? 1 : 0}|${suggestedId || ""}|${shoreCopy.title}|${beat.sub}`;
-    if (renderKey !== lastRenderKey) {
-      lastRenderKey = renderKey;
-      pill.dataset.step = String(step + 1);
-      pill.innerHTML = `
-        <span class="tut-step" aria-hidden="true">${beat.num}</span>
-        <div class="tut-copy"><b>${beat.title}</b><span>${beat.sub}</span></div>
-        <div class="tut-actions">${beat.action}<button type="button" class="tut-skip" data-tut="skip">Skip</button></div>`;
-    }
-    pill.hidden = false;
-    if (!coach.hidden) coach.hidden = true;
-  }
-  return {
-    sync,
-    skip: markComplete,
-    reset: resetForTesting,
-    get step() {
-      return step;
-    },
-    get active() {
-      return !done && !pill.hidden;
-    },
-    destroy() {
-      clearPulse();
-      hideCoach();
-      scene.events?.emit?.("v43:tutorialGoalHighlight", false);
-      pill.remove();
-      coach.remove();
-    }
-  };
 }
 
 // UI/Harbour/HarbourHUD.js
@@ -195043,7 +195962,31 @@ header.v30-bar #speed,header.v30-bar #pause{border:0;box-shadow:none;background:
 .v36-stars{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 7px;border-radius:2px;background:#133845;color:#fff0b0;border-left:3px solid var(--craft-brass,#e4b554)}
 .v36-stars .star-glyphs{font:900 15px/1 Georgia,serif;letter-spacing:1px;color:#ffd55c;text-shadow:0 0 6px #ffc92899}.v36-stars .star-copy{font:820 11.5px/1.1 "Source Sans 3",sans-serif}.v36-stars.full{background:#5a4116;color:#fff5c3;border-left-color:#ffe49c}
 .v36-neighbours{display:inline-flex;gap:4px;flex-wrap:wrap;font:760 10.5px/1.15 "Source Sans 3",sans-serif;color:#b8e9d7}.v36-neighbours span{padding:0;border:0;background:transparent;color:inherit}.v36-neighbours span+span::before{content:"\xB7";margin-right:4px;opacity:.65}
-.v36-move-pill{width:min(96vw,430px);align-items:stretch!important;flex-direction:column}.v36-move-pill .move-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.v36-move-pill .actions{display:flex;gap:6px}.v36-move-pill .actions button{flex:1}
+.v36-move-pill{width:min(96vw,430px);align-items:stretch!important;flex-direction:column}.v36-move-pill .move-head{display:flex;justify-content:center;gap:8px;align-items:center}.v36-move-pill .actions{display:flex;gap:6px}.v36-move-pill .actions .ok{flex:1}
+.v54-edit-head{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%}
+.v54-tut-inline{width:100%;box-sizing:border-box;padding:3px 7px;border-radius:2px;background:#123947;border-left:3px solid var(--craft-brass,#e4b554);color:#fff4ce;font:780 11.5px/1.2 "Source Sans 3",sans-serif;text-align:center}
+.v54-tut-inline.ready{background:#124532;border-left-color:#4ade80;color:#e8fff0}
+.v54-tut-inline.warn{background:#4d2318;border-left-color:#f87171;color:#ffece6}
+.v54-edit-warn{min-height:0}
+#v30Float>.v30-info .actions,#v30Float>.v36-move-pill .actions{width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
+#v30Float>.v30-info .actions .ok,#v30Float>.v36-move-pill .actions .ok{flex:1}
+@media(max-width:760px){
+  #v30Float>.v30-info,#v30Float>.v36-move-pill{box-sizing:border-box;width:min(94vw,374px);min-height:108px;padding:6px 9px;gap:4px;justify-content:space-between}
+  #v30Float>.v30-info .v441-compass,#v30Float>.v36-move-pill .v441-compass{width:38px;height:38px}
+  #v30Float>.v30-info .v36-stars,#v30Float>.v36-move-pill .v36-stars{padding:3px 6px;gap:5px;width:100%;box-sizing:border-box;justify-content:center}
+  #v30Float>.v30-info .v54-tut-inline,#v30Float>.v36-move-pill .v54-tut-inline{font-size:11px;padding:2px 6px}
+  #v30Float>.v30-info .actions .ghost,#v30Float>.v36-move-pill .actions .ghost{flex:0 0 44px;width:44px;padding:0}
+}
+@media(min-width:720px) and (max-height:500px){
+  #v30Float>.v30-info,#v30Float>.v36-move-pill{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;width:auto;max-width:min(96vw,780px);min-height:60px;padding:5px 9px;gap:5px 8px}
+  #v30Float>.v30-info .v54-edit-head,#v30Float>.v36-move-pill .move-head{width:auto}
+  #v30Float>.v30-info .v441-compass,#v30Float>.v36-move-pill .v441-compass{width:34px;height:34px}
+  #v30Float>.v30-info .v36-stars,#v30Float>.v36-move-pill .v36-stars{padding:2px 6px;gap:4px}
+  #v30Float>.v30-info .actions,#v30Float>.v36-move-pill .actions{width:auto;margin-left:auto}
+  #v30Float>.v30-info .actions .ok,#v30Float>.v36-move-pill .actions .ok{flex:none;padding:4px 12px}
+  #v30Float>.v30-info .actions .ghost,#v30Float>.v36-move-pill .actions .ghost{flex:0 0 44px;width:44px;padding:0}
+  #v30Float>.v30-info .v54-tut-inline,#v30Float>.v36-move-pill .v54-tut-inline{flex-basis:100%;font-size:11px;padding:2px 6px}
+}
 .v30-inspect .ins-actions .v30-costs{display:inline-flex;gap:5px;align-items:center}
 .v30-inspect .ins-actions .v30-price{font-size:12px;color:#103240}
 .v30-inspect .ins-actions .ok .v30-price{color:#ffffff}
@@ -196136,7 +197079,14 @@ function createHarbourHUD(s, saves, open, overview) {
   const onV30Inspect = () => {
     next = 0;
   };
+  const onV54HudPulse = () => {
+    next = 0;
+  };
   s.events?.on?.("v30:inspect-change", onV30Inspect);
+  s.events?.on?.("v54:introFinished", onV54HudPulse);
+  s.events?.on?.("v54:previewChanged", onV54HudPulse);
+  s.events?.on?.("v54:townCommit", onV54HudPulse);
+  s.events?.on?.("v54:sailCommitted", onV54HudPulse);
   const rankToast = q("#v40HarmonyToast"), rankButton = q("#v37CohesionBtn");
   let rankToastTimer = 0, rankPulseTimer = 0;
   function onHarmonyRankUp({ toTier, roman, name: name2, summary }) {
@@ -197147,16 +198097,12 @@ function createHarbourHUD(s, saves, open, overview) {
     if (a === "v36move") {
       const res = c.v36StartMove(k || null);
       if (res?.ok === false) issue(res);
-      else effects.playSfx("build_move");
       next = 0;
       return;
     }
     if (a === "v36confirmmove") {
       const res = c.v36ConfirmMove();
-      if (issue(res, res?.ok ? "Building moved" : "")) {
-        effects.playSfx("build_move");
-        if (Number(res?.stars) > 0) effects.playSfx("star_snap", { step: Math.min(3, Number(res.stars)) });
-      }
+      issue(res, res?.ok ? "Building moved" : "");
       next = 0;
       return;
     }
@@ -197491,10 +198437,12 @@ function createHarbourHUD(s, saves, open, overview) {
     s.setSimulationPause("pause_menu", true);
     s.uiScene?._setPauseWorldInputEnabled?.(false);
     const volume = Math.round(AudioManager.getMasterVolume() * 100);
+    const isV30Pause = Number(data?.rulesVersion || s.overworldBoard?.rulesVersion || 0) >= 30;
     pause.innerHTML = `<h2>Voyage paused</h2>
      <label>Volume <input type="range" min="0" max="100" value="${volume}"><output>${volume}%</output></label>
      <div class="split"><button id="silent"></button><button id="detail"></button></div>
      <button id="save-game">Save voyage</button>
+     ${isV30Pause ? '<button id="replay-tutorial">Replay tutorial</button>' : ""}
      <button id="to-title">Save and return to title</button>
      <div style="font:700 13px/1.35 'Source Sans 3',sans-serif;text-align:center">${controlHelp()}</div>
      <button class="go" id="continue" autofocus>Resume</button><p role="status"></p>`;
@@ -197524,6 +198472,13 @@ function createHarbourHUD(s, saves, open, overview) {
       return ok;
     };
     q("#save-game").onclick = save;
+    const replayBtn = q("#replay-tutorial");
+    if (replayBtn) replayBtn.onclick = () => {
+      returnToTown();
+      if (overview.active) overview.show("town", null, 320);
+      tutorial.replay(data?.townV30, s.overworldBoard);
+      next = 0;
+    };
     q("#to-title").onclick = () => {
       if (!save()) return;
       embark("Returning to port\u2026");
@@ -197806,7 +198761,7 @@ function createHarbourHUD(s, saves, open, overview) {
   }
   function sync(live, dialog) {
     if (defeatModal.open) return;
-    if (live) {
+    if (live && !s._v54IntroActive) {
       effects.sync(data?.townV30);
     }
     if (layoutMode && s.cropHoverCard?.visible) s.hideCropHoverCard?.(s.cropHoverCardTarget, { immediate: true });
@@ -197818,6 +198773,13 @@ function createHarbourHUD(s, saves, open, overview) {
     const collapsingNow = Boolean(s.harbourBridge?.townCtrl?.isFortCollapseActive?.());
     const hasV30Popup = Boolean(!collapsingNow && s.harbourBridge?.townCtrl?.hasPendingPopup?.());
     syncChoicePause(hasV30Popup && live && !dialog.open);
+    const introActive = Boolean(s._v54IntroActive);
+    if (introActive) {
+      tabletop.close();
+      if (portModal.open) closePort();
+      previewReinforcement(null);
+      return;
+    }
     const hidden = Boolean(!live || !b || !ui?._hudBuilt || dialog.open || b.victory || ui?.pauseMenu?.isOpen || s._townTowerLossInProgress || !dieTray.active && !layoutMode && !hasV30Popup && !collapsingNow && !retreatModal.open && s.isSimulationPaused());
     const now = performance.now();
     if (host.hidden !== hidden) host.hidden = hidden;
@@ -198232,13 +199194,15 @@ function createHarbourHUD(s, saves, open, overview) {
       } else if (!board && tv30.moveBuildingId) {
         const mp = tv30.movePreview;
         const moveName = mp?.name || tv30.selectedBuilding?.name || "Building";
+        const tutHint = tutorial.getPlacementHint(tv30);
         floatHtml = `<div class="v30-pill v36-move-pill">
-         <div class="move-head"><b>Move ${esc(moveName)}</b><button class="ghost" data-do="v36cancelmove" aria-label="Cancel move">&#10005;</button></div>
+         <div class="move-head"><b>Move ${esc(moveName)}</b></div>
          ${starCohesion(mp || { stars: 0, maxStars: 3 }, { preview: true })}
          ${cohesionDelta(mp)}
          ${boostSummary(mp)}
-         ${mp?.ok ? "" : `<span class="err">${esc(mp?.reason || "Choose an open spot")}</span>`}
-         <div class="actions"><button class="ok" data-do="v36confirmmove" ${mp?.ok ? "" : "disabled"}>\u2713 Move Here</button><button class="ghost" data-do="v36cancelmove">Cancel</button></div>
+         ${mp?.ok ? "" : `<span class="err v54-edit-warn">${esc(mp?.reason || "Choose an open spot")}</span>`}
+         ${tutHint ? `<div class="v54-tut-inline ${esc(tutHint.tone || "guide")}">${esc(tutHint.text)}</div>` : ""}
+         <div class="actions"><button class="ok" data-do="v36confirmmove" ${mp?.ok ? "" : "disabled"}>\u2713 Move Here</button><button class="ghost" data-do="v36cancelmove" aria-label="Cancel move">\u2715</button></div>
        </div>`;
       } else if (!board && tv30.placementTypeId) {
         const pp = placementStats(tv30.placementPreview);
@@ -198246,15 +199210,17 @@ function createHarbourHUD(s, saves, open, overview) {
         const missing = v30Costs(def?.cost, tv30.resources, "missing");
         const costStrip = def?.cost ? `<span class="v44-price-row">${v30Costs(def.cost, tv30.resources)}</span>` : "";
         const incNote = pp?.incomeDelta?.note ? `<div class="v41-effects"><span>${esc(pp.incomeDelta.note)}</span></div>` : "";
-        const warning2 = missing ? `<div class="v30-missing err">Missing ${missing}</div>` : !pp?.ok ? `<span class="err">${esc(pp?.reason || "Choose an open spot")}</span>` : "";
+        const warning2 = missing ? `<div class="v30-missing err v54-edit-warn">Missing ${missing}</div>` : !pp?.ok ? `<span class="err v54-edit-warn">${esc(pp?.reason || "Choose an open spot")}</span>` : "";
         const buildLabel = pp?.incomeDelta?.capReached && Number(pp.incomeDelta.delta || 0) <= 0 ? "Build anyway" : "\u2713 Build Here";
+        const tutHint = tutorial.getPlacementHint(tv30);
         floatHtml = `<div class="v30-pill v30-info">
-         <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap"><b>${esc(def?.name || tv30.placementTypeId)}</b>${costStrip}</div>
+         <div class="v54-edit-head"><b>${esc(def?.name || tv30.placementTypeId)}</b>${costStrip}</div>
          ${starCohesion(pp || { stars: 0, maxStars: 3 }, { preview: true })}
          ${cohesionDelta(pp)}
          ${incNote}
          ${boostSummary(pp)}
          ${warning2}
+         ${tutHint ? `<div class="v54-tut-inline ${esc(tutHint.tone || "guide")}">${esc(tutHint.text)}</div>` : ""}
          <div class="actions"><button class="ok" data-do="v30place" ${pp?.ok && !missing ? "" : "disabled"}>${buildLabel}</button>
          <button class="ghost" data-do="v30cancel" aria-label="Cancel placement">\u2715</button></div></div>`;
       } else if (!board && tv30.selectedBuilding) {
@@ -198392,9 +199358,9 @@ function createHarbourHUD(s, saves, open, overview) {
         rankToast.style.top = Math.ceil(top) + "px";
       }
       setHidden(q("#v36PerksStrip"), true);
-      const coverTable = !!(pause.open || portModal.open || keepModal.open || retreatModal.open || handOpen || tv30.activePopup || collapsing || dieTray.active || overview.sailing || overview.moving || underway || page || cohesionPinned);
+      const coverTable = !!(pause.open || portModal.open || keepModal.open || retreatModal.open || handOpen || tv30.activePopup || collapsing || dieTray.active || overview.sailing || overview.moving || underway || page || cohesionPinned || introActive);
       tabletop.sync(tv30, { board, editing: editingTown, blocked: coverTable });
-      cameraCoach.sync(tv30, board || editingTown || coverTable);
+      cameraCoach.sync(tv30, board || editingTown || coverTable || tutorial.suppressCameraCoach);
       const v20Modal = q("#v20Modal");
       const pop = tv30.activePopup;
       const showPop = Boolean(pop && !pause.open && !collapsing);
@@ -198667,6 +199633,10 @@ function createHarbourHUD(s, saves, open, overview) {
     clearTimeout(perkToastTimer);
     syncChoicePause(false);
     s.events?.off?.("v30:inspect-change", onV30Inspect);
+    s.events?.off?.("v54:introFinished", onV54HudPulse);
+    s.events?.off?.("v54:previewChanged", onV54HudPulse);
+    s.events?.off?.("v54:townCommit", onV54HudPulse);
+    s.events?.off?.("v54:sailCommitted", onV54HudPulse);
     s.events?.off?.("v35:raidIncoming", onRaidIncoming);
     s.events?.off?.("v43:fortBattleStart", onFortBattleStart);
     dieTray.destroy();
@@ -199284,6 +200254,7 @@ function confirmRoute(scene, saves, preview, troops, opts = {}) {
   const board = scene.overworldBoard, parcels = scene.overworldParcels;
   if (!board || !preview?.allowed || !saves.canSaveScene(scene)) return "Save unavailable. Nothing moved.";
   if (board.town.row !== preview.from.row || board.town.col !== preview.from.col) return "Choose the destination again.";
+  const { row: fromRow, col: fromCol } = board.town;
   const jump = preview.action === "portal";
   if (board.v08) {
     const checked = sailingPreview(scene, preview.to.row, preview.to.col);
@@ -199336,12 +200307,26 @@ function confirmRoute(scene, saves, preview, troops, opts = {}) {
     }
     scene.harbourBridge?.townCtrl?._syncGoldToScene?.();
   }
+  let saved = false;
   try {
     if (board.v08) scene.harbourBridge?.beginCrossing?.(current.travelReadiness.crossingSec);
     parcels?.mount(board);
-    if (saves.saveNow("overworld_move")) return null;
+    saved = saves.saveNow("overworld_move");
   } catch (error) {
     console.error("Overworld move failed", error);
+  }
+  if (saved) {
+    const { row, col } = board.town;
+    if (["move", "portal"].includes(current.action) && (row !== fromRow || col !== fromCol)) {
+      scene.events?.emit?.("v54:sailCommitted", {
+        row,
+        col,
+        fromRow,
+        fromCol,
+        turn: scene.harbourBridge?.townCtrl?.engine?.turn ?? board.voyageTurn ?? board.moveHistory?.length
+      });
+    }
+    return null;
   }
   scene.overworldBoard = OverworldBoard.fromSnapshot(snapshot);
   if (townSnapBefore) {
@@ -199429,6 +200414,13 @@ var routeSkin = `
   dialog .rim-row.danger .edge-act{color:#9a2617}
   dialog .rim-row.gold .edge-act{color:#7a430c}
   dialog .v43-sail-cross{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0 8px;align-items:center}
+  dialog .v54-route-guide:not([hidden]){display:flex;align-items:center;gap:7px;position:static;margin:6px 0;padding:6px 8px;
+    border-left:3px solid #a36a23;background:#f4dca2;color:#133e47;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+  .v54-rg-badge{flex:none;white-space:nowrap;padding:1px 5px;border-radius:2px;background:#e4b55455;font-weight:850;color:#71400c}
+  @media (max-height:480px){
+    dialog .v54-route-guide:not([hidden]){margin:3px 0;padding:3px 6px;font-size:13px}
+    dialog:has(.v54-route-guide:not([hidden])) .v43-sail-cross{gap:2px;margin:3px 0}
+  }
   dialog .v43-x-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:5px 4px;border-radius:2px;border:1.5px solid #b89151;background:#fbf1d4;text-align:center}
   dialog .v43-x-cell em{font-style:normal;font-size:19px;line-height:1}
   dialog .v43-x-cell b{font:850 12px/1.05 "Source Sans 3",sans-serif;color:#143745}
@@ -199529,7 +200521,15 @@ var routeSkin = `
     dialog .line{width:100%}
     dialog.shoreOrder,dialog.boardOrder{margin:auto auto max(8px,env(safe-area-inset-bottom));width:calc(100vw - 16px);max-width:520px;max-height:min(66dvh,calc(100dvh - 112px));border-radius:2px}
     dialog.shoreOrder header #leave{min-height:44px}
+    dialog.shoreOrder:has(.v54-route-guide:not([hidden])){max-height:calc(100dvh - 24px)}
     #survey nav{bottom:max(8px,env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}
+  }
+  @media (min-width:660px) and (max-height:480px){
+    dialog.shoreOrder:has(.v54-route-guide:not([hidden])){width:min(94vw,730px);max-width:94vw;max-height:96dvh;margin:auto}
+    dialog.shoreOrder:has(.v54-route-guide:not([hidden])) aside{width:100%}
+    dialog.shoreOrder #details:has(.v54-route-guide:not([hidden])){display:grid;grid-template-columns:46% 1fr;column-gap:14px;align-items:center}
+    dialog.shoreOrder #details:has(.v54-route-guide:not([hidden]))>*{grid-column:2}
+    dialog.shoreOrder #details:has(.v54-route-guide:not([hidden]))>.v43-sail-cross{grid-column:1;grid-row:1/span 8}
   }
 `;
 function attachRouteTrial(scene, saves, team3, townName) {
@@ -199544,7 +200544,24 @@ function attachRouteTrial(scene, saves, team3, townName) {
   const urlRv = Number(new URLSearchParams(window.location.search).get("rv") || 0);
   const defaultRv = urlRv === 10 ? 10 : urlRv === 20 ? 20 : 30;
   const swapEnabled = !voyage && new URLSearchParams(window.location.search).get("swap") !== "0";
-  let choosing = false, presented = false;
+  let choosing = false, presented = false, setupRevealed = false;
+  let routeState = null;
+  function syncRouteGuide() {
+    const slotEl = dialog.open ? get("v54RouteGuide") : null;
+    if (!slotEl && !routeState) return;
+    const sailBtnEl = slotEl ? get("commit") : null;
+    const state = {
+      open: !!slotEl,
+      slotEl,
+      canSail: !!sailBtnEl && !sailBtnEl.disabled,
+      safe: slotEl?.dataset.safe === "true",
+      riskText: slotEl?.dataset.risk || "",
+      sailBtnEl
+    };
+    if (routeState && Object.keys(state).every((k) => state[k] === routeState[k])) return;
+    routeState = slotEl ? state : null;
+    scene.events.emit("v54:routeConfirmState", state);
+  }
   const live = () => (scene.overworldBoard || chartEnabled) && scene._simulationSpeedReady && !scene._menuModeActive && !scene._pendingMenuPhase && !scene._restoringFromSave;
   function render(note = "") {
     const fresh = !scene.overworldBoard;
@@ -199608,6 +200625,7 @@ function attachRouteTrial(scene, saves, team3, townName) {
         let saved = false;
         try {
           parcels?.mount(board);
+          if (Number(board.rulesVersion || 0) >= 30) scene.harbourBridge?.townCtrl?.ensureStartup?.();
           saved = saves.saveNow("overworld_start");
         } catch (error) {
           console.error("Overworld start failed", error);
@@ -199615,6 +200633,7 @@ function attachRouteTrial(scene, saves, team3, townName) {
         if (!saved) {
           scene.overworldBoard = null;
           parcels?.unmount();
+          if (scene.harbourBridge?.townCtrl) scene.harbourBridge.townCtrl._startupDone = false;
           render("Save unavailable. Try again after setup.");
           return;
         }
@@ -199728,12 +200747,16 @@ function attachRouteTrial(scene, saves, team3, townName) {
                     ${allBribeable ? `<button class="choose sail-go" id="commitToll" ${townGold < totalToll ? 'disabled title="Not enough Gold"' : ""}>\u{1FA99} Pay $${totalToll}${!postTollDie.safe ? " (" + esc(postTollDie.shortText) + ")" : ""}</button>` : ""}
                   </div>` : `<button class="choose sail-go" id="commit">${jump ? "\u{1F300} Ride Whirlpool" : "\u26F5 Sail"}</button>` : `<p class="stock">${esc(sailNote(p.reason, p.travelReadiness))}</p><button id="keep">Back</button>`;
       info.innerHTML = `<h2>${jumpTag}</h2>
+            <div id="v54RouteGuide" class="v54-route-guide" hidden></div>
             ${sp ? spaceShortBadge(sp, tv) : ""}
             ${crossHtml}
             ${ledgerHtml}
             ${secondWindHtml}
             ${riskHtml}
             ${actionBlock}`;
+      const slot = get("v54RouteGuide");
+      slot.dataset.safe = String(!dangerForts.length && !!badge.safe);
+      slot.dataset.risk = dangerForts.length ? citadelFight ? "Citadel Siege" : "Fort Clash" : badge.text;
       const peekBtn = get("v43RiskPeekBtn"), peekBox = get("v43RiskPeekBox");
       if (peekBtn && peekBox) peekBtn.onclick = () => {
         const openNow = peekBox.hidden;
@@ -199913,6 +200936,7 @@ function attachRouteTrial(scene, saves, team3, townName) {
       }
       render(error || (board.getMovementAvailability(now, { nightCleared: isNightCleared(scene) }).canMove ? "Position saved. One move left." : "Position saved. Sail again at dawn."));
     };
+    syncRouteGuide();
   }
   const sync = () => {
     const opener = get("opener");
@@ -199936,11 +200960,22 @@ function attachRouteTrial(scene, saves, team3, townName) {
         } else open();
       }
     }
-    hud?.sync(live(), dialog);
-    if (voyage && (dialog.open || live() && scene.overworldBoard && scene.uiScene?._hudBuilt) && !presented) {
-      presented = true;
+    if (voyage && !presented && dialog.open && !setupRevealed) {
+      setupRevealed = true;
       reveal();
     }
+    if (voyage && !presented && !dialog.open && live() && scene.overworldBoard && scene.uiScene?._hudBuilt) {
+      presented = true;
+      if (Number(scene.overworldBoard.rulesVersion) >= 30) {
+        if (setupRevealed && scene._v54IntroPending) embark("Arriving at your town\u2026");
+        overview.startIntro(scene._v54IntroMode || "continue");
+      } else {
+        scene._v54IntroPending = false;
+        reveal();
+      }
+    }
+    hud?.sync(live(), dialog);
+    if (routeState) syncRouteGuide();
     const collapsing = Boolean(scene.harbourBridge?.townCtrl?.isFortCollapseActive?.());
     const won = !!scene.overworldBoard?.victory;
     if (won && live() && !showedWin && !collapsing) return victory(true, true);
@@ -199964,12 +200999,13 @@ function attachRouteTrial(scene, saves, team3, townName) {
       hud?.notice("Landing shortly");
       return;
     }
-    if (!live() || dialog.open || scene.isSimulationPaused() && !scene.overworldBoard?.victory) return;
+    if (!live() || dialog.open || scene._v54IntroActive || scene.isSimulationPaused() && !scene.overworldBoard?.victory) return;
     target = coord ? { r: coord.row, c: coord.col } : null;
     render();
     dialog.showModal();
     dialog.scrollTop = 0;
     scene.setSimulationPause("route-test", true);
+    syncRouteGuide();
     if (!scene.overworldBoard) get(start)?.focus({ preventScroll: true });
   };
   const chart = get("chart");
@@ -200064,6 +201100,7 @@ function attachRouteTrial(scene, saves, team3, townName) {
     if (scene.overworldBoard && !overview.active) scene.overworldParcels?.lookAt();
   };
   const close = () => {
+    syncRouteGuide();
     scene.warmHarbourTerrain?.(null);
     overview.clearSelectedRoute?.();
     if (overview.active) for (const tile2 of chart.querySelectorAll(".selected")) tile2.classList.remove("selected");
@@ -200773,9 +201810,9 @@ function planRecall(troops, origin, navGrid, tileSize) {
         const k = y * navGrid[0].length + x;
         if (navGrid[y]?.[x] !== 1 || reserved.has(k)) continue;
         const px = (x + 0.5) * tileSize, py = (y + 0.5) * tileSize;
-        const distance = (px - troop.x) ** 2 + (py - troop.y) ** 2;
-        if (distance >= best) continue;
-        best = distance;
+        const distance2 = (px - troop.x) ** 2 + (py - troop.y) ** 2;
+        if (distance2 >= best) continue;
+        best = distance2;
         entry.landing = { x: px, y: py };
         key4 = k;
       }
@@ -201108,8 +202145,8 @@ var ShoreWork = class {
     if (kind === "water" && !StorageManager.canReserveDeliverySpace(1, water2))
       return "Storage is full. Free a spot for clean water.";
     const targets = slot.layout.objects.filter((entry) => entry.kind === "well" || slot.nodes.some((n) => n.active && n.overworldSlot === entry.slotId));
-    const distance = (e) => Math.hypot(worker.x - (e.x + e.width / 2) * SQUARESIZE, worker.y - (e.y + e.height / 2) * SQUARESIZE);
-    targets.sort((a, b) => distance(a) - distance(b));
+    const distance2 = (e) => Math.hypot(worker.x - (e.x + e.width / 2) * SQUARESIZE, worker.y - (e.y + e.height / 2) * SQUARESIZE);
+    targets.sort((a, b) => distance2(a) - distance2(b));
     if (!targets.length) return "This shore is empty.";
     this.orders.set(side, order2);
     order2.atWork = false;
@@ -204098,8 +205135,8 @@ var PhaserCombat = class {
     const [ox, oy] = outward[f.side];
     const fronts = info.structures.filter((t) => t.kind === "wall" && /^(door|wall:front):/.test(t.targetId));
     const gates = fronts.filter((t) => t.targetId.startsWith("door:"));
-    const distance = (t) => Math.min(...gates.map((g) => Math.hypot(t.x - g.x, t.y - g.y)));
-    const walls = fronts.filter((t) => !gates.includes(t)).sort((a, b) => distance(a) - distance(b));
+    const distance2 = (t) => Math.min(...gates.map((g) => Math.hypot(t.x - g.x, t.y - g.y)));
+    const walls = fronts.filter((t) => !gates.includes(t)).sort((a, b) => distance2(a) - distance2(b));
     const core = info.structures.find((t) => t.kind === "tower");
     const targets = [...new Set([info.focus, core && info.priority, core, ...gates, ...walls].filter(Boolean))];
     const slots = [];
@@ -204204,11 +205241,11 @@ var PhaserCombat = class {
     let room = cap - this.scene.harbourBridge.townCtrl._fortAttackers(this).length;
     for (const guard of guards) {
       if (!living(guard)) continue;
-      const distance = (u) => Math.hypot(u.x - guard.x, u.y - guard.y);
-      const target = attackers.sort((a, b) => distance(a) - distance(b))[0];
+      const distance2 = (u) => Math.hypot(u.x - guard.x, u.y - guard.y);
+      const target = attackers.sort((a, b) => distance2(a) - distance2(b))[0];
       guard._sealedGuard = !breached && !guard._intercepting;
       if (guard._intercepting) guard._interceptTarget = target;
-      if (!target || !breached && guard.health >= guard.maxHealth && distance(target) > 2 * SQUARESIZE) continue;
+      if (!target || !breached && guard.health >= guard.maxHealth && distance2(target) > 2 * SQUARESIZE) continue;
       if (!guard._intercepting) {
         if (room <= 0 || f.releasedGuardIds.size >= 2) continue;
         if (!breached && !Player.pathTo(guard, target.x, target.y, false)?.length) continue;
@@ -209255,6 +210292,100 @@ var FortressController = class {
   }
 };
 
+// overworld/TownEditGesture.js
+var IDLE = "IDLE";
+var PENDING_GHOST = "PENDING_GHOST";
+var GHOST_DRAG = "GHOST_DRAG";
+var PENDING_BOARD = "PENDING_BOARD";
+var CAMERA_PAN = "CAMERA_PAN";
+var PINCH = "PINCH";
+function isTouchPointer(pointer) {
+  const type2 = pointer?.event?.pointerType || pointer?.pointerType;
+  if (type2) return type2 === "touch" || type2 === "pen";
+  return Boolean(pointer?.wasTouch || pointer?.event?.changedTouches || pointer?.event?.sourceCapabilities?.firesTouchEvents);
+}
+function grabsGhost(point, box) {
+  return !!box && Math.abs(point.x - box.x) <= Math.max(28, box.width / 2 + 12) && Math.abs(point.y - box.y) <= Math.max(28, box.height / 2 + 12);
+}
+function aimPoint(point, bounds, elapsedMs, halfHeight = 0) {
+  const t = Math.min(1, Math.max(0, elapsedMs / 100));
+  const lift = (bounds.portrait ? 68 : 56) * (1 - (1 - t) ** 3);
+  const y = Math.max(bounds.top + halfHeight, Math.min(bounds.bottom - halfHeight, point.y - lift));
+  return { x: point.x, y };
+}
+function snapLot(value, previous, tileCss) {
+  if (Number.isFinite(previous) && Math.abs(value - previous) <= 0.5 + 3 / tileCss) return previous;
+  return Math.round(value);
+}
+function edgeVelocity(point, bounds) {
+  const axis2 = (p, min, max, band) => {
+    const distance2 = Math.min(p - min, max - p);
+    if (distance2 >= band) return 0;
+    const sign = p - min < max - p ? -1 : 1;
+    return sign * 260 * (1 - Math.max(0, distance2) / band) ** 2;
+  };
+  const x = axis2(point.x, bounds.left, bounds.right, 44);
+  const y = axis2(point.y, bounds.top, bounds.bottom, bounds.portrait ? 44 : 32);
+  const scale = 260 / Math.max(260, Math.hypot(x, y));
+  return { x: x * scale, y: y * scale };
+}
+function idleGesture() {
+  return { state: IDLE, points: [] };
+}
+var distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function editGesture(current, event, ghostBox = null) {
+  const { type: type2, pointerId: id, clientX: x, clientY: y, timeStamp } = event;
+  if (type2 === "reset") return idleGesture();
+  if (!isTouchPointer(event)) return current;
+  const { points, state, start } = current;
+  const point = { id, x, y };
+  const index2 = points.findIndex((p) => p.id === id);
+  if (type2 === "pointerdown") {
+    if (index2 !== -1) return current;
+    if (!points.length) {
+      return {
+        state: grabsGhost(point, ghostBox) ? PENDING_GHOST : PENDING_BOARD,
+        start: point,
+        points: [point]
+      };
+    }
+    return {
+      state: PINCH,
+      points: [...points, point],
+      span: distance(points[0], point),
+      stepped: state === PINCH
+    };
+  }
+  if (index2 === -1) return current;
+  if (type2 !== "pointermove") {
+    const remaining = points.filter((p) => p.id !== id);
+    if (remaining.length) return { state: PINCH, points: remaining, stepped: true };
+    const next = idleGesture();
+    if (type2 === "pointerup" && state === PENDING_BOARD && distance(start, point) < 8) next.tap = point;
+    return next;
+  }
+  const updated = points.map((p) => p.id === id ? point : p);
+  if (state === PINCH) {
+    const { span, stepped } = current;
+    const next = { state, points: updated, span, stepped };
+    if (!stepped && span > 20 && updated.length === 2) {
+      const ratio = distance(...updated) / span;
+      if (ratio < 0.77 || ratio > 1.3) {
+        next.zoomOut = ratio < 1;
+        next.stepped = true;
+      }
+    }
+    return next;
+  }
+  if (state === PENDING_GHOST || state === PENDING_BOARD) {
+    if (distance(start, point) < 8) return { ...current, points: updated };
+    if (state === PENDING_GHOST) return { state: GHOST_DRAG, start, points: updated, dragAt: timeStamp };
+  }
+  if (state === GHOST_DRAG) return { ...current, points: updated };
+  const previous = state === CAMERA_PAN ? points[0] : start;
+  return { state: CAMERA_PAN, start, points: updated, dx: previous.x - x, dy: previous.y - y };
+}
+
 // asset:src\UI\Harbour\scenery\v34\v34_base_watch.png
 var v34_base_watch_default = "./assets/v34_base_watch-TWWCMYEX.png";
 
@@ -209647,12 +210778,118 @@ function createV34BuildingAnimator(scene) {
       hp: Number(building.hp ?? meta2.hp ?? 1),
       maxHp: Math.max(1, Number(building.maxHp ?? meta2.maxHp ?? 1)),
       broken: Number(building.hp ?? meta2.hp ?? 1) <= 0,
-      removed: false
+      removed: false,
+      settle: null,
+      restX: Number(visual.x) || 0,
+      restY: Number(visual.y) || 0,
+      restSize: baseSize,
+      lastSetY: null
     };
     entries.set(id, entry);
     ensureParts(entry);
     syncBuilding(building, meta2.mod || {}, meta2.state || {});
     return entry;
+  }
+  function restoreSettle(entry) {
+    if (!entry?.settle) return false;
+    const { restY, restSize } = entry.settle;
+    entry.settle = null;
+    entry.lastSetY = null;
+    if (entry.visual && entry.visual.active !== false) {
+      const vx = Number(entry.visual.x) || 0;
+      setPosition(entry.visual, vx, restY);
+      entry.visual.setDisplaySize?.(restSize, restSize);
+    }
+    entry.restY = restY;
+    entry.restSize = restSize;
+    entry.baseSize = restSize;
+    return true;
+  }
+  function computeSettleTransform(settle, elapsedMs) {
+    if (!settle) return null;
+    const dur = Math.max(60, Number(settle.durationMs) || 310);
+    if (elapsedMs >= dur) return null;
+    const t = clamp01(elapsedMs / dur);
+    const amp = Math.max(0.1, Math.min(1.5, Number(settle.amplitude) || 1));
+    const dropPx = Math.max(0, Number(settle.dropPx) || 0);
+    const p1 = 115 / 310;
+    const p2 = 175 / 310;
+    const p3 = 250 / 310;
+    let dy = 0, sx = 1, sy = 1;
+    if (t < p1) {
+      const u = t / p1;
+      dy = -dropPx * (1 - u * u);
+      const air = Math.sin(u * Math.PI);
+      sx = 1 - 0.03 * amp * air;
+      sy = 1 + 0.04 * amp * air;
+    } else if (t < p2) {
+      const u = (t - p1) / (p2 - p1);
+      const e = Math.sin(u * Math.PI * 0.5);
+      sx = 1 + 0.07 * amp * e;
+      sy = 1 - 0.09 * amp * e;
+    } else if (t < p3) {
+      const u = (t - p2) / (p3 - p2);
+      const e = 0.5 - 0.5 * Math.cos(u * Math.PI);
+      sx = 1 + 0.07 * amp + -0.09 * amp * e;
+      sy = 1 - 0.09 * amp + 0.125 * amp * e;
+    } else {
+      const u = (t - p3) / (1 - p3);
+      const e = 1 - (1 - u) * (1 - u);
+      sx = 1 - 0.02 * amp + 0.02 * amp * e;
+      sy = 1 + 0.035 * amp + -0.035 * amp * e;
+    }
+    const originY = Number.isFinite(settle.originY) ? settle.originY : 0.5;
+    const foundationShift = settle.restSize * (1 - sy) * (1 - originY);
+    return { dy: dy + foundationShift, sx, sy, rawDy: dy, progress: t };
+  }
+  function applySettleToVisual(entry, tr) {
+    if (!entry?.visual || !entry.settle || !tr) return;
+    const vx = Number(entry.visual.x) || 0;
+    const targetY = entry.settle.restY + tr.dy;
+    setPosition(entry.visual, vx, targetY);
+    entry.visual.setDisplaySize?.(entry.settle.restSize * tr.sx, entry.settle.restSize * tr.sy);
+    entry.lastSetY = targetY;
+  }
+  function playSettle(buildingId, opts = {}) {
+    const entry = entries.get(String(buildingId));
+    if (!entry || entry.removed || !entry.visual || entry.broken) return false;
+    if (entry.settle) restoreSettle(entry);
+    if (reducedMotion()) return false;
+    const amplitude = Math.max(0.1, Math.min(1.5, Number(opts.amplitude ?? 1)));
+    const dropPx = opts.dropPx != null ? Math.max(0, Number(opts.dropPx)) : 16 * amplitude;
+    const durationMs = Math.max(60, Number(opts.durationMs ?? 310));
+    const restSize = entry.baseSize || baseSizeFor(entry.visual, entry.meta);
+    const restY = Number(entry.visual.y) || 0;
+    const originY = Number.isFinite(entry.visual.originY) ? entry.visual.originY : 0.5;
+    entry.restX = Number(entry.visual.x) || 0;
+    entry.restY = restY;
+    entry.restSize = restSize;
+    entry.settle = {
+      startedAtMs: simClockMs,
+      amplitude,
+      dropPx,
+      durationMs,
+      restY,
+      restSize,
+      originY,
+      current: null
+    };
+    const initial = computeSettleTransform(entry.settle, 0);
+    entry.settle.current = initial;
+    applySettleToVisual(entry, initial);
+    return true;
+  }
+  function cancelSettle(buildingId) {
+    const entry = entries.get(String(buildingId));
+    if (!entry) return false;
+    return restoreSettle(entry);
+  }
+  function getSettleTransform(buildingId) {
+    const entry = entries.get(String(buildingId));
+    if (!entry?.settle || reducedMotion()) return null;
+    const tr = computeSettleTransform(entry.settle, Math.max(0, simClockMs - entry.settle.startedAtMs));
+    if (!tr) return null;
+    return { dy: tr.dy, sx: tr.sx, sy: tr.sy };
   }
   function syncBuilding(building = {}, mod = {}, state = {}) {
     const id = String(building.id ?? building.buildingId ?? (building.typeId === "__keep__" ? "__keep__" : ""));
@@ -209664,6 +210901,7 @@ function createV34BuildingAnimator(scene) {
     entry.hp = Number(state.hp ?? building.hp ?? entry.hp);
     entry.maxHp = Math.max(1, Number(state.maxHp ?? building.maxHp ?? entry.maxHp));
     entry.broken = state.destroyed === true || entry.hp <= 0;
+    if (entry.broken && entry.settle) restoreSettle(entry);
     if (["idle", "working", "rested"].includes(state.haulState || building.haulState)) {
       entry.haulState = state.haulState || building.haulState;
     }
@@ -209707,9 +210945,9 @@ function createV34BuildingAnimator(scene) {
     entry.haulState = haulState;
     return true;
   }
-  function setSize(sprite2, size) {
+  function setSize(sprite2, size, sx = 1, sy = 1) {
     if (!sprite2) return;
-    sprite2.setDisplaySize?.(size, size);
+    sprite2.setDisplaySize?.(size * sx, size * sy);
   }
   function setPosition(sprite2, x, y) {
     sprite2?.setPosition?.(x, y);
@@ -209833,9 +211071,9 @@ function createV34BuildingAnimator(scene) {
     const g = entry.fx;
     if (!g || !entry.muzzleUntil && !entry.smokeUntil) return;
     const meta2 = entry.headMeta;
-    const distance = size * Number(meta2?.muzzleDist || 0.45);
-    const mx = x + Math.cos(entry.aim) * distance;
-    const my = y + Math.sin(entry.aim) * distance;
+    const distance2 = size * Number(meta2?.muzzleDist || 0.45);
+    const mx = x + Math.cos(entry.aim) * distance2;
+    const my = y + Math.sin(entry.aim) * distance2;
     if (now < entry.muzzleUntil) {
       const color = entry.hotShot ? 16747058 : 16766822;
       g.fillStyle?.(16774348, 0.98);
@@ -209864,10 +211102,37 @@ function createV34BuildingAnimator(scene) {
     for (const entry of entries.values()) {
       if (entry.removed || !entry.visual) continue;
       ensureParts(entry);
+      let tr = null;
+      if (entry.settle) {
+        if (motionReduced || entry.broken) {
+          restoreSettle(entry);
+        } else {
+          const visY = Number(entry.visual.y) || 0;
+          if (entry.lastSetY != null && Math.abs(visY - entry.lastSetY) > 0.5) {
+            entry.settle.restY = visY;
+            entry.restY = visY;
+          }
+          tr = computeSettleTransform(entry.settle, Math.max(0, now - entry.settle.startedAtMs));
+          if (tr) {
+            entry.settle.current = tr;
+            applySettleToVisual(entry, tr);
+          } else {
+            restoreSettle(entry);
+          }
+        }
+      }
+      const sx = tr ? tr.sx : 1;
+      const sy = tr ? tr.sy : 1;
+      const dy = tr ? tr.dy : 0;
       const x = Number(entry.visual.x) || 0;
-      const y = Number(entry.visual.y) || 0;
-      const size = baseSizeFor(entry.visual, entry.meta);
+      const restY = entry.settle ? entry.settle.restY : Number(entry.visual.y) || 0;
+      const y = restY + dy;
+      const size = entry.settle ? entry.settle.restSize : baseSizeFor(entry.visual, entry.meta);
       entry.baseSize = size;
+      entry.restX = x;
+      entry.restY = restY;
+      entry.restSize = size;
+      const partPos = (px, py) => [x + (px - x) * sx, y + (py - restY) * sy];
       const depth = Number(entry.visual.depth ?? 4.2);
       const speed = (entry.mod.windBoost || Number(entry.mod.speedMult) >= 1.75 ? 1.8 : Math.max(0.35, Number(entry.mod.speedMult) || 1)) * (entry.state.overclock || entry.state.overclocked ? 1.35 : 1);
       if (entry.head && entry.headMeta) {
@@ -209887,8 +211152,9 @@ function createV34BuildingAnimator(scene) {
         const headSize = size * Number(entry.headMeta.scale || 0.62);
         const offsetY2 = size * Number(entry.headMeta.offsetY || 0);
         const kick = entry.recoil * Number(entry.headMeta.recoilPx || 0);
-        setSize(entry.head, headSize);
-        setPosition(entry.head, x - Math.cos(entry.aim) * kick, y + offsetY2 - Math.sin(entry.aim) * kick);
+        const [hx, hy] = partPos(x - Math.cos(entry.aim) * kick, restY + offsetY2 - Math.sin(entry.aim) * kick);
+        setSize(entry.head, headSize, sx, sy);
+        setPosition(entry.head, hx, hy);
         entry.head.setDepth?.(depth + 0.18);
         entry.head.setFrame?.(frameForAngle(entry.aim));
         entry.head.setRotation?.(entry.broken ? 0.14 : 0);
@@ -209902,28 +211168,31 @@ function createV34BuildingAnimator(scene) {
         }
         const frame = entry.broken || entry.haulState === "rested" || motionReduced ? 0 : Math.floor(entry.workClock) % Math.max(1, sheet2?.frames || 1);
         const bob = !motionReduced && idle2 ? Math.sin(now * 15e-4 + entry.idlePhase) * size * 0.012 : 0;
-        setSize(entry.work, size * Number(entry.meta.workScale || 0.68));
-        setPosition(entry.work, x, y - size * Number(entry.meta.workOffsetY || 0.08) + bob);
+        const [wx, wy] = partPos(x, restY - size * Number(entry.meta.workOffsetY || 0.08) + bob);
+        setSize(entry.work, size * Number(entry.meta.workScale || 0.68), sx, sy);
+        setPosition(entry.work, wx, wy);
         entry.work.setDepth?.(depth + 0.2);
         entry.work.setFrame?.(frame);
         entry.work.setRotation?.(entry.broken ? 0.11 : 0);
       }
       if (entry.rotor) {
-        setSize(entry.rotor, size * Number(entry.meta.rotorScale || 0.62));
-        setPosition(entry.rotor, x, y - size * Number(entry.meta.rotorOffsetY || 0.18));
+        const [rx, ry] = partPos(x, restY - size * Number(entry.meta.rotorOffsetY || 0.18));
+        setSize(entry.rotor, size * Number(entry.meta.rotorScale || 0.62), sx, sy);
+        setPosition(entry.rotor, rx, ry);
         entry.rotor.setDepth?.(depth + 0.24);
         if (!entry.broken && !motionReduced) entry.rotor.setRotation?.(now * 11e-4 * speed + entry.idlePhase);
         else entry.rotor.setRotation?.(entry.broken ? 0.18 : entry.idlePhase % TAU2);
       }
       if (entry.flag) {
-        setSize(entry.flag, size * 0.44);
-        setPosition(entry.flag, x - size * 0.27, y - size * 0.3);
+        const [fx, fy] = partPos(x - size * 0.27, restY - size * 0.3);
+        setSize(entry.flag, size * 0.44, sx, sy);
+        setPosition(entry.flag, fx, fy);
         entry.flag.setDepth?.(depth + 0.26);
         const flagFrame = motionReduced ? 0 : Math.floor(now * 4e-3 * speed + entry.idlePhase) % 4;
         entry.flag.setFrame?.(flagFrame);
       }
       if (entry.damage) {
-        setSize(entry.damage, size);
+        setSize(entry.damage, size, sx, sy);
         setPosition(entry.damage, x, y);
         entry.damage.setDepth?.(depth + 0.31);
       }
@@ -209938,6 +211207,7 @@ function createV34BuildingAnimator(scene) {
     const id = String(buildingId);
     const entry = entries.get(id);
     if (!entry) return false;
+    restoreSettle(entry);
     entries.delete(id);
     entry.removed = true;
     for (const child of [entry.head, entry.work, entry.rotor, entry.flag, entry.damage, entry.fx, entry.damageFx]) safeDestroy(child);
@@ -209963,6 +211233,9 @@ function createV34BuildingAnimator(scene) {
     setAim,
     fire,
     setHaulState,
+    playSettle,
+    cancelSettle,
+    getSettleTransform,
     step,
     removeBuilding,
     destroyAll
@@ -210766,15 +212039,15 @@ function resolveTownBiome(board) {
   const grand2 = board.chartId === "grand_archipelago";
   const at2 = board.cells?.[r]?.[c] ?? board.getCell?.(r, c);
   const birth = at2?.initialTerrain;
-  const distance = (p) => p ? Math.abs(r - p.row) + Math.abs(c - p.col) : Infinity;
+  const distance2 = (p) => p ? Math.abs(r - p.row) + Math.abs(c - p.col) : Infinity;
   const citadel = board.citadel;
   const region = board.biomes?.[r]?.[c];
-  if (birth === "CITADEL" || region === "citadel" || citadel && (grand2 ? Math.hypot(c - citadel.col, r - citadel.row) <= 3.2 : distance(citadel) <= 2)) return "storm_citadel";
+  if (birth === "CITADEL" || region === "citadel" || citadel && (grand2 ? Math.hypot(c - citadel.col, r - citadel.row) <= 3.2 : distance2(citadel) <= 2)) return "storm_citadel";
   if (birth === "CRYSTAL" || birth === "SPRING" || birth === "BEACON") return "arcane_bay";
   if (birth === "IRON_REEF" || birth === "ROCK") return "iron_cut";
   if (birth === "AMBER_GROVE" || birth === "FOREST") return "amber_pine";
-  if (distance(board.starts?.west) === 0) return "meadow";
-  if (distance(board.starts?.south) === 0) return grand2 ? "arcane_bay" : "iron_cut";
+  if (distance2(board.starts?.west) === 0) return "meadow";
+  if (distance2(board.starts?.south) === 0) return grand2 ? "arcane_bay" : "iron_cut";
   const marks2 = board.landmarks || {};
   if (grand2) {
     const mid = marks2.centerPass?.row ?? 7;
@@ -210782,8 +212055,8 @@ function resolveTownBiome(board) {
     if (r <= mid - 3) return "amber_pine";
     if (c >= 8) return "iron_cut";
   } else {
-    if (distance(marks2.lock) <= 2 || distance(marks2.southPass) <= 2 || distance(marks2.beacon) <= 1 || distance(marks2.portalA) <= 1 || distance(marks2.portalB) <= 1) return "arcane_bay";
-    if (distance(marks2.cut) <= 2 || distance(marks2.northPass) <= 2 || region === "quarry" || distance(board.starts?.south) <= 2) return "iron_cut";
+    if (distance2(marks2.lock) <= 2 || distance2(marks2.southPass) <= 2 || distance2(marks2.beacon) <= 1 || distance2(marks2.portalA) <= 1 || distance2(marks2.portalB) <= 1) return "arcane_bay";
+    if (distance2(marks2.cut) <= 2 || distance2(marks2.northPass) <= 2 || region === "quarry" || distance2(board.starts?.south) <= 2) return "iron_cut";
     if (r <= (board.chartId === "m0" ? 3 : 4)) return "amber_pine";
   }
   return "meadow";
@@ -210925,8 +212198,8 @@ function footpaths(buildings, keep, roads) {
       }
     }
   }
-  const distance = (b) => Math.abs(b.lx + b.size / 2 - keep.x - keep.w / 2) + Math.abs(b.ly + b.size - keep.y - keep.h / 2);
-  const lots = buildings.filter((b) => b.typeId !== "wall").sort((a, b) => distance(a) - distance(b) || a.ly - b.ly || a.lx - b.lx);
+  const distance2 = (b) => Math.abs(b.lx + b.size / 2 - keep.x - keep.w / 2) + Math.abs(b.ly + b.size - keep.y - keep.h / 2);
+  const lots = buildings.filter((b) => b.typeId !== "wall").sort((a, b) => distance2(a) - distance2(b) || a.ly - b.ly || a.lx - b.lx);
   const point = (i) => center(i).map((v, k) => v + (noise(i, k) - 0.5) * 5);
   for (const { lx, ly, size } of lots) {
     const queue = [], parent = /* @__PURE__ */ new Map(), doors = /* @__PURE__ */ new Map();
@@ -211412,7 +212685,7 @@ function wear(c, b, bucket) {
 function createTownGround(scene) {
   const key4 = "v30_town_floor_" + ++serial;
   let image, texture, signature, disposed = false;
-  let routes, layoutKey, roads, roadLocation;
+  let routes, layoutKey, roads, roadLocation, lastOrigin = null;
   function clearLegacyStarterDirt(origin) {
     if (!origin || disposed) return;
     scene.repaintTownGrass?.(origin);
@@ -211421,6 +212694,7 @@ function createTownGround(scene) {
   }
   function sync(origin, buildings, keepRect = { x: 11, y: 11, w: 3, h: 3 }, context = {}) {
     if (!origin || disposed) return;
+    lastOrigin = { x: origin.x, y: origin.y };
     if (!texture) {
       texture = scene.textures.createCanvas(key4, WIDTH * DPI, WIDTH * DPI);
       image = scene.add.image(0, 0, key4).setOrigin(0).setDepth(1.85).setDisplaySize(WIDTH, WIDTH);
@@ -211505,13 +212779,26 @@ function createTownGround(scene) {
     signature = next;
     return true;
   }
+  function getStreetCells() {
+    if (!routes?.streets?.length || !lastOrigin) return [];
+    return routes.streets.map(({ x, y, style: style2, h, v }) => ({
+      key: `${x},${y}`,
+      lx: x,
+      ly: y,
+      wx: (lastOrigin.x + x + 0.5) * TILE,
+      wy: (lastOrigin.y + y + 0.5) * TILE,
+      style: style2 || "stone",
+      h: Boolean(h),
+      v: Boolean(v)
+    }));
+  }
   function destroy() {
     if (disposed) return;
     disposed = true;
     image?.destroy();
     if (texture && scene.textures.exists(key4)) scene.textures.remove(key4);
   }
-  return { sync, clearLegacyStarterDirt, destroy };
+  return { sync, clearLegacyStarterDirt, getStreetCells, destroy };
 }
 
 // parcel_system/StoreUnlockSystem.js
@@ -215681,6 +216968,7 @@ var TownController = class {
   constructor(bridge, opts = {}) {
     this.bridge = bridge;
     this.engine = opts.engine instanceof TownEngine ? opts.engine : new TownEngine(opts);
+    this._rememberTownProgress();
     this._fortCollapse = null;
     this._clearedFortIds = /* @__PURE__ */ new Set();
     this._startupDone = false;
@@ -216037,6 +217325,7 @@ var TownController = class {
         seed: board.seedCode || String(board.seed ?? board.chartId ?? "v30-voyage")
       });
     }
+    this._rememberTownProgress();
     this._clearLegacyTownClutter();
     this._resetLegacyStarterDirt(origin);
     this._centerAndSkinKeep(origin);
@@ -216618,6 +217907,7 @@ var TownController = class {
   }
   // Rewards can change the hall without touching any building sprite.
   _syncGroundProgress() {
+    this._checkTownMilestone();
     if (this.townGround && (this._groundLevel !== Math.min(3, this.engine.townLevel) || this._groundHall !== damageBucket(this.engine.keepHp, this.engine.keepMaxHp))) {
       this._syncTownGround();
     }
@@ -216770,6 +218060,8 @@ var TownController = class {
       const activeGhost = this.movePreview || this.placementPreview;
       const ghostLinkedIds = activeGhost ? new Set((activeGhost.links || []).flatMap((l) => [l.fromId, l.toId])) : null;
       const isBeingMoved = Boolean(this.moveBuildingId && b.id === this.moveBuildingId);
+      vis.blades?.setAlpha?.(isBeingMoved ? 0.34 : 1);
+      vis.badge.setAlpha?.(isBeingMoved ? 0.34 : 1);
       const showGoldStars = b.hp > 0 && (mod.stars || 0) >= 3;
       vis.badge.setText(b.hp <= 0 ? hasV34DamageArt ? "" : "FIX" : showGoldStars ? "\u2605\u2605\u2605" : "");
       vis.badge.setVisible(b.hp <= 0 && !hasV34DamageArt || showGoldStars);
@@ -216795,6 +218087,7 @@ var TownController = class {
         else if (b.typeId === "storm_coil" && vis.texKey !== "v30_storm_coil") vis.sprite.setTint?.(8120575);
         else vis.sprite.clearTint?.();
       }
+      if (isBeingMoved) vis.sprite.setAlpha(0.34);
       const showHp = b.hp < b.maxHp && [this.selectedBuildingId, this.hoveredBuildingId].includes(b.id) || this._combatNow() - (b._lastHitAtMs ?? -Infinity) < 2200;
       vis.hpBg.setVisible(showHp);
       vis.hpBar.setVisible(showHp);
@@ -216977,9 +218270,9 @@ var TownController = class {
       const dx = Math.abs(worldX - (origin.x + x + w / 2) * SQUARESIZE);
       const dy = Math.abs(worldY - (origin.y + y + h / 2) * SQUARESIZE);
       if (dx > w * SQUARESIZE / 2 + pad || dy > h * SQUARESIZE / 2 + pad) return;
-      const distance = dx * dx + dy * dy;
-      if (distance < best) {
-        best = distance;
+      const distance2 = dx * dx + dy * dy;
+      if (distance2 < best) {
+        best = distance2;
         nearest = id;
       }
     };
@@ -217151,23 +218444,29 @@ var TownController = class {
     if (this._pointerBound || !this.scene?.input) return;
     this._pointerBound = true;
     const s = this.scene;
+    const animateGhost = () => {
+      if (this._ghostSprite?.visible && (this.movePreview || this._ghostGlide)) this._positionGhost();
+    };
+    s.events?.on?.("postupdate", animateGhost);
+    s.events?.once?.("shutdown", () => s.events.off("postupdate", animateGhost));
     s.input.on("pointermove", (ptr) => {
-      if (!this.isActive || s.islandView?.active) {
+      if (isTouchPointer(ptr) || this._editFinger || s._v54IntroActive) return;
+      if (!this.isActive || s.islandView?.active || s.islandView?.moving) {
         if (this.hoveredBuildingId) this.setHoveredBuilding(null);
         return;
       }
       if (this.moveBuildingId) {
         if (this.hoveredBuildingId) this.setHoveredBuilding(null);
+        this._ghostGlide = null;
         this._updateMoveGhostAtWorld(ptr.worldX, ptr.worldY);
         return;
       }
       if (this.placementTypeId) {
         if (this.hoveredBuildingId) this.setHoveredBuilding(null);
+        this._ghostGlide = null;
         this._updateGhostAtWorld(ptr.worldX, ptr.worldY);
         return;
       }
-      const isTouch = ptr.wasTouch || ptr.pointerType === "touch";
-      if (isTouch) return;
       const origin = s.parcelManager?.mainIslandOrigin;
       if (!origin) return;
       const { lx, ly } = worldToLocal(origin, ptr.worldX, ptr.worldY);
@@ -217179,7 +218478,7 @@ var TownController = class {
     });
     let pendingTap = null;
     const handleDown = (ptr) => {
-      if (!this.isActive || s.islandView?.active) return;
+      if (!this.isActive || s.islandView?.active || s.islandView?.moving || s._v54IntroActive || this._editFinger) return;
       if (ptr.rightButtonDown?.()) {
         this.cancelPlacement();
         this.cancelMoveMode();
@@ -217201,12 +218500,6 @@ var TownController = class {
           this.cancelMoveMode();
           return;
         }
-        const isTouch2 = window.matchMedia?.("(pointer: coarse)").matches || ptr.wasTouch;
-        if (isTouch2 && (!this.movePreview || this.movePreview.lx !== tx2 || this.movePreview.ly !== ty2)) {
-          this._updateMoveGhostAtLocal(tx2, ty2);
-          this.bridge.emitUpdate();
-          return;
-        }
         this.confirmMoveAt(tx2, ty2);
         return;
       }
@@ -217217,7 +218510,7 @@ var TownController = class {
           return;
         }
         const hitId = this._findBuildingAtWorld(origin, ptr.worldX, ptr.worldY, {
-          forgivingTouch: !!ptr.wasTouch || ptr.pointerType === "touch" || ptr.event?.pointerType === "touch"
+          forgivingTouch: isTouchPointer(ptr)
         });
         if (hitId === "__keep__") {
           this.scene?.events?.emit?.("v44:openKeepHub");
@@ -217236,18 +218529,11 @@ var TownController = class {
         this.cancelPlacement();
         return;
       }
-      const isTouch = window.matchMedia?.("(pointer: coarse)").matches || ptr.wasTouch;
-      if (isTouch && (!this.placementPreview || this.placementPreview.lx !== tx || this.placementPreview.ly !== ty)) {
-        this._updateGhostAtLocal(tx, ty);
-        this.bridge.emitUpdate();
-        return;
-      }
       this.confirmPlacementAt(tx, ty);
     };
     s.input.on("pointerdown", (ptr) => {
-      const touch2 = ptr.wasTouch || ptr.event?.pointerType === "touch";
-      if (touch2 && !this.moveBuildingId && !this.placementTypeId) {
-        pendingTap = ptr;
+      if (isTouchPointer(ptr)) {
+        pendingTap = this.moveBuildingId || this.placementTypeId ? null : ptr;
         return;
       }
       handleDown(ptr);
@@ -217257,6 +218543,77 @@ var TownController = class {
       pendingTap = null;
       if (!s._isMobileTouchGestureBlocking?.() && ptr.getDistance?.() < 10 && !this.moveBuildingId && !this.placementTypeId) handleDown(ptr);
     });
+  }
+  // Use scroll directly. Phaser only refreshes worldView at render time,
+  // a frame too late for projecting a lot after an edge-pan step.
+  _editFrame(view) {
+    const cam = this.scene.cameras.main, origin = this.scene.parcelManager.mainIslandOrigin;
+    const size = (this.movePreview || this.placementPreview)?.size || TOWN_BUILDINGS[this.placementTypeId]?.size || 1;
+    const dx = cam.zoom * view.sx, dy = cam.zoom * view.sy;
+    const left = view.ox + cam.width * view.sx / 2 + (origin.x * SQUARESIZE - cam.scrollX - cam.width / 2) * dx;
+    const top = view.oy + cam.height * view.sy / 2 + (origin.y * SQUARESIZE - cam.scrollY - cam.height / 2) * dy;
+    return { left, top, size, dx, dy, tx: dx * SQUARESIZE, ty: dy * SQUARESIZE, origin };
+  }
+  editGhostBox(view) {
+    const p = this.movePreview || this.placementPreview;
+    if (!p) return null;
+    const { left, top, size, tx, ty } = this._editFrame(view);
+    return {
+      x: left + (p.lx + size / 2) * tx,
+      y: top + (p.ly + size / 2) * ty,
+      width: size * tx,
+      height: size * ty
+    };
+  }
+  editPanRoom(aim, view) {
+    const { left, top, size, tx, ty } = this._editFrame(view);
+    return {
+      left: left + size / 2 * tx - aim.x,
+      top: top + size / 2 * ty - aim.y,
+      right: left + (TOWN_GRID_SIZE - size / 2) * tx - aim.x,
+      bottom: top + (TOWN_GRID_SIZE - size / 2) * ty - aim.y
+    };
+  }
+  aimEditAt(aim, view, finger = null) {
+    const p = this.movePreview || this.placementPreview;
+    const { left, top, tx, ty, size, origin, dx, dy } = this._editFrame(view);
+    const x = (aim.x - left) / tx, y = (aim.y - top) / ty;
+    if (!finger && (x < 0 || y < 0 || x >= TOWN_GRID_SIZE || y >= TOWN_GRID_SIZE)) return;
+    const snap = (v, prev, pitch) => Math.max(0, Math.min(
+      TOWN_GRID_SIZE - size,
+      snapLot(v - size / 2, finger ? prev : null, pitch)
+    ));
+    const lx = snap(x, p?.lx, tx), ly = snap(y, p?.ly, ty);
+    const changed = p?.lx !== lx || p?.ly !== ly;
+    if (finger) {
+      this._ghostGlide = null;
+      this.setEditFinger({
+        x: origin.x * SQUARESIZE + (finger.x - left) / dx,
+        y: origin.y * SQUARESIZE + (finger.y - top) / dy,
+        scale: dy
+      }, { lx, ly, size }, !changed);
+    }
+    if (!changed) return;
+    if (!finger && this._ghostSprite?.visible && !this._isPrefersReducedMotion()) {
+      this._ghostGlide = { x: this._ghostSprite.x, y: this._ghostSprite.y, start: performance.now() };
+    }
+    if (this.moveBuildingId) this._updateMoveGhostAtLocal(lx, ly);
+    else this._updateGhostAtLocal(lx, ly);
+    this.bridge.emitUpdate();
+  }
+  setEditFinger(point, lot, notify = true) {
+    if (!this._editFinger && !point) return;
+    const changed = !!this._editFinger !== !!point;
+    this._editFinger = point;
+    this._tether?.clear();
+    const p = this.movePreview || this.placementPreview;
+    if (point && p && this.scene.add?.graphics) {
+      const pos = localToWorld(this.scene.parcelManager.mainIslandOrigin, lot.lx, lot.ly, lot.size);
+      this._tether ?? (this._tether = this.scene.add.graphics().setDepth(9.32));
+      this._tether.lineStyle(1.4 / point.scale, 16767619, 0.93).lineBetween(pos.x, pos.y, point.x, point.y);
+      this._tether.fillStyle(16767619, 0.9).fillCircle(point.x, point.y, 3 / point.scale);
+    }
+    if (changed && p && notify) this._notifyPreview(p);
   }
   _focusTownEdit(spot2, size) {
     const s = this.scene;
@@ -217287,13 +218644,53 @@ var TownController = class {
     if (!s || s.islandView?.active || s.islandView?.moving || s._menuModeActive || s.isMainMenuPreview) return;
     s.setTownZoomMode?.(prevMode, { duration: 200 });
   }
-  enterPlacementMode(typeId) {
+  findTutorialHarmonySpot(typeId) {
+    const e = this.engine, def = TOWN_BUILDINGS[typeId];
+    if (!def || !e.isUnlocked(typeId) || !e.canAfford(e.getBuildCost(typeId))) return null;
+    const lots = /* @__PURE__ */ new Set(), size = def.size, reach = e.getLinkGap();
+    const add2 = (x, y) => {
+      if (x >= 0 && y >= 0 && x + size <= TOWN_GRID_SIZE && y + size <= TOWN_GRID_SIZE)
+        lots.add(y * TOWN_GRID_SIZE + x);
+    };
+    for (const { x, y, w, h } of [KEEP_RECT, ...e.buildings.filter((b) => b.hp > 0).map((b) => ({ x: b.lx, y: b.ly, w: b.size, h: b.size }))]) {
+      for (let g = 1; g <= reach; g++) {
+        for (let i = 1 - size; i < w; i++) {
+          add2(x + i, y - g - size);
+          add2(x + i, y + h + g);
+        }
+        for (let i = 1 - size; i < h; i++) {
+          add2(x - g - size, y + i);
+          add2(x + w + g, y + i);
+        }
+      }
+    }
+    const candidates = [];
+    for (const lot of lots) {
+      const lx = lot % TOWN_GRID_SIZE, ly = Math.floor(lot / TOWN_GRID_SIZE);
+      const p = e.previewPlacementSynergies(typeId, lx, ly), c = p.cohesionPreview;
+      if (!p.ok || !p.stars || !p.harmonyLinks?.length || !(c?.deltaScore > 0) || c.afterLinkCount <= c.beforeLinkCount) continue;
+      candidates.push({
+        lx,
+        ly,
+        stars: p.stars,
+        linkDelta: c.afterLinkCount - c.beforeLinkCount,
+        harmonyDelta: c.deltaScore,
+        shapes: c.newShapes || []
+      });
+    }
+    const mid = (TOWN_GRID_SIZE - size) / 2;
+    const distance2 = (p) => Math.hypot(p.lx - mid, p.ly - mid);
+    candidates.sort((a, b) => Number(!!b.shapes.length) - Number(!!a.shapes.length) || b.stars - a.stars || b.linkDelta - a.linkDelta || b.harmonyDelta - a.harmonyDelta || distance2(a) - distance2(b));
+    return candidates.find((p) => this._validatePlacementNavSafety(typeId, p.lx, p.ly).ok) || null;
+  }
+  enterPlacementMode(typeId, opts = {}) {
     if (!this.isActive) return { ok: false };
     const def = TOWN_BUILDINGS[typeId];
     if (!def) return { ok: false, reason: "Unknown building." };
     if (!this.engine.isUnlocked(typeId)) {
       return { ok: false, locked: true, hint: def.unlockHint, badge: def.unlockBadge, name: def.name };
     }
+    this.scene?._resetMobileTouch?.();
     this.moveBuildingId = null;
     this.movePreview = null;
     this.selectedBuildingId = null;
@@ -217303,7 +218700,8 @@ var TownController = class {
     this._lastStarPreviewKey = "";
     this._renderInspectAura();
     const affordable = this.engine.canAfford(this.engine.getBuildCost(typeId));
-    const spot2 = this.engine.findAutoPlaceSpot(typeId);
+    this.tutorialSpot = opts?.preferHarmony || this.scene?._v54PreferHarmonySpot ? this.findTutorialHarmonySpot(typeId) : null;
+    const spot2 = this.tutorialSpot || this.engine.findAutoPlaceSpot(typeId);
     if (spot2) this._updateGhostAtLocal(spot2.lx, spot2.ly);
     else this._clearGhostVisuals();
     this.syncBuildingVisuals();
@@ -217331,6 +218729,8 @@ var TownController = class {
     if (!id || id === "__keep__") return { ok: false, reason: "Select a building to move." };
     const b = this.engine.buildings.find((item) => item.id === id);
     if (!b) return { ok: false, reason: "Building not found." };
+    this.scene?._resetMobileTouch?.();
+    this.tutorialSpot = null;
     this.placementTypeId = null;
     this.placementPreview = null;
     this.selectedBuildingId = null;
@@ -217339,6 +218739,11 @@ var TownController = class {
     this._lastStarPreviewKey = "";
     this._renderInspectAura();
     this._updateMoveGhostAtLocal(b.lx, b.ly);
+    const origin = this.scene?.parcelManager?.mainIslandOrigin;
+    if (origin) this.scene.harbourFX?.pickupMove?.({
+      ...localToWorld(origin, b.lx, b.ly, b.size),
+      family: TOWN_BUILDINGS[b.typeId].category
+    });
     this.syncBuildingVisuals();
     this.bridge.emitUpdate();
     this._focusTownEdit(b, b.size);
@@ -217376,6 +218781,43 @@ var TownController = class {
       count
     });
   }
+  _notifyPreview(p) {
+    const prev = this._lastPreview;
+    const kind = p ? this.moveBuildingId ? "move" : "build" : null;
+    const next = {
+      kind,
+      typeId: p?.typeId ?? null,
+      lx: p?.lx ?? null,
+      ly: p?.ly ?? null,
+      ok: !!p?.ok,
+      reason: p?.reason || "",
+      starCount: p?.stars || 0,
+      linkCount: p?.harmonyLinks?.length || 0,
+      harmonyDelta: p?.cohesionPreview?.deltaScore || 0,
+      isTouchDrag: !!this._editFinger && !!p
+    };
+    if (!p && !prev || prev && Object.keys(next).every((k) => next[k] === prev[k])) return;
+    this._lastPreview = p ? next : null;
+    const s = this.scene, fx = s?.harbourFX, origin = s?.parcelManager?.mainIslandOrigin;
+    s?.events?.emit?.("v54:previewChanged", next);
+    s?.events?.emit?.("v30:inspect-change");
+    if (!p || !origin || prev?.kind === kind && prev.typeId === p.typeId && prev.lx === p.lx && prev.ly === p.ly) return;
+    const prior = prev?.kind === kind && prev.typeId === p.typeId && prev.ok ? prev : null;
+    if (fx?.previewStep) {
+      fx.previewStep({
+        kind,
+        ...localToWorld(origin, p.lx, p.ly, p.size),
+        lx: p.lx,
+        ly: p.ly,
+        ok: next.ok,
+        links: next.linkCount,
+        stars: next.starCount,
+        gainedLink: next.ok && next.linkCount > (prior?.linkCount || 0),
+        gainedStar: next.ok && next.starCount > (prior?.starCount || 0),
+        isTouchDrag: next.isTouchDrag
+      });
+    } else if (p.ok) this._playStarSnap(p.typeId, p, `${kind}:${p.typeId}:${p.lx},${p.ly}:${p.stars}`);
+  }
   _checkGhostPath(preview, typeId, lx, ly) {
     if (!preview.ok) return preview;
     const check = this._validatePlacementNavSafety(typeId, lx, ly, { ignoreBuildingId: preview.buildingId });
@@ -217409,17 +218851,102 @@ var TownController = class {
       return;
     }
     const preview = this._checkGhostPath(this.engine.previewMoveBuilding(id, lx, ly), b.typeId, lx, ly);
+    if (lx === b.lx && ly === b.ly) {
+      preview.ok = false;
+      preview.reason = "Choose a different lot.";
+    }
     this.movePreview = preview;
-    if (preview.ok) this._playStarSnap(b.typeId, preview, `m:${id}:${lx},${ly}:${preview.stars}`);
+    this._notifyPreview(preview);
     this._renderGhostVisual(this.movePreview);
-    this.scene?.events?.emit?.("v30:inspect-change");
   }
-  _celebrateCohesionCommit(origin, res, def) {
+  _rememberTownProgress() {
+    this._townTier = this.engine.synergyCache?.cohesion?.tier ?? 0;
+    this._townLevel = this.engine.townLevel;
+  }
+  _checkTownMilestone() {
+    const prevTier = this._townTier, prevLevel = this._townLevel;
+    this._rememberTownProgress();
+    const tier = this._townTier, level = this._townLevel;
+    const harmony = tier > prevTier, promoted = level > prevLevel;
+    const origin = this.scene?.parcelManager?.mainIslandOrigin;
+    if (!harmony && !promoted || !origin) return;
+    const data = {
+      kind: harmony ? promoted ? "both" : "harmony" : "level",
+      ...localToWorld(origin, KEEP_RECT.x, KEEP_RECT.y, KEEP_RECT.w),
+      tier,
+      level
+    };
+    this.scene.events?.emit?.("v54:townMilestone", data);
+    this.scene.harbourFX?.townMilestone?.(data);
+  }
+  _beforeTownCommit() {
+    return {
+      streets: new Set((this.townGround?.getStreetCells?.() || []).map((cell) => cell.key)),
+      edges: new Set((this.engine.synergyCache?.harmonyLinks || []).map((edge3) => edge3.edgeKey))
+    };
+  }
+  _presentTownCommit(action, before, res, starter = null) {
+    const s = this.scene, origin = s?.parcelManager?.mainIslandOrigin, fx = s?.harbourFX;
+    const b = res.building, def = TOWN_BUILDINGS[b.typeId], build = action === "build";
+    const edges = this.engine.synergyCache.harmonyLinks;
+    const fresh = edges.filter((edge3) => !before.edges.has(edge3.edgeKey));
+    const payload = {
+      action,
+      buildingId: b.id,
+      typeId: b.typeId,
+      family: def.category,
+      linkDelta: edges.length - before.edges.size,
+      newLinkCount: edges.length,
+      stars: res.stars || 0,
+      scoreDelta: res.cohesionDelta || 0,
+      newlyFormedShapes: res.newlyFormedShapes || []
+    };
+    s?.events?.emit?.("v54:townCommit", payload);
+    if (!origin) return;
+    const { x, y } = localToWorld(origin, b.lx, b.ly, b.size);
+    const newStreetCells = (this.townGround?.getStreetCells?.() || []).filter((cell) => !before.streets.has(cell.key));
+    const newEdges = fresh.filter((e) => e.fromId === b.id || e.toId === b.id).map((e) => {
+      const forward = e.fromId === b.id;
+      return {
+        key: e.edgeKey,
+        fromX: x,
+        fromY: y,
+        toX: (origin.x + (forward ? e.toLx : e.fromLx)) * SQUARESIZE,
+        toY: (origin.y + (forward ? e.toLy : e.fromLy)) * SQUARESIZE,
+        color: (forward ? e.fromColor : e.toColor) ?? e.color,
+        colorB: (forward ? e.toColor : e.fromColor) ?? e.color,
+        shape: e.primaryShapeId
+      };
+    });
+    const starterSpawn = starter && Number.isFinite(starter.x) && Number.isFinite(starter.y) ? { x: starter.x, y: starter.y } : null;
+    const amplitude = build ? 1 : 0.7;
+    this.buildingAnimator?.playSettle?.(b.id, { amplitude, dropPx: 16 * amplitude, durationMs: 310 });
+    this._syncSettleOverlays();
+    if (fx?.buildCommit) {
+      fx.buildCommit({ ...payload, x, y, size: b.size * SQUARESIZE, newStreetCells, newEdges, starterSpawn });
+    } else {
+      if (build) fx?.burstLoot?.(x, y, "#86efac", `${def.name} built!`);
+      fx?.dustBurst?.(x, y, build ? 8 : 6);
+      fx?.playSfx?.(build ? "build_place" : "build_move");
+      this._playStarSnap(b.typeId, res);
+      if (res.unlockedCapstone && res.capstone) {
+        fx?.starSnapBurst?.(x, y, 3, res.capstone);
+        showGhostText?.(s, x, y - 28, `\u2605\u2605\u2605 ${res.capstone}!`, 0, false, false, "#fde047");
+      } else if (res.stars || res.harmonyLinks?.length || res.synergyLinks?.length) {
+        const label = res.stars ? `${"\u2605".repeat(res.stars)} Harmony` : res.harmonyLinks?.length ? "Harmony link" : res.synergyLinks[0].label;
+        showGhostText?.(s, x, y - 26, label, 1, false, false, "#7efce0");
+      }
+    }
+    this._celebrateCohesionCommit(origin, res);
+    this._checkTownMilestone();
+  }
+  _celebrateCohesionCommit(origin, res) {
     if (!origin || !res) return;
     const t = SQUARESIZE || TILE_FALLBACK2;
     const perfNow = typeof performance !== "undefined" ? performance.now() : Date.now();
     for (const sh of res.newlyFormedShapes || []) {
       this.recentShapeHighlights[sh.id] = perfNow + 2600;
+      if (this.scene?.harbourFX?.buildCommit) continue;
       const cx = (origin.x + (sh.centerLocal?.lx ?? 12.5)) * t;
       const cy = (origin.y + (sh.centerLocal?.ly ?? 12.5)) * t;
       const fx = this.scene?.harbourFX;
@@ -217432,7 +218959,7 @@ var TownController = class {
       const tierName = coh.tierName || `Rank ${res.tierUpTo}`;
       const tierSummary = coh.tierSummary || "";
       const romans = ["", "I", "II", "III", "IV"];
-      this.scene?.harbourFX?.playSfx?.("cohesion_tier", { tier: res.tierUpTo });
+      if (!this.scene?.harbourFX?.townMilestone) this.scene?.harbourFX?.playSfx?.("cohesion_tier", { tier: res.tierUpTo });
       this.scene?.events?.emit?.("v40:harmonyRankUp", {
         fromTier: Number(res.tierFrom ?? Math.max(0, res.tierUpTo - 1)),
         toTier: res.tierUpTo,
@@ -217464,11 +218991,13 @@ var TownController = class {
     const tx = lx ?? this.movePreview?.lx;
     const ty = ly ?? this.movePreview?.ly;
     if (!Number.isFinite(tx) || !Number.isFinite(ty)) return { ok: false, reason: "Pick a tile." };
+    if (tx === b.lx && ty === b.ly) return { ok: false, reason: "Choose a different lot." };
     const navCheck = this._validatePlacementNavSafety(b.typeId, tx, ty, { ignoreBuildingId: id });
     if (!navCheck.ok) {
       showAlert?.(this.scene, navCheck.reason || "Cannot move here.", "#ffb399", 1800);
       return navCheck;
     }
+    const before = this._beforeTownCommit();
     const res = this.engine.moveBuilding(id, tx, ty);
     if (!res.ok) {
       showAlert?.(this.scene, res.reason || "Cannot move here.", "#ffb399", 1800);
@@ -217480,23 +219009,7 @@ var TownController = class {
     this._clearGhostVisuals();
     this.syncBuildingVisuals();
     this._restoreTownEditZoom();
-    const origin = this.scene?.parcelManager?.mainIslandOrigin;
-    if (origin) {
-      const def = TOWN_BUILDINGS[res.building.typeId];
-      const pos = localToWorld(origin, res.building.lx, res.building.ly, res.building.size);
-      this.scene.harbourFX?.dustBurst?.(pos.x, pos.y, 6);
-      this.scene.harbourFX?.playSfx?.("build_move");
-      this._playStarSnap(res.building.typeId, res);
-      if (res.unlockedCapstone && res.capstone) {
-        this.scene.harbourFX?.starSnapBurst?.(pos.x, pos.y, 3, res.capstone);
-        showGhostText?.(this.scene, pos.x, pos.y - 28, `\u2605\u2605\u2605 ${res.capstone}!`, 0, false, false, "#fde047");
-      } else if (res.stars > 0) {
-        showGhostText?.(this.scene, pos.x, pos.y - 24, `${"\u2605".repeat(res.stars)}${"\u2606".repeat(Math.max(0, 3 - res.stars))}`, 1, false, false, "#fef08a");
-      } else if (res.harmonyLinks.length) {
-        showGhostText?.(this.scene, pos.x, pos.y - 24, "Harmony link", 1, false, false, "#7efce0");
-      }
-      this._celebrateCohesionCommit(origin, res, def);
-    }
+    this._presentTownCommit("move", before, res);
     this.bridge.emitUpdate();
     return res;
   }
@@ -217555,7 +219068,7 @@ var TownController = class {
       boostTargetDeltas: preview.boostTargetDeltas || [],
       cohesionPreview: preview.cohesionPreview || null
     };
-    if (preview.ok) this._playStarSnap(typeId, preview, `p:${typeId}:${lx},${ly}:${preview.stars}`);
+    this._notifyPreview(this.placementPreview);
     this._renderGhostVisual(this.placementPreview);
   }
   _renderGhostVisual(activePreview = null) {
@@ -217576,6 +219089,9 @@ var TownController = class {
     const px = p.size * t;
     if (!this._ghostGfx) this._ghostGfx = s.add.graphics().setDepth(9.4);
     this._ghostGfx.clear();
+    if (this.moveBuildingId) {
+      this._ghostGfx.fillStyle(1058862, 0.28).fillEllipse(pos.x, pos.y + px * 0.32, px * 0.9, px * 0.32);
+    }
     const linked = p.stars > 0 || p.harmonyLinks?.length > 0;
     const fillCol = !p.ok ? 15680580 : p.stars >= 3 ? 16498468 : linked ? 6220500 : 2278750;
     const outer = px + 2 * t;
@@ -217601,9 +219117,33 @@ var TownController = class {
         this._ghostSprite.setTexture(texKey);
       }
       this._ghostSprite.setPosition(pos.x, pos.y).setDisplaySize(spritePx, spritePx).setAlpha(0.78).setTint(p.ok ? p.stars >= 3 ? 16707722 : 14680040 : 16757683).setVisible(true);
+      this._positionGhost();
     }
   }
+  _positionGhost() {
+    const p = this.movePreview || this.placementPreview;
+    if (!p || !this._ghostSprite) return;
+    const pos = localToWorld(this.scene.parcelManager.mainIslandOrigin, p.lx, p.ly, p.size);
+    const now = performance.now(), glide = this._ghostGlide;
+    if (this.moveBuildingId) {
+      const bob = this._editFinger || this._isPrefersReducedMotion() ? 0 : 1.5 * Math.sin(now / 340);
+      const scale = this.scene.cameras?.main?.zoom * (this.scene._townViewport?.sy || 1) || 1;
+      pos.y -= (6 + bob) / scale;
+    }
+    if (glide) {
+      const rest = Math.max(0, 1 - (now - glide.start) / 105) ** 3;
+      pos.x += (glide.x - pos.x) * rest;
+      pos.y += (glide.y - pos.y) * rest;
+      if (!rest) this._ghostGlide = null;
+    }
+    this._ghostSprite.setPosition(pos.x, pos.y);
+  }
   _clearGhostVisuals() {
+    if (!this.placementPreview && !this.movePreview) {
+      this.scene?._resetTownEditGesture?.();
+      this.tutorialSpot = this._ghostGlide = this._editFinger = null;
+      this._notifyPreview(null);
+    }
     this._ghostGfx?.clear?.();
     this._ghostSprite?.setVisible?.(false);
   }
@@ -217618,33 +219158,20 @@ var TownController = class {
       showAlert?.(this.scene, navCheck.reason || "Cannot place here.", "#ffb399", 1800);
       return navCheck;
     }
+    const before = this._beforeTownCommit();
     const res = this.engine.placeBuilding(typeId, tx, ty);
     if (!res.ok) {
       showAlert?.(this.scene, res.reason || "Cannot place here.", "#ffb399", 1800);
       return res;
     }
+    this.placementTypeId = this.placementPreview = null;
+    this._lastStarPreviewKey = "";
+    this._clearGhostVisuals();
     this._syncGoldToScene();
     this.syncBuildingVisuals();
-    const def = TOWN_BUILDINGS[typeId];
-    const origin = this.scene.parcelManager.mainIslandOrigin;
-    const pos = localToWorld(origin, res.building.lx, res.building.ly, res.building.size);
-    this.scene.harbourFX?.burstLoot?.(pos.x, pos.y, "#86efac", `${def.name} built!`);
-    this.scene.harbourFX?.dustBurst?.(pos.x, pos.y, 8);
-    this.scene.harbourFX?.playSfx?.("build_place");
-    if (def.role === "spawner") {
-      const rt = this._getSpawnerRuntime(res.building.id);
-      this._spawnUnitForBuilding(res.building, rt);
-    }
-    this._playStarSnap(typeId, res);
-    if (res.unlockedCapstone && res.capstone) {
-      this.scene.harbourFX?.starSnapBurst?.(pos.x, pos.y, 3, res.capstone);
-      showGhostText?.(this.scene, pos.x, pos.y - 28, `\u2605\u2605\u2605 ${res.capstone}!`, 0, false, false, "#fde047");
-    } else if (res.synergyLinks?.length) {
-      const label = res.stars > 0 ? `${"\u2605".repeat(res.stars)} Harmony` : res.harmonyLinks.length ? "Harmony link" : res.synergyLinks[0].label;
-      showGhostText?.(this.scene, pos.x, pos.y - 26, label, 1, false, false, "#7efce0");
-    }
-    this._celebrateCohesionCommit(origin, res, def);
-    this.cancelPlacement();
+    const starter = TOWN_BUILDINGS[typeId].role === "spawner" ? this._spawnUnitForBuilding(res.building, this._getSpawnerRuntime(res.building.id)) : null;
+    this._presentTownCommit("build", before, res, starter);
+    this._restoreTownEditZoom();
     this._syncPopupPauseState();
     this.bridge.emitUpdate();
     return res;
@@ -218912,7 +220439,7 @@ var TownController = class {
     return summary;
   }
   // ── MAIN SIMULATION STEP (AUTO-HARVEST, SPAWNERS, TOWERS, COMBAT) ──────────
-  step(nowMs, dtMs) {
+  step(nowMs2, dtMs) {
     this._checkDieDeadline();
     if (!this.isActive || this._fortCollapse) return;
     this.ensureStartup();
@@ -218936,10 +220463,10 @@ var TownController = class {
       }
     }
     const inCombat = this.isCombatActive();
+    if (inCombat && this.moveBuildingId) this.cancelMoveMode();
     if (inCombat && !this._wasInCombat) {
       this._wasInCombat = true;
       this._backupShown = false;
-      if (this.moveBuildingId) this.cancelMoveMode();
       this.engine.lockCombatCohesion();
     } else if (!inCombat && this._wasInCombat) {
       this._wasInCombat = false;
@@ -218963,7 +220490,7 @@ var TownController = class {
     const overclockOn = this.engine.overclockRemainingSec > 0;
     for (const b of this.engine.buildings) {
       const vis = this.buildingVisuals.get(b.id);
-      if (vis?.hpBar?.visible && nowMs - (b._lastHitAtMs ?? -Infinity) >= 2200 && b.id !== this.selectedBuildingId && b.id !== this.hoveredBuildingId) {
+      if (vis?.hpBar?.visible && nowMs2 - (b._lastHitAtMs ?? -Infinity) >= 2200 && b.id !== this.selectedBuildingId && b.id !== this.hoveredBuildingId) {
         vis.hpBar.setVisible(false);
         vis.hpBg.setVisible(false);
       }
@@ -218992,25 +220519,45 @@ var TownController = class {
       inCombat,
       haulState: this.engine.keepHaulState || "idle"
     });
-    this._stepHaulPresentation(dtSec, nowMs);
+    this._stepHaulPresentation(dtSec, nowMs2);
     if (this._fortClashPending) {
       if (this._isCrossingOrMoving() || this.engine.hasPendingPopup()) return;
       this._kickAdjacentFortCombat(false);
     }
     this._stepAmbientRaid(dtSec);
     this._stepSpawners(dtSec, syn);
-    this._stepFrontierStaging(nowMs);
+    this._stepFrontierStaging(nowMs2);
     this._stepBombCarts(dtSec);
     this._stepTowers(dtSec, syn);
-    this._stepFortSubBuildingsAndCitadel(nowMs, dtSec);
-    this._stepFortWavesAndBuildingDamage(nowMs, dtSec);
-    this.buildingAnimator?.step?.(dtSec, nowMs);
+    this._stepFortSubBuildingsAndCitadel(nowMs2, dtSec);
+    this._stepFortWavesAndBuildingDamage(nowMs2, dtSec);
+    this.buildingAnimator?.step?.(dtSec, nowMs2);
+    this._syncSettleOverlays();
     if (s) s.v37BattleAtmosphere = this.getBattleAtmosphere();
     this._syncGoldToScene();
-    if (timerExpired || nowMs - this._lastStateEmitMs >= 320 && (!s.islandView?.active || inCombat || Boolean(this._haulPlayback))) {
-      this._lastStateEmitMs = nowMs;
+    if (timerExpired || nowMs2 - this._lastStateEmitMs >= 320 && (!s.islandView?.active || inCombat || Boolean(this._haulPlayback))) {
+      this._lastStateEmitMs = nowMs2;
       if (this.pivotPreview.active) this._renderPivotPreview();
       this.bridge.emitUpdate();
+    }
+  }
+  // Blades, shadows and badges live outside the animator's sprite hierarchy.
+  _syncSettleOverlays() {
+    const origin = this.scene?.parcelManager?.mainIslandOrigin;
+    if (!origin || !this.buildingAnimator?.getSettleTransform) return;
+    for (const b of this.engine.buildings) {
+      const vis = this.buildingVisuals.get(b.id);
+      if (!vis) continue;
+      const tr = this.buildingAnimator.getSettleTransform(b.id);
+      if (!tr && !vis.settling) continue;
+      vis.settling = !!tr;
+      const { x, y } = localToWorld(origin, b.lx, b.ly, b.size);
+      const { sx = 1, sy = 1, dy = 0 } = tr || {};
+      const px = b.size * SQUARESIZE;
+      vis.blades?.setPosition(x, y + dy).setDisplaySize(px * sx, px * sy);
+      vis.shadow?.setPosition(x, y + px * 0.28).setScale(sx, sx);
+      const badgeY = TOWN_BUILDINGS[b.typeId].role === "spawner" ? 0.24 : -0.34;
+      vis.badge?.setPosition(x + px * 0.28 * sx, y + dy + px * badgeY * sy).setScale(sx, sy);
     }
   }
   // ── WATERFRONT AUTO-HARVEST WORK-LINES (1 ACTIVE LINE PER SHORE) ────────────
@@ -219173,6 +220720,7 @@ var TownController = class {
     }
   }
   _isCrossingOrMoving() {
+    if (this.scene?._v54IntroPending || this.scene?._v54IntroActive) return true;
     return Boolean((this.bridge?.crossingRemainingMs ?? this.bridge?._crossingRemainingMs ?? 0) > 0 || this.scene?.islandView?.moving || this.scene?.islandView?.sailing);
   }
   get shoreDisplayRemaining() {
@@ -219235,9 +220783,9 @@ var TownController = class {
       }
     }
   }
-  _emitWorldMapLootChip(manifest, nowMs = null) {
+  _emitWorldMapLootChip(manifest, nowMs2 = null) {
     if (!manifest?.summaryItems?.length) return;
-    const now = Number.isFinite(nowMs) ? nowMs : this.scene?.getSimulationNow?.() || Date.now();
+    const now = Number.isFinite(nowMs2) ? nowMs2 : this.scene?.getSimulationNow?.() || Date.now();
     this.worldMapLootChip = {
       seq: ++this._lootChipSeq,
       coord: manifest.coord ? { ...manifest.coord } : null,
@@ -219400,8 +220948,26 @@ var TownController = class {
     };
     this.activeWorkLines = [];
   }
-  _completeHaulPresentationNow(manifest, nowMs = null) {
+  presentLandingHaul() {
+    const manifest = this.engine.pendingHaulPresentation;
+    if (!manifest?.beats?.length || this._isCrossingOrMoving()) return;
+    if (this._haulPlayback?.manifestId !== manifest.id) this._resumePendingHaulPresentation(manifest);
     const pb = this._haulPlayback;
+    if (!pb || pb.presented) return;
+    const now = this.scene?.getSimulationNow?.() ?? 0;
+    if (this._isPrefersReducedMotion()) this._completeHaulPresentationNow(manifest, now);
+    else this._enterHaulBeat(manifest, pb, 0, now);
+  }
+  _announceHaul(manifest, pb) {
+    if (!pb || pb.presented) return;
+    pb.presented = true;
+    const items = (manifest.summaryItems || []).map((item) => ({ ...item }));
+    const totalCount = items.reduce((sum, item) => sum + item.amount, 0);
+    this.scene?.events?.emit?.("v54:haulPresented", { items, totalCount, turn: manifest.turn });
+  }
+  _completeHaulPresentationNow(manifest, nowMs2 = null) {
+    const pb = this._haulPlayback;
+    this._announceHaul(manifest, pb);
     const parcels = this.scene?.overworldParcels;
     if (pb?.visualStepsByBeat) {
       for (const steps2 of pb.visualStepsByBeat.values()) {
@@ -219414,7 +220980,7 @@ var TownController = class {
       pb.visualStepsByBeat.clear();
     }
     this._recordHaulItems((manifest.beats || []).flat());
-    this._emitWorldMapLootChip(manifest, nowMs);
+    this._emitWorldMapLootChip(manifest, nowMs2);
     for (const pid of manifest.participants || []) {
       this.engine.setBuildingHaulState(pid, "rested", manifest.turn);
       this.buildingAnimator?.setHaulState?.(pid, "rested");
@@ -219424,7 +220990,7 @@ var TownController = class {
     this.engine.pendingHaulPresentation = null;
     this.bridge.emitUpdate();
   }
-  _stepHaulPresentation(dtSec, nowMs) {
+  _stepHaulPresentation(dtSec, nowMs2) {
     const manifest = this.engine.pendingHaulPresentation;
     if (!manifest || !Array.isArray(manifest.beats) || !manifest.beats.length) {
       if (this.activeWorkLines.length) this.activeWorkLines = [];
@@ -219442,7 +221008,7 @@ var TownController = class {
       return;
     }
     if (this._isPrefersReducedMotion()) {
-      this._completeHaulPresentationNow(manifest, nowMs);
+      this._completeHaulPresentationNow(manifest, nowMs2);
       return;
     }
     if (pb.phase === "waiting_arrival") {
@@ -219450,7 +221016,7 @@ var TownController = class {
       pb.elapsedSec = 0;
       if (!pb.lootChipEmitted && this.scene?.islandView?.level === "full") {
         pb.lootChipEmitted = true;
-        this._emitWorldMapLootChip(manifest, nowMs);
+        this._emitWorldMapLootChip(manifest, nowMs2);
         this.bridge.emitUpdate();
       }
       return;
@@ -219461,7 +221027,7 @@ var TownController = class {
         if (this.activeWorkLines.length) this.activeWorkLines = [];
         return;
       }
-      this._enterHaulBeat(manifest, pb, 0, nowMs);
+      this._enterHaulBeat(manifest, pb, 0, nowMs2);
       return;
     }
     if (pb.phase === "playing") {
@@ -219474,7 +221040,7 @@ var TownController = class {
       if (pb.elapsedSec >= beatSec) {
         const nextBeat = pb.beatIndex + 1;
         if (nextBeat < manifest.beats.length) {
-          this._enterHaulBeat(manifest, pb, nextBeat, nowMs);
+          this._enterHaulBeat(manifest, pb, nextBeat, nowMs2);
         } else {
           this._finishHaulPresentation(manifest, pb);
         }
@@ -219487,7 +221053,8 @@ var TownController = class {
     const sources = [...new Set(items.map((item) => item.sourceKind || item.lineKind))];
     this.lastCatch = { products, sources, seq: ++this._catchSeq };
   }
-  _enterHaulBeat(manifest, pb, beatIdx, nowMs) {
+  _enterHaulBeat(manifest, pb, beatIdx, nowMs2) {
+    this._announceHaul(manifest, pb);
     const s = this.scene;
     const parcels = s?.overworldParcels;
     const beatItems = manifest.beats[beatIdx] || [];
@@ -219496,7 +221063,7 @@ var TownController = class {
     pb.elapsedSec = 0;
     if (!pb.lootChipEmitted && s?.islandView?.level === "full") {
       pb.lootChipEmitted = true;
-      this._emitWorldMapLootChip(manifest, nowMs);
+      this._emitWorldMapLootChip(manifest, nowMs2);
     }
     const visSteps = pb.visualStepsByBeat?.get?.(beatIdx) || [];
     for (const step of visSteps) {
@@ -220053,7 +221620,7 @@ var TownController = class {
     }
     return null;
   }
-  _stepFrontierStaging(nowMs) {
+  _stepFrontierStaging(nowMs2) {
     const origin = this.scene?.parcelManager?.mainIslandOrigin;
     if (!origin) return;
     const threat = this.getThreatState();
@@ -220083,15 +221650,15 @@ var TownController = class {
       }
     }
     const key4 = `${threat.primaryFlank || "none"}|${threat.hotFlanks.join(",")}|${threat.phase}|${this.engine.buildings.length}|${allUnits.length}`;
-    if (key4 === this._stagingKey && nowMs - this._lastStagingTickMs < 1900) return;
+    if (key4 === this._stagingKey && nowMs2 - this._lastStagingTickMs < 1900) return;
     this._stagingKey = key4;
-    this._lastStagingTickMs = nowMs;
+    this._lastStagingTickMs = nowMs2;
     if (!threat.hotFlanks.length) return;
     const flanks = [threat.primaryFlank, ...threat.hotFlanks.filter((f) => f !== threat.primaryFlank)].filter(Boolean);
     const idleUnits = allUnits.filter((u) => {
       if (u.track || u.forcedTarget || u.task || u.state === CONTROL_STATES.ATTACK_MODE || u.state === CONTROL_STATES.TRACK_TARGET || u.state === CONTROL_STATES.DESTROY_MODE || u.state === CONTROL_STATES.DESTROY_MODE_T) return false;
       if (battle?.assaults?.has?.(u)) return false;
-      if (Number(u._v37StageLeaseUntil || 0) > nowMs && u._v37StageFlank === threat.primaryFlank) return false;
+      if (Number(u._v37StageLeaseUntil || 0) > nowMs2 && u._v37StageFlank === threat.primaryFlank) return false;
       return true;
     });
     if (!idleUnits.length) return;
@@ -220127,13 +221694,13 @@ var TownController = class {
       const wy = (slot.gy + 0.5) * t;
       if (Math.hypot(u.x - wx, u.y - wy) <= t * 1.15) {
         u._v37StageFlank = side;
-        u._v37StageLeaseUntil = nowMs + 2200;
+        u._v37StageLeaseUntil = nowMs2 + 2200;
         return;
       }
       const path = Player.pathTo?.(u, wx, wy, false);
       if (path?.length) {
         u._v37StageFlank = side;
-        u._v37StageLeaseUntil = nowMs + 2200;
+        u._v37StageLeaseUntil = nowMs2 + 2200;
         Player.moveTo?.(u, path);
       }
     });
@@ -220190,7 +221757,7 @@ var TownController = class {
     const t = SQUARESIZE || TILE_FALLBACK2;
     const navGrid = Map2.navGrid;
     const navRev = Number(Map2.navGridRevision || 0);
-    const nowMs = s?.getSimulationNow?.() ?? (typeof performance !== "undefined" ? performance.now() : Date.now());
+    const nowMs2 = s?.getSimulationNow?.() ?? (typeof performance !== "undefined" ? performance.now() : Date.now());
     for (let i = this.bombCarts.length - 1; i >= 0; i--) {
       const cart = this.bombCarts[i];
       if (!cart.active || cart.hp <= 0 || cart.health <= 0) {
@@ -220262,12 +221829,12 @@ var TownController = class {
       const nextWp = cart.path?.[cart.pathIndex] || null;
       const nextBlocked = Boolean(nextWp && !isWalkableNavTile(navGrid, nextWp.x, nextWp.y));
       const targetShifted = cart.targetX != null && Math.hypot(nearestSpec.tg.x - cart.targetX, nearestSpec.tg.y - cart.targetY) > 2 * t;
-      const needsRepath = !nextWp || nextBlocked || cart.navRev !== navRev || nowMs >= (cart.repathAtMs || 0) || targetShifted;
+      const needsRepath = !nextWp || nextBlocked || cart.navRev !== navRev || nowMs2 >= (cart.repathAtMs || 0) || targetShifted;
       if (needsRepath) {
         const startTile = isWalkableNavTile(navGrid, curGx, curGy) ? { x: curGx, y: curGy } : findNearestWalkableTile(navGrid, curGx, curGy, 2);
         const solved = startTile ? findBombCartPath(navGrid, startTile, sortedTargets) : null;
         cart.navRev = navRev;
-        cart.repathAtMs = nowMs + 420;
+        cart.repathAtMs = nowMs2 + 420;
         if (solved && solved.path.length) {
           cart.path = solved.path;
           cart.pathIndex = solved.path.length > 1 ? 1 : 0;
@@ -220933,15 +222500,15 @@ var TownController = class {
     const priority = focus || structures.find((t) => t.kind === "conduit") || anchor2?.coreProtected && structures.find((t) => t.subKey === anchor2.key);
     return { structures, priority, focus };
   }
-  tryFocusedAttack(u, nowMs) {
+  tryFocusedAttack(u, nowMs2) {
     const focus = this.focusedFortTarget;
     if (u.task?.fortApproach && (u.task.waiting || u.task.targetId !== focus?.targetId)) return false;
-    if (!focus || nowMs < (u._v45NextAttackAtMs || 0)) return false;
+    if (!focus || nowMs2 < (u._v45NextAttackAtMs || 0)) return false;
     if (this.scene.overworldParcels?.battle?.assaults?.get(u) !== focus.side) return false;
     const targets = this._collectCombatTargets();
     const tg = this._currentFocus(targets);
     if (!tg || !this._canStrikeStructure(u, tg, targets)) return false;
-    return this._strikeStructure(u, tg, nowMs);
+    return this._strikeStructure(u, tg, nowMs2);
   }
   _canStrikeStructure(u, tg, targets) {
     const dx = Math.max(0, Math.abs(tg.x - u.x) - (tg.width || tg.size) * SQUARESIZE / 2);
@@ -220950,10 +222517,10 @@ var TownController = class {
     const inRange = !u.weapon?.projectile && !u.isArcher && u.task?.fortApproach && u.task.targetId === tg.targetId ? Player.inDemolitionReach(u, tg.kind === "wall") : Math.hypot(dx, dy) <= reach;
     return !tg.covered && inRange && (tg.kind === "wall" || !this._findBlockingFortFrontWall(u.x, u.y, tg.x, tg.y, tg.side, targets));
   }
-  _strikeStructure(u, tg, nowMs) {
+  _strikeStructure(u, tg, nowMs2) {
     const s = this.scene;
-    if (!tryCommitAttack(u, nowMs, u.weapon?.duration || 1e3, tg.kind)) return false;
-    u._lastStructureHitMs = nowMs;
+    if (!tryCommitAttack(u, nowMs2, u.weapon?.duration || 1e3, tg.kind)) return false;
+    u._lastStructureHitMs = nowMs2;
     const { damage: dmg, critical } = rollStructureAttack(u.weapon);
     if (u.isArcher) {
       s.harbourFX?.playSfx?.("bow_fire");
@@ -221035,7 +222602,7 @@ var TownController = class {
       }
     }
   }
-  _stepFortSubBuildingsAndCitadel(nowMs, dtSec) {
+  _stepFortSubBuildingsAndCitadel(nowMs2, dtSec) {
     const s = this.scene;
     const board = s?.overworldBoard;
     const battle = s?.overworldParcels?.battle;
@@ -221043,11 +222610,11 @@ var TownController = class {
     if (!board || !battle || !origin) return;
     const t = SQUARESIZE || TILE_FALLBACK2;
     for (const u of battle.raiders?.values?.() || []) {
-      if (u._v45LeaderId) this._stepLeader(u, nowMs, origin, t);
+      if (u._v45LeaderId) this._stepLeader(u, nowMs2, origin, t);
     }
     for (let i = this._pendingEnemyMortars.length - 1; i >= 0; i--) {
       const m = this._pendingEnemyMortars[i];
-      if (nowMs < m.fireAtMs) continue;
+      if (nowMs2 < m.fireAtMs) continue;
       this._pendingEnemyMortars.splice(i, 1);
       s.harbourFX?.shockwave?.(m.x, m.y, 16733986, m.r);
       s.harbourFX?.splinterBurst?.(m.x, m.y, 16498468, 10);
@@ -221092,7 +222659,7 @@ var TownController = class {
           if (overflow.length) {
             this._pendingFortClashPulses.push({
               side: f.side,
-              fireAtMs: nowMs + 3200,
+              fireAtMs: nowMs2 + 3200,
               comp: overflow,
               hpMult: Number((citProf.regionHpMult * scale.hpMult).toFixed(2)),
               dmgMult: Number((citProf.regionDmgMult * scale.dmgMult).toFixed(2))
@@ -221120,7 +222687,7 @@ var TownController = class {
               y: pick.y,
               r: 2.2 * t,
               dmg: Math.round(60 * scale.dmgMult),
-              fireAtMs: nowMs + 1600,
+              fireAtMs: nowMs2 + 1600,
               side: f.side
             });
           }
@@ -221141,7 +222708,7 @@ var TownController = class {
         if (!task?.fortApproach || task.waiting) continue;
         const tg = structures.find((t2) => t2.targetId === task.targetId);
         if (tg && !tg.obj.destroyed && !tg.obj._destroyed && tg.obj.active !== false && (tg.obj.hp ?? tg.obj.health) > 0 && this._canStrikeStructure(u, tg, structures)) {
-          this._strikeStructure(u, tg, nowMs);
+          this._strikeStructure(u, tg, nowMs2);
         }
       }
       for (const sb of f.subBuildings || []) {
@@ -221175,15 +222742,15 @@ var TownController = class {
         }
         if (!inRange.length) continue;
         if (cfg.shot === "mortar" && f.visualTier === "powder_baron") {
-          if (nowMs < (f._nextMortarAt ?? 0)) continue;
-          f._nextMortarAt = nowMs + 2100;
+          if (nowMs2 < (f._nextMortarAt ?? 0)) continue;
+          f._nextMortarAt = nowMs2 + 2100;
         }
         if (cfg.shot === "harpoon" && f.visualTier === "dredge_warden") {
-          if (nowMs < (f._nextPullAt ?? 0)) continue;
+          if (nowMs2 < (f._nextPullAt ?? 0)) continue;
           const other = f.subBuildings.find((item) => item !== sb && item.kind === "harpoon_winch" && item.hp > 0);
           if (f._lastPull === sb.key && other && playerTargets.some((tg) => tg.kind === "troop" && Math.hypot(tg.x - (other.x + 1) * t, tg.y - (other.y + 1) * t) <= rangePx)) continue;
           f._lastPull = sb.key;
-          f._nextPullAt = nowMs + 3500;
+          f._nextPullAt = nowMs2 + 3500;
         }
         this._fortSubTimers.set(timerKey, 0);
         const pick = inRange[0];
@@ -221194,7 +222761,7 @@ var TownController = class {
           s.harbourFX?.playSfx?.("cannon_fire");
           s.harbourFX?.enemySiegeShot?.(sx, sy, pick.x, pick.y, "mortar");
           s.harbourFX?.siegeTelegraph?.(pick.x, pick.y, 2.2 * t, 1400);
-          this._pendingEnemyMortars.push({ x: pick.x, y: pick.y, r: 2.2 * t, dmg: finalDmg, fireAtMs: nowMs + 1400, side: f.side });
+          this._pendingEnemyMortars.push({ x: pick.x, y: pick.y, r: 2.2 * t, dmg: finalDmg, fireAtMs: nowMs2 + 1400, side: f.side });
         } else if (cfg.shot === "harpoon" && pick.kind === "troop" && pick.obj?.active) {
           s.harbourFX?.playSfx?.("bolt_fire");
           s.harbourFX?.enemySiegeShot?.(sx, sy, pick.x, pick.y, "harpoon");
@@ -221351,7 +222918,7 @@ var TownController = class {
       this.bridge.emitUpdate();
     }
   }
-  _stepFortWavesAndBuildingDamage(nowMs, dtSec) {
+  _stepFortWavesAndBuildingDamage(nowMs2, dtSec) {
     const s = this.scene;
     const board = s?.overworldBoard;
     const battle = s?.overworldParcels?.battle;
@@ -221368,7 +222935,7 @@ var TownController = class {
     const countLiveRaiders = () => this._fortAttackers(battle).length;
     for (let i = this._pendingFortClashPulses.length - 1; i >= 0; i--) {
       const pulse = this._pendingFortClashPulses[i];
-      if (nowMs < pulse.fireAtMs) continue;
+      if (nowMs2 < pulse.fireAtMs) continue;
       const cell = neighbors[pulse.side];
       const stillHostile = board.isHostileFort ? board.isHostileFort(cell) : cell?.fort && !cell.fort.defeated && !cell.fort.pacified;
       if (!stillHostile || !pulse.comp?.length) {
@@ -221377,7 +222944,7 @@ var TownController = class {
       }
       const room = Math.max(0, activeEnemyCap - countLiveRaiders());
       if (room <= 0) {
-        pulse.fireAtMs = nowMs + 1200;
+        pulse.fireAtMs = nowMs2 + 1200;
         continue;
       }
       const take = pulse.comp.slice(0, room);
@@ -221390,7 +222957,7 @@ var TownController = class {
       const rest = pulse.comp.slice(made?.length || 0);
       if (rest.length) {
         pulse.comp = rest;
-        pulse.fireAtMs = nowMs + 1500;
+        pulse.fireAtMs = nowMs2 + 1500;
       } else {
         this._pendingFortClashPulses.splice(i, 1);
       }
@@ -221432,7 +222999,7 @@ var TownController = class {
       const nextAt = this._combatSideTimers.get(side) || 0;
       const liveNow = countLiveRaiders();
       const availableCap = Math.max(0, activeEnemyCap - liveNow);
-      if (rState && rState.remainingWaves > 0 && anchorReady && nowMs >= nextAt && availableCap > 0) {
+      if (rState && rState.remainingWaves > 0 && anchorReady && nowMs2 >= nextAt && availableCap > 0) {
         const prof = this._fortWaveProfile(cell, side);
         const desired = Math.max(1, rState.waveCount || 2);
         const budget = Math.min(desired, availableCap);
@@ -221444,13 +223011,13 @@ var TownController = class {
         });
         if (made?.length) {
           this.engine.consumeFortRepeatWave(side);
-          this._combatSideTimers.set(side, nowMs + prof.waveMs);
+          this._combatSideTimers.set(side, nowMs2 + prof.waveMs);
           if (desired > made.length) {
             const extraComp = [];
             for (let k = made.length; k < desired; k++) extraComp.push(prof.comp[k % prof.comp.length]);
             this._pendingFortClashPulses.push({
               side,
-              fireAtMs: nowMs + 2200,
+              fireAtMs: nowMs2 + 2200,
               comp: extraComp,
               repeat: true,
               hpMult: prof.hpMult,
@@ -221459,7 +223026,7 @@ var TownController = class {
           }
         }
       }
-      this._stepLightSortie(side, cell, anchorReady, activeEnemyCap, nowMs, dtSec);
+      this._stepLightSortie(side, cell, anchorReady, activeEnemyCap, nowMs2, dtSec);
     }
     this.fortWaveAnchors = fortWaveAnchors;
     const liveRaiders = [...battle.raiders?.values?.() || []].filter((e) => e?.active && Number(e.health || 0) > 0);
@@ -221532,7 +223099,7 @@ var TownController = class {
           enemy.body?.setVelocity?.(0, 0);
           Player.faceTarget?.(enemy, bestTarget);
         }
-        if (bestTarget && tryCommitAttack(enemy, nowMs, enemy.weapon?.duration || 1900, bestTarget.kind)) {
+        if (bestTarget && tryCommitAttack(enemy, nowMs2, enemy.weapon?.duration || 1900, bestTarget.kind)) {
           const { damage, critical } = rollStructureAttack(enemy.weapon, 14);
           this._applyEnemyDamageToTownTarget(origin, bestTarget, damage, {
             critical,
@@ -221557,7 +223124,7 @@ var TownController = class {
         }
       }
       if (hitBuilding) {
-        if (!tryCommitAttack(enemy, nowMs, enemy.weapon?.duration || 900, "building")) continue;
+        if (!tryCommitAttack(enemy, nowMs2, enemy.weapon?.duration || 900, "building")) continue;
         const { damage: dmg, critical } = rollStructureAttack(enemy.weapon);
         this._applyEnemyDamageToTownTarget(origin, {
           kind: "building",
@@ -221568,7 +223135,7 @@ var TownController = class {
         continue;
       }
       if (Math.hypot(enemy.x - kc.x, enemy.y - kc.y) <= 2.9 * t) {
-        if (!tryCommitAttack(enemy, nowMs, enemy.weapon?.duration || 900, "keep")) continue;
+        if (!tryCommitAttack(enemy, nowMs2, enemy.weapon?.duration || 900, "keep")) continue;
         const { damage: keepDmg, critical } = rollStructureAttack(enemy.weapon);
         this._applyEnemyDamageToTownTarget(origin, { kind: "keep", x: kc.x, y: kc.y }, keepDmg, { isMelee: true, critical, side: enemy.raidSide });
       }
@@ -222049,6 +223616,8 @@ var TownController = class {
       handOverflowGold: 15,
       placementTypeId: this.placementTypeId,
       placementPreview: this.placementPreview,
+      isTouchDragging: Boolean(this._editFinger),
+      tutorialSpot: this.tutorialSpot || null,
       moveBuildingId: this.moveBuildingId,
       movePreview: this.movePreview,
       selectedBuilding,
@@ -222077,6 +223646,7 @@ var TownController = class {
     this._playingDieSeq = null;
     if (snap.engine) {
       this.engine = TownEngine.fromSnapshot(snap.engine);
+      this._rememberTownProgress();
       this._restoredFromSnap = true;
     }
     this.cancelPivotHelm(false);
@@ -226592,12 +228162,12 @@ var HarbourBridge = class {
       for (const enemy of raiders.values()) {
         if (!enemy?.active || !(enemy.health > 0)) continue;
         const dx = enemy.x / SQUARESIZE - origin.x - 12.5, dy = enemy.y / SQUARESIZE - origin.y - 12.5;
-        const distance = 12.5 - Math.max(Math.abs(dx), Math.abs(dy));
-        if (!(distance > 0 && distance > depth)) continue;
-        depth = distance;
+        const distance2 = 12.5 - Math.max(Math.abs(dx), Math.abs(dy));
+        if (!(distance2 > 0 && distance2 > depth)) continue;
+        depth = distance2;
         const side = Math.abs(dx) > Math.abs(dy) ? dx < 0 ? "West" : "East" : dy < 0 ? "North" : "South";
         breachAlert = {
-          title: distance >= 9 ? "Raiders at the town centre" : side + " flank breached",
+          title: distance2 >= 9 ? "Raiders at the town centre" : side + " flank breached",
           detail: "Rally defenders or repair a damaged section.",
           severity: "critical",
           side: side[0]
@@ -238492,9 +240062,9 @@ var GetNearestChild = function(canvasX, canvasY) {
   var minDistance = Infinity;
   var nearestChild = null;
   this.forEachRenderableChild(function(child) {
-    var distance = GetDistance(pointA, GetBobCenterPosition_default(child, true));
-    if (minDistance > distance) {
-      minDistance = distance;
+    var distance2 = GetDistance(pointA, GetBobCenterPosition_default(child, true));
+    if (minDistance > distance2) {
+      minDistance = distance2;
       nearestChild = child;
     }
   });
@@ -242701,7 +244271,7 @@ var Timer = class {
     this.resetFromJSON(config2);
   }
   resetFromJSON(o) {
-    this.state = GetValue33(o, "state", IDLE);
+    this.state = GetValue33(o, "state", IDLE2);
     this.timeScale = GetValue33(o, "timeScale", 1);
     this.delay = GetValue33(o, "delay", 0);
     this.repeat = GetValue33(o, "repeat", 0);
@@ -242760,11 +244330,11 @@ var Timer = class {
     return this;
   }
   stop() {
-    this.state = IDLE;
+    this.state = IDLE2;
     return this;
   }
   update(time, delta) {
-    if (this.state === IDLE || this.state === DONE || delta === 0 || this.timeScale === 0) {
+    if (this.state === IDLE2 || this.state === DONE || delta === 0 || this.timeScale === 0) {
       return;
     }
     this.nowTime += delta * this.timeScale;
@@ -242789,7 +244359,7 @@ var Timer = class {
   get t() {
     var t;
     switch (this.state) {
-      case IDLE:
+      case IDLE2:
       case DELAY:
       case REPEATDELAY:
         t = 0;
@@ -242821,7 +244391,7 @@ var Timer = class {
     return this;
   }
   get isIdle() {
-    return this.state === IDLE;
+    return this.state === IDLE2;
   }
   get isDelay() {
     return this.state === DELAY;
@@ -242842,7 +244412,7 @@ var Timer = class {
     return (this.repeatCounter & 1) === 0;
   }
 };
-var IDLE = 0;
+var IDLE2 = 0;
 var DELAY = 1;
 var COUNTDOWN = 2;
 var REPEATDELAY = 3;
@@ -252336,8 +253906,8 @@ var Button = class extends ComponentBase_default {
     this.clickInterval = interval;
     return this;
   }
-  setDragThreshold(distance) {
-    this.dragThreshold = distance;
+  setDragThreshold(distance2) {
+    this.dragThreshold = distance2;
     return this;
   }
   // internal
@@ -261852,8 +263422,8 @@ var ClickOutside = class extends ComponentBase_default {
     this.clickInterval = interval;
     return this;
   }
-  setDragThreshold(distance) {
-    this.dragThreshold = distance;
+  setDragThreshold(distance2) {
+    this.dragThreshold = distance2;
     return this;
   }
   isPointerInside(pointer) {
@@ -262670,7 +264240,7 @@ var OnePointerTracer = class extends TickTask_default {
     this.recongizedState.state = newState;
   }
   cancel() {
-    this.state = IDLE2;
+    this.state = IDLE3;
     return this;
   }
   isPointerInGameObject(gameObject2, preTest, postTest) {
@@ -262683,7 +264253,7 @@ var OnePointerTracer = class extends TickTask_default {
 };
 var TOUCH0 = 0;
 var TOUCH1 = 1;
-var IDLE2 = "IDLE";
+var IDLE3 = "IDLE";
 var OnePointerTracer_default = OnePointerTracer;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/input/gestures/tap/Tap.js
@@ -262729,7 +264299,7 @@ var Tap = class extends OnePointerTracer_default {
         }
       },
       init: function() {
-        this.state = IDLE3;
+        this.state = IDLE4;
       },
       eventEmitter: false
     };
@@ -262752,7 +264322,7 @@ var Tap = class extends OnePointerTracer_default {
   }
   onDragStart() {
     switch (this.state) {
-      case IDLE3:
+      case IDLE4:
         this.state = BEGIN;
         break;
       case BEGIN:
@@ -262783,11 +264353,11 @@ var Tap = class extends OnePointerTracer_default {
     }
   }
   onDrag() {
-    if (this.state === IDLE3) {
+    if (this.state === IDLE4) {
       return;
     }
     if (this.pointer.getDistance() > this.dragThreshold) {
-      this.state = IDLE3;
+      this.state = IDLE4;
     }
   }
   preUpdate(time, delta) {
@@ -262799,7 +264369,7 @@ var Tap = class extends OnePointerTracer_default {
       if (pointer.isDown) {
         var holdTime = time - pointer.downTime;
         if (holdTime > this.holdTime) {
-          this.state = IDLE3;
+          this.state = IDLE4;
         }
       } else {
         var releasedTime = time - pointer.upTime;
@@ -262807,7 +264377,7 @@ var Tap = class extends OnePointerTracer_default {
           if (this.minTaps === void 0 || this.tapsCount >= this.minTaps) {
             this.state = RECOGNIZED;
           } else {
-            this.state = IDLE3;
+            this.state = IDLE4;
           }
         }
       }
@@ -262818,7 +264388,7 @@ var Tap = class extends OnePointerTracer_default {
       return;
     }
     if (this.state === RECOGNIZED) {
-      this.state = IDLE3;
+      this.state = IDLE4;
     }
   }
   get isTapping() {
@@ -262836,12 +264406,12 @@ var Tap = class extends OnePointerTracer_default {
     this.tapInterval = time;
     return this;
   }
-  setDragThreshold(distance) {
-    this.dragThreshold = distance;
+  setDragThreshold(distance2) {
+    this.dragThreshold = distance2;
     return this;
   }
-  setTapOffset(distance) {
-    this.tapOffset = distance;
+  setTapOffset(distance2) {
+    this.tapOffset = distance2;
     return this;
   }
   setMaxTaps(taps) {
@@ -262860,7 +264430,7 @@ var Tap = class extends OnePointerTracer_default {
     return this;
   }
 };
-var IDLE3 = "IDLE";
+var IDLE4 = "IDLE";
 var BEGIN = "BEGIN";
 var RECOGNIZED = "RECOGNIZED";
 var Tap_default = Tap;
@@ -262907,7 +264477,7 @@ var Press = class extends OnePointerTracer_default {
         }
       },
       init: function() {
-        this.state = IDLE4;
+        this.state = IDLE5;
       },
       eventEmitter: false
     };
@@ -262926,14 +264496,14 @@ var Press = class extends OnePointerTracer_default {
     }
   }
   onDragEnd() {
-    this.state = IDLE4;
+    this.state = IDLE5;
   }
   onDrag() {
-    if (this.state === IDLE4) {
+    if (this.state === IDLE5) {
       return;
     }
     if (this.pointer.getDistance() > this.dragThreshold) {
-      this.state = IDLE4;
+      this.state = IDLE5;
     }
   }
   preUpdate(time, delta) {
@@ -262958,12 +264528,12 @@ var Press = class extends OnePointerTracer_default {
     this.holdTime = time;
     return this;
   }
-  setDragThreshold(distance) {
-    this.dragThreshold = distance;
+  setDragThreshold(distance2) {
+    this.dragThreshold = distance2;
     return this;
   }
 };
-var IDLE4 = "IDLE";
+var IDLE5 = "IDLE";
 var BEGIN2 = "BEGIN";
 var RECOGNIZED2 = "RECOGNIZED";
 var Press_default = Press;
@@ -263002,7 +264572,7 @@ var Pan = class extends OnePointerTracer_default {
         }
       },
       init: function() {
-        this.state = IDLE5;
+        this.state = IDLE6;
       },
       eventEmitter: false
     };
@@ -263020,7 +264590,7 @@ var Pan = class extends OnePointerTracer_default {
     }
   }
   onDragEnd() {
-    this.state = IDLE5;
+    this.state = IDLE6;
   }
   onDrag() {
     switch (this.state) {
@@ -263063,12 +264633,12 @@ var Pan = class extends OnePointerTracer_default {
   get isPanned() {
     return this.isPanning;
   }
-  setDragThreshold(distance) {
-    this.dragThreshold = distance;
+  setDragThreshold(distance2) {
+    this.dragThreshold = distance2;
     return this;
   }
 };
-var IDLE5 = "IDLE";
+var IDLE6 = "IDLE";
 var BEGIN3 = "BEGIN";
 var RECOGNIZED3 = "RECOGNIZED";
 var Pan_default = Pan;
@@ -263227,7 +264797,7 @@ var Swipe = class extends OnePointerTracer_default {
         }
       },
       init: function() {
-        this.state = IDLE6;
+        this.state = IDLE7;
       },
       eventEmitter: false
     };
@@ -263245,7 +264815,7 @@ var Swipe = class extends OnePointerTracer_default {
     this.state = BEGIN4;
   }
   onDragEnd() {
-    this.state = IDLE6;
+    this.state = IDLE7;
   }
   onDrag() {
     if (this.state === BEGIN4) {
@@ -263262,7 +264832,7 @@ var Swipe = class extends OnePointerTracer_default {
       return;
     }
     if (this.state === RECOGNIZED4) {
-      this.state = IDLE6;
+      this.state = IDLE7;
     }
   }
   get isSwiping() {
@@ -263289,8 +264859,8 @@ var Swipe = class extends OnePointerTracer_default {
     }
     return velocity;
   }
-  setDragThreshold(distance) {
-    this.dragThreshold = distance;
+  setDragThreshold(distance2) {
+    this.dragThreshold = distance2;
     return this;
   }
   setVelocityThreshold(velocity) {
@@ -263321,7 +264891,7 @@ Object.assign(
   Swipe.prototype,
   VelocityMethods_default
 );
-var IDLE6 = "IDLE";
+var IDLE7 = "IDLE";
 var BEGIN4 = "BEGIN";
 var RECOGNIZED4 = "RECOGNIZED";
 var Swipe_default = Swipe;
@@ -263603,7 +265173,7 @@ var TwoPointersTracer = class {
     this.recongizedState.state = newState;
   }
   cancel() {
-    this.state = IDLE7;
+    this.state = IDLE8;
     return this;
   }
   isPointer0InGameObject(gameObject2, preTest, postTest) {
@@ -263629,7 +265199,7 @@ var tmpDragVector = {};
 var TOUCH02 = 0;
 var TOUCH12 = 1;
 var TOUCH2 = 2;
-var IDLE7 = "IDLE";
+var IDLE8 = "IDLE";
 var TwoPointersTracer_default = TwoPointersTracer;
 
 // dep:node_modules/phaser3-rex-plugins/plugins/input/gestures/pinch/Pinch.js
@@ -263657,7 +265227,7 @@ var Pinch = class extends TwoPointersTracer_default {
         }
       },
       init: function() {
-        this.state = IDLE8;
+        this.state = IDLE9;
       },
       eventEmitter: false
     };
@@ -263677,7 +265247,7 @@ var Pinch = class extends TwoPointersTracer_default {
     }
   }
   onDrag2End() {
-    this.state = IDLE8;
+    this.state = IDLE9;
   }
   onDrag2() {
     switch (this.state) {
@@ -263704,12 +265274,12 @@ var Pinch = class extends TwoPointersTracer_default {
   get isPinched() {
     return this.isPinching;
   }
-  setDragThreshold(distance) {
-    this.dragThreshold = distance;
+  setDragThreshold(distance2) {
+    this.dragThreshold = distance2;
     return this;
   }
 };
-var IDLE8 = "IDLE";
+var IDLE9 = "IDLE";
 var BEGIN5 = "BEGIN";
 var RECOGNIZED5 = "RECOGNIZED";
 var Pinch_default = Pinch;
@@ -263795,7 +265365,7 @@ var Rotate2 = class extends TwoPointersTracer_default {
         }
       },
       init: function() {
-        this.state = IDLE9;
+        this.state = IDLE10;
       },
       eventEmitter: false
     };
@@ -263814,7 +265384,7 @@ var Rotate2 = class extends TwoPointersTracer_default {
     }
   }
   onDrag2End() {
-    this.state = IDLE9;
+    this.state = IDLE10;
   }
   onDrag2() {
     switch (this.state) {
@@ -263844,8 +265414,8 @@ var Rotate2 = class extends TwoPointersTracer_default {
   get rotation() {
     return DegToRad14(this.angle);
   }
-  setDragThreshold(distance) {
-    this.dragThreshold = distance;
+  setDragThreshold(distance2) {
+    this.dragThreshold = distance2;
     return this;
   }
 };
@@ -263856,7 +265426,7 @@ Object.assign(
   Rotate2.prototype,
   methods16
 );
-var IDLE9 = "IDLE";
+var IDLE10 = "IDLE";
 var BEGIN6 = "BEGIN";
 var RECOGNIZED6 = "RECOGNIZED";
 var Rotate_default = Rotate2;
@@ -269750,26 +271320,26 @@ var GetNearestChildIndex = function(x, y) {
   var nearestIndex = -1, minDistance = Infinity;
   for (var i = 0, cnt = children.length; i < cnt; i++) {
     var child = children[i];
-    var distance;
+    var distance2;
     if (this.orientation === 0) {
-      distance = Math.abs(child.left - x);
+      distance2 = Math.abs(child.left - x);
     } else {
-      distance = Math.abs(child.top - y);
+      distance2 = Math.abs(child.top - y);
     }
-    if (minDistance > distance) {
-      minDistance = distance;
+    if (minDistance > distance2) {
+      minDistance = distance2;
       nearestIndex = i;
     }
   }
   var child = children[children.length - 1];
-  var distance;
+  var distance2;
   if (this.orientation === 0) {
-    distance = Math.abs(child.right - x);
+    distance2 = Math.abs(child.right - x);
   } else {
-    distance = Math.abs(child.bottom - y);
+    distance2 = Math.abs(child.bottom - y);
   }
-  if (minDistance > distance) {
-    minDistance = distance;
+  if (minDistance > distance2) {
+    minDistance = distance2;
     nearestIndex = i + 1;
   }
   return nearestIndex;
@@ -273152,18 +274722,18 @@ var GetNearestChildIndex2 = function(x, y) {
     if (Math.abs(child.centerY - y) > child.height / 2) {
       continue;
     }
-    var distance = DistanceBetween6(child.left, child.centerY, x, y);
-    if (minDistance > distance) {
-      minDistance = distance;
+    var distance2 = DistanceBetween6(child.left, child.centerY, x, y);
+    if (minDistance > distance2) {
+      minDistance = distance2;
       nearestIndex = i;
     }
     var nextChild = children[i + 1];
     if (nextChild && nextChild.y === child.y) {
       continue;
     }
-    var distance = DistanceBetween6(child.right, child.centerY, x, y);
-    if (minDistance > distance) {
-      minDistance = distance;
+    var distance2 = DistanceBetween6(child.right, child.centerY, x, y);
+    if (minDistance > distance2) {
+      minDistance = distance2;
       nearestIndex = i + 1;
     }
   }
@@ -275187,8 +276757,8 @@ var Scroller = class extends ComponentBase_default {
     this.orientationMode = m;
     return this;
   }
-  setDragThreshold(distance) {
-    this.dragThreshold = distance;
+  setDragThreshold(distance2) {
+    this.dragThreshold = distance2;
     return this;
   }
   setSlidingDeceleration(dec) {
@@ -291297,7 +292867,7 @@ var Fade_default3 = {
 
 // dep:node_modules/phaser3-rex-plugins/templates/ui/sides/childbehaviors/Move.js
 var Move_default = {
-  moveChild(child, duration, ease, distance) {
+  moveChild(child, duration, ease, distance2) {
     var key4;
     if (typeof child === "string") {
       key4 = child;
@@ -291309,43 +292879,43 @@ var Move_default = {
       duration = 500;
     }
     var isShownChild = this.currentChildKey === key4;
-    if (distance === void 0) {
+    if (distance2 === void 0) {
       switch (key4) {
         case "leftSide":
         case "rightSide":
-          distance = GetDisplayWidth(child);
+          distance2 = GetDisplayWidth(child);
           break;
         case "topSide":
         case "bottomSide":
-          distance = GetDisplayHeight(child);
+          distance2 = GetDisplayHeight(child);
           break;
         default:
           if (isShownChild) {
             switch (this.previousChildKey) {
               case "leftSide":
               case "rightSide":
-                distance = GetDisplayWidth(this.sizerChildren[this.previousChildKey]);
+                distance2 = GetDisplayWidth(this.sizerChildren[this.previousChildKey]);
                 break;
               case "topSide":
               case "bottomSide":
-                distance = GetDisplayHeight(this.sizerChildren[this.previousChildKey]);
+                distance2 = GetDisplayHeight(this.sizerChildren[this.previousChildKey]);
                 break;
               default:
-                distance = 0;
+                distance2 = 0;
                 break;
             }
           } else {
             switch (this.currentChildKey) {
               case "leftSide":
               case "rightSide":
-                distance = GetDisplayWidth(this.sizerChildren[this.currentChildKey]);
+                distance2 = GetDisplayWidth(this.sizerChildren[this.currentChildKey]);
                 break;
               case "topSide":
               case "bottomSide":
-                distance = GetDisplayHeight(this.sizerChildren[this.currentChildKey]);
+                distance2 = GetDisplayHeight(this.sizerChildren[this.currentChildKey]);
                 break;
               default:
-                distance = 0;
+                distance2 = 0;
                 break;
             }
           }
@@ -291417,23 +292987,23 @@ var Move_default = {
       }
     }
     if (moveLeft) {
-      child.moveTo(duration, `-=${distance}`, void 0, ease);
+      child.moveTo(duration, `-=${distance2}`, void 0, ease);
     } else if (moveRight) {
-      child.moveTo(duration, `+=${distance}`, void 0, ease);
+      child.moveTo(duration, `+=${distance2}`, void 0, ease);
     } else if (moveUp) {
-      child.moveTo(duration, void 0, `-=${distance}`, ease);
+      child.moveTo(duration, void 0, `-=${distance2}`, ease);
     } else if (moveDown) {
-      child.moveTo(duration, void 0, `+=${distance}`, ease);
+      child.moveTo(duration, void 0, `+=${distance2}`, ease);
     } else {
       child.moveTo(0);
     }
     return this;
   },
-  moveChildPromise(child, duration, ease, distance) {
+  moveChildPromise(child, duration, ease, distance2) {
     if (typeof child === "string") {
       child = this.sizerChildren[key];
     }
-    this.moveChild(child, duration, ease, distance);
+    this.moveChild(child, duration, ease, distance2);
     if (child._easeMove) {
       return WaitComplete(child._easeMove);
     } else {
@@ -300039,10 +301609,10 @@ function pickAutoWallDoorCell(seg, buildableCells) {
     const next = seg[i + 1];
     const straightThrough = prev?.x === cell.x && next?.x === cell.x || prev?.y === cell.y && next?.y === cell.y;
     if (!straightThrough) continue;
-    const distance = Math.abs(i - centerIndex);
-    if (distance < bestDistance || distance === bestDistance && i < bestIndex) {
+    const distance2 = Math.abs(i - centerIndex);
+    if (distance2 < bestDistance || distance2 === bestDistance && i < bestIndex) {
       best = cell;
-      bestDistance = distance;
+      bestDistance = distance2;
       bestIndex = i;
     }
   }
@@ -321014,7 +322584,7 @@ ${String(info.statusText || "").toUpperCase()}`);
     this.input.addPointer(1);
     this._installMobileTouchController();
     this.input.on("pointermove", (pointer) => {
-      if (this._isMobileTouchGestureBlocking()) return;
+      if (this._isMobileTouchGestureBlocking() || this._isEditingTown()) return;
       this._updateForagerRouteHoverCardPosition(pointer);
       this._updateOverviewForagerRouteHover(pointer);
       this._updateOverviewPlacementPreview(pointer);
@@ -321040,6 +322610,7 @@ ${String(info.statusText || "").toUpperCase()}`);
       this.enemySelectionRect = this.add.graphics().setDepth(1e3);
     });
     this.input.on("pointerdown", (pointer) => {
+      if (this._isEditingTown() || this._v54IntroActive) return;
       let cam = this.cameras.main;
       const clickedOnPlayer = this.input.manager.hitTest(pointer, Player.characters.getChildren(), cam);
       const clickedInteractiveWorldObject = this.input.manager.hitTest(pointer, this.children.list, cam).some((obj) => obj?.input?.enabled && obj !== this._selectionDragZone && !obj?.isHoverOnlyWorldObject);
@@ -321440,8 +323011,13 @@ ${String(info.statusText || "").toUpperCase()}`);
       this._frameTown(pose2, duration, instant);
     }
   }
+  _isEditingTown() {
+    const ctrl = this.harbourBridge?.townCtrl;
+    return !!(ctrl?.placementTypeId || ctrl?.moveBuildingId);
+  }
   _isMobileTouchGestureBlocking() {
     const mt = this._mobileTouch;
+    if (this._townEditGesture && this._townEditGesture.state !== IDLE) return true;
     if (!mt) return false;
     return mt.mode === "pan" || mt.mode === "pinch" || performance.now() < (mt.suppressUntil || 0);
   }
@@ -321472,9 +323048,99 @@ ${String(info.statusText || "").toUpperCase()}`);
       };
     };
     const isPlacementBusy = () => Boolean(
-      this.harbourBridge?.townCtrl?.placementTypeId || this.harbourBridge?.townCtrl?.moveBuildingId || this.harbourBridge?.townCtrl?.pivotPreview?.active || this.gridPlace || this.harvestMode || this.seedGridMode || this.farmMode || this.isBrushMode || this.wallPlacer?.active || this.wallDestroyer?.active || this.marketCardUseController?.active || this.uiScene?.buildTab?.pendingDef
+      this._isEditingTown() || this.harbourBridge?.townCtrl?.pivotPreview?.active || this.gridPlace || this.harvestMode || this.seedGridMode || this.farmMode || this.isBrushMode || this.wallPlacer?.active || this.wallDestroyer?.active || this.marketCardUseController?.active || this.uiScene?.buildTab?.pendingDef
     );
+    const editor = () => this.harbourBridge?.townCtrl;
+    this._townEditGesture = idleGesture();
+    let editOwner = null, tickAt = 0;
+    const resetEdit = () => {
+      this._townEditGesture = idleGesture();
+      editOwner?.setEditFinger(null);
+      editOwner = null;
+      st.velX = st.velY = 0;
+    };
+    this._resetTownEditGesture = resetEdit;
+    const scrollByCss = (dx, dy, view) => {
+      const cam = this.cameras.main;
+      const scroll = this._clampTownCameraScroll(
+        cam,
+        cam.scrollX + dx / (cam.zoom * view.sx),
+        cam.scrollY + dy / (cam.zoom * view.sy)
+      );
+      cam.setScroll(scroll.x, scroll.y);
+    };
+    const tickEdit = () => {
+      const gesture = this._townEditGesture;
+      if (gesture.state === IDLE) return;
+      if (editOwner !== editor() || !this._isEditingTown() || this.isSimulationPaused() || this.islandView?.active) {
+        resetEdit();
+        return;
+      }
+      if (gesture.state !== GHOST_DRAG) return;
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0, now - tickAt) / 1e3);
+      tickAt = now;
+      const finger = gesture.points[0], view = this.getTownViewport();
+      const bounds = {
+        left: view.ox + view.leftCss,
+        right: view.ox + view.cssWidth - view.rightCss,
+        top: view.oy + view.headerCss,
+        bottom: view.oy + view.cssHeight - view.footerCss,
+        portrait: view.cssHeight > view.cssWidth
+      };
+      const box = editOwner.editGhostBox(view);
+      const margin = (box?.height || 0) / 2 + (editOwner.moveBuildingId ? 6 : 0);
+      const aim = aimPoint(finger, bounds, now - gesture.dragAt, margin);
+      const half = (box?.width || 0) / 2;
+      aim.x = import_phaser35.default.Math.Clamp(aim.x, bounds.left + half, bounds.right - half);
+      const velocity = edgeVelocity(finger, bounds);
+      const room = editOwner.editPanRoom(aim, view);
+      const dx = import_phaser35.default.Math.Clamp(velocity.x * dt, Math.min(0, room.left), Math.max(0, room.right));
+      const dy = import_phaser35.default.Math.Clamp(velocity.y * dt, Math.min(0, room.top), Math.max(0, room.bottom));
+      scrollByCss(dx, dy, view);
+      editOwner.aimEditAt(aim, view, finger);
+    };
+    this.events.on("preupdate", tickEdit);
+    const handleEdit = (e) => {
+      const prev = this._townEditGesture;
+      if (!isTouchPointer(e) || prev.state === IDLE && (e.type !== "pointerdown" || !this._isEditingTown())) return false;
+      if (e.cancelable) e.preventDefault();
+      if (this.isSimulationPaused() || !this._isEditingTown()) {
+        resetEdit();
+        return true;
+      }
+      const ctrl = editor();
+      const next = editGesture(prev, e, e.type === "pointerdown" ? ctrl.editGhostBox(this.getTownViewport()) : null);
+      if (next === prev) return true;
+      if (e.type === "pointerdown") {
+        editOwner = ctrl;
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch {
+        }
+        st.velX = st.velY = 0;
+        this._cancelMobileSelectionDrag();
+      }
+      this._townEditGesture = next;
+      if (prev.state === GHOST_DRAG && next.state !== GHOST_DRAG) ctrl.setEditFinger(null);
+      if (next.state === PINCH) {
+        if (next.zoomOut !== void 0) this.islandView?.zoomStep?.(next.zoomOut);
+      } else if (next.state === CAMERA_PAN || next.state === GHOST_DRAG) {
+        if (prev.state !== next.state) {
+          this._stopTownCameraTransition();
+          tickAt = performance.now();
+          if (next.state === CAMERA_PAN) this.events.emit("v53:cameraGesture", "pan");
+        }
+        if (next.state === CAMERA_PAN) scrollByCss(next.dx, next.dy, this.getTownViewport());
+        else tickEdit();
+      } else if (next.state === IDLE) {
+        if (next.tap) ctrl.aimEditAt(next.tap, this.getTownViewport());
+        resetEdit();
+      }
+      return true;
+    };
     const resetAll = () => {
+      resetEdit();
       st.pointers.clear();
       st.mode = "idle";
       st.panId = null;
@@ -321482,12 +323148,13 @@ ${String(info.statusText || "").toUpperCase()}`);
       st.velY = 0;
     };
     this._resetMobileTouch = resetAll;
-    const distance = () => {
+    const distance2 = () => {
       const [a, b] = st.pointers.values();
       return a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
     };
     const onDown = (e) => {
       const voyage2 = Number(this.overworldBoard?.rulesVersion) >= 30;
+      if (voyage2 && !this.islandView?.active && !this.islandView?.moving && handleEdit(e)) return;
       if (e.pointerType !== "touch" && (!voyage2 || e.button !== 0 || e.pointerType !== "mouse")) return;
       if (this.islandView?.active || this.islandView?.moving || this.isSimulationPaused() || this._menuModeActive || this.isMainMenuPreview) return;
       if (voyage2 && isPlacementBusy()) return;
@@ -321500,7 +323167,7 @@ ${String(info.statusText || "").toUpperCase()}`);
       st.velY = 0;
       if (st.pointers.size >= 2) {
         st.mode = voyage2 ? "pinch" : "idle";
-        st.distance = distance();
+        st.distance = distance2();
         st.stepped = false;
         st.panId = null;
         st.suppressUntil = performance.now() + 300;
@@ -321513,6 +323180,7 @@ ${String(info.statusText || "").toUpperCase()}`);
       st.mode = isPlacementBusy() ? "idle" : "pending";
     };
     const onMove = (e) => {
+      if (handleEdit(e)) return;
       if (!st.pointers.has(e.pointerId)) return;
       const cam = this.cameras?.main;
       if (!cam || this.islandView?.active || this.isSimulationPaused()) return;
@@ -321520,7 +323188,7 @@ ${String(info.statusText || "").toUpperCase()}`);
       st.pointers.set(e.pointerId, pt);
       if (st.mode === "pinch") {
         if (e.cancelable) e.preventDefault();
-        const ratio = distance() / st.distance;
+        const ratio = distance2() / st.distance;
         if (!st.stepped && st.pointers.size === 2 && st.distance > 20 && (ratio < 0.77 || ratio > 1.3)) {
           st.stepped = true;
           this.islandView?.zoomStep?.(ratio < 1);
@@ -321556,6 +323224,7 @@ ${String(info.statusText || "").toUpperCase()}`);
       }
     };
     const onEnd = (e) => {
+      if (handleEdit(e)) return;
       if (!st.pointers.delete(e.pointerId)) return;
       if (st.mode === "pinch") st.suppressUntil = performance.now() + 210;
       if (e.pointerType === "mouse") st.velX = st.velY = 0;
@@ -321584,6 +323253,9 @@ ${String(info.statusText || "").toUpperCase()}`);
     window.addEventListener("blur", resetAll);
     document.addEventListener("visibilitychange", onVis);
     this._mobileTouchCleanup = () => {
+      resetEdit();
+      this.events.off("preupdate", tickEdit);
+      this._resetTownEditGesture = null;
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onEnd);
@@ -321597,6 +323269,7 @@ ${String(info.statusText || "").toUpperCase()}`);
     this.events.once("shutdown", () => this._mobileTouchCleanup?.());
   }
   _canUseTownKeyboardPan() {
+    if (this._townEditGesture && this._townEditGesture.state !== IDLE) return false;
     if (this.stageCompleteLock || this._movementLocked || this.islandView?.moving || this.islandView?.active) return false;
     if (this._menuModeActive || this.isMainMenuPreview || this._pendingMenuPhase || this._continueCameraLockActive) return false;
     if (this.input?.keyboard?.enabled === false) return false;
@@ -330963,9 +332636,9 @@ var DraftStartPreviewController = class {
       const dx = worldX - icon2.x;
       const dy = worldY - icon2.y;
       if (Math.abs(dx) > width / 2 + pad || Math.abs(dy) > height / 2 + pad) continue;
-      const distance = dx * dx + dy * dy;
-      if (distance < bestDistance) {
-        bestDistance = distance;
+      const distance2 = dx * dx + dy * dy;
+      if (distance2 < bestDistance) {
+        bestDistance = distance2;
         best = point;
       }
     }
@@ -332336,9 +334009,9 @@ var DraftStartMenu = class _DraftStartMenu {
     const gridX = Number.isFinite(targetX) ? targetX : building.x;
     const gridY = Number.isFinite(targetY) ? targetY : building.y;
     const range = this._getLayoutMoveRange();
-    const distance = this._getLayoutMoveDistance(building, gridX, gridY);
-    const remaining = Math.max(0, range - distance);
-    const inRange = distance <= range;
+    const distance2 = this._getLayoutMoveDistance(building, gridX, gridY);
+    const remaining = Math.max(0, range - distance2);
+    const inRange = distance2 <= range;
     const meta2 = this._getBuildingMeta(building.typeKey ?? building.type?.name);
     const spotsWord = remaining === 1 ? "spot" : "spots";
     const status = inRange ? `${remaining} ${spotsWord} left` : "too far";
@@ -339963,7 +341636,10 @@ var _MainMenu = class _MainMenu {
   static _restoreDetailedPresentation(scene, zoomMixer) {
     if (!scene) return;
     VisibilitySystem.init(scene);
-    if (zoomMixer?.mode !== "detailed") {
+    if (voyage) {
+      _MainMenu._forceDetailedWorld(scene, zoomMixer);
+      scene.events.emit("zoom:mode-changed", "detailed", 0);
+    } else if (zoomMixer?.mode !== "detailed") {
       zoomMixer.swapMode?.("detailed");
     } else {
       _MainMenu._forceDetailedWorld(scene, zoomMixer);
@@ -340968,11 +342644,21 @@ var _MainMenu = class _MainMenu {
         scene.menu = null;
       };
       scene._closeVoyageMenu?.();
+      const retry = window.__harbourRetryVoyage;
+      const replay = retry?.mode === "retry" || !!retry?.seedCode;
+      scene._v54IntroActive = scene._v54IntroPending = false;
       scene._closeVoyageMenu = voyageMenu(scene, saveInfo, (cfg) => {
         if (voyageLaunching) return;
         voyageLaunching = true;
         AudioManager.playMenuClick();
         scene._guidedVoyage = !!cfg.guided;
+        let completed = false;
+        try {
+          completed = window.localStorage.getItem(TUTORIAL_STORAGE_KEY) === "1";
+        } catch {
+        }
+        scene._v54IntroMode = replay ? "replay" : completed ? "returning" : "new";
+        scene._v54IntroPending = true;
         scene._voyageStart = { ...cfg, deckId: cfg.key };
         scene._selectedCharterId = cfg.starterId || cfg.key || null;
         SaveManager.clearRunSave();
@@ -340994,6 +342680,8 @@ var _MainMenu = class _MainMenu {
           return;
         }
         AudioManager.playMenuClick();
+        scene._v54IntroMode = "continue";
+        scene._v54IntroPending = true;
         _MainMenu._stageContinueMenuCamera(snapshot);
         destroyLegacyMenuNow();
         _MainMenu.beginContinueAndHandOff(snapshot);
@@ -341416,7 +343104,7 @@ var _MainMenu = class _MainMenu {
           ease: "Quad.easeInOut"
         });
       }
-      overlayScene.time.delayedCall(420, () => {
+      overlayScene.time.delayedCall(voyage ? 1 : 420, () => {
         scene.menu?.destroy?.();
         scene._teamTownIcon?.destroy?.();
         scene._teamTownIcon = null;
@@ -341452,12 +343140,12 @@ var _MainMenu = class _MainMenu {
           zoomMixer.anchorWorld = targetPose ?? launchCenter;
           zoomMixer.anchorScreen = { x: cam.width * 0.5, y: cam.height * 0.5 };
         }
-        AudioManager.playWhoosh({ volume: 0.36 });
+        if (!voyage) AudioManager.playWhoosh({ volume: 0.36 });
         let detailedRevealPlayed = false;
         scene.tweens.add({
           targets: launch,
           progress: 1,
-          duration: isContinueTransition ? 1650 : 1e3,
+          duration: voyage ? isContinueTransition ? 260 : 1 : isContinueTransition ? 1650 : 1e3,
           ease: "Cubic.easeInOut",
           onUpdate: () => {
             const t = launch.progress;
@@ -341491,12 +343179,13 @@ var _MainMenu = class _MainMenu {
               _MainMenu._resumeFriendlyTroops(scene);
             });
             if (!isContinueTransition) {
-              scene.time?.delayedCall?.(360, () => {
+              scene.time?.delayedCall?.(voyage ? 1 : 360, () => {
                 if (scene.overworldParcels?.chartEnabled) scene.events.emit("coast:choose");
                 else scene.tutorialManager?.promptIfNeeded?.();
               });
             }
-            overlayScene.tweens.add({
+            if (voyage) loading.destroy();
+            else overlayScene.tweens.add({
               targets: loading,
               alpha: 0,
               duration: 220,

@@ -58,6 +58,37 @@
             opacity:1; visibility:visible; pointer-events:auto;
             transition:opacity 120ms ease-out, visibility 0s linear 0s;
         }
+        html[data-v54-intro] #harbour-loader {
+            opacity:0; pointer-events:none; visibility:hidden;
+            transition:opacity 120ms ease-out, visibility 0s linear 120ms;
+        }
+        html[data-v54-intro] harbour-hud { opacity:0.001; pointer-events:none; will-change:opacity }
+        #v54Intro {
+            position:fixed; inset:0; z-index:2147483599; touch-action:none;
+            background:radial-gradient(ellipse,transparent 62%,#062c3e44);
+            overflow:hidden; user-select:none;
+        }
+        #v54Intro button {
+            position:absolute; right:max(16px,env(safe-area-inset-right)); bottom:max(16px,env(safe-area-inset-bottom));
+            background:#092f40df; border:1px solid #d2ac66; color:#ffedbd; border-radius:3px;
+            min-height:44px; padding:8px 17px; font:600 16px "Source Sans 3",sans-serif; cursor:pointer;
+        }
+        #v54Intro i { position:absolute; left:0; top:0; pointer-events:none }
+        #v54Intro .start {
+            border:3px solid #ffe588; border-radius:50%; box-shadow:0 0 0 2px #653d19,0 0 12px 3px #ffe490;
+        }
+        #v54Intro .start::after {
+            content:""; position:absolute; inset:-4px; border:2px solid #fff5c4; border-radius:inherit;
+            animation:v54-ring 820ms ease-out infinite;
+        }
+        #v54Intro .crown { filter:drop-shadow(0 2px 2px #261506); }
+        #v54Intro .crown::after {
+            content:""; position:absolute; top:-18%; right:-16%; width:52%; aspect-ratio:1; background:#fffbea;
+            clip-path:polygon(50% 0,61% 40%,100% 50%,61% 60%,50% 100%,39% 60%,0 50%,39% 40%);
+            animation:v54-glint 740ms ease-out both;
+        }
+        @keyframes v54-ring { to { transform:scale(1.55); opacity:0 } }
+        @keyframes v54-glint { 0%,100% { transform:scale(0) } 45% { transform:scale(1.3) } }
         .hl-stage {
             position:relative; display:flex; flex-direction:column; align-items:center;
             gap:16px; padding:24px; text-align:center; max-width:min(92vw, 440px);
@@ -211,6 +242,6 @@
         event.preventDefault();
     });
 </script>
-<script type="module" src="mainMenu.js?v=cb9525ba3708"></script>
+<script type="module" src="mainMenu.js?v=b6ea779319ab"></script>
 </body>
 </html>
